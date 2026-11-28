@@ -34,6 +34,13 @@ sealed interface Interpretation {
      * for the user's «клод»). The device binds those words to a package (an exact label or alias) or asks the
      * user to pick; what reaches the world is the package, never the words, so they are not model text going out
      * ([modelTextGoingOut]). Empty for the user's own words (theirs, never counted) and wherever no binder sets it.
+     *
+     * [readOnDevice] (A4′ tail fix round, task 10; owner decision 5: а, «D3, третья поправка»), keyed on the step's
+     * position too: the arguments whose value the DEVICE read through a sort of `ArgSorts.READ_ON_DEVICE` — a duration,
+     * a clock time — which the worker turns into a number; the number reaches the world, not the words, so they are
+     * not model text going out ([modelTextGoingOut]) even when the model wrote them. An address is read too but goes
+     * out as written, so it is never here. Empty wherever no binder sets it (a remainder's [MentionBinder.rebind] reads
+     * no values again, so it sets none: its card lists such a value as the model's — over-shown, never under-shown).
      */
     data class Act(
         val goal: AgentGoal,
@@ -42,6 +49,7 @@ sealed interface Interpretation {
         val effects: Map<Int, ToolEffect>,
         val choices: List<PendingChoice>,
         val appWords: Map<Int, String> = emptyMap(),
+        val readOnDevice: Map<Int, Set<String>> = emptyMap(),
     ) : Interpretation
 
     /** A screen of Sidr itself (plan §0.2 B-9) — opened only by «Выполнить», like everything else here. */
@@ -104,7 +112,10 @@ fun Interpretation.Act.plan(): ExecutionPlan? = if (choices.isNotEmpty()) null e
  * effect is [ToolEffect.EXTERNAL], its origin is [ValueOrigin.ModelGenerated] and its argument is an
  * [ArgSource.Literal] — **except the words naming the step's app** ([Interpretation.Act.appWords]; controller ruling
  * T2-R2, A4′ acceptance tail task 4): those are bound to a package on this device, and the package — not the words —
- * is what reaches the world. In the step's origin order, as the card lists them.
+ * is what reaches the world — **and except the arguments the device read into a number**
+ * ([Interpretation.Act.readOnDevice]; A4′ tail fix round task 10, «D3, третья поправка»): a duration or a clock time
+ * reaches the world as seconds or an hour and minute, not as the model's words. In the step's origin order, as the
+ * card lists them.
  *
  * **A latent assumption, named** (task 4 review, m5): an [ArgSource.FromStep] argument is never counted — its value is
  * made by an earlier step at run time. `launch_app` outputs `resolved_query`, which is its label (`query`) — for a name
@@ -116,8 +127,9 @@ fun Interpretation.Act.plan(): ExecutionPlan? = if (choices.isNotEmpty()) null e
 fun Interpretation.Act.modelTextGoingOut(step: PlanStep): List<String> {
     if (effects[step.index] != ToolEffect.EXTERNAL) return emptyList()
     val appWords = appWords[step.index]
+    val readOnDevice = readOnDevice[step.index].orEmpty()
     return origins[step.index].orEmpty()
-        .filter { (name, origin) -> origin == ValueOrigin.ModelGenerated && name != appWords }
+        .filter { (name, origin) -> origin == ValueOrigin.ModelGenerated && name != appWords && name !in readOnDevice }
         .keys
         .mapNotNull { name -> (step.invocation.args[name] as? ArgSource.Literal)?.value }
 }

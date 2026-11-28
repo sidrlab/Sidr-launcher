@@ -115,8 +115,9 @@ class DefaultLearnedPlans(
  * needed for model text» are the same reading by construction: per step, keyed on its index, an
  * [ToolEffect.EXTERNAL] effect and a [ValueOrigin.ModelGenerated] origin whose argument is an [ArgSource.Literal] —
  * except the words that name the step's app ([Interpretation.Act.appWords], controller ruling T2-R2): the package the
- * device bound reaches the world, not the model's name for it. The user's own words going out need no card; they are
- * theirs.
+ * device bound reaches the world, not the model's name for it — and except a duration or a clock time the device read
+ * ([Interpretation.Act.readOnDevice]; A4′ tail fix round task 10, «D3, третья поправка»): the number reaches the world,
+ * not the model's words. The user's own words going out need no card; they are theirs.
  *
  * **One rule for two callers** (A4′ acceptance tail, task 4 — D3, second amendment): a learned command replayed at
  * step 2c and a FRESH model reading at step 7 start at once exactly when this is `false`; either way the engine's

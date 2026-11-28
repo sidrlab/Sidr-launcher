@@ -25,6 +25,7 @@ import com.sidr.launcher.domain.ai.bridge.PrincipalId
 import com.sidr.launcher.domain.ai.bridge.ProposedStep
 import com.sidr.launcher.domain.ai.bridge.ValueOrigin
 import com.sidr.launcher.domain.ai.bridge.choose
+import com.sidr.launcher.domain.ai.bridge.modelTextGoingOut
 import com.sidr.launcher.domain.intent.DefaultIntentConfidencePolicy
 import com.sidr.launcher.domain.intent.HandleUserCommandUseCase
 import com.sidr.launcher.domain.intent.IntentActionResolver
@@ -814,6 +815,82 @@ class DeviceMentionBinderTest {
 
         val info = binder(listOf(claude)).bind(goal, listOf(modelWritten(Tier0ToolIds.OPEN_APP_INFO, "Claude"))).act()
         assertEquals("a tool with no label carries no app words", emptyMap<Int, String>(), info.appWords)
+    }
+
+    // --- A4′ tail fix round, task 10 (owner decision 5: а — D3, third amendment): what the device read is not model text ---
+
+    /** A value the MODEL wrote for [arg] of [tool] — not the user's words (`BridgeValidator`, amendment D1). */
+    private fun modelValue(tool: ToolId, arg: String, value: String) = ProposedStep(
+        tool = tool,
+        args = mapOf(arg to value),
+        origins = mapOf(arg to ValueOrigin.ModelGenerated),
+        risk = ActionRiskLevel.SAFE,
+        effect = ToolEffect.EXTERNAL,
+    )
+
+    /**
+     * Owner decision 5: а (D3, third amendment): a duration the MODEL wrote is read on this device by its sort
+     * (`DurationSort`) and what reaches the world is the number of seconds (`EXTRA_LENGTH`), not the words — so it is
+     * recorded as read on the device ([Interpretation.Act.readOnDevice]) and is not model text going out: no card owed.
+     */
+    @Test
+    fun `a duration the device read is not model text going out`() = runTest {
+        val act = binder(listOf(lumora)).bind(goal, listOf(modelValue(Tier0ToolIds.SET_TIMER, "duration", "5 minutes"))).act()
+
+        assertEquals(mapOf(0 to setOf("duration")), act.readOnDevice)
+        assertEquals(emptyList<String>(), act.modelTextGoingOut(act.steps.single()))
+        assertFalse(act.needsCard())
+    }
+
+    /** The same for a clock time (`ClockTimeSort`): the hour and minute reach the alarm, not the model's words. */
+    @Test
+    fun `a clock time the device read is not model text going out`() = runTest {
+        val act = binder(listOf(lumora)).bind(goal, listOf(modelValue(Tier0ToolIds.SET_ALARM, "time", "7:30"))).act()
+
+        assertEquals(mapOf(0 to setOf("time")), act.readOnDevice)
+        assertEquals(emptyList<String>(), act.modelTextGoingOut(act.steps.single()))
+        assertFalse(act.needsCard())
+    }
+
+    /**
+     * Review focus 3: an address is read on the device too (`UrlSort` normalises its scheme), but the ADDRESS is what
+     * goes out, as written — so `URL` is not a sort read into a number (`ArgSorts.READ_ON_DEVICE`) and a model-written
+     * address still needs the card.
+     */
+    @Test
+    fun `a model-written url still needs the card`() = runTest {
+        val act = binder(listOf(lumora)).bind(goal, listOf(modelValue(InAppToolIds.OPEN_URL, "url", "https://quillmere.example/path"))).act()
+
+        assertEquals(emptyMap<Int, Set<String>>(), act.readOnDevice)
+        assertEquals(listOf("https://quillmere.example/path"), act.modelTextGoingOut(act.steps.single()))
+        assertTrue(act.needsCard())
+    }
+
+    /** A search query has no sort at all: the model's words go out as they are, and the card shows them first. */
+    @Test
+    fun `a model-written search query still needs the card`() = runTest {
+        val act = binder(listOf(lumora)).bind(goal, listOf(modelValue(InAppToolIds.WEB_SEARCH, "query", "ostravel lectures"))).act()
+
+        assertEquals(emptyMap<Int, Set<String>>(), act.readOnDevice)
+        assertEquals(listOf("ostravel lectures"), act.modelTextGoingOut(act.steps.single()))
+        assertTrue(act.needsCard())
+    }
+
+    /**
+     * The binder's half of `RouteCommandUseCaseTest > «открой claude и поставь таймер на 5 минут» read with «5 minutes»
+     * starts without the card`: the model's «Claude» bound to the one «Claude» (its app words) and its «5 minutes» read
+     * by the duration sort, each on its own step — nothing the model wrote goes out, no pick is owed.
+     */
+    @Test
+    fun `the model's app name and a duration the device read owe no card together`() = runTest {
+        val act = binder(listOf(claude)).bind(
+            goal,
+            listOf(modelWritten(ToolIds.LAUNCH_APP, "Claude"), modelValue(Tier0ToolIds.SET_TIMER, "duration", "5 minutes")),
+        ).act()
+
+        assertEquals(mapOf(0 to "query"), act.appWords)
+        assertEquals(mapOf(1 to setOf("duration")), act.readOnDevice)
+        assertFalse(act.needsCard())
     }
 
     // --- A4′ phase 3b, Task 11 (fork 3b-A, B-10): the remainder of a model plan that acted, bound again ------

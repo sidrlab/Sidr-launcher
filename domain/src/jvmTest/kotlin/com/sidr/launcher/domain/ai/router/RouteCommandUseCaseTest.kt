@@ -778,6 +778,51 @@ class RouteCommandUseCaseTest {
         )
     }
 
+    /**
+     * A4′ tail fix round, task 10 — owner decision 5: а (D3, third amendment): a duration the DEVICE read from the
+     * model's words is not model text going out — the device turns «5 minutes» into seconds, and the number reaches the
+     * clock, not the words — so the reading the binder returns ([Interpretation.Act.readOnDevice] on the timer step,
+     * the model's «Claude» as the launch step's app words) owes no card and starts at once, marked as the model's
+     * (`proposedByModel`). The binder's half, through the production binder: `DeviceMentionBinderTest > the model's app
+     * name and a duration the device read owe no card together`. The control: the same reading without the mark is
+     * the card, and nothing starts. Nothing is executed by the route.
+     */
+    @Test
+    fun `«открой claude и поставь таймер на 5 минут» read with «5 minutes» starts without the card`() = runTest {
+        driveUnknown()
+        val command = "открой claude и поставь таймер на 5 минут"
+        val timer = ProposedStep(
+            tool = countdownTool.id,
+            args = mapOf("duration" to "5 minutes"),
+            origins = mapOf("duration" to ValueOrigin.ModelGenerated),
+            risk = ActionRiskLevel.SAFE,
+            effect = ToolEffect.EXTERNAL,
+        )
+        planner.answer = ModelPlanning.Proposed(listOf(modelLaunch("Claude"), timer))
+        val read = Interpretation.Act(
+            goal = freeGoal(command),
+            steps = boundClaude.steps + timer.toPlanStep(1, timer.args),
+            origins = boundClaude.origins + (1 to timer.origins),
+            effects = boundClaude.effects + (1 to ToolEffect.EXTERNAL),
+            choices = emptyList(),
+            appWords = boundClaude.appWords,
+            readOnDevice = mapOf(1 to setOf("duration")),
+        )
+        val registry = FakeToolRegistry(toolRegistry.all() + countdownTool)
+
+        binder.binding = { _, _ -> Binding.Bound(read) }
+        val outcome = useCase(agentRegistry = registry).route(command)
+
+        assertEquals(CommandOutcome.AgentSessionStarted(AgentSessionId("s1"), proposedByModel = true), outcome)
+        assertEquals(read.steps, agentStore.saved.single().plan.steps)
+        assertTrue("the route starts a session; it runs nothing", executor.executedActions.isEmpty())
+
+        val unmarked = read.copy(readOnDevice = emptyMap())
+        binder.binding = { _, _ -> Binding.Bound(unmarked) }
+        assertEquals(CommandOutcome.Interpreted(unmarked), useCase(agentRegistry = registry).route(command))
+        assertEquals("the unmarked reading started nothing", 1, agentStore.saved.size)
+    }
+
     /** A cache that teaches [shape] for any reading and counts how often step 7 asks it to — and replays nothing. */
     private class CountingLessons(private val shape: LearnedPlanShape) : LearnedPlans {
         var asked = 0

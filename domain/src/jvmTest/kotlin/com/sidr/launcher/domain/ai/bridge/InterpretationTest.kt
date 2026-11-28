@@ -7,6 +7,7 @@ import com.sidr.launcher.domain.agent.GoalShape
 import com.sidr.launcher.domain.agent.PlanStep
 import com.sidr.launcher.domain.agent.StepPrecondition
 import com.sidr.launcher.domain.agent.StepRationale
+import com.sidr.launcher.domain.memory.plan.needsCard
 import com.sidr.launcher.domain.model.InstalledApp
 import com.sidr.launcher.domain.tool.ArgSource
 import com.sidr.launcher.domain.tool.ToolEffect
@@ -225,5 +226,39 @@ class InterpretationTest {
             ),
             reading.plan(),
         )
+    }
+
+    // --- A4′ tail fix round, task 10 (owner decision 5: а — D3, third amendment) ---------------------
+
+    /**
+     * The domain's half of the third amendment: an argument the device READ on its own step
+     * ([Interpretation.Act.readOnDevice] — a duration or a clock time, turned into a number on this phone) is not
+     * model text going out, though the model wrote it on an `EXTERNAL` step. The mark answers for its own step and
+     * argument only: the same name on another step, and another model-written argument on the same step, still count.
+     */
+    @Test
+    fun `an argument the device read is not model text going out, on its own step only`() {
+        fun step(index: Int, args: Map<String, String>) = PlanStep(
+            index = index,
+            invocation = ToolInvocation(ToolId("fixture_countdown"), args.mapValues { (_, v) -> ArgSource.Literal(v) }),
+            risk = ActionRiskLevel.SAFE,
+            precondition = StepPrecondition.None,
+            rationale = StepRationale.MODEL_PROPOSED,
+        )
+        val model = ValueOrigin.ModelGenerated
+        val reading = Interpretation.Act(
+            goal = AgentGoal("fixture countdown", GoalShape.Free("fixture countdown")),
+            steps = listOf(step(0, mapOf("duration" to "5 minutes")), step(1, mapOf("duration" to "9 minutes", "note" to "ostravel"))),
+            origins = mapOf(0 to mapOf("duration" to model), 1 to mapOf("duration" to model, "note" to model)),
+            effects = mapOf(0 to ToolEffect.EXTERNAL, 1 to ToolEffect.EXTERNAL),
+            choices = emptyList(),
+            readOnDevice = mapOf(0 to setOf("duration"), 1 to setOf("note")),
+        )
+
+        assertEquals(emptyList<String>(), reading.modelTextGoingOut(reading.steps[0]))
+        assertEquals(listOf("9 minutes"), reading.modelTextGoingOut(reading.steps[1]))
+        assertEquals(listOf("5 minutes"), reading.copy(readOnDevice = emptyMap()).modelTextGoingOut(reading.steps[0]))
+        assertEquals(false, reading.copy(steps = reading.steps.take(1)).needsCard())
+        assertEquals(true, reading.copy(readOnDevice = emptyMap()).needsCard())
     }
 }

@@ -156,19 +156,24 @@ class DeviceMentionBinder @Inject constructor(
         effects = bound.associate { it.step.index to it.effect },
         choices = bound.mapNotNull { step -> step.choice?.let { PendingChoice(step.step.index, it) } },
         appWords = bound.mapNotNull { step -> step.appWords?.let { step.step.index to it } }.toMap(),
+        // A4′ tail fix round, task 10 («D3, третья поправка»): the durations and clock times read here are not model text.
+        readOnDevice = bound.filter { it.readOnDevice.isNotEmpty() }.associate { it.step.index to it.readOnDevice },
     )
 
     /** One step at plan position [index], bound exactly as a one-step reading always was. */
     private suspend fun bindStep(index: Int, proposed: ProposedStep): StepBinding {
         // Every VALUE the model wrote for a sorted argument is read on the device first (A4′ phase 3b,
         // Task 6) — through the sort registry, before any card; see the class KDoc.
-        val args = when (val values = valuesOf(proposed)) {
-            is Values.Read -> values.args
+        val values = when (val values = valuesOf(proposed)) {
+            is Values.Read -> values
             is Values.NotRead -> return StepBinding.Refused(values.binding)
         }
         // Amendment D1: the validator labels an app mention the user did not type as the model's.
         val modelWritten = proposed.origins[AuthoredToolDescriptions.MENTION_ARG] == ValueOrigin.ModelGenerated
-        return bindMention(index, proposed, args, modelWritten)
+        return when (val bound = bindMention(index, proposed, values.args, modelWritten)) {
+            is StepBinding.Bound -> bound.copy(readOnDevice = values.readOnDevice)
+            is StepBinding.Refused -> bound
+        }
     }
 
     /**
@@ -327,31 +332,44 @@ class DeviceMentionBinder @Inject constructor(
      * cannot carry, and no value sort produces — fail closed as [Binding.Unavailable]: a generic failure,
      * never the model's words passed on unread. Origins are unchanged: a normalised address keeps the
      * origin the model's words had (only its scheme's case differs).
+     *
+     * A4′ tail fix round, task 10 (owner decision 5: а, «D3, третья поправка»): the names of the arguments read
+     * through a sort of [ArgSorts.READ_ON_DEVICE] — a duration, a clock time, which the worker turns into a number —
+     * come back beside the values ([Values.Read.readOnDevice]), whoever wrote them; the model's among them are not
+     * model text going out ([Interpretation.Act.readOnDevice]). A URL is read but not listed: the address goes out.
      */
     private suspend fun valuesOf(proposed: ProposedStep): Values {
         var read = proposed.args
+        var readOnDevice = emptySet<String>()
         for ((name, sorted) in sorts.all()[proposed.tool].orEmpty()) {
             if (sorted.sort == ArgSorts.APP) continue
             val words = read[name]
             if (words.isNullOrBlank()) continue
             when (val resolution = resolvers[sorted.sort]?.resolve(words) ?: SortResolution.Unavailable) {
-                is SortResolution.Resolved -> read = read + (name to resolution.value)
+                is SortResolution.Resolved -> {
+                    read = read + (name to resolution.value)
+                    if (sorted.sort in ArgSorts.READ_ON_DEVICE) readOnDevice = readOnDevice + name
+                }
                 SortResolution.Unreadable, SortResolution.NotFound -> return Values.NotRead(Binding.NotUnderstood(words))
                 SortResolution.Unavailable, is SortResolution.Choice -> return Values.NotRead(Binding.Unavailable)
             }
         }
-        return Values.Read(read)
+        return Values.Read(read, readOnDevice)
     }
 
-    /** [valuesOf]'s answer: every value read, or the binding for the first one that was not. */
+    /**
+     * [valuesOf]'s answer: every value read — with the names read into a number ([readOnDevice], task 10) — or the
+     * binding for the first one that was not.
+     */
     private sealed interface Values {
-        data class Read(val args: Map<String, String>) : Values
+        data class Read(val args: Map<String, String>, val readOnDevice: Set<String>) : Values
         data class NotRead(val binding: Binding) : Values
     }
 
     /**
      * [bindStep]'s answer: the step bound (a pick may still be owed on it), or the reading's answer for all of it.
      * [appWords] — the step's label argument when the MODEL wrote the app's name (ruling T2-R2), else `null`.
+     * [readOnDevice] — the step's arguments read into a number on the device ([valuesOf], task 10); empty on [rebind].
      */
     private sealed interface StepBinding {
         data class Bound(
@@ -360,6 +378,7 @@ class DeviceMentionBinder @Inject constructor(
             val effect: ToolEffect,
             val choice: AppChoice?,
             val appWords: String? = null,
+            val readOnDevice: Set<String> = emptySet(),
         ) : StepBinding
         data class Refused(val binding: Binding) : StepBinding
     }

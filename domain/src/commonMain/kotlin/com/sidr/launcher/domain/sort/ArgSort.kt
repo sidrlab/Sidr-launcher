@@ -24,6 +24,15 @@ object ArgSorts {
     val CLOCK_TIME = ArgSort("clock_time")
     val URL = ArgSort("url")
     val FILE = ArgSort("file")
+
+    /**
+     * The sorts whose words the DEVICE reads into a number, the number — not the words — being what reaches the world
+     * (A4′ tail fix round, task 10; owner decision 5: а, «D3, третья поправка»): a duration becomes seconds, a clock
+     * time an hour and a minute. A value of these sorts the model wrote and the device read is not «model text going
+     * out» (`Interpretation.Act.readOnDevice`, `modelTextGoingOut`). [URL] is NOT one of them: the address is read
+     * (its scheme normalised) but goes out as an address, so a model-written one still needs the card.
+     */
+    val READ_ON_DEVICE: Set<ArgSort> = setOf(DURATION, CLOCK_TIME)
 }
 
 /**

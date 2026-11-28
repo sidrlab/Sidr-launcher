@@ -265,6 +265,42 @@ class InterpretationSurfaceTest {
         compose.onNodeWithText("Suggested by the model: Vorandel").assertExists()
     }
 
+    /**
+     * A4′ tail fix round, task 10 (owner decision 5: а — D3, third amendment): a card still owed for a pick (shown once it is made) does not
+     * list, under «Suggested by the model», a duration the DEVICE read from the model's words
+     * ([Interpretation.Act.readOnDevice]) — the card's model values read the one function `needsCard()` counts
+     * (`modelTextGoingOut`), and the number, not the words, reaches the clock. The control: the same duration not so
+     * marked is drawn as the model's.
+     */
+    @Test
+    fun `a duration the device read is not listed as the model's on a card shown after a pick`() {
+        render(requireNotNull(timerAfterPick(readOnDevice = mapOf(1 to setOf("duration"))).choose("net.fixture.ondrami")))
+
+        compose.onNodeWithText("1. Open kelmora (net.fixture.ondrami)", substring = true).assertExists()
+
+        compose.onNodeWithText("Suggested by the model", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun `the same duration not marked as read on the device is listed as the model's`() {
+        render(requireNotNull(timerAfterPick(readOnDevice = emptyMap()).choose("net.fixture.ondrami")))
+
+        compose.onNodeWithText("Suggested by the model: 15 minutes").assertExists()
+    }
+
+    /** A pick owed on step 0 (the user's «kelmora»), then a timer whose duration the MODEL wrote on step 1; the card follows the pick. */
+    private fun timerAfterPick(readOnDevice: Map<Int, Set<String>>) = Interpretation.Act(
+        goal = AgentGoal("fixture goal", GoalShape.Free("fixture goal")),
+        steps = listOf(
+            PlanStep(0, ToolInvocation(ToolId("launch_app"), mapOf("query" to ArgSource.Literal("kelmora"))), ActionRiskLevel.SAFE, StepPrecondition.None, StepRationale.MODEL_PROPOSED),
+            PlanStep(1, ToolInvocation(ToolId("set_timer"), mapOf("duration" to ArgSource.Literal("15 minutes"))), ActionRiskLevel.SAFE, StepPrecondition.None, StepRationale.MODEL_PROPOSED),
+        ),
+        origins = mapOf(0 to mapOf("query" to ValueOrigin.SaidBy(PrincipalId.USER)), 1 to mapOf("duration" to ValueOrigin.ModelGenerated)),
+        effects = mapOf(0 to ToolEffect.EXTERNAL, 1 to ToolEffect.EXTERNAL),
+        choices = listOf(PendingChoice(step = 0, choice = twoAppsSharingALabel)),
+        readOnDevice = readOnDevice,
+    )
+
     /** T6: a step that needs consent is drawn with the CONFIRM tone, not the SAFE one. */
     @Test
     fun `a step that needs consent is drawn with the confirm tone`() {
