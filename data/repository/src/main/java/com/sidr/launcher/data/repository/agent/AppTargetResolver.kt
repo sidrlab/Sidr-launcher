@@ -32,7 +32,7 @@ sealed interface AppCandidates {
      * [byPackage] — the answer came from the package step of [AppTargetResolver.exactly] (a name the MODEL wrote that
      * no label and no alias answers, «Maps» for «Карты»; A4′ tail fix round, task 8), set there and nowhere else. It is
      * what `DeviceMentionBinder` reads (task 9, owner ruling 2: а): a model-written exact label or alias binds an
-     * irreversible tool once, and the engine's consent card names label and package; a package-tail answer is still
+     * irreversible tool once, and the engine's consent card (the model's word + the package) is the one card; a package-tail answer is still
      * confirmed ([forIrreversible]), because no label on the phone is the model's word.
      */
     data class One(val app: InstalledApp, val foldedOnly: Boolean = false, val byPackage: Boolean = false) : AppCandidates
@@ -51,7 +51,7 @@ sealed interface AppCandidates {
  *
  * **A name the MODEL wrote** (A4′ tail fix round, task 9, owner ruling 2: а): `DeviceMentionBinder` does NOT apply
  * this to a model-written exact label or alias ([AppCandidates.One.byPackage] `false`) — that one app is bound, and
- * the engine's consent card, which names the label and the package, is the one card. A model-written name that only
+ * the engine's consent card, which shows the model's word and the package, is the one card. A model-written name that only
  * the package's tail answers ([AppCandidates.One.byPackage] `true`) still goes through here and is confirmed.
  */
 fun AppCandidates.forIrreversible(irreversible: Boolean): AppCandidates =
@@ -119,7 +119,7 @@ class AppTargetResolver @Inject constructor(
      * offered — it falls through to the package step below, as no answer does — since the forms exist to meet the
      * USER's words («миравину» for «Миравин»), never the model's. One answer is never typed as the user typed it — the user did not type it at all — so it is
      * [AppCandidates.One.foldedOnly]; a label or alias answer is not [AppCandidates.One.byPackage]. `DeviceMentionBinder`
-     * binds such an answer once even for an irreversible tool — the engine's consent card names label and package (A4′
+     * binds such an answer once even for an irreversible tool — the engine's consent card shows the model's word and the package (A4′
      * tail fix round, task 9, owner ruling 2: а; until then it was a pick, owner decision 2026-11-17).
      *
      * **When no alias and no label answers, the package does** (A4′ tail fix round, task 8, owner ruling 4: а, iii):

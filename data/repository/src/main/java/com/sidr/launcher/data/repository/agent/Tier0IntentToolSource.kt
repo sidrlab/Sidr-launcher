@@ -214,27 +214,32 @@ class Tier0IntentToolSource @Inject constructor(
         // (3) exact resolution or decline — no consent card is ever drawn for a name that did not
         // resolve: the planner answers `PlanningResult.Unresolved` (since A4′ phase 3b; `NoPlan` before
         // it, which fell through to the cloud model — R14-39), and step 2b answers that on the device
-        // with no plan. **Since phase 3b three ways lead into this tool, each before the consent card,
-        // which then names the package** (final review B-I1; owner decision 2026-11-17, «2: a» — narrow
-        // (a)):
+        // with no plan. **Since phase 3b three ways lead into this tool, each before the consent card**
+        // (final review B-I1; owner decision 2026-11-17, «2: a» — narrow (a); amended by the A4′ tail fix round,
+        // task 9, owner ruling 2: а, for a name the MODEL wrote — a fourth way in, (d) below):
         //   (a) the whole words naming ONE app exactly AS TYPED — a label or an alias, in the
-        //       `CommandNormalizer` form the phase's base compared — bind with no pick. «The words» are
-        //       the user's at 2b and the MODEL's mention on the bridge (its card and the consent card
-        //       still name the package): «снеси disney» may come back as «Disney+» and bind. A name exact only
-        //       AFTER the text folding (`TextFolding`, B-1: punctuation, symbols, an apostrophe between
-        //       letters, the two dropped mark ranges) is NOT bound by the device: because this tool is
-        //       `DURABLE`, `AppCandidates.forIrreversible` turns it into a one-app confirmation, so
-        //       «удали приложение lumora» asks «Lumora+» (`ToolMatchPlannerTest > a label that differs from
-        //       the words only by a symbol asks the uninstall's pick`; the bridge's half —
-        //       `DeviceMentionBinderTest > a mention exact only after folding is a pick for uninstall and a
-        //       bind for app info`) and enters only by (b) or (c);
+        //       `CommandNormalizer` form the phase's base compared — bind with no pick, the USER's words at 2b
+        //       («снеси disney» → «Disney+»). A name the USER typed that is exact only AFTER the text folding
+        //       (`TextFolding`, B-1: punctuation, symbols, an apostrophe between letters, the two dropped mark
+        //       ranges) is NOT bound by the device: because this tool is `DURABLE`, `AppCandidates.forIrreversible`
+        //       turns it into a one-app confirmation, so «удали приложение lumora» asks «Lumora+»
+        //       (`ToolMatchPlannerTest > a label that differs from the words only by a symbol asks the
+        //       uninstall's pick`; the bridge's half for the user's own words — `DeviceMentionBinderTest > uninstall
+        //       by a name the user typed exact only after folding is still confirmed`) and enters only by (b) or (c);
         //   (b) a candidate step 2b OFFERED — a word form, a name exact only after folding, a name found
         //       inside extra words (`confirm = true`), or one of two exact matches — that the user bound by
         //       a tap (`UnresolvedTarget.bind`);
-        //   (c) a candidate the bridge's interpretation card offered (`DeviceMentionBinder` → `AppChoice`,
-        //       word forms and names exact only after folding included), bound by the user's pick on that
-        //       card (`Interpretation.Act.choose`).
-        // An offered candidate is never bound by the device alone;
+        //   (c) a candidate the bridge's interpretation card offered (`DeviceMentionBinder` → `AppChoice`):
+        //       several apps for the model's name, or one app the model's name matched only by its package's tail
+        //       (`AppCandidates.One.byPackage`, `forIrreversible` keeps it a confirmation), bound by the user's
+        //       pick on that card (`Interpretation.Act.choose`);
+        //   (d) a name the MODEL wrote that is exactly one installed label or one alias after the folding — NOT a
+        //       pick, bound once by `DeviceMentionBinder` (`DeviceMentionBinderTest > uninstall by a name the model
+        //       corrected binds once and leaves the asking to consent`). The consent card is the one card, asked
+        //       every time (`requiresConsent(risk)`); it shows the MODEL's word — equal to the label only after folding,
+        //       «Lumora» for «Lumora+» — and the package, and only Android's own ACTION_DELETE dialog shows the
+        //       real installed label.
+        // An offered candidate (b, c) is never bound by the device alone;
         // (4) our own package is refused — `Tier0IntentToolWorker.uninstallApp`; (5) the wording says
         // the precondition is CHECKED BEFORE THE CALL and never that a refusal is DETECTED (rows
         // 16/28/32: `startActivity` returns normally and throws nothing whether the uninstaller
