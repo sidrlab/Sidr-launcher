@@ -78,6 +78,7 @@ import com.sidr.launcher.domain.memory.plan.PlanTemplate
 import com.sidr.launcher.domain.memory.plan.Replay
 import com.sidr.launcher.domain.memory.plan.TemplateArg
 import com.sidr.launcher.domain.memory.plan.TemplateStep
+import com.sidr.launcher.domain.memory.plan.needsCard
 import com.sidr.launcher.domain.model.InstalledApp
 import com.sidr.launcher.domain.preferences.FeatureFlags
 import com.sidr.launcher.domain.result.OperationResult
@@ -1424,21 +1425,17 @@ class RouteCommandUseCaseTest {
     }
 
     /**
-     * B-7: a replay that owes a pick, or whose step sends the MODEL's text off the phone, is shown on the card
-     * first — carrying its mark (`learned`) and teaching nothing new (`learnable` null: it is not a fresh reading).
-     * Nothing starts, and the model is not asked.
-     *
-     * The model-text half is pinned from «поищи что-нибудь про орвелин» → `web_search(query = орвелин история)`:
-     * the query is not the user's words, so the template keeps it as a constant and the form is every word — the
-     * same command, the fourth time, is what fits it.
+     * B-7, as D3's third amendment leaves it (A4′ tail fix round, task 11 — owner decision «Без карточки»): a replay
+     * that owes a pick is shown on the card first — carrying its mark (`learned`) and teaching nothing new
+     * (`learnable` null: it is not a fresh reading). Nothing starts, and the model is not asked. The pick is the one
+     * thing a replay still needs the card for: two «Vemblic» apps answer the user's word, and the device does not
+     * choose between them.
      */
     @Test
-    fun `a learned command that owes a pick or shows model text gets the card`() = runTest {
+    fun `a learned command owing a pick still shows the card`() = runTest {
         driveUnknown()
         pinErase()
-        learnedStore.pin("поищи что-нибудь про орвелин", modelText(LEARNED_WEB_SEARCH, "query" to "орвелин история"))
         installedByName["Vemblic"] = listOf(vemblic, vemblicTwo)
-        val route = learnedRoute()
 
         assertEquals(
             CommandOutcome.Interpreted(
@@ -1460,32 +1457,102 @@ class RouteCommandUseCaseTest {
                 learnable = null,
                 learned = CommandForm.parse("сотри …"),
             ),
-            route.route("сотри Vemblic"),
-        )
-
-        assertEquals(
-            CommandOutcome.Interpreted(
-                Interpretation.Act(
-                    goal = freeGoal("поищи что-нибудь про орвелин"),
-                    steps = listOf(
-                        PlanStep(
-                            index = 0,
-                            invocation = ToolInvocation(LEARNED_WEB_SEARCH, mapOf("query" to ArgSource.Literal("орвелин история"))),
-                            risk = ActionRiskLevel.SAFE,
-                            precondition = StepPrecondition.None,
-                            rationale = StepRationale.MODEL_PROPOSED,
-                        ),
-                    ),
-                    origins = mapOf(0 to mapOf("query" to ValueOrigin.ModelGenerated)),
-                    effects = mapOf(0 to ToolEffect.EXTERNAL),
-                    choices = emptyList(),
-                ),
-                learnable = null,
-                learned = CommandForm.parse("поищи что нибудь про орвелин"),
-            ),
-            route.route("поищи что-нибудь про орвелин"),
+            learnedRoute().route("сотри Vemblic"),
         )
         assertEquals("the model is never asked", 0, planner.planCallCount)
+        assertTrue("nothing starts before the pick and «Выполнить»", agentStore.saved.isEmpty())
+    }
+
+    /**
+     * D3, third amendment (A4′ tail fix round, task 11 — owner decision «Без карточки»): the model's text in a learned
+     * command is a constant of its template — exactly the text the user confirmed on the card three times; a slot is
+     * filled with the user's words. A replay carries no new model text, so a learned search whose query the MODEL
+     * wrote («погода в казани» for the user's «погоду в казани» — not the user's words, so a constant, and the form is
+     * every word) replays without the card: its session starts at once, under the learned mark. The model is never
+     * asked, nothing is executed by the route, and the replay teaches nothing — the learned row is the one pinned,
+     * its streak untouched, and no second row appears.
+     */
+    @Test
+    fun `a learned search replays without the card`() = runTest {
+        driveUnknown()
+        learnedStore.pin("поищи погоду в казани", modelText(LEARNED_WEB_SEARCH, "query" to "погода в казани"))
+        val pinned = learnedStore.rows
+
+        val outcome = learnedRoute().route("поищи погоду в казани")
+
+        assertEquals(
+            CommandOutcome.AgentSessionStarted(AgentSessionId("s1"), learned = CommandForm.parse("поищи погоду в казани")),
+            outcome,
+        )
+        assertEquals("the model is never asked", 0, planner.planCallCount)
+        assertEquals(freeGoal("поищи погоду в казани"), agentStore.saved.single().goal)
+        assertEquals(
+            ToolInvocation(LEARNED_WEB_SEARCH, mapOf("query" to ArgSource.Literal("погода в казани"))),
+            agentStore.saved.single().plan.steps.single().invocation,
+        )
+        assertEquals("a replay teaches nothing: the learned rows are unchanged", pinned, learnedStore.rows)
+        assertTrue("the route starts a session; it runs nothing", executor.executedActions.isEmpty())
+    }
+
+    /**
+     * Plan review focus 2 of the fix round: a learned `open_url` whose address the MODEL wrote replays without the
+     * interpretation card (D3, third amendment) — and the engine's consent for a risky step is unchanged
+     * (`requiresConsent(risk)`, `DOC-ADL-1`): the session the replay started, run through the real [AgentExecutor],
+     * stops at `AwaitingConsent` with the tool never invoked, the address on the step for the consent card to name.
+     * «started» is not «ran».
+     */
+    @Test
+    fun `a learned open_url replays without the card and still stops at consent`() = runTest {
+        driveUnknown()
+        learnedStore.pin("открой сайт погоды", modelText(OPEN_URL, "url" to WEATHER_ADDRESS))
+
+        val outcome = learnedRoute().route("открой сайт погоды")
+
+        assertEquals(
+            CommandOutcome.AgentSessionStarted(AgentSessionId("s1"), learned = CommandForm.parse("открой сайт погоды")),
+            outcome,
+        )
+        assertEquals("the model is never asked", 0, planner.planCallCount)
+        val tools = FakeToolExecutor(listOf(ToolResult.Effected()))
+        val run = RunAgentSessionUseCase(AgentExecutor(BridgeFixtures.learnedRegistry, tools, RuntimeBudget.Default), agentStore)
+        val session = checkNotNull((run.run(agentStore.active) as OperationResult.Success).value)
+
+        assertEquals(ExecutionState.AwaitingConsent, session.state)
+        assertEquals("nothing reached the world before consent", 0, tools.invocations.size)
+        assertEquals(
+            listOf(TraceEvent.ConsentRequested(0, setOf(ConsentReason.RISK_LEVEL))),
+            session.trace.events.filterIsInstance<TraceEvent.ConsentRequested>(),
+        )
+        assertEquals(mapOf("url" to ArgSource.Literal(WEATHER_ADDRESS)), session.plan.steps.single().invocation.args)
+        assertTrue("the route itself executes nothing", executor.executedActions.isEmpty())
+    }
+
+    /**
+     * Step 7 is not changed by D3's third amendment: a FRESH model reading whose step sends the model's own text off
+     * the phone still needs the card ([needsCard] true) — the same command and query as `a learned search replays
+     * without the card`, but read by the model for the first time, with the learned-plan cache in the graph and
+     * nothing pinned. It is the card, it carries its lesson (it needed the card, so it teaches — B-8, M-6), it
+     * carries no learned mark, and nothing starts.
+     */
+    @Test
+    fun `a fresh model reading with model text going out still needs the card`() = runTest {
+        driveUnknown()
+        planner.answer = ModelPlanning.Proposed(listOf(modelText(LEARNED_WEB_SEARCH, "query" to "погода в казани")))
+
+        val outcome = learnedRoute().route("поищи погоду в казани")
+
+        val card = outcome as CommandOutcome.Interpreted
+        val act = card.interpretation as Interpretation.Act
+        assertTrue("the model's text going out needs the card", act.needsCard())
+        assertEquals(
+            LearnedPlanShape(
+                CommandForm.parse("поищи погоду в казани"),
+                PlanTemplate(listOf(TemplateStep(LEARNED_WEB_SEARCH, mapOf("query" to TemplateArg.Constant("погода в казани"))))),
+            ),
+            card.learnable,
+        )
+        assertNull("a fresh reading is not a replay", card.learned)
+        assertEquals("the model was asked", 1, planner.planCallCount)
         assertTrue("nothing starts before «Выполнить»", agentStore.saved.isEmpty())
     }
 
@@ -2704,6 +2771,9 @@ class RouteCommandUseCaseTest {
         val LEARNED_WEB_SEARCH = ToolId("web_search")
         val WEB_SEARCH = ToolId("web_search")
         val OPEN_URL = ToolId("open_url")
+
+        /** An invented address the model wrote for «открой сайт погоды» (R14-43). */
+        const val WEATHER_ADDRESS = "https://pogoda.fixture.example"
         const val SEARCH_QUERY = "лучший рецепт шашлыка"
 
         /** «apple.com» with a Cyrillic «а» (U+0430): a non-ASCII host, which `UrlDetector` routes to a search. */

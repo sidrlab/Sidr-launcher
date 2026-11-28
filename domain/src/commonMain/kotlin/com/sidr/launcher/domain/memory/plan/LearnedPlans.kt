@@ -109,8 +109,8 @@ class DefaultLearnedPlans(
 }
 
 /**
- * Whether a bound reading needs the interpretation card before it runs (B-7): a pick is owed, or some step carries
- * the model's own text out of the phone — [modelTextGoingOut], the ONE function the card's `ModelValues` draws from
+ * Whether a FRESH bound reading (step 7) needs the interpretation card before it runs (B-7): a pick is owed, or some
+ * step carries the model's own text out of the phone — [modelTextGoingOut], the ONE function the card's `ModelValues` draws from
  * too (`feature/launcher`, `InterpretationSurface`, `DOC-MZN-2`), so «the card shows model text» and «the card is
  * needed for model text» are the same reading by construction: per step, keyed on its index, an
  * [ToolEffect.EXTERNAL] effect and a [ValueOrigin.ModelGenerated] origin whose argument is an [ArgSource.Literal] —
@@ -119,9 +119,12 @@ class DefaultLearnedPlans(
  * ([Interpretation.Act.readOnDevice]; A4′ tail fix round task 10, «D3, третья поправка»): the number reaches the world,
  * not the model's words. The user's own words going out need no card; they are theirs.
  *
- * **One rule for two callers** (A4′ acceptance tail, task 4 — D3, second amendment): a learned command replayed at
- * step 2c and a FRESH model reading at step 7 start at once exactly when this is `false`; either way the engine's
- * consent card for a risky step is unchanged (`requiresConsent(risk)`, `DOC-ADL-1`).
+ * **Two rules, two callers.** A FRESH model reading at step 7 starts at once exactly when this is `false` (A4′
+ * acceptance tail, task 4 — D3, second amendment). A learned command replayed at step 2c does not consult this: it
+ * starts at once unless a pick is owed (D3, third amendment; A4′ tail fix round task 11, owner decision «Без
+ * карточки») — the model's text in a learned command is a constant of its template, exactly the text the user
+ * confirmed on the card three times, and a slot is filled with the user's words, so a replay carries no new model
+ * text. Either way the engine's consent card for a risky step is unchanged (`requiresConsent(risk)`, `DOC-ADL-1`).
  */
 fun Interpretation.Act.needsCard(): Boolean =
     choices.isNotEmpty() || steps.any { step -> modelTextGoingOut(step).isNotEmpty() }

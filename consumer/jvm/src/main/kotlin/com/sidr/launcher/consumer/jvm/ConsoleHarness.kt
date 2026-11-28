@@ -90,9 +90,10 @@ import kotlin.coroutines.EmptyCoroutineContext
  * **The learned-plan cache (A4′ phase 4, B-13): step 2c of `ask`.** Before the model is asked, the command is
  * tried against the learned forms ([DefaultLearnedPlans.replay], the same gates as a fresh reading — the same
  * registry, offering, binder and folding). A bound replay prints `Learned command: <form>` and starts the same
- * engine at once — or, when [needsCard] (a pick is owed, or an `EXTERNAL` step carries a model-written value),
- * shows the card first. **Nothing is decided on the person's behalf:** the engine's consent prompt of a risky
- * step (`delete_file`) is asked on every replay, exactly as for a model plan. A miss — and an unreadable
+ * engine at once — or, when a pick is owed, shows the card first (as on Android since D3's third amendment, A4′ tail
+ * fix round task 11: the model's text in a learned command is a template constant the user confirmed three times, so
+ * a replay does not consult [needsCard], step 7's rule). **Nothing is decided on the person's behalf:** the
+ * engine's consent prompt of a risky step (`delete_file`) is asked on every replay, exactly as for a model plan. A miss — and an unreadable
  * learned-plan file is a miss — goes to the model unchanged. A fresh reading is recorded only after its card's
  * `y` **and** a started session; a replay records nothing (the streak counts confirmed model readings).
  */
@@ -250,8 +251,9 @@ class ConsoleHarness(
             Replay.Miss -> interpret(command)
             is Replay.Bound -> {
                 out("Learned command: ${replay.form.key}")
-                // A replay writes nothing: no `learnable`, so the card's `y` records nothing either.
-                if (replay.act.needsCard()) card(replay.act, learnable = null) else startAtOnce(replay.act)
+                // A replay writes nothing: no `learnable`, so the card's `y` records nothing either. Only an owed pick
+                // puts a replay on the card (D3, third amendment — the rule `RouteCommandUseCase.replayLearned` keeps).
+                if (replay.act.plan() == null) card(replay.act, learnable = null) else startAtOnce(replay.act)
             }
         }
 
@@ -327,8 +329,9 @@ class ConsoleHarness(
      * The interpretation card: every step with the values it will be called with and who said each — the
      * user, this device, or the model — and every reference as the earlier step's output it names. Only a
      * `y` starts it, through `startPlanned`; anything else, or no answer at all, drops the reading
-     * (`Cancelled`: the person did not say yes; nothing was started, nothing is stored). Since K12 only a reading
-     * that [needsCard] reaches it ([startedByModel]).
+     * (`Cancelled`: the person did not say yes; nothing was started, nothing is stored). Since K12 only a fresh
+     * reading that [needsCard] reaches it ([startedByModel]), and since D3's third amendment only a replay that owes a
+     * pick ([replayOrInterpret]).
      */
     private suspend fun card(act: Interpretation.Act, learnable: LearnedPlanShape?): Interpreted {
         // No pick is ever owed from this consumer's binder (it fails a file choice closed); were one owed,

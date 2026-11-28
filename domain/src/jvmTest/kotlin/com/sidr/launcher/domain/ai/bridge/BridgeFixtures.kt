@@ -127,10 +127,11 @@ internal object BridgeFixtures {
         BridgeFilter.offeringOf(chainRegistry, BridgeFilter.ANDROID_OFFERED_LEVELS, chainDescriptions)
 
     /**
-     * A third, separate registry for the learned-plan cache (A4′ phase 4, Task 3): the three tools its fixtures
+     * A third, separate registry for the learned-plan cache (A4′ phase 4, Task 3): the tools its fixtures
      * replay, each at the level it holds on Android — `uninstall_app` (`system_intent`, `CONFIRM`, one app
-     * mention), `web_search` (`in_app`), `set_alarm` (`system_intent`) — described as `AuthoredToolDescriptions`
-     * describes them. Kept apart from [registry] so the tests above read the offering they always did. The
+     * mention), `web_search` (`in_app`), `set_alarm` (`system_intent`) and, since the A4′ tail fix round's task 11,
+     * `open_url` (`in_app`, `CONFIRM`: a learned address replayed without the card still stops at the engine's
+     * consent) — described as `AuthoredToolDescriptions` describes them. Kept apart from [registry] so the tests above read the offering they always did. The
      * learned-plan tests pass their own levels: the offering is what a replay is judged against.
      */
     val learnedRegistry = FakeToolRegistry(
@@ -138,6 +139,7 @@ internal object BridgeFixtures {
             descriptor("uninstall_app", ToolLevels.SYSTEM_INTENT, ActionRiskLevel.CONFIRM, listOf("app", "app_label")),
             descriptor("web_search", ToolLevels.IN_APP, args = listOf("query")),
             descriptor("set_alarm", ToolLevels.SYSTEM_INTENT, args = listOf("time")),
+            descriptor("open_url", ToolLevels.IN_APP, ActionRiskLevel.CONFIRM, listOf("url")),
         ),
     )
 
@@ -157,6 +159,11 @@ internal object BridgeFixtures {
                 ToolNamespace.DEVICE,
                 "Set an alarm.",
                 listOf(ModelArg("time", "the clock time", required = true, mention = false)),
+            )
+            "open_url" -> ToolDescription(
+                ToolNamespace.CONTENT,
+                "Open an address.",
+                listOf(ModelArg("url", "the address", required = true, mention = false)),
             )
             else -> null
         }

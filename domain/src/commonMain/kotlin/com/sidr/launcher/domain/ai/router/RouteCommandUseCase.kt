@@ -125,13 +125,15 @@ import kotlinx.coroutines.flow.first
  *    [LearnedPlans.replay] fits the command to the one pinned form it matches (a form and template the user
  *    confirmed three times) and judges the filled template exactly as step 7 judges the model's answer — the
  *    same validator, against today's offering; the same [MentionBinder] — with no model. A bound replay that
- *    owes a pick, or sends the model's own text off the phone ([needsCard]), is the interpretation card,
- *    marked as learned ([CommandOutcome.Interpreted.learned]); any other starts its session at once
- *    ([CommandOutcome.AgentSessionStarted.learned]), through the engine, every gate of which — the consent
- *    card included — is unchanged. **A miss is not an answer**: nothing fits, the words bind nothing, the
- *    store cannot be read, the start fails — the chain below runs exactly as if nothing were learned (B-5;
- *    E6-R1: a deterministic miss is not a filter on understanding). An unreadable store therefore fails open
- *    to step 7, named beside A1′ residual (3).
+ *    owes a pick is the interpretation card, marked as learned ([CommandOutcome.Interpreted.learned]); any other
+ *    starts its session at once ([CommandOutcome.AgentSessionStarted.learned]), through the engine, every gate of
+ *    which — the consent card included — is unchanged. **The model's text in a replay needs no card** (D3, third
+ *    amendment; A4′ tail fix round task 11, owner decision «Без карточки»): it is a constant of the template, exactly
+ *    the text the user confirmed on the card three times, and a slot is filled with the user's words — a replay
+ *    carries no new model text, so step 2c does not consult [needsCard] (step 7's rule). **A miss is not an
+ *    answer**: nothing fits, the words bind nothing, the store cannot be read, the start fails — the chain below
+ *    runs exactly as if nothing were learned (B-5; E6-R1: a deterministic miss is not a filter on understanding).
+ *    An unreadable store therefore fails open to step 7, named beside A1′ residual (3).
  * 3. **`localOnlyMode` on ⇒ byte-for-byte FastPath parity** — the planner is never consulted and
  *    nothing leaves the device. **Local-only: no yield — FastPath searches byte for byte** (step 1′ never
  *    fires, so a confident search ran in step 1 exactly as before decision 13). A FastPath hit returns
@@ -151,7 +153,8 @@ import kotlinx.coroutines.flow.first
  *    [ModelAskedSignal]: the launcher shows its wait on that and on nothing else (A4′ acceptance tail, task 6, controller
  *    ruling K9), so no path above, all of them answered on the device, raises it; bind its step on the device
  *    ([MentionBinder]); **start a bound reading at once when it needs no card** ([needsCard] `false`: no pick owed,
- *    no model-written text going out — D3, second amendment, A4′ acceptance tail task 4; the outcome carries
+ *    no model-written text going out — D3, second amendment, A4′ acceptance tail task 4; stricter than step 2c's
+ *    rule, which asks only for an owed pick, since a fresh reading's model text is new; the outcome carries
  *    [CommandOutcome.AgentSessionStarted.proposedByModel], and the engine's consent card still stops a risky step;
  *    a start that fails falls back to the card), or hand back a reading for the card ([CommandOutcome.Interpreted]),
  *    the assistant with the question, a verbatim clarify, an honest «model unavailable», what the binding found
@@ -442,8 +445,9 @@ class RouteCommandUseCase(
                 val teaches = claimed == null && fastPath.yielded !is FastPathYield.MissingApp &&
                     (binding as? Binding.Bound)?.interpretation?.needsCard() == true
                 // D3, second amendment (A4′ acceptance tail, task 4; owner answer «13 / D3: да»): a bound reading that
-                // owes no pick and sends none of the model's own text off the phone starts at once, through the engine —
-                // the same rule as a learned command at 2c ([needsCard]); a risky step still stops at the engine's
+                // owes no pick and sends none of the model's own text off the phone starts at once, through the engine
+                // ([needsCard]; a learned command at 2c needs only no owed pick — D3, third amendment, A4′ tail fix round
+                // task 11: its model text is a constant the user confirmed); a risky step still stops at the engine's
                 // consent card. Such a start teaches nothing (owner answer I5 «не засчитывать»): the cache is not even
                 // asked. A start that fails is not lost — the reading comes back as the card, as before the amendment,
                 // and teaches nothing either (`teaches` above: it did not need the card, M-6).
@@ -608,14 +612,14 @@ class RouteCommandUseCase(
 
     /**
      * Step 7's start without a card (D3, second amendment; A4′ acceptance tail, task 4): a FRESH bound reading whose
-     * plan owes no pick and sends none of the model's own text off the phone ([needsCard] `false` — the rule a learned
-     * command replays by at 2c) is started at once through [StartAgentSessionUseCase.startPlanned], and the outcome
-     * carries the model's mark ([CommandOutcome.AgentSessionStarted.proposedByModel], controller ruling K4). Every gate
-     * of the engine is unchanged: `startPlanned` validates the plan against the registry, and the engine's consent
-     * checkpoint stops a risky step (`requiresConsent(risk)`, `DOC-ADL-1`) — `uninstall_app`, `open_url`. `null` — the
-     * reading needs the card, or the start failed ([OperationResult.Failure], a plan the registry refuses) — and step 7
-     * answers with the card as before the amendment; after a failed start that card teaches nothing (batch 1 review
-     * M-6: the reading did not need it).
+     * plan owes no pick and sends none of the model's own text off the phone ([needsCard] `false`; a learned command at
+     * 2c needs only no owed pick, [replayLearned]) is started at once through [StartAgentSessionUseCase.startPlanned],
+     * and the outcome carries the model's mark ([CommandOutcome.AgentSessionStarted.proposedByModel], controller ruling
+     * K4). Every gate of the engine is unchanged: `startPlanned` validates the plan against the registry, and the
+     * engine's consent checkpoint stops a risky step (`requiresConsent(risk)`, `DOC-ADL-1`) — `uninstall_app`,
+     * `open_url`. `null` — the reading needs the card, or the start failed ([OperationResult.Failure], a plan the
+     * registry refuses) — and step 7 answers with the card as before the amendment; after a failed start that card
+     * teaches nothing (batch 1 review M-6: the reading did not need it).
      */
     private suspend fun startWithoutCard(act: Interpretation.Act): CommandOutcome? {
         val plan = act.plan() ?: return null
@@ -634,18 +638,23 @@ class RouteCommandUseCase(
      * understanding's behalf: a [Replay.Miss] (nothing fits, the binding found nothing, the store unreadable) is
      * not «нет такого приложения» and not «не понял».
      *
-     * A bound replay that owes a pick, or sends the model's own text off the phone ([needsCard]), is shown on the
-     * interpretation card first, with its mark ([CommandOutcome.Interpreted.learned]) and nothing to teach. Any
-     * other starts at once through `startPlanned` — the engine's every gate unchanged: `uninstall_app` still stops
-     * at its consent card. A start that fails ([OperationResult.Failure], or a plan the registry refuses) is
-     * `null` too — the fall-through step 2b gives its own failed start.
+     * A bound replay that owes a pick ([Interpretation.Act.plan] `null`) is shown on the interpretation card first, with
+     * its mark ([CommandOutcome.Interpreted.learned]) and nothing to teach. Any other starts at once through
+     * `startPlanned` — the engine's every gate unchanged: `uninstall_app` and `open_url` still stop at their consent
+     * card (`requiresConsent(risk)`, `DOC-ADL-1`). **The model's text going out is not a reason for the card here**
+     * (D3, third amendment; A4′ tail fix round task 11, owner decision «Без карточки»): the model's text in a learned
+     * command is a constant of its template — exactly the text the user confirmed on the card three times — and a slot
+     * is filled with the user's words, so a replay carries no new model text; [needsCard], step 7's rule, is not
+     * consulted. A replay teaches nothing, started or on the card: it is not a fresh reading. A start that fails
+     * ([OperationResult.Failure], or a plan the registry refuses) is `null` too — the fall-through step 2b gives its
+     * own failed start.
      */
     private suspend fun replayLearned(command: String): CommandOutcome? =
         when (val replay = learnedPlans.replay(command)) {
             Replay.Miss -> null
             is Replay.Bound -> {
                 val plan = replay.act.plan()
-                if (plan == null || replay.act.needsCard()) {
+                if (plan == null) {
                     CommandOutcome.Interpreted(replay.act, learned = replay.form)
                 } else {
                     val started = startAgentSession.startPlanned(replay.act.goal, plan)

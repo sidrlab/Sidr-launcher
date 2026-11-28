@@ -102,11 +102,12 @@ sealed interface CommandOutcome {
      * «Выполнить» starts a session, through the engine, which gates it by risk like any plan. It replaced
      * the deleted router's proposal outcome (A4′ phase 3a, D3).
      *
-     * Since A4′ phase 4 the reading is a learned command replayed on the device (step 2c) that still owes a pick or
-     * sends the model's own text off the phone (plan §0.2 B-7) — and, since D3's second amendment (A4′ acceptance
-     * tail, task 4), a reading fresh from the model (routing step 7) is this card on exactly the same condition
-     * (`needsCard`) or when its start without a card failed; any other fresh reading is started at once and comes
-     * back as [AgentSessionStarted] with [AgentSessionStarted.proposedByModel]:
+     * Since A4′ phase 4 the reading is a learned command replayed on the device (step 2c) that still owes a pick
+     * (plan §0.2 B-7; since D3's third amendment, A4′ tail fix round task 11, only a pick — the model's text in a
+     * learned command is a template constant the user confirmed) — and, since D3's second amendment (A4′ acceptance
+     * tail, task 4), a reading fresh from the model (routing step 7) is this card when it owes a pick or sends the
+     * model's own text off the phone (`needsCard`) or when its start without a card failed; any other fresh reading is
+     * started at once and comes back as [AgentSessionStarted] with [AgentSessionStarted.proposedByModel]:
      *  - [learnable] — what a fresh, bound reading would teach if it runs (B-8), set by step 7 only; `null` for
      *    a reading with nothing to learn, a replay, a remainder card, and — batch 1 review M-6 — a reading that is on
      *    the card only because its start without one failed (only a reading that needed the card teaches);

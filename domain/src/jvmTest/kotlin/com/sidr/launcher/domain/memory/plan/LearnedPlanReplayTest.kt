@@ -152,7 +152,8 @@ class LearnedPlanReplayTest {
      * MODEL wrote to name an app — «Claude» for the user's «клод», `launch_app`'s `query` beside the package the device
      * bound — are not model text going out: `launch_app` is `EXTERNAL`, but what reaches the world is the package. The
      * binder marks those words ([Interpretation.Act.appWords]); the same words NOT so marked still need the card, and
-     * the mark on one step does not excuse the model's text on another. One rule for a fresh reading and a replay.
+     * the mark on one step does not excuse the model's text on another. Step 7's rule: since D3's third amendment (A4′
+     * tail fix round, task 11) a replay at step 2c does not consult `needsCard()` — only an owed pick puts it on the card.
      */
     @Test
     fun `the words the model wrote for an app the device bound are not model text going out`() {
