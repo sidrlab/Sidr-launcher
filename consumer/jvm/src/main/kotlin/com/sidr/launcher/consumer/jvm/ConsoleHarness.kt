@@ -90,9 +90,10 @@ import kotlin.coroutines.EmptyCoroutineContext
  * **The learned-plan cache (A4′ phase 4, B-13): step 2c of `ask`.** Before the model is asked, the command is
  * tried against the learned forms ([DefaultLearnedPlans.replay], the same gates as a fresh reading — the same
  * registry, offering, binder and folding). A bound replay prints `Learned command: <form>` and starts the same
- * engine at once — or, when a pick is owed, shows the card first (as on Android since D3's third amendment, A4′ tail
- * fix round task 11: the model's text in a learned command is a template constant the user confirmed three times, so
- * a replay does not consult [needsCard], step 7's rule). **Nothing is decided on the person's behalf:** the
+ * engine at once. A replay that owes a pick goes to the card path as on Android (D3's third amendment, A4′ tail fix
+ * round task 11: only an owed pick sends a learned command to the card — the model's text in it is a template
+ * constant the user confirmed three times, so a replay does not consult [needsCard], step 7's rule) — but this
+ * harness takes no pick, so [card] says so and starts nothing, before printing anything. **Nothing is decided on the person's behalf:** the
  * engine's consent prompt of a risky step (`delete_file`) is asked on every replay, exactly as for a model plan. A miss — and an unreadable
  * learned-plan file is a miss — goes to the model unchanged. A fresh reading is recorded only after its card's
  * `y` **and** a started session; a replay records nothing (the streak counts confirmed model readings).
