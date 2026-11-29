@@ -5,7 +5,25 @@
 > digest); per-phase plans carry their own checklists.** This file is the status snapshot — if it
 > disagrees with an ADR, the ADR wins. Status labels follow Этап 0.5's vocabulary: `CODE-GREEN`
 > (gate green, no device claim) / `DEVICE-ACCEPTED` (owner ran on-device verification and signed off)
-> / `CLOSED` (both, with any residual limitation named, not implied absent). Last re-based: 2026-11-27
+> / `CLOSED` (both, with any residual limitation named, not implied absent). Last re-based: 2026-11-29
+> (**A4′ acceptance tail — the owner's acceptance of 2026-11-28 (task 14, checklist
+> `docs/superpowers/plans/2026-11-28-a4-tail-acceptance.md`) ran batches 1–3 on the SM-A325F and found eight things
+> otherwise than written (Ф1–Ф8); the fix round is `CODE-GREEN`, nothing of it seen on a phone; ADR «2026-11-29 — Раунд
+> исправлений хвоста A4′ после приёмки 2026-11-28»** (plan `docs/superpowers/plans/2026-11-28-a4-tail-fix-round.md`,
+> commits `f2f88ed9..cbb7d91e`). A bare command equal to one installed label opens it on the device (step 1a, above 2b);
+> the model is told to write the app's usual name and to ask in the user's language; a model-written name binds by exact
+> label, alias **or package tail** (D1, second amendment); uninstall by a model-written exact label/alias is one consent
+> card (the 2026-11-17 decision amended; a package-tail answer keeps the pick — a controller narrowing); a device-read
+> duration/clock time is not model text, and step 2c replays a learned command with no card unless a pick is owed (D3,
+> third amendment); one `ActionExecutor` decorator records every launch (tap and engine); equal two-button widths and
+> alias tabs; a long press on a favourite offers «Убрать с главного»; **the Home alarm chip is removed until A6** (the clock
+> app's alarm is hidden behind other apps' `setAlarmClock`; restore from `494e2383`); the `tr` Class B line is signed, so
+> `checkOwnerReviewedLocaleStrings` passes. Final review `reviewer-deep` «Ready with fixes» → one fix wave, no re-review
+> (owner 2026-11-29). Mutations P1–P8 all proved (P6 after a single-module re-run). **Boundary gate `GATE GREEN` 2110 / 0
+> / 0**, 575 executed (`:domain` 705 · `:data:repository` 527 · `:feature:launcher` 331 · `:core:ui` 131 · `:consumer:jvm`
+> 102 · `:app` 99 · `:feature:settings` 42 · `:core:android` 12 · `:feature:assistant` 40 · other four 121 — exactly as
+> predicted; 584 → 575 tasks because `core/android` lost Robolectric); floor `BASELINE_TESTS` 2078 → 2110; Roborazzi and
+> `:app:assembleRelease` green. Five owner questions in the ADR; the re-acceptance of the changed items is next); prior 2026-11-27
 > (**A4′ acceptance tail, batch 3 — «память», plan task 13 — `CODE-GREEN`, nothing seen on a phone; ADR
 > «2026-11-27 — Пачка 3 хвоста A4′: слот выученной формы по формам слова»** (commits `ddbe2053..e4681de5`). A model
 > value that is the user's own words in another grammatical form («открой лумору» → model «лумора») is now learned as a
@@ -23,7 +41,7 @@
 > (**A4′ acceptance tail, batch 2 — «интерфейс», plan tasks 7–12 — `CODE-GREEN`, nothing seen on a phone; ADR
 > «2026-11-27 — Пачка 2 хвоста A4′: интерфейс»** (commits `c421c45d..a668b5bf`). Both cards number their steps when a plan
 > has two or more; Home's date line carries a chip with the clock app's next alarm at its left edge (only the clock's own
-> alarm — another app's sooner one hides it), and a tap starts a one-step `show_alarms` session through the engine (K7);
+> alarm — another app's sooner one hides it; *removed 2026-11-29 by the fix round, never seen*), and a tap starts a one-step `show_alarms` session through the engine (K7);
 > «Отменить» and «Закрыть» on a finished plan are of equal width; the provider key field and Save stay above the keyboard
 > (`imePadding` + `bringIntoView`; a nav-bar-tall gap remains while it is open); learned aliases have their own tab;
 > Favourites gain pinned apps first, a 14-day freshness rule, a picker behind the header, «убрать с главного» and up to 12
@@ -72,7 +90,7 @@
 > `set_alarm` send `EXTRA_SKIP_UI = true`, `9ced254b`) and a crash of Settings → «Выученные команды» on a slotted
 > uninstall (`6ad827e6`). Four checklist lines were wrong (three carried over from early phases unchecked against
 > later ones — a new §0 rule). **Twelve owner rulings are recorded as tasks** (one Sidr card for a `CONFIRM`
-> proposal; an honest model-decline line; alias before the model; numbered steps; a Home alarm chip; the wait only
+> proposal; an honest model-decline line; alias before the model; numbered steps; a Home alarm chip (built, removed 2026-11-29); the wait only
 > while the model is asked; equal buttons; slots by word form; the key field above the keyboard; a learned-aliases
 > screen; a full assistant; a dialogue on clarify) — none built. Synced at the close: the Master Plan's DoD parity line
 > (false since phase 1) now reads as `DOC-ADL-3` does; `DOC-HMA-3`'s marker → `← долг A5`; the live `§HANDOFF` moved
@@ -1824,13 +1842,20 @@ owner rulings of the round are tasks** (the block ADR's table) — *re-based 202
 its first six (plan tasks 1–6, `CODE-GREEN`, ADR «2026-11-22 — Пачка 1 хвоста A4′…»), **none of them seen on a phone**:
 the yield to the model, the corrected app name, step 1a, the start without a card, the decline line, the wait.
 *Re-based 2026-11-27:* batch 2 built six more (plan tasks 7–12, `CODE-GREEN`, ADR «2026-11-27 — Пачка 2 хвоста A4′:
-интерфейс»), **none seen on a phone either**: numbered steps, the Home alarm chip (the `RECEIVER_NOT_EXPORTED` broadcast on
-the SM-A325F, the Find My Mobile case), equal buttons, the key field above a real keyboard, the alias tabs, favourites
+интерфейс»), **none seen on a phone either**: numbered steps, the Home alarm chip (removed 2026-11-29, below), equal buttons, the key field above a real keyboard, the alias tabs, favourites
 (pin / hide / the picker / count 12). *Re-based 2026-11-27:* batch 3 built the thirteenth (plan task 13, ADR «2026-11-27 —
 Пачка 3 хвоста A4′…», `CODE-GREEN`), **not seen on a phone**: a learned slot from word forms («открой лумору» ×3 then a
 fourth replays with the user's word), and that a confirmed «поищи погоду в казани» does **not** pin «поищи …». Decision 8 is
 **not delivered for search** (owner: «Не для шагов наружу»); `play_store_search` is outside the constant set (open
-question). Left of the rulings: a full assistant and a dialogue on clarify (the A2/A3 spec). No
+question). *Re-based 2026-11-29:* «none seen on a phone» above is no longer true — the owner ran batches 1–3 on the
+SM-A325F on 2026-11-28 (checklist `docs/superpowers/plans/2026-11-28-a4-tail-acceptance.md`): passed as written A1
+(partly), A2, A4, A5, B1, B4, B5, B6 (partly), E; eight findings Ф1–Ф8; C1 not run; **nothing signed off as
+`DEVICE-ACCEPTED`**. The fix round (ADR «2026-11-29 — Раунд исправлений хвоста A4′ после приёмки 2026-11-28»,
+`CODE-GREEN`) is **not seen on a phone**: step 1a by label, the model's usual app name and package tail, the one-card
+uninstall, the device-read duration/time, 2c with no card, launches recorded by the engine, equal widths, the favourite's
+long press; the alarm chip is gone (A6). Not claimed: the latency Ф8 (never measured); package matching under
+`IcuTextFolding`; Samsung system apps by the model's English name (owner question 2). Left of the rulings: a full
+assistant and a dialogue on clarify (the A2/A3 spec). No
 `open_url` host check exists (owner question 2, 2026-11-27: built, then dropped — homographs are the browser's). The Master Plan DoD line «local-only /
 offline / no-key behave as today», knowingly false since phase 1, was corrected at this close to `DOC-ADL-3`'s text.
 
@@ -1853,10 +1878,11 @@ loose before the session (placeholders like `<date> — A4′ ф3a…`, fragment
 
 > **Re-based 2026-09-20 — this list had been stale since 2026-07-11 and pointed two tracks back.**
 
-- Current state + hard rules + gate (NOT a session digest since Этап 0.4; re-compressed 2026-11-11 to ~42 KB, ~47 KB at A4′ phase 4's close, ~45 KB at the block's close, ~43 KB after the 2026-11-21 hygiene session moved its History map out, ~45 KB after the tail's batch 1, ~46 KB after its batch 2, ~47 KB after its batch 3, under the 48 000-byte ceiling held by `ClaudeMdSizeGuardTest`): `CLAUDE.md`
+- Current state + hard rules + gate (NOT a session digest since Этап 0.4; re-compressed 2026-11-11 to ~42 KB, ~47 KB at A4′ phase 4's close, ~45 KB at the block's close, ~43 KB after the 2026-11-21 hygiene session moved its History map out, ~45 KB after the tail's batch 1, ~46 KB after its batch 2, ~47 KB after its batch 3 and after its fix round, under the 48 000-byte ceiling held by `ClaudeMdSizeGuardTest`): `CLAUDE.md`
 - **Orientation — read whole, before the journal:** `ai-context/decisions-orientation.md` (since 2026-11-21): what is
   in force, and every `## ` heading of the journal verbatim with its mark — the journal's address book. Latest ADR:
-  «2026-11-27 — Пачка 3 хвоста A4′: слот выученной формы по формам слова»; before it «2026-11-27 — Пачка 2 хвоста A4′:
+  «2026-11-29 — Раунд исправлений хвоста A4′ после приёмки 2026-11-28»; before it «2026-11-27 — Пачка 3 хвоста A4′: слот
+  выученной формы по формам слова», «2026-11-27 — Пачка 2 хвоста A4′:
   интерфейс» and «2026-11-22 — Пачка 1 хвоста A4′: маршрут команды и карточка» (and batch 1's «D1, поправка…» and «D3, вторая поправка…»; the orientation file itself came with «2026-11-21 — Гигиена контекста: ориентир по решениям и два правила §0»).
 - Decisions log — an archive by address, appended and never cut (2026-11-21) — **latest block ADR: «2026-11-21 — Этап 6 (A4′) — рантайм полностью: фазы 0–4, одна приёмка на
   устройстве, блок `CLOSED`»**, whose sections «Приёмка на устройстве», the twelve-task table and the residuals are
@@ -1891,8 +1917,10 @@ loose before the session (placeholders like `<date> — A4′ ф3a…`, fragment
   1–10 and task 13) — batch 1 `CODE-GREEN` 2026-11-22 (ADR «2026-11-22 — Пачка 1 хвоста A4′…»), batch 2 `CODE-GREEN`
   2026-11-27 (ADR «2026-11-27 — Пачка 2 хвоста A4′: интерфейс»), batch 3 `CODE-GREEN` 2026-11-27 (ADR «2026-11-27 — Пачка 3
   хвоста A4′: слот выученной формы по формам слова»; ledger
-  `.superpowers/sdd/2026-11-21-a4-acceptance-tail/progress.md`, git-ignored), the one acceptance (task 14) next;
-  then the A2/A3 spec (tasks 11–12). The closed block's trail: **A4′ runtime (Этап 6)** — spec
+  `.superpowers/sdd/2026-11-21-a4-acceptance-tail/progress.md`, git-ignored); the one acceptance (task 14) ran
+  2026-11-28 and its fix round is `CODE-GREEN` 2026-11-29 (plan `docs/superpowers/plans/2026-11-28-a4-tail-fix-round.md`,
+  ADR «2026-11-29 — Раунд исправлений…», ledger `.superpowers/sdd/2026-11-28-a4-tail-fix-round/`, git-ignored); the
+  re-acceptance of the changed items is next, then the A2/A3 spec (tasks 11–12). The closed block's trail: **A4′ runtime (Этап 6)** — spec
   `docs/superpowers/specs/2026-09-21-a4-runtime-design.md` (owner-approved 2026-09-21); **phase 0
   `CODE-GREEN` 2026-09-26**, plan `docs/superpowers/plans/2026-09-22-a4-phase0-engine-preconditions.md`,
   record in the track plan's `§HANDOFF` («Фаза 0 A4′»); **phase 1 `CODE-GREEN` 2026-09-26**, plan
@@ -1937,6 +1965,10 @@ were replaced, not appended to, and «Source of truth» no longer says A4′ has
 *Applied 2026-11-27 by batch 2 of the A4′ tail:* «Not claimed done» names batch 2's six items as built and unseen and
 what is left of the rulings; «Source of truth» names the new latest ADR, batch 2 in the active plan's line and
 `CLAUDE.md`'s size after it.
+
+*Applied 2026-11-29 by the A4′-tail fix round:* «Not claimed done» no longer says batches 1–3 are unseen on a phone (the
+owner ran them 2026-11-28, not signed off) and names the fix round's items as built and unseen; the alarm chip lines say
+it is removed; «Source of truth» names the new latest ADR, the fix round in the active line and `CLAUDE.md`'s size.
 
 *Applied 2026-11-27 by batch 3 of the A4′ tail:* «Not claimed done» names the thirteenth ruling as built and unseen, says
 decision 8 is not delivered for search and no longer lists slots by word form as left; «Source of truth» names the new

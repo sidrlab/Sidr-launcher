@@ -37,11 +37,13 @@ tasks**, residuals. The hygiene session (owner `5: a`) is done 2026-11-21: `deci
 [decisions-orientation.md](ai-context/decisions-orientation.md) beside it is read whole, rules 2 and 6 are in §0.
 **Now:** the «хвост приёмки A4′» plan ([plan](docs/superpowers/plans/2026-11-21-a4-acceptance-tail.md); block-ADR
 tasks 1–10 + task 13): **batch 1** (route + card, plan tasks 1–6) `CODE-GREEN` 2026-11-23, ADR «2026-11-22 — Пачка 1
-хвоста A4′…» — owner questions there (question 2 answered 2026-11-27: no host check, homographs are the browser's), release blocked until the owner signs `tr`;
+хвоста A4′…» — owner questions there (question 2 answered 2026-11-27: no host check);
 **batch 2** (UI, plan tasks 7–12) `CODE-GREEN` 2026-11-27, gate **2073**, ADR «2026-11-27 — Пачка 2 хвоста A4′: интерфейс» —
 four owner questions there; **batch 3** (plan task 13, word-form slot) `CODE-GREEN` 2026-11-27, gate **2078**, ADR
-«2026-11-27 — Пачка 3 хвоста A4′: слот выученной формы по формам слова» — one owner question there; task 14 next
-(closing, one acceptance); then the A2/A3 spec (tasks 11–12) — `§HANDOFF`.
+«2026-11-27 — Пачка 3 хвоста A4′: слот выученной формы по формам слова» — one owner question there. Task 14's acceptance
+ran 2026-11-28 ([checklist](docs/superpowers/plans/2026-11-28-a4-tail-acceptance.md)); its **fix round** `CODE-GREEN`
+2026-11-29, gate **2110**, ADR «2026-11-29 — Раунд исправлений хвоста A4′ после приёмки 2026-11-28» — five owner
+questions there. Next: the re-acceptance of the changed items (closes task 14), then the A2/A3 spec (tasks 11–12) — `§HANDOFF`.
 
 Layers above the track plan: the **Master Plan** (blocks A0…A6, DoD, change-control, `Agentic Shell v1 =
 DONE`: [docs/governing/sidr-agentic-master-plan-v1.0.md](docs/governing/sidr-agentic-master-plan-v1.0.md))
@@ -73,7 +75,7 @@ are not offered).
 | **5** A1′ federated `ToolRegistry` | ✅ `CLOSED` 2026-09-10 (`ru-RU` only) | ADR «Этап 5 (A1′)» |
 | **5.5 / 5.5b** A1″ tool mass + selection, phases 0–3b | ✅ `CLOSED` 2026-09-20, gate **1439**, `ru`/`tr`/`en`; signed build `db1e75d` **unfixed** | ADR «Этап 5.5 (A1″)» |
 | **6** A4′ runtime, spec [2026-09-21-a4-runtime-design.md](docs/superpowers/specs/2026-09-21-a4-runtime-design.md) | ✅ `CLOSED` 2026-11-21, gate **1914**, `ru` + `tr`: phases 0 **1463** · 1 **1485** · 2 **1560** · 3a **1673** · 3b **1821** · 4 **1910**, one owner acceptance at the end | block ADR «2026-11-21 — Этап 6 (A4′)…»; phase ADRs 3a (two), 3b, 4, «D3, поправка»; records in the `§HANDOFF` archive |
-| **7** A4′ acceptance tail (twelve tasks), then A2/A3/A5/A6 | tail plan: batch 1 `CODE-GREEN` 2026-11-23, gate **2014** (a host check built and dropped 2026-11-27); batch 2 `CODE-GREEN` 2026-11-27, gate **2073**; batch 3 `CODE-GREEN` 2026-11-27, gate **2078**; A2/A3/A5/A6 their own spec (`brainstorm → spec → plan → build`) | ADRs «Пачка 1 хвоста A4′…», «D1, поправка…», «D3, вторая поправка…», «Пачка 2 хвоста A4′…», «Пачка 3 хвоста A4′…» |
+| **7** A4′ acceptance tail (twelve tasks), then A2/A3/A5/A6 | tail plan: batch 1 `CODE-GREEN` 2026-11-23, gate **2014** (a host check built and dropped 2026-11-27); batch 2 `CODE-GREEN` 2026-11-27, gate **2073**; batch 3 `CODE-GREEN` 2026-11-27, gate **2078**; acceptance 2026-11-28, fix round `CODE-GREEN` 2026-11-29, gate **2110**; A2/A3/A5/A6 their own spec (`brainstorm → spec → plan → build`) | ADRs «Пачка 1 хвоста A4′…», «D1, поправка…», «D3, вторая поправка…», «Пачка 2 хвоста A4′…», «Пачка 3 хвоста A4′…», «Раунд исправлений хвоста A4′…» |
 
 The four strategic ADRs (2026-08-19): **1/4** understanding belongs to the model, execution to the
 deterministic layer — `llmRouterEnabled` inverted onto `localOnlyMode` / `flag_local_only`, default
@@ -90,7 +92,7 @@ vocabulary + federation, identity C — `ToolId`/`ToolDescriptor` are the agent'
 
 Everything below is on `launcher--7` and `CODE-GREEN`; most of it `DEVICE-ACCEPTED` on the SM-A325F
 (Android 13, the owner's own run; A4′ on 2026-11-21) **except** DS-5, I18N-1, FastPath's `tr` forms and the A4′
-tail's batches 1–3 (2026-11-22/27) — `CODE-GREEN` only, see Known debt. Status vocabulary (Этап 0.5): `CODE-GREEN` (gate green,
+tail's batches 1–3 (run by the owner 2026-11-28, not signed off) and fix round — `CODE-GREEN` only, see Known debt. Status vocabulary (Этап 0.5): `CODE-GREEN` (gate green,
 no device claim) / `DEVICE-ACCEPTED` (owner ran on-device verification and signed off — an agent-driven
 `adb`/`uiautomator` pass does not count) / `CLOSED` (both, plus any residual limitation named, not implied
 absent).
@@ -102,11 +104,11 @@ absent).
   path: a FastPath miss past the local-only / provider / connectivity gates (each blocked state says which) —
   and, online, FastPath's own confident search or missing app (tail batch 1) unless a whitespace word of it is an
   address `UrlDetector` only searches (an address glued to a word, a homograph in the TLD and undecided text still
-  reach the model; no host check — owner 2026-11-27: homographs are the browser's, the consent card shows the host
-  as written) —
+  reach the model; no host check — owner 2026-11-27) —
   sends the command and our tool descriptions; an interpretation card comes back; nothing runs before
   «Выполнить» (but a learned command and, since 2026-11-22, a reading with no pick and no model text going out —
-  D3 amended twice), then only through the engine.
+  D3 amended three times; a device-read duration/time is not model text), then only through the engine. A
+  model-written app name binds on the device, after the answer, by exact label, alias or package tail.
 - **Memory** (learned resolutions at streak ≥ 3, aliases; on-device, correctable) · **Suggestions**
   (time/usage offline, calendar/location permission-gated, WorkManager) · **Prayer** (offline `adhan2`,
   bundled city index, location rounded to 2dp before the port, never persisted) · **Design system v1.1**
@@ -133,8 +135,8 @@ absent).
   contained at the single call site; two-slot form `<A> <infix> <B> <suffix>`.
 - **Learned-plan cache (A4′ phase 4)** — a model reading confirmed three times (one form + template) is kept as
   a form with slots (the user's words, word forms too since batch 3, except `web_search`/`open_url`) + the validated answer (`learned_plans`, schema 5); step **2c** replays it on the device
-  through the same validator, binder and engine, in every network state; a card only for an owed pick or model
-  text going out; the session card says «Выученная команда» + «Забыть» (not a simple one: it closes itself,
+  through the same validator, binder and engine, in every network state; a card only for an owed pick (D3, third
+  amendment); the session card says «Выученная команда» + «Забыть» (not a simple one: it closes itself,
   I12 — only Settings remains); Settings → «Выученные команды»; databases
   and DataStore out of Auto Backup / transfer (`BackupRulesGuardTest`); `:consumer:jvm` replays from a JSON file,
   but since tail batch 1 its `ask` never needs a card there and so never teaches (K12 + I5).
@@ -211,15 +213,18 @@ ADRs and KDoc cite them. `CLOSED` is never a zero-debt claim (DS-6B precedent).
   defaults on a new phone; **(6)** closed, seen; **(7)** a replayed URL ending «)» is cut (not produced on the phone);
   **(8)** a forgotten row stays in SQLite free pages (A1′ (10)). **Ruled 2026-11-21 (`ADL3: b`):** FastPath answering «найди …»
   confidently with the remainder as query (B15, §A1) is FastPath behaviour, not a `DOC-ADL-3` breach — **task 13**.
-- **A4′ tail, batch 1 (ADR «2026-11-22 — Пачка 1 хвоста A4′: маршрут команды и карточка», `CODE-GREEN`, not on the
-  phone):** its residuals and owner questions are in that ADR (I12 × K4 no trace; homograph links — answered 2026-11-27,
-  host check dropped, named limits there; `tr` signatures — `:app:assembleRelease` red at `checkOwnerReviewedLocaleStrings` until signed; a partly false
-  locked line; alias forms + the dead alias decorator; `DOC-NYH-4` anchor name); FastPath-hit latency → task 14.
-- **A4′ tail, batch 2 (ADR «2026-11-27 — Пачка 2 хвоста A4′: интерфейс», `CODE-GREEN`, not on the phone):** residuals
-  (alarm chip, nav-bar gap over the keyboard, favourites writes) and four owner questions are in that ADR.
-- **A4′ tail, batch 3 (ADR «2026-11-27 — Пачка 3 хвоста A4′: слот выученной формы по формам слова», `CODE-GREEN`, not on
-  the phone):** residuals (`play_store_search` outside the constant set, the set is hand-kept, a model correction taken
+- **A4′ tail, batch 1 (ADR «2026-11-22 — Пачка 1 хвоста A4′: маршрут команды и карточка», `CODE-GREEN`):** its
+  residuals and owner questions are in that ADR (I12 × K4 no trace; homograph links — answered 2026-11-27,
+  host check dropped, named limits there; `tr` signatures — signed 2026-11-28; a partly false
+  locked line; alias forms + the dead alias decorator; `DOC-NYH-4` anchor name).
+- **A4′ tail, batch 2 (ADR «2026-11-27 — Пачка 2 хвоста A4′: интерфейс», `CODE-GREEN`):** residuals
+  (nav-bar gap over the keyboard, favourites writes; the alarm chip removed by the fix round) and four owner questions are in that ADR.
+- **A4′ tail, batch 3 (ADR «2026-11-27 — Пачка 3 хвоста A4′: слот выученной формы по формам слова», `CODE-GREEN`):**
+  residuals (`play_store_search` outside the constant set, the set is hand-kept, a model correction taken
   for a form) and one owner question are in that ADR.
+- **A4′ tail fix round (ADR «2026-11-29 — Раунд исправлений хвоста A4′ после приёмки 2026-11-28», `CODE-GREEN`, not on
+  the phone):** residuals (FastPath-hit latency Ф8, Samsung system apps by the model's English name, an invented alarm
+  time set unseen, «Messenger» binding Telegram) and five owner questions are in that ADR.
 - **A0 engine gaps:** the engine stops **waiting** at the budget (phase 2), not the **act**; binder never
   measured; the clock is the dispatcher's, not a port; a persisted `Failed` loses its `CommandFailure`
   variant; `GoalShape` stays at one value (A4′ declined `B1`'s licence, spec §10.2). **Guards D1–D11** (`§HANDOFF`
@@ -303,7 +308,7 @@ ADRs and KDoc cite them. `CLOSED` is never a zero-debt claim (DS-6B precedent).
   plus `:core:ui:verifyRoborazziDebug` whenever `core/ui` is touched, and `:app:assembleRelease` for
   release-affecting work. **`:domain:jvmTest` and `:consumer:jvm:test` must be listed explicitly:**
   `testDebugUnitTest` has not reached `:domain` since it went KMP, and it never reaches `:consumer:jvm`
-  at all. **Baseline: the floor in `tools/gate.sh` (`BASELINE_TESTS`, 2078 since batch 3 of the A4′ tail, 2026-11-27; 1914 at A4′'s close), 584 actionable tasks executed, `build/test-results` cleared first) — compare a
+  at all. **Baseline: the floor in `tools/gate.sh` (`BASELINE_TESTS`, 2110 since the A4′-tail fix round, 2026-11-29; 1914 at A4′'s close), 575 actionable tasks executed, `build/test-results` cleared first) — compare a
   fresh gate against the floor and against the active phase's predicted chain (its plan), not against
   any number quoted in an older ADR.** The decomposition by module is derived **before** every boundary
   run and compared with it — a sum alone cannot tell «two added» from «two added and two lost»; the chains
