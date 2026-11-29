@@ -41,7 +41,7 @@ class PermissionEducationViewModelTest {
     // Bare route (no feature arg) → VM defaults to WALLPAPER, preserving the Phase-4 behaviour.
     private fun vm() = PermissionEducationViewModel(checker, prefs, SavedStateHandle())
 
-    // Routed feature (Block T) — the nav arg selects which PermissionFeature to educate.
+    // Routed feature — the nav arg selects which PermissionFeature to educate.
     private fun vmFor(feature: PermissionFeature) = PermissionEducationViewModel(
         checker,
         prefs,
@@ -171,7 +171,7 @@ class PermissionEducationViewModelTest {
         assertEquals(PermissionStatus.GRANTED, viewModel.uiState.value.status)
     }
 
-    // ── Block T: feature routing + dangerous RECORD_AUDIO lifecycle ─────────
+    // ── Feature routing + dangerous RECORD_AUDIO lifecycle ─────────
 
     @Test
     fun `feature is routed from the SavedStateHandle nav arg`() = runTest {
@@ -181,7 +181,7 @@ class PermissionEducationViewModelTest {
 
         val state = viewModel.uiState.value
         assertEquals(PermissionFeature.VOICE_INPUT, state.feature)
-        // VOICE_INPUT.requestable was flipped to true in Block T.
+        // VOICE_INPUT.requestable is true.
         assertTrue(state.requestable)
     }
 

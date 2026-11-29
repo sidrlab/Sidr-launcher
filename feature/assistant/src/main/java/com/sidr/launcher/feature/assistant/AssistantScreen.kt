@@ -60,15 +60,14 @@ import com.sidr.launcher.core.ui.theme.SidrTheme
 import com.sidr.launcher.core.ui.theme.Spacing
 
 /**
- * Assistant screen — pure render, no business logic (DS-10).
+ * Assistant screen — pure render, no business logic.
  *
  * Chat only: the provider-settings form lives on the separate [AssistantProviderScreen] (reached from
  * Settings), so this surface never hosts the key-bearing form or an "Edit provider" control. When no
  * provider is configured it discloses that nothing is sent anywhere and points at that surface.
  *
- * DS-10 is a **presentation migration**: streaming, latest-wins cancellation, retry, BYOK/Keystore
- * handling, and the prefill-only initial prompt are all unchanged — every callback still goes
- * straight to the untouched [AssistantViewModel].
+ * Streaming, latest-wins cancellation, retry, BYOK/Keystore handling and the prefill-only initial prompt
+ * live in the [AssistantViewModel]; every callback goes straight to it.
  */
 @Composable
 fun AssistantScreen(
@@ -112,8 +111,8 @@ fun AssistantProviderScreen(
         modifier = modifier,
     ) { contentModifier ->
         Column(
-            // `imePadding()` lifts the scroll area above the soft keyboard (owner ruling 9: the key field
-            // was hidden under it). Effective here: the Activity is edge-to-edge
+            // `imePadding()` lifts the scroll area above the soft keyboard so the key field is not
+            // hidden under it. Effective here: the Activity is edge-to-edge
             // (`setDecorFitsSystemWindows(false)`), so the window is not resized and the IME inset
             // reaches Compose, and `SidrScaffold`'s inner padding is M3's default systemBars ∪
             // displayCutout (no IME), so the IME inset is not counted twice. The navigation-bar inset
@@ -121,7 +120,7 @@ fun AssistantProviderScreen(
             // (bottom = the nav bar), M3's Scaffold consumes no insets, and `imePadding()` adds the
             // whole IME inset, which already spans the nav bar — so a gap one nav bar tall sits
             // between Save and the keyboard. It hides nothing; `consumeWindowInsets` is deliberately
-            // not added (ruling B2-M2: the shell also hosts the device-accepted chat composer).
+            // not added (the shell also hosts the chat composer).
             modifier = contentModifier
                 .imePadding()
                 .verticalScroll(rememberScrollState()),
@@ -189,7 +188,7 @@ internal fun AssistantContent(
     modifier: Modifier = Modifier,
     initialPrompt: String? = null,
 ) {
-    // Block X6-C: seed the input from the one-shot nav-arg prompt (keyed on it so it initialises once
+    // Seed the input from the one-shot nav-arg prompt (keyed on it so it initialises once
     // per navigation and never clobbers subsequent user edits). Prefill only — never auto-sent, and
     // it never touches SavedStateHandle (the assistant holds none by design).
     var prompt by remember(initialPrompt) { mutableStateOf(initialPrompt ?: "") }
@@ -199,7 +198,7 @@ internal fun AssistantContent(
 
     Column(
         modifier = modifier.pointerInput(Unit) {
-            // Tap outside the composer to dismiss the soft keyboard (2026-07-12) — taps on the
+            // Tap outside the composer to dismiss the soft keyboard — taps on the
             // field/buttons are consumed by them; only taps on the empty chat area reach this.
             detectTapGestures(onTap = { focusManager.clearFocus() })
         },

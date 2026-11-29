@@ -205,16 +205,16 @@ class LauncherViewModelTest {
     private val fakePrefsRepo = FakeUserPreferencesRepository()
     // Default: usageHistoryEnabled = true so existing recording tests remain valid.
     private val fakeFlagRepo = FakeFeatureFlagRepository(FeatureFlags(usageHistoryEnabled = true))
-    // S2-1 Task 11: empty by default — every existing (pre-S2-1) assertion is exercised against an
+    // Empty by default — every existing assertion is exercised against an
     // empty store, proving no-preference parity. A fresh instance per test (JUnit4 instantiates the
     // test class per @Test method), so tests never leak preferences into one another.
     private val fakeResolutionStore = FakeResolutionPreferenceStore()
     private val fakeAliasStore = FakeAliasStore()
-    // A4′ phase 4, Task 7: what «Выполнить» teaches and «Забыть» forgets. Empty by default, fresh per test.
+    // What «Выполнить» teaches and «Забыть» forgets. Empty by default, fresh per test.
     private val fakeLearnedPlanStore = FakeLearnedPlanStore()
 
-    // DS-6B Task 9: parity-only default — an unconfigured prayer use case over fresh fakes, so every
-    // pre-Task-9 test (which never touches prayerContext) is unaffected. Tests that care about prayer
+    // Parity-only default — an unconfigured prayer use case over fresh fakes, so every
+    // test that never touches prayerContext is unaffected. Tests that care about prayer
     // behaviour build and pass their own [GetPrayerContextUseCase] via [buildViewModel]'s parameter.
     private val defaultGetPrayerContext = GetPrayerContextUseCase(
         FakePrayerPreferencesRepository(),
@@ -229,15 +229,15 @@ class LauncherViewModelTest {
         confidencePolicy = DefaultIntentConfidencePolicy(),
         // Share the test scheduler: the use case's fire-and-forget intent-match recording (null
         // history here → no-op) is flushed by the same advanceUntilIdle() the VM tests already use,
-        // rather than relying on Dispatchers.Unconfined to run in-place (Block H, step H-c).
+        // rather than relying on Dispatchers.Unconfined to run in-place.
         recordingScope = CoroutineScope(testDispatcher + SupervisorJob()),
     )
 
-    // Task 11 / A0 made `startAgentSession` a required collaborator of RouteCommandUseCase, and Task
-    // 12 made the four agent ports required by LauncherViewModel. One in-memory fixture serves both,
-    // and it is deliberately INERT for every pre-existing test: the store starts empty, so
+    // `startAgentSession` is a required collaborator of RouteCommandUseCase, and the four agent ports are
+    // required by LauncherViewModel. One in-memory fixture serves both,
+    // and it is deliberately INERT for every test that does not exercise the agent: the store starts empty, so
     // `restoreOnStart()` finds nothing, and TemplatePlanner only produces a plan for a decided
-    // NoAppFound, which none of the fixtures below ever produces. Every existing assertion therefore
+    // NoAppFound, which none of the fixtures below ever produces. Every assertion therefore
     // still exercises what it was written to exercise.
     private val fakeAgentStore = FakeAgentSessionStore()
     private val agentIds = object : AgentSessionIdFactory {
@@ -256,16 +256,16 @@ class LauncherViewModelTest {
         store = fakeAgentStore,
     )
 
-    // AIL-4: the VM routes through RouteCommandUseCase. Этап 4.0 re-pointed this fixture at the new
-    // default posture — local-only OFF, a provider configured, online — with a model planner that
-    // declines (FakeModelPlanner's default; A4′ phase 3a). That combination yields the FastPath outcome
-    // byte-for-byte for everything FastPath decides (and, since task 5 of the acceptance tail, «понял, но так пока
-    // не умею» for a command it left undecided), so every existing VM test keeps testing what it was written to
+    // AIL-4: the VM routes through RouteCommandUseCase. The fixture's posture is the
+    // default one — local-only OFF, a provider configured, online — with a model planner that
+    // declines. That combination yields the FastPath outcome
+    // byte-for-byte for everything FastPath decides (and «понял, но так пока
+    // не умею» for a command it left undecided), so every VM test keeps testing what it was written to
     // test: the VM's CommandOutcome -> CommandFeedback mapping, not the gate. Leaving the provider unconfigured
     // would instead make every unknown command surface UnderstandingNeedsProvider and quietly turn
     // this whole suite into a test of the gate. The gate itself is proven in RouteCommandUseCaseTest.
     //
-    // A4′ acceptance tail, task 6 (K9): the wait is the model's — the route raises [modelAskedEvents] right before it
+    // The wait is the model's — the route raises [modelAskedEvents] right before it
     // asks the model, and the ViewModel shows «Разбираю команду…» on it. ONE instance, handed to every real route
     // and every ViewModel built here, as the graph hands its singleton to both (`BridgeProvidesModule`); a stubbed
     // slow route raises it itself, before its delay, where the real one would have asked the model.
@@ -282,8 +282,7 @@ class LauncherViewModelTest {
         modelAsked = modelAskedEvents,
     )
 
-    // The web chip's act, through the same resolver/executor path (the router's confirm card that also
-    // used it was deleted in A4′ phase 3a).
+    // The web chip's act, through the same resolver/executor path.
     private val executeAction = ExecuteActionUseCase(
         resolver = IntentActionResolver(fakeRepo),
         executor = fakeExecutor,
@@ -336,18 +335,17 @@ class LauncherViewModelTest {
         connectivity: FakeConnectivityChecker = FakeConnectivityChecker(),
         resolutionStore: FakeResolutionPreferenceStore = fakeResolutionStore,
         getPrayerContext: GetPrayerContextUseCase = defaultGetPrayerContext,
-        // Defaulted to the shared fixture, so every pre-existing caller is byte-for-byte unchanged.
-        // Only the agent-exit tests below override it, to script what the plan's tools observe and so
+        // Defaulted to the shared fixture. Only the agent-exit tests below override it, to script what the plan's tools observe and so
         // decide which surface the user is looking at when they leave it.
         runAgent: RunAgentSessionUseCase = runAgentSession,
-        // A4′ phase 3a, Task 8: a test may route through its own RouteCommandUseCase (Task 9 scripts it).
+        // A test may route through its own RouteCommandUseCase.
         route: CommandRouteStep = CommandRouteStep { routeUseCase.route(it) },
-        // A4′ phase 3b, Task 11 fix round 1: the binder a remainder card is bound by, for a test that reads it.
+        // The binder a remainder card is bound by, for a test that reads it.
         mentionBinder: FakeMentionBinder = FakeMentionBinder(),
-        // A4′ phase 3b, Task 12 review fix: how «Отменить» undoes a step, for the one test that reads the
-        // undo review. Defaulted to `undoOver`'s own default, so every other caller is byte-for-byte unchanged.
+        // How «Отменить» undoes a step, for the one test that reads the
+        // undo review. Defaulted to `undoOver`'s own default.
         undoInverses: ToolInverses = noInverses,
-        // A4′ acceptance tail, task 12: the clock favourites' freshness is judged by — fixed at 5000 ms, so the
+        // The clock favourites' freshness is judged by — fixed at 5000 ms, so the
         // small `lastUsedEpochMs` the older tests use are all fresh.
         clock: Clock = Clock.fixed(Instant.ofEpochMilli(5_000L), ZoneOffset.UTC),
     ) = LauncherViewModel(
@@ -379,8 +377,8 @@ class LauncherViewModelTest {
         startAgentSession = startAgentSession,
         mentionBinder = mentionBinder,
         toolRegistry = agentRegistry,
-        // A1″ Task 8: no tool in this fixture has a data-authored name, so the map is empty
-        // and every step line renders exactly as it did before the dynamic arm existed.
+        // No tool in this fixture has a data-authored name, so the map is empty
+        // and every step line renders the authored way.
         dynamicToolLabels = DynamicToolLabels { emptyMap() },
         modelAskedEvents = modelAskedEvents,
         clock = clock,
@@ -398,7 +396,7 @@ class LauncherViewModelTest {
     }
 
     /**
-     * Builds a ViewModel over the REAL route (A4′ phase 3a) whose model planner answers [answer], bound
+     * Builds a ViewModel over the REAL route whose model planner answers [answer], bound
      * by the fake binder exactly as the model wrote it. The rule matcher is forced to Unknown so the
      * model is always asked (step 7).
      */
@@ -406,11 +404,11 @@ class LauncherViewModelTest {
         answer: ModelPlanning,
         online: Boolean = true,
         resolutionStore: FakeResolutionPreferenceStore = fakeResolutionStore,
-        // A4′ acceptance tail, task 4: what the started session's tools observe, for the tests of a session that
-        // starts without a card. Defaulted to the shared fixture, so every earlier caller is unchanged.
+        // What the started session's tools observe, for the tests of a session that
+        // starts without a card. Defaulted to the shared fixture.
         runAgent: RunAgentSessionUseCase = runAgentSession,
-        // A4′ acceptance tail, task 6: the model itself, for the test that makes it slow. Defaulted to answering
-        // [answer] at once, so every earlier caller is unchanged.
+        // The model itself, for the test that makes it slow. Defaulted to answering
+        // [answer] at once.
         model: ModelPlanner = FakeModelPlanner(answer),
     ): LauncherViewModel {
         fakeMatcher.intentToReturn = LauncherIntent.UnknownIntent(originalInput = "nl command", reason = "x")
@@ -420,7 +418,7 @@ class LauncherViewModelTest {
             modelPlanner = model,
             binder = FakeMentionBinder(),
             featureFlagRepository = FakeFeatureFlagRepository(FeatureFlags(localOnlyMode = false)),
-            // Этап 4.0: the gate refuses to consult the planner unless a provider is configured
+            // The gate refuses to consult the planner unless a provider is configured
             // (fork F4), so the fixture has to configure one to exercise the model path.
             providerConfigRepository = configuredProvider(),
             connectivityChecker = FakeConnectivityChecker(initiallyOnline = online),
@@ -455,8 +453,8 @@ class LauncherViewModelTest {
             startAgentSession = startAgentSession,
             mentionBinder = FakeMentionBinder(),
             toolRegistry = agentRegistry,
-            // A1″ Task 8: no tool in this fixture has a data-authored name, so the map is empty
-            // and every step line renders exactly as it did before the dynamic arm existed.
+            // No tool in this fixture has a data-authored name, so the map is empty
+            // and every step line renders the authored way.
             dynamicToolLabels = DynamicToolLabels { emptyMap() },
             modelAskedEvents = modelAskedEvents,
             ioDispatcher = testDispatcher,
@@ -585,10 +583,10 @@ class LauncherViewModelTest {
         )
     }
 
-    // I18N-1 Fix round 1: structurally analogous to AppDrawerViewModel's twin — same
+    // Structurally analogous to AppDrawerViewModel's twin — same
     // InstalledAppsRepository failure taxonomy, same UiState<T>-fixed-to-UiError constraint, same
     // ErrorState render path in LauncherScreen.kt. appListErrorDetail is the parallel typed channel;
-    // uiState's own UiError.Message text/retryability above is left byte-identical on purpose.
+    // uiState's own UiError.Message text/retryability above is the English fallback on purpose.
     @Test
     fun `PermissionDenied exposes the typed AppDrawerError on appListErrorDetail`() = runTest(testDispatcher) {
         fakeRepo.errorToReturn = OperationError.PermissionDenied("QUERY_ALL_PACKAGES")
@@ -616,7 +614,7 @@ class LauncherViewModelTest {
         assertEquals(null, vm.appListErrorDetail.value)
     }
 
-    // ── Recoverable errors + retry (Block H, H2) ───────────────────────────
+    // ── Recoverable errors + retry ───────────────────────────
 
     @Test
     fun `NetworkError is retryable`() = runTest(testDispatcher) {
@@ -697,8 +695,8 @@ class LauncherViewModelTest {
             startAgentSession = startAgentSession,
             mentionBinder = FakeMentionBinder(),
             toolRegistry = agentRegistry,
-            // A1″ Task 8: no tool in this fixture has a data-authored name, so the map is empty
-            // and every step line renders exactly as it did before the dynamic arm existed.
+            // No tool in this fixture has a data-authored name, so the map is empty
+            // and every step line renders the authored way.
             dynamicToolLabels = DynamicToolLabels { emptyMap() },
             modelAskedEvents = modelAskedEvents,
             ioDispatcher = testDispatcher,
@@ -759,7 +757,7 @@ class LauncherViewModelTest {
         assertEquals("Double-tap retry must hit the repo once for the retry, not twice", 2, fakeRepo.callCount)
     }
 
-    // ── Process-death restoration (Block H, H3) ────────────────────────────
+    // ── Process-death restoration ────────────────────────────
 
     @Test
     fun `typed command input is restored after process death`() = runTest(testDispatcher) {
@@ -874,7 +872,7 @@ class LauncherViewModelTest {
 
             assertEquals(0, fakeExecutor.callCount)
             // The REAL router runs here (`routeUseCase`: local-only off, a provider, online, a model that declines):
-            // task 5 of the tail plan — the model read the command and found no tool, so the line says that, not
+            // the model read the command and found no tool, so the line says that, not
             // «unknown command».
             assertEquals(CommandFeedback.Domain(CommandMessage.UnderstoodNoAction), vm.commandFeedback.value)
             // unknown input is preserved so the user can edit it
@@ -900,7 +898,7 @@ class LauncherViewModelTest {
         assertEquals(2, (feedback as CommandFeedback.Ambiguous).candidates.size)
     }
 
-    // ── Suggestions (Phase 7, Block W-lite) ───────────────────────────────
+    // ── Suggestions ───────────────────────────────
 
     @Test
     fun `cached package suggestions wait for app list while route suggestions can paint immediately`() =
@@ -963,8 +961,8 @@ class LauncherViewModelTest {
             startAgentSession = startAgentSession,
             mentionBinder = FakeMentionBinder(),
             toolRegistry = agentRegistry,
-            // A1″ Task 8: no tool in this fixture has a data-authored name, so the map is empty
-            // and every step line renders exactly as it did before the dynamic arm existed.
+            // No tool in this fixture has a data-authored name, so the map is empty
+            // and every step line renders the authored way.
             dynamicToolLabels = DynamicToolLabels { emptyMap() },
             modelAskedEvents = modelAskedEvents,
             ioDispatcher = testDispatcher,
@@ -1458,7 +1456,7 @@ class LauncherViewModelTest {
         assertEquals(appsInOrder, (vm.uiState.value as UiState.Success).data.apps)
     }
 
-    // ── Usage recording (F6) — since the A4′ tail fix round, task 2, the executor's decorator records ──
+    // ── Usage recording (F6) — the executor's decorator records ──
 
     @Test
     fun `a grid tap reaches the executor once and the ViewModel itself writes no usage`() =
@@ -1469,7 +1467,7 @@ class LauncherViewModelTest {
             advanceUntilIdle()
 
             // The one write is the executor decorator's (UsageRecordingActionExecutorTest: one execute → one
-            // recorded launch); a second write here would be the double count the review's focus 1 names.
+            // recorded launch); a second write here would be a double count.
             assertEquals(1, fakeExecutor.callCount)
             assertEquals(
                 "org.telegram.messenger",
@@ -1478,7 +1476,7 @@ class LauncherViewModelTest {
             assertTrue(fakeUsageRepo.recordedLaunches.isEmpty())
         }
 
-    // ── Favorites derivation (Block X2) ────────────────────────────────────
+    // ── Favorites derivation ────────────────────────────────────
 
     @Test
     fun `favorites are the top-N most-used apps in usage order`() = runTest(testDispatcher) {
@@ -1709,7 +1707,7 @@ class LauncherViewModelTest {
         assertEquals(2, state.data.apps.size)
     }
 
-    // ── Top-bar / All-apps navigation (Block X2) ───────────────────────────
+    // ── Top-bar / All-apps navigation ───────────────────────────
 
     @Test
     fun `settings top-bar icon emits settings navigation`() = runTest(testDispatcher) {
@@ -1741,7 +1739,7 @@ class LauncherViewModelTest {
         assertEquals(NavigationEvent.NavigateTo(Routes.AppDrawer.ROUTE), eventDeferred.await())
     }
 
-    // ── Voice input (Block T) ──────────────────────────────────────────────
+    // ── Voice input ──────────────────────────────────────────────
 
     @Test
     fun `voice partials stream into commandInput`() = runTest(testDispatcher) {
@@ -1814,7 +1812,7 @@ class LauncherViewModelTest {
         assertEquals(SpeechRecognitionError.PERMISSION_DENIED, (feedback as CommandFeedback.VoiceError).error)
     }
 
-    // ── Voice/mic user toggle (Block X6) ───────────────────────────────────
+    // ── Voice/mic user toggle ───────────────────────────────────
 
     @Test
     fun `showMic is true when recognizer available and mic pref enabled`() = runTest(testDispatcher) {
@@ -1857,7 +1855,7 @@ class LauncherViewModelTest {
         assertEquals(CommandFeedback.None, vm.commandFeedback.value)
     }
 
-    // ── Universal-input live results (AIL-3, Task 4) ───────────────────────
+    // ── Universal-input live results ───────────────────────
 
     @Test
     // Note: FakeInstalledAppsRepository seeds via `appsToReturn`; FakeIntentMatcher records the
@@ -1900,10 +1898,10 @@ class LauncherViewModelTest {
         assertTrue(results.chips.isEmpty())
     }
 
-    // ── Chip dispatch (AIL-3, Task 5) ──────────────────────────────────────
-    // A4′ phase 1: the WEB chip is an explicit destination, so it dispatches the act itself
-    // (ExecuteActionUseCase, the path the deleted router's confirm() used) and never asks the IntentMatcher — which since
-    // phase 1 withdraws a search whose query carries a second goal, and would refuse the user's own
+    // ── Chip dispatch ──────────────────────────────────────
+    // The WEB chip is an explicit destination, so it dispatches the act itself
+    // (ExecuteActionUseCase) and never asks the IntentMatcher — which
+    // withdraws a search whose query carries a second goal, and would refuse the user's own
     // choice. The SITE chip still submits through the command pipeline.
 
     @Test
@@ -1937,7 +1935,7 @@ class LauncherViewModelTest {
 
     @Test
     fun `web chip opens a web search for a buffer carrying a second goal`() = runTest(testDispatcher) {
-        // The shape FastPath's search arm withdraws since A4′ phase 1 («… и закажи такси»). Tapping WEB
+        // The shape FastPath's search arm withdraws («… и закажи такси»). Tapping WEB
         // is the user choosing the browser for exactly this text, so it is searched as it stands.
         val buffer = "билеты в корванск и закажи такси"
         val vm = buildViewModel()
@@ -1955,8 +1953,8 @@ class LauncherViewModelTest {
     @Test
     fun `web chip after an ambiguous submit drops the learning token so a later tap does not record`() =
         runTest(testDispatcher) {
-            // Parity with the pre-phase-1 chip, which was a fresh submit and so always replaced the
-            // pending token. The chip no longer submits; without its own drop, the token armed by the
+            // The chip does not submit (a submit would replace the pending token); without its own drop,
+            // the token armed by the
             // ambiguity below would survive the search and a later grid tap on a former candidate
             // would be recorded as the user's answer to an ambiguity they walked away from.
             fakeRepo.appsToReturn = listOf(
@@ -1992,7 +1990,7 @@ class LauncherViewModelTest {
         assertEquals("github.com", fakeMatcher.receivedInputs.last())
     }
 
-    // ── Dev-mode Command console (AIL-3, Task 6) ───────────────────────────
+    // ── Dev-mode Command console ───────────────────────────
 
     @Test
     fun `dev sentinel is inert until armed then toggles the console`() = runTest(testDispatcher) {
@@ -2033,7 +2031,7 @@ class LauncherViewModelTest {
         assertEquals(listOf("open telegram"), vm.consoleLines.value.map { it.command })
     }
 
-    // ── S2-1 Task 11: learned-resolution decorator + record-on-choice wiring ──────────────────
+    // ── Learned-resolution decorator + record-on-choice wiring ──────────────────
     // Parity is the hard requirement: with an empty fakeResolutionStore (the default for every
     // buildViewModel()/buildBridgeViewModel() call above), ResolveCommandWithPreferenceUseCase.resolve()
     // always returns Outcome(originalOutcome, null) or Outcome(originalOutcome, token) for an ambiguous
@@ -2139,7 +2137,7 @@ class LauncherViewModelTest {
             )
             fakeMatcher.confidenceToReturn = 0.10f
             fakeAliasStore.upsert(Alias("work chat", AliasTarget.App("com.telegram"), 1L))
-            // A4′ acceptance tail, task 5: the REAL router no longer hands back `Unknown` once a model is reachable
+            // The REAL router does not hand back `Unknown` once a model is reachable
             // (a decline is «понял, но так пока не умею»), so this fixture feeds the decorator the `Unknown` it
             // answers — the fallback path `ResolveCommandWithAliasUseCase`'s KDoc names. The alias read by the router
             // itself (step 1a) is `RouteCommandUseCaseTest`'s and `AliasBindingGuardTest`'s.
@@ -2197,7 +2195,7 @@ class LauncherViewModelTest {
             )
         }
 
-    // ── Prayer context (DS-6B Task 9) ───────────────────────────────────────
+    // ── Prayer context ───────────────────────────────────────
 
     private fun istanbulPrayerLocation() = PrayerLocation(
         label = "Istanbul",
@@ -2322,7 +2320,7 @@ class LauncherViewModelTest {
     }
 
     /**
-     * Task 10 review, finding 1 — the **projection** half of the provenance supply chain.
+     * The **projection** half of the provenance supply chain.
      *
      * `AgentSessionSurfaceProvenanceTest` holds the rendering from the surface inward and
      * `LauncherScreenAgentProvenanceTest` holds the whole chain through the screen. This one is
@@ -2332,7 +2330,7 @@ class LauncherViewModelTest {
      *
      * Both sides are read off [agentRegistry] rather than written down — the expectation is the
      * registry's own descriptors, so a registry whose tools changed cannot leave this test agreeing
-     * with a stale constant (the shape of review finding 2).
+     * with a stale constant.
      */
     @Test
     fun `agentToolProvenance projects every registered tool's level and effect`() = runTest(testDispatcher) {
@@ -2358,14 +2356,14 @@ class LauncherViewModelTest {
         )
     }
 
-    // ── Leaving the agent surface (owner device acceptance, 2026-09-10) ─────────────────────────
+    // ── Leaving the agent surface ─────────────────────────
     //
-    // The defect this section exists for: the surface went away and the launcher did not come back.
-    // `dismissAgentSession` deleted the session and stopped there, so the typed command stayed in the
+    // The property this section holds: when the surface goes away the launcher comes back.
+    // `dismissAgentSession` must not delete the session and stop there, leaving the typed command in the
     // buffer — and "search overtakes" is a pure function of that buffer (`LauncherCommandSession
-    // .liveResults`), so the home body (Shahada, date line, prayer strip) never returned. Only a
-    // force-stop cleared it. A test that asserted only "the session was deleted" is exactly what let
-    // it ship, so every assertion below is on state a user can see.
+    // .liveResults`), so the home body (Shahada, date line, prayer strip) would never return.
+    // A test that asserted only "the session was deleted" would miss it, so every assertion below is on
+    // state a user can see.
 
     /**
      * The A0 shape a user actually reaches: FastPath understands «открой убер», finds no such app, and
@@ -2403,7 +2401,7 @@ class LauncherViewModelTest {
      * (`title()`, which reads the same [anyStepActed] this helper reads). So "no surface" is two shapes,
      * not one — a null session (dismiss) and a session cancelled before any step acted (a refused
      * consent after, at most, a look). A `Cancelled` session in which a step acted draws its finished
-     * card (A4′ phase 3b, Task 12 — phase 2's N2), so it counts as visible here, as on the screen.
+     * card, so it counts as visible here, as on the screen.
      */
     private fun LauncherViewModel.agentSurfaceVisible(): Boolean {
         val session = agentSessionState.value ?: return false
@@ -2458,12 +2456,12 @@ class LauncherViewModelTest {
     }
 
     /**
-     * The second way out, and the one the owner reached through «Отмена». A refused consent ends the
+     * The second way out, through «Отмена». A refused consent ends the
      * session `Cancelled`; here it is refused before any step acted (step 0 only looked — `Observed`,
      * «no such app»), and a plan cancelled before any step acted is what `AgentSessionSurface` renders
      * as nothing at all — so the surface leaves the screen down this path too, and the launcher owes the
-     * user the same return home. A refusal AFTER a step acted keeps its stopped card instead (A4′ phase
-     * 3b, Task 12 — `refusing a step after an earlier one acted keeps the stopped card with its undo`).
+     * user the same return home. A refusal AFTER a step acted keeps its stopped card instead
+     * (`refusing a step after an earlier one acted keeps the stopped card with its undo`).
      */
     @Test
     fun `refusing consent returns the launcher to its resting home state`() = runTest(testDispatcher) {
@@ -2499,7 +2497,7 @@ class LauncherViewModelTest {
     }
 
     /**
-     * A4′ phase 3b, Task 12 review fix I1 — phase 2's N2 on the launcher's deny path, through the real
+     * B-11 on the launcher's deny path, through the real
      * collaborators: a submitted command starts a two-step plan, the real `LauncherAgentSession` attaches
      * and runs it through the real engine, step 0 (a `SAFE`, undoable `launcher_memory` alias) acts, and
      * step 1 (a `CONFIRM` uninstall) stops at its consent card. «Отмена» there is
@@ -2507,7 +2505,7 @@ class LauncherViewModelTest {
      * «Отменить»'s review holding the alias's inverse, while the buffer is cleared as on every refusal.
      *
      * The plan is built by this test's route, not by a planner: no Android planner produces an undoable
-     * step inside a multi-step plan today (`DOC-HMA-3`'s narrowed remainder, controller ruling R12-2). So
+     * step inside a multi-step plan today (`DOC-HMA-3`'s narrowed remainder). So
      * this holds what the launcher does on that shape, not that a user can reach it. `memory tool` ids are
      * literals for the reason `AgentSessionSurfaceUndoTest` gives.
      */
@@ -2670,7 +2668,7 @@ class LauncherViewModelTest {
     }
 
     /**
-     * A4′ phase 3b, Task 11 fix round 1 (controller ruling E11-R2; fork 3b-A, B-10) — the launcher's OWN
+     * Fork 3b-A, B-10 — the launcher's OWN
      * dispatch of a remainder, end to end through the real collaborators: «Продолжить» on a paused plan the
      * model wrote whose first step acted → `Resumption.NeedsCard` → `LauncherAgentSession`'s `onRemainder` →
      * `LauncherCommandSession.showRemainder` → the binder's `rebind` → the interpretation card. The route
@@ -2751,7 +2749,7 @@ class LauncherViewModelTest {
         assertNull("the agent card gave way to the remainder card", vm.agentSessionState.value)
     }
 
-    // ── A4′ phase 3a: the interpretation card (spec §7.12.3) ─────────────────────────────
+    // ── The interpretation card (spec §7.12.3) ─────────────────────────────
 
     private fun storeStepReading() = Interpretation.Act(
         goal = AgentGoal("найди lumora в магазине", GoalShape.Free("найди lumora в магазине")),
@@ -2821,7 +2819,7 @@ class LauncherViewModelTest {
         assertEquals(reading, vm.interpretation.value)
         assertTrue(fakeAgentStore.saved.isEmpty())
         assertTrue(fakeExecutor.executedActions.isEmpty())
-        // A4′ acceptance tail, task 6 (K9): the stubbed route never asked the model, so there was no wait to show —
+        // The stubbed route never asked the model, so there was no wait to show —
         // and none is left standing once the answer arrived.
         assertFalse("a quick answer never shows the wait", vm.thinking.value)
     }
@@ -2871,7 +2869,7 @@ class LauncherViewModelTest {
         assertTrue(fakeAgentStore.saved.isEmpty())
     }
 
-    /** Plan §0.2 B-3: the learned choice is recorded at «Выполнить» — the launch act — not at the pick. */
+    /** B-3: the learned choice is recorded at «Выполнить» — the launch act — not at the pick. */
     @Test
     fun `Run after a pick records the learned choice once`() = runTest(testDispatcher) {
         val vm = answering(CommandOutcome.Interpreted(launchPickReading()))
@@ -2889,7 +2887,7 @@ class LauncherViewModelTest {
         assertEquals(ResolvedTarget.App("net.fixture.tessar.two"), learned.preferredTarget)
     }
 
-    /** Review Focus 2: the card describes the old text; an edit abandons it. */
+    /** The card describes the old text; an edit abandons it. */
     @Test
     fun `editing the command dismisses the interpretation`() = runTest(testDispatcher) {
         val vm = answering(CommandOutcome.Interpreted(storeStepReading()))
@@ -2901,7 +2899,7 @@ class LauncherViewModelTest {
         assertEquals(null, vm.interpretation.value)
     }
 
-    /** Review Focus 1: two taps, one session. */
+    /** Two taps, one session. */
     @Test
     fun `a second Run tap while the first is still starting starts one session`() = runTest(testDispatcher) {
         val vm = answering(CommandOutcome.Interpreted(storeStepReading()))
@@ -2918,7 +2916,7 @@ class LauncherViewModelTest {
     /**
      * Criterion 19: the wait is visible, and cancelling it applies nothing.
      *
-     * A4′ acceptance tail, task 6 (K9): visible from the moment the model is asked — the slow stub raises the signal
+     * Visible from the moment the model is asked — the slow stub raises the signal
      * before its delay, where the real route asks the model — not after a 300 ms timer, so the 299/301 ms probes went.
      * The cancel and its three assertions are unchanged.
      */
@@ -2943,7 +2941,7 @@ class LauncherViewModelTest {
         assertTrue(fakeAgentStore.saved.isEmpty())
     }
 
-    /** Review Focus 3 and condition 3: the question arrives prefilled and intact, unsent. */
+    /** The question arrives prefilled and intact, unsent. */
     @Test
     fun `a question with reserved characters reaches the assistant intact`() = runTest(testDispatcher) {
         val vm = answering(CommandOutcome.OpenAssistant("почему 2+2=4? & #1"))
@@ -2960,7 +2958,7 @@ class LauncherViewModelTest {
         )
     }
 
-    /** Plan §0.2 B-9: a navigation the model read is shown first, like everything it reads. */
+    /** B-9: a navigation the model read is shown first, like everything it reads. */
     @Test
     fun `a navigation reading opens Sidr's settings only on Run`() = runTest(testDispatcher) {
         val vm = answering(CommandOutcome.Interpreted(Interpretation.Navigate(SidrDestination.LAUNCHER_SETTINGS)))
@@ -2978,7 +2976,7 @@ class LauncherViewModelTest {
     }
 
     /**
-     * Final review A1: the card for the model's reading of the app grid promises the app grid. Home draws
+     * The card for the model's reading of the app grid promises the app grid. Home draws
      * favourites only — the full list is the drawer's own route — so «Выполнить» must navigate there;
      * clearing the field alone leaves the user on Home with the card gone and no grid.
      */
@@ -3007,8 +3005,7 @@ class LauncherViewModelTest {
 
     /**
      * Fork 3b-F: FastPath's «apps» promises the app grid too, and Home draws favourites only — the full list
-     * is the drawer's own route. Until Task 7 FastPath's `ShowApps` only cleared the field (3a's final review
-     * A1 fixed the bridge's card alone); now the one outcome opens the drawer, exactly once, on every path —
+     * is the drawer's own route. The one `ShowApps` outcome opens the drawer, exactly once, on every path —
      * the card's «Выполнить» above goes through the same branch.
      */
     @Test
@@ -3035,7 +3032,7 @@ class LauncherViewModelTest {
     /**
      * Forks 3b-D/3b-G on FastPath (B-2, B-7): «миравину» is a form of the installed «Миравин», so FastPath
      * asks «Вы имели в виду «Миравин»?» over a one-app list — nothing runs before the tap, and the tap
-     * LAUNCHES, because the act it confirms is a launch. Controller ruling E4-P7/E5-P6: the did-you-mean
+     * LAUNCHES, because the act it confirms is a launch. The did-you-mean
      * title is for ONE offered app only; the control — the edge pair «Плинта» / «Плинт», both offered for
      * «плинту» — keeps the list's own header. The pair's labels share a substring on purpose; every value
      * is compared by equality.
@@ -3061,7 +3058,7 @@ class LauncherViewModelTest {
         vm.onAppClicked(miravin)
         advanceUntilIdle()
         assertEquals(listOf<ExecutableAction>(ExecutableAction.LaunchAppAction("net.fixture.miravin")), fakeExecutor.executedActions)
-        // B-3 (review M1): the confirming tap is recorded exactly like a pick among several — one row, keyed
+        // B-3: the confirming tap is recorded exactly like a pick among several — one row, keyed
         // on the name typed (`LearnedChoiceKeys.launch("миравину", …)`), pointing at the confirmed app.
         assertEquals(
             listOf(CapabilityKey(ActionIds.LAUNCH_APP, "миравину") to ResolvedTarget.App("net.fixture.miravin")),
@@ -3092,7 +3089,7 @@ class LauncherViewModelTest {
         assertTrue("nothing is learned from a dismissed card", fakeResolutionStore.observeAll().first().isEmpty())
     }
 
-    // ── A4′ phase 3b, Task 10 (B-19): picks owed in step order, each learned under its own mention ──────
+    // ── B-19: picks owed in step order, each learned under its own mention ──────
 
     private val pellixOne = InstalledApp("net.fixture.pellix.one", "Pellix")
     private val pellixTwo = InstalledApp("net.fixture.pellix.two", "Pellix")
@@ -3144,10 +3141,10 @@ class LauncherViewModelTest {
         fakeResolutionStore.observeAll().first().map { it.capabilityKey to it.preferredTarget }
 
     /**
-     * Review Focus 3 (fork 3b-B). Picks are owed one after the other — the second is the head only once the
+     * Fork 3b-B: picks are owed one after the other — the second is the head only once the
      * first is answered — and «Выполнить» starts nothing while any is owed. Each launch step carries its own
      * `query`, so the plan Run is refused here WOULD be runnable if forced (`FakeToolRegistry`'s `launch_app`
-     * requires `query` only — the E9-M1 lesson): «nothing starts» is the gate's doing, not the registry's.
+     * requires `query` only): «nothing starts» is the gate's doing, not the registry's.
      * The second scenario dismisses at the SECOND pick: the card goes, nothing starts, nothing is learned.
      */
     @Test
@@ -3199,7 +3196,7 @@ class LauncherViewModelTest {
         )
     }
 
-    /** Controller ruling E10-P2 (B-19): two picks over different apps — each recorded under its own mention, in step order. */
+    /** B-19: two picks over different apps — each recorded under its own mention, in step order. */
     @Test
     fun `each pick is learned under its own mention, in step order`() = runTest(testDispatcher) {
         val vm = answering(CommandOutcome.Interpreted(tessarAndPellixReading()))
@@ -3223,7 +3220,7 @@ class LauncherViewModelTest {
     }
 
     /**
-     * Controller ruling E10-P2 (B-19): two mentions over the SAME two apps — «tessar» and the Cyrillic «тессар»
+     * B-19: two mentions over the SAME two apps — «tessar» and the Cyrillic «тессар»
      * (different scripts, no shared substring). One token for both would record the second pick under the
      * first mention's key; each pick is learned under its own.
      */
@@ -3255,7 +3252,7 @@ class LauncherViewModelTest {
     }
 
     /**
-     * Controller ruling E10-P2 (B-19): a head `uninstall_app` pick has no learning token (`learning = null` —
+     * B-19: a head `uninstall_app` pick has no learning token (`learning = null` —
      * a removal is not a launch). It must not stand in for the later launch pick's token: that pick is learned,
      * and it is the only row.
      */
@@ -3314,7 +3311,7 @@ class LauncherViewModelTest {
         val vm = buildViewModel(
             route = CommandRouteStep { text ->
                 if (text == "найди lumora в магазине") {
-                    // A4′ acceptance tail, task 6 (K9): the slow answer is the model's — raised where the real route asks it.
+                    // The slow answer is the model's — raised where the real route asks it.
                     modelAskedEvents.modelAsked()
                     delay(10_000)
                     CommandOutcome.Interpreted(storeStepReading())
@@ -3336,7 +3333,7 @@ class LauncherViewModelTest {
     }
 
     /**
-     * Review Focus 2, in flight (Task 9 review I1): an edit made while the model is still thinking
+     * An edit made while the model is still thinking
      * abandons the command. Its late answer would otherwise put up a card for text the user has already
      * left — one tap from running on a SAFE step.
      */
@@ -3345,7 +3342,7 @@ class LauncherViewModelTest {
         var answered = false
         val vm = buildViewModel(
             route = CommandRouteStep {
-                // A4′ acceptance tail, task 6 (K9): the slow answer is the model's — raised where the real route asks it.
+                // The slow answer is the model's — raised where the real route asks it.
                 modelAskedEvents.modelAsked()
                 delay(10_000)
                 answered = true
@@ -3366,7 +3363,7 @@ class LauncherViewModelTest {
         assertEquals("the edit stands", "найди что-то другое", vm.commandInput.value)
     }
 
-    /** Task 9 review m1: dictating a new command abandons the card standing for the old one, as typing does. */
+    /** Dictating a new command abandons the card standing for the old one, as typing does. */
     @Test
     fun `dictating a new command dismisses the standing interpretation`() = runTest(testDispatcher) {
         val vm = answering(CommandOutcome.Interpreted(storeStepReading()))
@@ -3386,7 +3383,7 @@ class LauncherViewModelTest {
     }
 
     /**
-     * Final review M1 (Review Focus 2's class): a recognizer may deliver a Final with no Partial before
+     * A recognizer may deliver a Final with no Partial before
      * it. That is still a new command, so the card standing for the old one goes at the Final — not when
      * the new command's answer lands, which for the model is seconds later, the old card one tap from
      * running all that while. The dictated text is still the command that runs.
@@ -3401,7 +3398,7 @@ class LauncherViewModelTest {
                     if (text == "найди lumora в магазине") {
                         CommandOutcome.Interpreted(storeStepReading())
                     } else {
-                        // A4′ acceptance tail, task 6 (K9): the slow answer is the model's — raised where the real route asks it.
+                        // The slow answer is the model's — raised where the real route asks it.
                         modelAskedEvents.modelAsked()
                         delay(10_000)
                         CommandOutcome.LowConfidence
@@ -3431,7 +3428,7 @@ class LauncherViewModelTest {
     /**
      * End to end through the real route: the model's reading waits on the card; «Выполнить» starts it.
      *
-     * **Since the D3 second amendment (task 4 of the tail plan) the store search's text is the MODEL's** — the same
+     * **Since the D3 second amendment the store search's text is the MODEL's** — the same
      * search in the user's words would start at once (`a model session started without a card shows the model mark`)
      * — so the card is owed, and the property under test is unchanged. A session the user started from the card
      * carries no model mark: the card already showed how the command was understood.
@@ -3464,7 +3461,7 @@ class LauncherViewModelTest {
     }
 
     /**
-     * Task 9 review m2, ruled into Task 11: the WEB chip is the user choosing the browser while the model
+     * The WEB chip is the user choosing the browser while the model
      * is still thinking about the command. Its slow answer — the assistant with a question, which would
      * navigate away from the search the user chose — must not land: the command is abandoned and the
      * model call with it, and the wait goes at the tap.
@@ -3474,7 +3471,7 @@ class LauncherViewModelTest {
         var answered = false
         val vm = buildViewModel(
             route = CommandRouteStep {
-                // A4′ acceptance tail, task 6 (K9): the slow answer is the model's — raised where the real route asks it.
+                // The slow answer is the model's — raised where the real route asks it.
                 modelAskedEvents.modelAsked()
                 delay(10_000)
                 answered = true
@@ -3503,7 +3500,7 @@ class LauncherViewModelTest {
     }
 
     /**
-     * Task 9 review m2, ruled into Task 11: a tap on an app while the model is still thinking opens that
+     * A tap on an app while the model is still thinking opens that
      * app — and the slow answer, a card for the abandoned command, must not stand over it afterwards.
      */
     @Test
@@ -3511,7 +3508,7 @@ class LauncherViewModelTest {
         var answered = false
         val vm = buildViewModel(
             route = CommandRouteStep {
-                // A4′ acceptance tail, task 6 (K9): the slow answer is the model's — raised where the real route asks it.
+                // The slow answer is the model's — raised where the real route asks it.
                 modelAskedEvents.modelAsked()
                 delay(10_000)
                 answered = true
@@ -3538,7 +3535,7 @@ class LauncherViewModelTest {
     }
 
     /**
-     * Task 11 ruling on hole H8 (the rest of Task 9 review m2): a suggestion that opens a screen while the
+     * A suggestion that opens a screen while the
      * model is still thinking is the user going somewhere else. The slow answer — the assistant with a
      * question — must not navigate away from the screen the user chose; the wait goes at the tap.
      */
@@ -3547,7 +3544,7 @@ class LauncherViewModelTest {
         var answered = false
         val vm = buildViewModel(
             route = CommandRouteStep {
-                // A4′ acceptance tail, task 6 (K9): the slow answer is the model's — raised where the real route asks it.
+                // The slow answer is the model's — raised where the real route asks it.
                 modelAskedEvents.modelAsked()
                 delay(10_000)
                 answered = true
@@ -3579,7 +3576,7 @@ class LauncherViewModelTest {
         collector.cancel()
     }
 
-    // ── A4′ phase 3b, Task 5: a 2b target pick — R14-39 closed (plan §0.2 B-7) ──────────────────
+    // ── A 2b target pick (B-7, R14-39) ──────────────────
 
     /**
      * A pending `launch_app` step — the one tool in [agentRegistry] that declares an `app` argument —
@@ -3632,7 +3629,7 @@ class LauncherViewModelTest {
             ),
             modelPlanner = model,
             binder = FakeMentionBinder(),
-            // The route's own flags: local-only for a test that must not reach the model (controller ruling K2).
+            // The route's own flags: local-only for a test that must not reach the model.
             featureFlagRepository = if (localOnly) FakeFeatureFlagRepository(FeatureFlags(usageHistoryEnabled = true, localOnlyMode = true)) else fakeFlagRepo,
             providerConfigRepository = configuredProvider(),
             connectivityChecker = FakeConnectivityChecker(),
@@ -3679,13 +3676,13 @@ class LauncherViewModelTest {
     }
 
     /**
-     * R14-39 closed, seen from the surface: a target nothing on the device answers to reads «нет такого
+     * R14-39, seen from the surface: a target nothing on the device answers to reads «нет такого
      * приложения» in the user's words at once. Had step 2b fallen through, [SlowModel] would still be
      * thinking a second later — the wait would be up and the line empty.
      *
-     * **In local-only mode since controller ruling K2** (A4′ acceptance tail, task 2; review I1): online, with a
+     * **In local-only mode**: online, with a
      * provider, an empty app target is asked of the model first, so the wait is the model's there; without the
-     * model the device answers at once, as before.
+     * model the device answers at once.
      */
     @Test
     fun `a 2b target that is not found reads no such app with no wait`() = runTest(testDispatcher) {
@@ -3704,11 +3701,11 @@ class LauncherViewModelTest {
         assertTrue(fakeAgentStore.saved.isEmpty())
     }
 
-    // ── A4′ phase 4, Task 7: «Выполнить» teaches; a learned session keeps its mark (plan §0.2 B-7, B-8, B-10) ──
+    // ── «Выполнить» teaches; a learned session keeps its mark (B-7, B-8, B-10) ──
 
     private val webSearchTool = ToolId("web_search")
 
-    /** «поищи …» → `web_search(query = slot 0)`: what «поищи орвелин» teaches (the phase's fixture set). */
+    /** «поищи …» → `web_search(query = slot 0)`: what «поищи орвелин» teaches. */
     private val searchForm = CommandForm(listOf(FormPart.Word("поищи"), FormPart.Slot))
     private val searchShape = LearnedPlanShape(
         searchForm,
@@ -3761,7 +3758,7 @@ class LauncherViewModelTest {
     /**
      * B-8: nothing is learned from a card that did not run. Three cards, each carrying a lesson a Run would
      * record: one dismissed; one whose «Выполнить» could not start its session (the store refused the save);
-     * and a fresh card that a REMAINDER card replaced (phase 3b B-10 — a remainder is not a fresh reading and
+     * and a fresh card that a REMAINDER card replaced (B-10 — a remainder is not a fresh reading and
      * teaches nothing; its Run starts a session and must not record the lesson of the card it replaced).
      */
     @Test
@@ -3832,7 +3829,7 @@ class LauncherViewModelTest {
     }
 
     /**
-     * B-7 (fork 4-5; review S4): a learned command that still needed the card — here its web search sends the
+     * B-7 (fork 4-5): a learned command that still needed the card — here its web search sends the
      * model's own words off the phone — keeps its mark through «Выполнить»: the session on screen says it is a
      * learned command. Nothing is recorded: a replay card carries nothing to teach.
      */
@@ -3852,7 +3849,7 @@ class LauncherViewModelTest {
         assertEquals("a replay card teaches nothing", emptyMap<String, LearnedPlan>(), fakeLearnedPlanStore.rows)
     }
 
-    // ── A4′ acceptance tail, task 4: one Sidr card — a fresh reading with nothing to show starts at once ──────────────
+    // ── One Sidr card — a fresh reading with nothing to show starts at once ──────────────
 
     /** One step the model proposed in the user's own words — no pick, no model text going out: no card is owed. */
     private fun usersOwn(tool: ToolId, arg: String, value: String, risk: ActionRiskLevel) = ModelPlanning.Proposed(
@@ -3864,7 +3861,7 @@ class LauncherViewModelTest {
         RunAgentSessionUseCase(AgentExecutor(registry, tools, RuntimeBudget.Default), fakeAgentStore)
 
     /**
-     * D3, second amendment + controller ruling K4, the launcher's half — end to end through the REAL route: a fresh
+     * D3, the launcher's half — end to end through the REAL route: a fresh
      * reading with nothing to show (a store search in the user's own words) starts at once, no card is drawn, and the
      * session's card carries the model's mark. The step is `CONFIRM`: the engine stops it at its consent card, so the
      * session stays on screen with the mark, and nothing is executed. The mark goes with the session.
@@ -3889,10 +3886,10 @@ class LauncherViewModelTest {
     }
 
     /**
-     * Owner answer I12 «простая — закрывается сама»: a session of ONE `SAFE` step that acted (`Effected`), asked no
+     * A session of ONE `SAFE` step that acted (`Effected`), asked no
      * consent and has nothing to undo takes its card off Home when it finishes — as FastPath's `Executed` leaves
-     * nothing — and the launcher is put back at rest (the buffer cleared, so the home body returns; the 2026-09-10
-     * device finding). Here a web search the model read in the user's words, started at once through the real route.
+     * nothing — and the launcher is put back at rest (the buffer cleared, so the home body returns).
+     * Here a web search the model read in the user's words, started at once through the real route.
      */
     @Test
     fun `a simple finished session closes itself`() = runTest(testDispatcher) {
@@ -3912,7 +3909,7 @@ class LauncherViewModelTest {
         assertNull(vm.interpretation.value)
     }
 
-    /** I12: a single `SAFE` step that can be undone keeps its card — «Отменить» is on it. */
+    /** A single `SAFE` step that can be undone keeps its card — «Отменить» is on it. */
     @Test
     fun `a finished session with an undo stays`() = runTest(testDispatcher) {
         val setAlias = ToolId("set_app_alias")
@@ -3977,7 +3974,7 @@ class LauncherViewModelTest {
         assertTrue("the card keeps its mark", vm.agentProposedByModel.value)
     }
 
-    /** I12: a plan of two `SAFE` steps that both acted keeps its card — only a single step closes itself. */
+    /** A plan of two `SAFE` steps that both acted keeps its card — only a single step closes itself. */
     @Test
     fun `a finished plan of two steps stays`() = runTest(testDispatcher) {
         val tools = FakeToolExecutor(listOf(ToolResult.Effected(), ToolResult.Effected()))
@@ -3999,9 +3996,9 @@ class LauncherViewModelTest {
     }
 
     /**
-     * I12, read strictly: a single `SAFE` step that did NOT act — it looked, and found the app gone
-     * (`APP_NOT_INSTALLED`, `Observed`) — keeps its card: closing it would hide that nothing opened. Named in the task
-     * report (the owner's rule says «по завершении»; the session is `Completed`, the act is not).
+     * Read strictly: a single `SAFE` step that did NOT act — it looked, and found the app gone
+     * (`APP_NOT_INSTALLED`, `Observed`) — keeps its card: closing it would hide that nothing opened.
+     * (The rule says «по завершении»; the session is `Completed`, the act is not.)
      */
     @Test
     fun `a finished session that only looked stays`() = runTest(testDispatcher) {
@@ -4018,7 +4015,7 @@ class LauncherViewModelTest {
         assertEquals(ExecutionState.Completed, vm.agentSessionState.value?.state)
     }
 
-    // ── A4′ acceptance tail, task 6 (K9; owner decision 6): «Разбираю команду…» — only while the model is asked ───────
+    // ── «Разбираю команду…» — only while the model is asked ───────
 
     /**
      * Every value [vm]'s wait takes from its construction on, in order. The watcher runs the moment the value changes
@@ -4038,8 +4035,8 @@ class LauncherViewModelTest {
     }
 
     /**
-     * K9: a command that takes its time on the DEVICE — a second of virtual time, and no model asked — shows no wait at
-     * any moment. The wait is the model's, not a clock's: under the 300 ms timer this command showed it.
+     * A command that takes its time on the DEVICE — a second of virtual time, and no model asked — shows no wait at
+     * any moment. The wait is the model's, not a clock's.
      */
     @Test
     fun `a slow local path shows no wait`() = runTest(testDispatcher) {
@@ -4063,10 +4060,10 @@ class LauncherViewModelTest {
     }
 
     /**
-     * K9, end to end through the REAL route: the wait is up the moment the route asks the model — before any virtual
+     * End to end through the REAL route: the wait is up the moment the route asks the model — before any virtual
      * time has passed, so no timer could have put it up — and stays up while the model takes its ten seconds. It goes
      * when the answer is applied, and the answer here is a reading with nothing to show, which starts its session at
-     * once (D3, second amendment — task 4 of the tail plan): a started session takes the wait down like any outcome.
+     * once (D3): a started session takes the wait down like any outcome.
      */
     @Test
     fun `the wait shows the moment the model is asked`() = runTest(testDispatcher) {
@@ -4100,7 +4097,7 @@ class LauncherViewModelTest {
     }
 
     /**
-     * K9's concurrency — the wait belongs to the command now pending. A signal still on its way to the launcher, raised
+     * Concurrency — the wait belongs to the command now pending. A signal still on its way to the launcher, raised
      * by the waiting command's route and not yet delivered, when that command is superseded by a newer one, cancelled
      * («Отмена») or edited, shows nothing: not for the newer command, which never asks the model, and not after the
      * cancel or the edit. The waiting route is a stub that waits for ever, so the test raises the signal on its behalf —
@@ -4143,7 +4140,7 @@ class LauncherViewModelTest {
     }
 
     /**
-     * K9's concurrency, the other way round: a superseded command's END does not take the wait of the command that
+     * Concurrency, the other way round: a superseded command's END does not take the wait of the command that
      * replaced it down. The superseded one asked the model, and its cancellation takes five seconds to finish (an
      * off-main-thread call winding down is the real case); it ends while its replacement is still waiting on the model,
      * and the replacement's wait stays up until ITS answer lands.

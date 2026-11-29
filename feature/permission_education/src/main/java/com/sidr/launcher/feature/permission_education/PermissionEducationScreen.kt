@@ -45,16 +45,15 @@ import com.sidr.launcher.domain.permission.PermissionFeature
 import com.sidr.launcher.domain.permission.PermissionStatus
 
 /**
- * Permission-education destination (Block G), restyled to the SIDR design system (DS-5 track,
- * Task 6). Implements the "education ≠ request" split (Fork 5): the rationale text is always shown
+ * Permission-education destination, in the SIDR design system (DS-5).
+ * Implements the "education ≠ request" split (Fork 5): the rationale text is always shown
  * without any system dialog; the dialog is launched only when the user taps the call-to-action for
  * a *requestable* feature. A denial disables exactly this feature — the launcher core is a separate
  * destination and is never blocked. The system request + wallpaper launch are the only Android
  * glue here; all decisions live in [PermissionEducationViewModel].
  *
- * DS-5 restyle notes: permission states render through [SidrPermissionNotice], with Back and "Not now"
- * both resolving to the same safe [onBack] callback. Every branch keeps its exact real callback; only
- * composition/styling changed.
+ * Permission states render through [SidrPermissionNotice], with Back and "Not now"
+ * both resolving to the same safe [onBack] callback.
  */
 @Composable
 fun PermissionEducationScreen(
@@ -67,7 +66,7 @@ fun PermissionEducationScreen(
     val androidPermission = state.feature.androidPermission()
 
     // Re-check the live status whenever the screen resumes — this is what makes the Settings
-    // round-trip work for the dangerous RECORD_AUDIO case (Block T): a grant *or* a revocation done
+    // round-trip work for the dangerous RECORD_AUDIO case: a grant *or* a revocation done
     // in system Settings is reflected on return (the VM reconciles, see refreshStatus()).
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {

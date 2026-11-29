@@ -76,20 +76,20 @@ import javax.inject.Inject
 @HiltViewModel
 class LauncherViewModel @Inject constructor(
     private val installedAppsRepository: InstalledAppsRepository,
-    // S2-2 Task 8: alias resolution wraps S2-1's learned-resolution decorator. It only fills Unknown,
+    // Alias resolution wraps the learned-resolution decorator. It only fills Unknown,
     // so no-alias and every non-Unknown outcome stay byte-for-byte on the existing rule/model path.
     private val resolveCommand: ResolveCommandWithAliasUseCase,
-    // S2-1 Task 11: records an explicit candidate choice from the app-ambiguity flow, fire-and-forget
+    // Records an explicit candidate choice from the app-ambiguity flow, fire-and-forget
     // on [applicationScope]. Never consulted for decision-making in the VM — only invoked after a
     // successful launch of a candidate the pending token actually offered.
     private val recordResolutionChoice: RecordResolutionChoiceUseCase,
-    // A4′ phase 4, Task 7 (plan §0.2 B-8, B-10): «Выполнить» on a fresh model card records what it teaches —
+    // B-8, B-10: «Выполнить» on a fresh model card records what it teaches —
     // once its session started, on [applicationScope] like a learned choice — and «Забыть» on the card of a
     // learned command's session forgets its form. Domain use cases over the `LearnedPlanStore` port.
     private val recordLearnedPlan: RecordLearnedPlanUseCase,
     private val forgetLearnedPlan: ForgetLearnedPlanUseCase,
-    // The web chip's act (resolve → execute) via the same proven resolver/executor path. Since A4′ phase
-    // 3a deleted the router's confirm card, the chip is its only caller — never the model's path.
+    // The web chip's act (resolve → execute) via the same proven resolver/executor path. The router has no
+    // confirm card, so the chip is its only caller — never the model's path.
     private val executeAction: ExecuteActionUseCase,
     private val actionExecutor: ActionExecutor,
     // Domain interfaces — injected from :app via Hilt. No feature→data edge.
@@ -98,17 +98,17 @@ class LauncherViewModel @Inject constructor(
     private val userPreferencesRepository: UserPreferencesRepository,
     private val suggestionEngine: SuggestionEngine,
     private val suggestionsCacheRepository: SuggestionsCacheRepository,
-    // Voice input modality (Block T). Produces the same text the keyboard does; rides the existing
+    // Voice input modality. Produces the same text the keyboard does; rides the existing
     // command path. The launcher core never depends on it — when unavailable the mic is hidden.
     private val speechInputSource: SpeechInputSource,
     // AIL-6: drives the home status line (● online / ○ offline). Domain port — the VM stays
     // Android-free; reachability signals whether the cloud model/assistant is available.
     private val connectivityChecker: ConnectivityChecker,
-    // DS-6B Task 9: the sanctioned production addition — the opt-in prayer context for the Home
-    // strip. Its own [prayerContext] StateFlow is cold + WhileSubscribed, so nothing calculates on
-    // the construction/startup path before the UI actually subscribes.
+    // The opt-in prayer context for the Home strip. Its own [prayerContext] StateFlow is cold +
+    // WhileSubscribed, so nothing calculates on the construction/startup path before the UI actually
+    // subscribes.
     private val getPrayerContext: GetPrayerContextUseCase,
-    // Task 12 / A0: the agent runtime's four ports. All four are lazy `@Singleton`s in the Hilt
+    // The agent runtime's four ports. All four are lazy `@Singleton`s in the Hilt
     // graph, so injecting them here costs a reference and no work; the only startup touch is the one
     // `store.active()` read [LauncherAgentSession.restoreOnStart] makes off the main thread.
     private val runAgentSession: RunAgentSessionUseCase,
@@ -117,39 +117,39 @@ class LauncherViewModel @Inject constructor(
     private val resumeAgentSession: ResumeAgentSessionUseCase,
     private val undoAgentSession: UndoAgentSessionUseCase,
     private val agentSessionStore: AgentSessionStore,
-    // A4′ phase 3a: the interpretation card's «Выполнить» starts the model's plan through the engine.
+    // The interpretation card's «Выполнить» starts the model's plan through the engine.
     private val startAgentSession: StartAgentSessionUseCase,
-    // A4′ phase 3b, Task 11 (fork 3b-A): the remainder of a model plan that acted is bound again on the
+    // Fork 3b-A: the remainder of a model plan that acted is bound again on the
     // device before its card. A domain port — `:app` binds `DeviceMentionBinder`; no feature -> data edge.
     private val mentionBinder: MentionBinder,
-    // Task 10 / A1': read-only lookup of a registered tool's descriptor (the shape the deleted router's
-    // `ActionCatalog` lookup had here). The surface must be able to say where an EXTERNAL tool's effect
+    // Read-only lookup of a registered tool's descriptor.
+    // The surface must be able to say where an EXTERNAL tool's effect
     // goes (`DOC-ILM-2`), and provenance lives on the descriptor — a plan step carries the tool's id
     // and its risk, not its level or effect. The registry is a domain port, so the VM stays
     // Android-free and no feature -> data edge appears.
     private val toolRegistry: ToolRegistry,
-    // A1″ Task 8: the names of tools whose names are DATA — one per app shortcut another installed app
+    // The names of tools whose names are DATA — one per app shortcut another installed app
     // publishes. A separate port from [toolRegistry] because a `ToolDescriptor` carries no user-facing
     // copy by contract, and because the strings are third-party: they must not cross into `:domain`.
     // `:app` projects it from `:data:repository`'s `DynamicToolNames` — there is no feature -> data edge.
     private val dynamicToolLabels: DynamicToolLabels,
-    // A4′ acceptance tail, task 6 (controller ruling K9): «the model is being asked», raised by the route right before
+    // «The model is being asked», raised by the route right before
     // it asks — the one thing the wait is shown on. A `@Singleton` of this module; `:app` binds the domain port the
     // route is built with to this same instance (`BridgeProvidesModule.provideModelAskedSignal`).
     private val modelAskedEvents: ModelAskedEvents,
-    // A4′ acceptance tail, task 12: the time favourites' freshness (14 days) is judged by. `:app` binds
+    // The time favourites' freshness (14 days) is judged by. `:app` binds
     // `Clock.systemUTC()` (`ClockModule`); the default serves a Kotlin caller only — Hilt injects the binding.
     private val clock: Clock = Clock.systemUTC(),
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
-    // S2-1 Task 11: fire-and-forget scope for recording a learned choice — survives the launch's own
-    // viewModelScope coroutine (Block-F recordUsage precedent) so a quick nav-away never drops it.
+    // Fire-and-forget scope for recording a learned choice — survives the launch's own
+    // viewModelScope coroutine so a quick nav-away never drops it.
     @ApplicationScope private val applicationScope: CoroutineScope,
-    // Survives process death — the user's typed command text is restored on relaunch (H3).
+    // Survives process death — the user's typed command text is restored on relaunch.
     // Hilt auto-provides this for @HiltViewModel; tests pass a SavedStateHandle() directly.
     private val savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
-    // ── Navigation events (Channel pattern from 3.1.x — unchanged) ────────
+    // ── Navigation events (Channel) ───────────────────────────────────────
     private val _navigationEvents = Channel<NavigationEvent>(Channel.BUFFERED)
     val navigationEvents: Flow<NavigationEvent> = _navigationEvents.receiveAsFlow()
 
@@ -158,8 +158,8 @@ class LauncherViewModel @Inject constructor(
     }
 
     /**
-     * A user gesture on Home that opens another screen — the ASK chip, the prayer strip's details
-     * (A4′ phase 3a, Task 11 fix round 1, review m2). The user has gone somewhere else, so a command still
+     * A user gesture on Home that opens another screen — the ASK chip, the prayer strip's details.
+     * The user has gone somewhere else, so a command still
      * waiting on the model is abandoned first; left running, its slow answer would queue a navigation of
      * its own (`OpenAssistant`) that fires the next time Home collects events, or put a card up behind the
      * screen the user chose. Deliberately NOT [navigateTo]: that is also the path the command session's
@@ -176,8 +176,7 @@ class LauncherViewModel @Inject constructor(
     }
 
     // ── App-list state ─────────────────────────────────────────────────────
-    // Этап 4 / A0: extracted to LauncherSuggestions — see observeSuggestionFlag()'s old call site
-    // (now suggestionsSection.observeFlag()) below, wired from init.
+    // Extracted to LauncherSuggestions — its flag is observed by suggestionsSection.observeFlag(), wired from init.
     private val suggestionsSection = LauncherSuggestions(
         suggestionEngine = suggestionEngine,
         suggestionsCacheRepository = suggestionsCacheRepository,
@@ -186,10 +185,10 @@ class LauncherViewModel @Inject constructor(
         scope = viewModelScope,
     )
 
-    // Task 3 / A0: extracted to LauncherAppList — the app-inventory load, the usage-aware grid sort,
-    // favorites derivation and the combine()/stateIn() that used to build [uiState] here directly (see
-    // that class's kdoc). Takes [suggestionsSection] per the controller's Ruling R1 so label
-    // resolution against the loaded apps also moves out of this class.
+    // Extracted to LauncherAppList — the app-inventory load, the usage-aware grid sort,
+    // favorites derivation and the combine()/stateIn() that build [uiState] (see
+    // that class's kdoc). Takes [suggestionsSection] so label
+    // resolution against the loaded apps also lives outside this class.
     private val appList = LauncherAppList(
         installedAppsRepository = installedAppsRepository,
         usageHistoryRepository = usageHistoryRepository,
@@ -200,10 +199,10 @@ class LauncherViewModel @Inject constructor(
         nowMs = { clock.millis() },
     )
 
-    // Block X6: deferred UI preferences (favorites row size, mic toggle, first-run nudge flag).
+    // Deferred UI preferences (favorites row size, mic toggle, first-run nudge flag).
     // Held as a hot StateFlow so both [showMic] and startVoiceInput()'s mic-enabled gate read a
-    // consistent snapshot. Task 3 moved [uiState]'s own copy of this collection into LauncherAppList,
-    // so this instance no longer feeds uiState — only the two voice-input read sites below do.
+    // consistent snapshot. [uiState]'s own copy of this collection lives in LauncherAppList,
+    // so this instance feeds only the two voice-input read sites below.
     // A read failure degrades to defaults (mic on, 12 favorites).
     private val userPreferences: StateFlow<UserPreferences> =
         userPreferencesRepository.getPreferences()
@@ -233,7 +232,7 @@ class LauncherViewModel @Inject constructor(
             initialValue = connectivityChecker.isOnline(),
         )
 
-    // DS-6B Task 9: Home's opt-in prayer strip. [GetPrayerContextUseCase.get] is a COLD flow, and
+    // Home's opt-in prayer strip. [GetPrayerContextUseCase.get] is a COLD flow, and
     // WhileSubscribed(5_000) means the sharing coroutine — and therefore any adhan2 calculation —
     // never starts until the UI actually collects this; construction/startup does zero calculation.
     // flowOn(ioDispatcher) keeps that recompute off the main thread once it does run. The use case
@@ -247,19 +246,19 @@ class LauncherViewModel @Inject constructor(
             initialValue = PrayerContext.Unavailable(UnavailableReason.NOT_CONFIGURED),
         )
 
-    // Task 3 / A0: extracted to LauncherAppList — the combine()/stateIn() that built this moved
-    // whole (see that class's `state`); same value, same construction, delegated here under the
-    // identical public name so every existing call site (VM-internal and screen-facing) is unchanged.
+    // Delegated to LauncherAppList — the combine()/stateIn() that builds this lives there
+    // (see that class's `state`), exposed here under the public name every call site
+    // (VM-internal and screen-facing) uses.
     val uiState: StateFlow<UiState<LauncherUiState>> get() = appList.state
 
     /**
-     * I18N-1 Fix round 1: the typed detail behind a [OperationError.PermissionDenied]/
+     * The typed detail behind a [OperationError.PermissionDenied]/
      * [OperationError.DeviceNotCapable] app-list load failure, exposed **alongside** [uiState] — same
      * pattern, same reason, and the same shared [AppDrawerError] type as `AppDrawerViewModel`'s
      * `loadErrorDetail` (see that property's kdoc, and [AppDrawerError]'s kdoc in
      * `LauncherPresentation.kt`): `core.common.UiState.Error` is fixed to `UiError` (no
-     * typed-argument slot), so [uiState]'s own `UiError.Message` text stays the byte-identical English
-     * fallback it always was. Null whenever the last result isn't one of these two argument-carrying
+     * typed-argument slot), so [uiState]'s own `UiError.Message` text stays the English
+     * fallback. Null whenever the last result isn't one of these two argument-carrying
      * failures.
      */
     val appListErrorDetail: StateFlow<AppDrawerError?> = appList.rawAppsResult
@@ -281,12 +280,12 @@ class LauncherViewModel @Inject constructor(
     // ── Developer Command console (AIL-3 / DF-1) — session-only, in-memory. No persisted key, so the
     // privacy denylist guard is untouched; both flags reset on process death. Two-factor unlock:
     // arm via 7 wordmark taps (screen), then submit the "//dev-mode" sentinel to toggle.
-    // Этап 4 / A0: extracted to LauncherDevConsole — this delegates under the identical public names.
+    // Delegates to LauncherDevConsole under the identical public names.
     private val devConsole = LauncherDevConsole()
     val devConsoleOn: StateFlow<Boolean> get() = devConsole.consoleOn
     val consoleLines: StateFlow<List<ConsoleLine>> get() = devConsole.lines
 
-    // Task 3 / A0: extracted to LauncherAppLaunch (see that class's kdoc). Shared by the app grid and
+    // Extracted to LauncherAppLaunch (see that class's kdoc). Shared by the app grid and
     // the command pipeline. onFeedback forward-references [commandSession], declared below — legal
     // because the lambda only runs after construction finishes (same pattern as [voiceInput]'s onFinal).
     // The explicit `: LauncherAppLaunch`/`: LauncherCommandSession` types on this pair are required, not
@@ -299,9 +298,9 @@ class LauncherViewModel @Inject constructor(
         onFeedback = { feedback -> commandSession.showFeedback(feedback) },
     )
 
-    // Task 12 / A0: the seventh collaborator — the agent runtime. Declared BEFORE [commandSession]
+    // The seventh collaborator — the agent runtime. Declared BEFORE [commandSession]
     // because that class takes it: `applyOutcome`'s AgentSessionStarted branch hands it the id of the
-    // session Task 11's cut already started and persisted. The dependency is one-way, CommandSession
+    // session already started and persisted. The dependency is one-way, CommandSession
     // -> AgentSession; nothing here reads the command pipeline.
     private val agentSession: LauncherAgentSession = LauncherAgentSession(
         runSession = runAgentSession,
@@ -311,14 +310,14 @@ class LauncherViewModel @Inject constructor(
         scope = viewModelScope,
         resumeSession = resumeAgentSession,
         undoSession = undoAgentSession,
-        // A4′ phase 3a (condition 4): forward-references [commandSession], declared below — legal for the
+        // Forward-references [commandSession], declared below — legal for the
         // same reason as [appLaunch]'s onFeedback: the lambda runs only after construction.
         onReroute = { text -> commandSession.submit(text) },
-        // A4′ phase 3b, Task 11 (fork 3b-A): the remainder of a model plan that acted goes to the
+        // Fork 3b-A: the remainder of a model plan that acted goes to the
         // interpretation card, bound again on the device — the same forward reference as [onReroute].
         onRemainder = { goal, plan -> commandSession.showRemainder(goal, plan) },
         forgetLearnedPlan = forgetLearnedPlan,
-        // A4′ acceptance tail, task 4 (owner answer I12): a simple session took its card down — the launcher goes back
+        // A simple session took its card down — the launcher goes back
         // to rest exactly as «Закрыть» puts it there ([leaveAgentSurface]), but only while the buffer still holds the
         // command that started it: a newer command typed meanwhile is the user's, and is not cancelled. The same
         // forward reference as [onReroute].
@@ -331,23 +330,23 @@ class LauncherViewModel @Inject constructor(
     /** Whether a consent decision is in flight — bound to the gate's `confirming`. */
     val agentConfirming: StateFlow<Boolean> get() = agentSession.confirming
 
-    /** What «Отменить» would undo on the agent card now on screen (A4′ phase 2). */
+    /** What «Отменить» would undo on the agent card now on screen. */
     val agentUndoReview: StateFlow<List<StepUndo>> get() = agentSession.undoReview
 
-    /** A4′ phase 3b, Task 11: «Продолжить» could not be carried out — the store failed (see [LauncherAgentSession.resumeFailed]). */
+    /** «Продолжить» could not be carried out — the store failed (see [LauncherAgentSession.resumeFailed]). */
     val agentResumeFailed: StateFlow<Boolean> get() = agentSession.resumeFailed
 
-    /** A4′ phase 3b, Task 11: whether the finished model-plan card on screen offers «Повторить остаток». */
+    /** Whether the finished model-plan card on screen offers «Повторить остаток». */
     val agentRemainderOffered: StateFlow<Boolean> get() = agentSession.remainderOffered
 
-    /** A4′ phase 4, Task 7 (B-10): the form of the learned command whose session is on screen, or null. */
+    /** B-10: the form of the learned command whose session is on screen, or null. */
     val agentLearnedCommand: StateFlow<CommandForm?> get() = agentSession.learned
 
-    /** A4′ acceptance tail, task 4 (K4): the session on screen was started by a fresh model reading without the card. */
+    /** The session on screen was started by a fresh model reading without the card. */
     val agentProposedByModel: StateFlow<Boolean> get() = agentSession.proposedByModel
 
     /**
-     * Task 10 / A1'. The registry's provenance, projected to the two fields the surface may see, so the
+     * The registry's provenance, projected to the two fields the surface may see, so the
      * agent surface renders `DOC-ILM-2`'s disclosure without ever holding a [ToolRegistry] itself. The
      * VM resolves typed values; the feature layer picks the string — the hard rule's split, unchanged.
      *
@@ -355,15 +354,12 @@ class LauncherViewModel @Inject constructor(
      * and side-effect free, and a separate flow could momentarily disagree with the session snapshot
      * rendered beside it, which would blank a provenance line for one frame.
      *
-     * **`get()` since A1″, and the change is a correctness fix rather than a style choice.** This was
-     * `by lazy`, justified by "a federation composed once at graph construction, so there is nothing to
-     * observe". That premise died with adapter #3: the `app_shortcut` source's tool set moves while the
+     * **`get()`, not `by lazy`:** the `app_shortcut` source's tool set moves while the
      * process lives (it is empty until `ShortcutRefreshTrigger` has run at all, and changes whenever an
-     * app is installed or removed), and `ToolFederation` stopped deriving its snapshot in the
-     * constructor for exactly that reason. Held once, this map would have been the registry as of the
-     * first agent session ever shown, and every shortcut tool discovered after it would have rendered
-     * with no provenance line at all — a silent `DOC-ILM-2` miss on the one level whose effect goes to
-     * another app.
+     * app is installed or removed), and `ToolFederation` derives its snapshot per call for exactly that
+     * reason. Held once, this map would be the registry as of the first agent session ever shown, and
+     * every shortcut tool discovered after it would render with no provenance line at all — a silent
+     * `DOC-ILM-2` miss on the one level whose effect goes to another app.
      *
      * Nothing walks the federation on the startup path either way: this is read only while an agent
      * session is on screen.
@@ -372,7 +368,7 @@ class LauncherViewModel @Inject constructor(
         get() = toolRegistry.all().associate { it.id to StepProvenance(it.level, it.effect) }
 
     /**
-     * A1″ Task 8. The other half of a step's line, for a tool the surface has no sentence for.
+     * The other half of a step's line, for a tool the surface has no sentence for.
      *
      * Read on access for the same reason as [agentToolProvenance], and from a port of its own because
      * a name that came from data is not a `ToolDescriptor` field: the descriptor carries no user-facing
@@ -385,7 +381,7 @@ class LauncherViewModel @Inject constructor(
     internal val agentDynamicToolLabels: Map<ToolId, DynamicToolLabel>
         get() = dynamicToolLabels.current()
 
-    // Task 4 / A0: extracted to LauncherCommandSession — the whole command pipeline (see that class's
+    // Extracted to LauncherCommandSession — the whole command pipeline (see that class's
     // kdoc). [onNavigate] forwards to this class's own nav Channel, its one piece of retained state.
     private val commandSession: LauncherCommandSession = LauncherCommandSession(
         resolveCommand = resolveCommand,
@@ -409,30 +405,30 @@ class LauncherViewModel @Inject constructor(
     val inputResults: StateFlow<HomeInputResults> get() = commandSession.liveResults
     val commandFeedback: StateFlow<CommandFeedback> get() = commandSession.feedback
 
-    /** A4′ phase 3a: the model's reading, shown before anything runs (spec §7.12.3 condition 1). */
+    /** The model's reading, shown before anything runs (spec §7.12.3 condition 1). */
     val interpretation: StateFlow<Interpretation?> get() = commandSession.interpretation
 
     /**
-     * The model is being asked about the command now pending (A4′ phase 3a; since the acceptance tail's task 6, K9, from
-     * the moment the route asks it — no 300 ms timer: a slow answer on the device shows nothing).
+     * The model is being asked about the command now pending, from the moment the route asks it
+     * — a slow answer on the device shows nothing before then.
      */
     val thinking: StateFlow<Boolean> get() = commandSession.thinking
 
-    /** A4′ phase 3b (B-7): a target step 2b claimed, waiting on the user's pick — not an interpretation card. */
+    /** B-7: a target step 2b claimed, waiting on the user's pick — not an interpretation card. */
     val targetPick: StateFlow<UnresolvedTarget?> get() = commandSession.targetPick
 
-    // Этап 4 / A0: extracted to LauncherVoiceInput — see startVoiceInput() below for the wiring. The
+    // Extracted to LauncherVoiceInput — see startVoiceInput() below for the wiring. The
     // callbacks forward-reference [commandSession] the same way [appLaunch]'s onFeedback does above.
     private val voiceInput = LauncherVoiceInput(
         speechInputSource = speechInputSource,
         scope = viewModelScope,
-        // Task 9 review m1: a partial is the user dictating a new command, so it rides the same edit
+        // A partial is the user dictating a new command, so it rides the same edit
         // path as typing — it dismisses a standing interpretation card and abandons a command still
         // waiting on its answer. (A partial cannot follow the Final it belongs to: the recognizer's
         // flow closes on Final, so this never cancels the command onFinal submits.)
         onPartial = { text -> commandSession.onChanged(text) },
         onFinal = { text ->
-            // Final review M1: a recognizer may deliver a Final with no Partial before it, so the Final
+            // A recognizer may deliver a Final with no Partial before it, so the Final
             // rides the edit path too — the card for the previous command goes now, not when this one's
             // answer lands. The edit runs BEFORE the submit, so it cancels only what was already waiting.
             commandSession.onChanged(text)
@@ -449,7 +445,7 @@ class LauncherViewModel @Inject constructor(
     init {
         appList.load()
         suggestionsSection.observeFlag()
-        // Task 12 / A0: anything that outlived the last process is presented as Paused with an
+        // Anything that outlived the last process is presented as Paused with an
         // offer — never resumed silently. A store with nothing in it is a no-op, which is every
         // launch that did not end mid-plan.
         agentSession.restoreOnStart()
@@ -490,7 +486,7 @@ class LauncherViewModel @Inject constructor(
     }
 
     fun onSuggestionClicked(suggestion: Suggestion) {
-        // A4′ phase 3a (Task 11, hole H8): a suggestion is the user going somewhere else — a screen, an
+        // A suggestion is the user going somewhere else — a screen, an
         // app — so a command still waiting on the model is abandoned here, for every branch below. The app
         // branch calls it again through onAppClicked; a second call finds nothing pending.
         commandSession.supersedeWaitingCommand()
@@ -514,7 +510,7 @@ class LauncherViewModel @Inject constructor(
     /** Tap-to-launch from the grid (or from an ambiguity suggestion): the app is already known, */
     /** so launch it directly through the executor — no matching needed. Does not touch input. */
     fun onAppClicked(app: InstalledApp) {
-        // A4′ phase 3a (T9 m2): the user opened an app — a command still waiting on the model is abandoned,
+        // The user opened an app — a command still waiting on the model is abandoned,
         // or its late answer would navigate away from the app or stand a card over it.
         commandSession.supersedeWaitingCommand()
         appLaunch.launch(
@@ -528,13 +524,13 @@ class LauncherViewModel @Inject constructor(
         commandSession.dismissFeedback()
     }
 
-    // ── Voice input (Block T) ──────────────────────────────────────────────
+    // ── Voice input ────────────────────────────────────────────────────────
     // The mic affordance calls this once the RECORD_AUDIO permission is held (the screen gates it
     // via checkSelfPermission, routing to permission education otherwise). Partial hypotheses stream
     // into the command input; the Final result is submitted through the UNCHANGED command path —
     // voice produces byte-identical text to the keyboard (HandleUserCommandUseCase is untouched).
     fun startVoiceInput(languageTag: String? = null) {
-        // Block X6: the user can disable voice input in Settings. A stale mic tap (or a caller that
+        // The user can disable voice input in Settings. A stale mic tap (or a caller that
         // bypasses the showMic gate) becomes a no-op rather than starting the recognizer.
         if (!userPreferences.value.micInputEnabled) return
         if (!speechInputSource.isAvailable()) {
@@ -556,7 +552,7 @@ class LauncherViewModel @Inject constructor(
 
     fun cancelThinking() = commandSession.cancelThinking()
 
-    // ── Agent runtime (Task 12 / A0) — thin delegations, exactly like the pairs above ──────
+    // ── Agent runtime — thin delegations, exactly like the pairs above ──────
 
     /** The user granted the consent checkpoint standing at [stepIndex]. */
     fun confirmAgentStep(stepIndex: Int) {
@@ -569,7 +565,7 @@ class LauncherViewModel @Inject constructor(
      * surface leaves the screen on this path exactly as it does on [dismissAgentSession]. So it owes the
      * same [leaveAgentSurface].
      *
-     * A plan refused AFTER a step acted (A4′ phase 3b, Task 12 — phase 2's N2, plan §0.2 B-11) keeps its
+     * A plan refused AFTER a step acted (B-11) keeps its
      * finished card on screen instead: the session stays in [agentSessionState] (`Cancelled`), and the card
      * says what acted and offers «Отменить» when it can be undone. The buffer is cleared all the same, so
      * the home body is back under that card; its «Закрыть» is [dismissAgentSession] and its «Отменить»
@@ -585,14 +581,14 @@ class LauncherViewModel @Inject constructor(
      *
      * No [leaveAgentSurface] here, and none in [confirmAgentStep] either. Every state the engine can
      * reach from them still *draws* a surface, and each of those carries its own «закрыть» — `Cancelled`,
-     * the one state drawn invisible (unless a step acted before it — N2, A4′ phase 3b Task 12, and then it
+     * the one state drawn invisible (unless a step acted before it, and then it
      * carries its own «закрыть» too), is reachable only by an explicit cancel or a refusal. The exception is
-     * «Продолжить» on a model-written plan (A4′ phase 3a, `Resumption.NeedsRoute`): the session is
+     * «Продолжить» on a model-written plan (`Resumption.NeedsRoute`): the session is
      * closed and the surface goes, and its goal is submitted through the command route afresh — what
      * the user sees next is that command's own outcome (a wait, a card, a feedback line). Calling
      * [leaveAgentSurface] there would be wrong, not merely unneeded: its edit would cancel that command.
-     * The same holds for «Продолжить» on a model-written plan that ACTED (A4′ phase 3b, Task 11,
-     * `Resumption.NeedsCard`): the session is closed and its remainder comes back as the interpretation
+     * The same holds for «Продолжить» on a model-written plan that ACTED (`Resumption.NeedsCard`):
+     * the session is closed and its remainder comes back as the interpretation
      * card, bound again on the device — an edit here would take that card down. A resume the store fails
      * takes the session's surface down and says so in its place (`LauncherAgentSession.continueSession`'s
      * `null` branch, [agentResumeFailed]); its «Закрыть» is [dismissAgentSession].
@@ -602,7 +598,7 @@ class LauncherViewModel @Inject constructor(
     }
 
     /**
-     * «Повторить остаток» on a finished `Failed`/`Blocked` model-plan card (A4′ phase 3b, Task 11): its
+     * «Повторить остаток» on a finished `Failed`/`Blocked` model-plan card: its
      * remainder comes back as the interpretation card — see [LauncherAgentSession.retryRemainder]. No
      * [leaveAgentSurface], for the reason [continueAgentSession] gives.
      */
@@ -611,7 +607,7 @@ class LauncherViewModel @Inject constructor(
     }
 
     /**
-     * «Забыть» on a learned command's card (A4′ phase 4, B-10): its form is forgotten — see
+     * «Забыть» on a learned command's card (B-10): its form is forgotten — see
      * [LauncherAgentSession.forgetLearned]. The card stays; only its mark goes. No [leaveAgentSurface].
      */
     fun onForgetLearnedCommand() {
@@ -632,13 +628,13 @@ class LauncherViewModel @Inject constructor(
     /**
      * Put the launcher back at rest once the agent surface has gone away.
      *
-     * **Why this is not the same thing as deleting the session** (owner device acceptance,
-     * 2026-09-10). "Search overtakes" is a pure function of the command buffer —
+     * **Why this is not the same thing as deleting the session.**
+     * "Search overtakes" is a pure function of the command buffer —
      * `LauncherCommandSession.liveResults` classifies the typed text and reports `active`, and the
      * screen hides the Shahada, the date line and the prayer strip while that is true. Deleting the
-     * session removed the surface and left the buffer holding the command, so the home body never came
-     * back and only a force-stop restored it. The buffer is the whole of the search-active state:
-     * there is no second flag to reset, which is why clearing it is sufficient and why the fix is the
+     * session removes the surface but leaves the buffer holding the command, so the home body would
+     * never come back. The buffer is the whole of the search-active state:
+     * there is no second flag to reset, which is why clearing it is sufficient — the
      * same call the input's own ✕ makes (`onCommandChanged("")`).
      *
      * It rides the ordinary edit path on purpose: that also drops stale feedback, any interpretation
@@ -650,7 +646,7 @@ class LauncherViewModel @Inject constructor(
     }
 
     /**
-     * Dismiss the one-shot first-run "set as default launcher" nudge (Block X6). Persisted so the
+     * Dismiss the one-shot first-run "set as default launcher" nudge. Persisted so the
      * hint never resurfaces. Idempotent; a write failure leaves the flag unset (the nudge may show
      * again — acceptable for a purely advisory hint).
      */
@@ -659,8 +655,8 @@ class LauncherViewModel @Inject constructor(
     }
 
     /**
-     * Pin [packageName] to Home's favourites, after the apps already pinned; a hidden app is unhidden (A4′ acceptance
-     * tail, task 12; owner ruling 15). The rule is [FavoriteEdits]'s; this reads, applies and writes through the
+     * Pin [packageName] to Home's favourites, after the apps already pinned; a hidden app is unhidden.
+     * The rule is [FavoriteEdits]'s; this reads, applies and writes through the
      * preferences repository, like the Settings count. A failed write changes nothing — the picker's switches read
      * the stored preferences, so they simply do not move.
      */
@@ -694,11 +690,10 @@ class LauncherViewModel @Inject constructor(
     }
 }
 
-// Task 2 / A0: moved out of LauncherViewModel's body (and widened from private to internal) so
-// LauncherSuggestions.resolveLabels() — extracted out of this class — can call it too. A member
-// extension can only be called with an instance of its dispatch receiver in scope, which a plain
-// collaborator class does not have; a package-level extension has no such restriction. Same file,
-// same logic, still package-internal — not part of any public API.
+// Package-level internal (not a member extension) so LauncherSuggestions.resolveLabels() can call it too:
+// a member extension can only be called with an instance of its dispatch receiver in scope, which a plain
+// collaborator class does not have; a package-level extension has no such restriction. Same logic, still
+// package-internal — not part of any public API.
 internal fun String.isKnownRoute(): Boolean =
     this == Routes.Launcher.ROUTE ||
         this == Routes.Assistant.ROUTE ||
@@ -706,16 +701,14 @@ internal fun String.isKnownRoute(): Boolean =
         this == Routes.PermissionEducation.ROUTE ||
         this.startsWith("${Routes.PermissionEducation.ROUTE}?")
 
-// Task 3 / A0: widened from private-member-extension to package-level internal for the same reason
-// as isKnownRoute() above — LauncherAppList's `state` combine (extracted out of this class) needs to
-// call these too, and a member extension is only callable with an instance of its dispatch receiver
-// in scope. Same logic, byte-for-byte, still package-internal.
+// Package-level internal for the same reason as isKnownRoute() above — LauncherAppList's `state` combine
+// needs to call these too, and a member extension is only callable with an instance of its dispatch
+// receiver in scope.
 // ── OperationError → UiError — exhaustive when, no else branch ─────────
 // Add a new branch here whenever OperationError gains a new subtype.
-// I18N-1 Fix round 1: left byte-identical to its pre-Task-12 shape on purpose (structurally
-// analogous to AppDrawerViewModel's twin — see that file's toUiError() comment) — the real typed,
-// live seam is [LauncherViewModel.appListErrorDetail], not a construct-then-discard AppDrawerError
-// built only to be flattened back into English here.
+// Deliberately builds no AppDrawerError here (structurally analogous to AppDrawerViewModel's twin — see that
+// file's toUiError() comment) — the real typed, live seam is [LauncherViewModel.appListErrorDetail], not a
+// construct-then-discard AppDrawerError built only to be flattened back into English here.
 internal fun OperationError.toUiError(): UiError = when (this) {
     is OperationError.NetworkError     -> UiError.Network
     is OperationError.AiUnavailable    -> UiError.Unknown

@@ -97,13 +97,13 @@ class AppDrawerViewModelTest {
         assertFalse((state as UiState.Error).retryable)
     }
 
-    // I18N-1 Fix round 1: PermissionDenied/DeviceNotCapable now ALSO expose their typed AppDrawerError
+    // PermissionDenied/DeviceNotCapable ALSO expose their typed AppDrawerError
     // (WITH its argument) on loadErrorDetail — a channel parallel to uiState, the live production seam
-    // Task 13's AppDrawerScreen.kt resolves via appDrawerErrorText(e) + sidrString(...). uiState's own
-    // UiError.Message is deliberately left as the byte-identical English fallback it always was
+    // AppDrawerScreen.kt resolves via appDrawerErrorText(e) + sidrString(...). uiState's own
+    // UiError.Message is deliberately the English fallback
     // (core.common.UiState.Error is fixed to UiError, no typed-argument slot — see
-    // AppDrawerViewModel.toUiError()'s comment); these tests pin both the new typed channel (the real
-    // fix) and that uiState's pre-existing text/retryability are unchanged.
+    // AppDrawerViewModel.toUiError()'s comment); these tests pin both the typed channel
+    // and that uiState's text/retryability are unchanged.
     @Test
     fun `PermissionDenied exposes the typed AppDrawerError with its argument`() = runTest(testDispatcher) {
         fakeRepo.errorToReturn = OperationError.PermissionDenied("QUERY_ALL_PACKAGES")
@@ -182,7 +182,7 @@ class AppDrawerViewModelTest {
         assertEquals(NavigationEvent.NavigateBack, vm.navigationEvents.first())
     }
 
-    // ── Live filter (Block X4) ──────────────────────────────────────────────
+    // ── Live filter ──────────────────────────────────────────────
 
     @Test
     fun `query filters the sections live`() = runTest(testDispatcher) {

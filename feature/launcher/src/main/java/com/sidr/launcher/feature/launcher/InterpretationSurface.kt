@@ -33,13 +33,13 @@ import com.sidr.launcher.feature.launcher.agent.subject
 import com.sidr.launcher.core.ui.R as UiR
 
 /**
- * The interpretation card (A4′ phase 3a, spec §7.12.3 condition 1): what the model understood, BEFORE
+ * The interpretation card (spec §7.12.3 condition 1): what the model understood, BEFORE
  * anything runs. Built on `SidrActionProposal` — one-shot, never executing on render (`DOC-HYA-2`'s two
  * anchors in `SidrActionSafetyTest`) — so no `core/ui` component is added. It asks "is this what you
  * meant", not "do you allow the consequence": a `CONFIRM` step still stops at the engine's own consent
  * card after «Выполнить» (`DOC-ADL-1` untouched).
  *
- * **A reading of N steps** (A4′ phase 3b, fork 3b-B, Task 10): the card draws EVERY step, in plan order —
+ * **A reading of N steps** (fork 3b-B): the card draws EVERY step, in plan order —
  * the description is the step lines, one per line; a value a step takes from an earlier step's output
  * reads «← из шага N» there, 1-based, because nothing has run yet (`PlanStep.line`'s KDoc). The provenance
  * slot carries, step by step in the same order, that step's model-written values (`DOC-MZN-2`, each
@@ -83,7 +83,7 @@ internal fun InterpretationArea(
                 SidrActionProposal(
                     title = sidrString(R.string.launcher_interpretation_title),
                     // Nothing has run before «Выполнить»: an empty record, so a reference reads its source step.
-                    // A reading of two or more steps numbers its lines from one (task 7, ruling 4) — `index + 1`,
+                    // A reading of two or more steps numbers its lines from one — `index + 1`,
                     // the same number a later step's «← из шага N» names; one step keeps its line.
                     description = interpretation.steps
                         .map { step ->
@@ -116,7 +116,7 @@ internal fun InterpretationArea(
     }
 }
 
-/** «Разбираю команду…» with «Отмена» (spec §7.12.2, plan §0.2 B-10). */
+/** «Разбираю команду…» with «Отмена» (spec §7.12.2, B-10). */
 @Composable
 internal fun ThinkingArea(onCancel: () -> Unit, modifier: Modifier = Modifier) {
     Row(
@@ -137,13 +137,13 @@ internal fun ThinkingArea(onCancel: () -> Unit, modifier: Modifier = Modifier) {
 /**
  * Spec §7.12.1 / `DOC-MZN-2`: a value the MODEL produced, on a step whose effect leaves the phone (an
  * address, a search text), is shown as the step carries it — for a search text that is as the model
- * wrote it (trimmed); for an address it is the NORMALISED form (scheme lower-cased by the URL sort before the card,
- * A4′ phase 3b Task 6), i.e. the address that will open. A value the user said needs no mark — it is
+ * wrote it (trimmed); for an address it is the NORMALISED form (scheme lower-cased by the URL sort before the card),
+ * i.e. the address that will open. A value the user said needs no mark — it is
  * theirs.
  *
- * [values] are the domain's ONE reading of «model text going out» (`modelTextGoingOut`, A4′ acceptance tail task 4) —
+ * [values] are the domain's ONE reading of «model text going out» (`modelTextGoingOut`) —
  * the same function `needsCard()` counts, so the card draws exactly what it is shown for; the model's name for an app
- * the device bound (controller ruling T2-R2) is not among them: the package goes out, not the word.
+ * the device bound is not among them: the package goes out, not the word.
  */
 @Composable
 private fun ModelValues(values: List<String>) {
@@ -154,12 +154,12 @@ private fun ModelValues(values: List<String>) {
 
 /**
  * Condition 2: label AND package (two apps can share a label); a tap binds that one and launches nothing.
- * A word form offered as ONE app (phase 3b, fork 3b-G: [AppChoice.confirm]) — or, for `uninstall_app`, a name
- * the USER typed exact only after folding (owner decision 2026-11-17) or a name the MODEL wrote that only the
- * package's tail answers (A4′ tail fix round, tasks 8–9) — asks «did you mean» with that
- * app's label; a confirmation over two or more apps keeps the «which app» title (E4-P7, E5-P6).
+ * A word form offered as ONE app (fork 3b-G) — or, for `uninstall_app`, a name
+ * the USER typed exact only after folding or a name the MODEL wrote that only the
+ * package's tail answers — asks «did you mean» with that
+ * app's label; a confirmation over two or more apps keeps the «which app» title.
  *
- * **Two callers, one list** (phase 3b, B-7): the card's pick ([AppChoice], the model's mention) and step
+ * **Two callers, one list** (B-7): the card's pick ([AppChoice], the model's mention) and step
  * 2b's target pick (`UnresolvedTarget`, the user's own words), drawn from `LauncherScreen`. The list knows
  * neither: it shows [mention] and [candidates] and reports the tapped package — what a tap BINDS is the
  * caller's, so neither caller's binding is spelled here.

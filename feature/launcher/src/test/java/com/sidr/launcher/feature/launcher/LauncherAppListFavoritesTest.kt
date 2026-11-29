@@ -8,7 +8,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /**
- * A4′ acceptance tail, task 12 (owner ruling 15): the Home favourites are the user's pinned apps, then the
+ * The Home favourites are the user's pinned apps, then the
  * most-used ones that are still fresh (opened within 14 days), minus the ones the user removed.
  */
 class LauncherAppListFavoritesTest {

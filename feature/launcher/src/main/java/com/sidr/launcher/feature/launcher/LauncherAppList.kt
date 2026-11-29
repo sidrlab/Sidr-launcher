@@ -22,28 +22,23 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /**
- * Task 3 / A0. The app-list load + usage-aware grid state extracted unchanged from
- * `LauncherViewModel`: same cancel-then-reload semantics on [load]/[retry], same
- * `combine(...)`/`stateIn(...)` shape for [state] — moved whole, not re-derived (Step 3 of the task).
+ * The app-list load + usage-aware grid state: cancel-then-reload semantics on [load]/[retry] and the
+ * `combine(...)`/`stateIn(...)` shape for [state].
  *
- * Ruling R1 (controller): takes the [LauncherSuggestions] instance built in `LauncherViewModel` as a
+ * Takes the [LauncherSuggestions] instance built in `LauncherViewModel` as a
  * constructor parameter and calls [LauncherSuggestions.resolveLabels] directly inside the `combine`,
- * so the label-resolution logic that used to live in the ViewModel's `uiState` combine now lives
- * fully outside it.
+ * so the label-resolution logic lives fully outside the ViewModel.
  *
- * [rawAppsResult] is not part of the task brief's stated public surface, but two ViewModel members
- * that are *not* part of this move — `appListErrorDetail` and `inputResults` — read the raw
+ * [rawAppsResult] is exposed because two ViewModel members — `appListErrorDetail` and `inputResults` — read the raw
  * (pre-`UiState`-mapping) load result directly (to recover the typed [OperationError] for the former,
  * and the plain loaded app list for the latter's search-overtakes panel). Exposing the same backing
  * [MutableStateFlow] read-only keeps both on the exact same source of truth instead of a second
  * `combine`/`collect` that could drift from [state] or double-run the load.
  *
- * Task 4 / A0, Ruling R7: the separate `favorites: StateFlow<List<InstalledApp>>` this class also
- * carried had no consumer — `LauncherUiState.favorites` (read by `LauncherScreen` and the ViewModel
- * test suite) is a different, already-correct value computed inside [state]'s own `combine`. This
- * second copy was backed by its own eager `stateIn` collector parked on `scope` for the lifetime of
- * every `LauncherViewModel` instance, for a value nothing ever read — confirmed by grepping `feature/`
- * and `app/` for a use before removing it.
+ * There is deliberately no separate `favorites: StateFlow<List<InstalledApp>>` here:
+ * `LauncherUiState.favorites` (read by `LauncherScreen` and the ViewModel test suite) is computed inside
+ * [state]'s own `combine`, and a second copy would need its own eager `stateIn` collector parked on `scope`
+ * for the lifetime of every `LauncherViewModel` instance.
  */
 internal class LauncherAppList(
     private val installedAppsRepository: InstalledAppsRepository,
@@ -52,7 +47,7 @@ internal class LauncherAppList(
     private val ioDispatcher: CoroutineDispatcher,
     private val scope: CoroutineScope,
     private val suggestions: LauncherSuggestions,
-    // A4′ acceptance tail, task 12: the clock freshness is judged by (epoch ms). `LauncherViewModel` passes its own
+    // The clock freshness is judged by (epoch ms). `LauncherViewModel` passes its own
     // injected [java.time.Clock]; never `System.currentTimeMillis()` inside [deriveFavorites].
     private val nowMs: () -> Long,
 ) {
@@ -62,7 +57,7 @@ internal class LauncherAppList(
     private val _rawAppsResult = MutableStateFlow<OperationResult<List<InstalledApp>>?>(null)
     val rawAppsResult: StateFlow<OperationResult<List<InstalledApp>>?> = _rawAppsResult
 
-    // Block X6: deferred UI preferences (favorites row size, first-run nudge flag) read here purely
+    // Deferred UI preferences (favorites row size, first-run nudge flag) read here purely
     // for the [state] combine below. A read failure degrades to defaults (12 favorites, hint shown).
     private val userPreferences: StateFlow<UserPreferences> =
         userPreferencesRepository.getPreferences()
@@ -77,8 +72,8 @@ internal class LauncherAppList(
     private var loadJob: Job? = null
 
     // Derived state: combines the loaded app list with live usage records so the grid
-    // re-sorts automatically whenever a launch is recorded (F6 demo slice), surfaces the
-    // launcher-owned suggestion row state (Phase 7, Block W-lite), and carries the Block X6
+    // re-sorts automatically whenever a launch is recorded, surfaces the
+    // launcher-owned suggestion row state, and carries the
     // favorites cap + first-run nudge flag through user preferences.
     val state: StateFlow<UiState<LauncherUiState>> = combine(
         _rawAppsResult,
@@ -156,7 +151,7 @@ internal class LauncherAppList(
     }
 
     /**
-     * Dismiss the one-shot first-run "set as default launcher" nudge (Block X6). Persisted so the
+     * Dismiss the one-shot first-run "set as default launcher" nudge. Persisted so the
      * hint never resurfaces. Idempotent; a write failure leaves the flag unset (the nudge may show
      * again — acceptable for a purely advisory hint).
      */
@@ -176,11 +171,11 @@ internal class LauncherAppList(
     }
 }
 
-/** An automatically placed favourite not opened within this long leaves its place (A4′ acceptance tail, task 12; K8). */
+/** An automatically placed favourite not opened within this long leaves its place. */
 internal const val FAVORITES_FRESH_MS: Long = 14L * 24 * 60 * 60 * 1000
 
 /**
- * Home's favourites (Block X2, reshaped by A4′ acceptance tail task 12 / owner ruling 15): first the apps the user
+ * Home's favourites: first the apps the user
  * **pinned**, in the order they were pinned (only the installed ones — a pinned app that is gone is skipped, and it is
  * never pushed out by the automatic ones); then the usage records in their given order — [usageRecords] arrive
  * most-used-first (the `UsageHistoryRepository` contract) — **except** the hidden ones, the already pinned ones and

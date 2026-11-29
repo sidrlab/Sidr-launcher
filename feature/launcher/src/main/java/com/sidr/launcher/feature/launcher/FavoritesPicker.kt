@@ -26,11 +26,11 @@ import com.sidr.launcher.core.ui.primitive.SidrTextRole
 import com.sidr.launcher.core.ui.theme.Spacing
 import com.sidr.launcher.domain.model.InstalledApp
 
-/** The picker's test tag (A4′ acceptance tail, task 12): `LauncherScreenFavoritesTest` looks the window up by it. */
+/** The picker's test tag: `LauncherScreenFavoritesTest` looks the window up by it. */
 internal const val FAVORITES_PICKER_TEST_TAG = "favorites_picker"
 
 /**
- * The favourites window, opened by tapping Home's «Избранное» header (A4′ acceptance tail, task 12; owner ruling 15).
+ * The favourites window, opened by tapping Home's «Избранное» header.
  * Every installed app is a [SidrToggleRow] — on means pinned — the pinned ones standing first in the order they were
  * pinned, the rest in the list's own order. An app Home placed by use (in [favorites], not in [pinned]) carries the
  * «Убрать с главного» action, which takes it out of the automatic places. Pure presentation: the three callbacks go to

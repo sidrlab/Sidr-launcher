@@ -4,13 +4,13 @@ import androidx.annotation.StringRes
 import java.net.URI
 
 /**
- * DS-10 feature-local presentation mapping (spec §4, §7).
+ * Feature-local presentation mapping (spec §4, §7).
  *
  * Pure Kotlin, no Compose: the Assistant's *wording* — what failed, why, what to do next, which
  * action button appears, and what the cloud disclosure says — is decided here so it can be unit
  * tested without a screenshot or a Robolectric host, and so `AssistantScreen` stays a render.
  *
- * I18N-1 (Task 10): this mapper now decides **which string** rather than **what text** — it returns
+ * This mapper decides **which string**, not **what text** — it returns
  * `@StringRes` ids (plus at most one runtime argument) and `AssistantScreen` resolves them through
  * the `sidrString` seam. No sentence is ever assembled by concatenation, and no resource id is ever
  * nested inside another resource's argument: an error whose sentence carries a nullable value gets
@@ -18,7 +18,7 @@ import java.net.URI
  *
  * This mapper is presentation-only. It never touches the ViewModel's status mapping
  * ([AssistantStatus.Error.retryable] / [AssistantStatus.Error.showProviderCta] are consumed
- * verbatim), so DS-10 changes no runtime behaviour.
+ * verbatim).
  */
 
 /**
@@ -56,8 +56,7 @@ internal data class AssistantErrorPresentation(
  *
  * Retryable and credential errors are mutually exclusive by construction in `AssistantViewModel`
  * (`needsProviderSetup()` is true only for `MissingCredentials`/`Unauthorized`, which
- * `isButtonRetryable()` rejects), so at most one action ever appears — the same single-button
- * behaviour the pre-DS-10 screen had.
+ * `isButtonRetryable()` rejects), so at most one action ever appears.
  */
 internal fun AssistantStatus.Error.toPresentation(): AssistantErrorPresentation {
     val err = error

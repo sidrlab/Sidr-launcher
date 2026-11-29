@@ -45,10 +45,9 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * A4′ phase 2, owner fork F2-3.3 — `B14`'s «что откатить» as an action on the same card. The card
+ * F2-3.3 — «что откатить» as an action on the same card. The card
  * offers «Undo» only when something can be undone, and — when only part can — names what cannot, so
- * the button's reach is never implied larger than it is. On Android today the mixed case is reachable
- * only through phase 3's plans (plan §0.3 P8); it is rendered here from a constructed session.
+ * the button's reach is never implied larger than it is. The mixed case is rendered here from a constructed session.
  *
  * `memory tool` ids are written as literals: `MemoryToolIds` lives in `:data:repository`, which this
  * module must not depend on.
@@ -125,7 +124,7 @@ class AgentSessionSurfaceUndoTest {
     }
 
     /**
-     * Owner ruling 7 (K5): the finished-plan card's close and undo buttons are one size. At the default font scale
+     * The finished-plan card's close and undo buttons are one size. At the default font scale
      * both short labels sit on the button's minimum width (58dp), so the proof needs labels that outgrow it: under
      * `ru` — the owner's language, «Закрыть» and «Отменить» differ in length — at font scale 1.5 their natural
      * widths differ, so equal widths prove the two buttons share the width.
@@ -192,7 +191,7 @@ class AgentSessionSurfaceUndoTest {
         compose.onNodeWithText("Undo").assertExists()
     }
 
-    // --- A4′ phase 3b, Task 12: phase 2's deferred card tests (N2, T6 m5) --------------------------------
+    // --- Card tests --------------------------------
 
     /** A `CONFIRM` step the user can refuse: the uninstall's line names the label AND the package. */
     private fun uninstallStep(index: Int) = PlanStep(
@@ -202,15 +201,15 @@ class AgentSessionSurfaceUndoTest {
     )
 
     /**
-     * N2, answered «partial» (plan §0.2 B-11, `DOC-ILM-4`; the owner may overturn). The user refused the
+     * B-11, `DOC-ILM-4`. The user refused the
      * uninstall — step 1, a `CONFIRM` step — at its consent card AFTER the alias step 0 had acted: the
      * session ends `Cancelled`, and the card no longer vanishes. It is a finished card — titled «Plan
-     * stopped» (controller ruling R12-1: the `Blocked` title, WITHOUT the `Blocked` body, which says Sidr
+     * stopped» (the `Blocked` title, WITHOUT the `Blocked` body, which says Sidr
      * stopped it — here the user did), the step lines saying what acted and what never ran, «Dismiss», and
      * «Undo» wired to what can be undone.
      *
-     * The control comes first, on the same screen, and is the shape a user really reaches (A0's own plan,
-     * review fix M3): step 0 `launch_app` only LOOKED (`Observed`, «no such app») and the user refused step
+     * The control comes first, on the same screen, and is the shape a user really reaches (A0's own plan):
+     * step 0 `launch_app` only LOOKED (`Observed`, «no such app») and the user refused step
      * 1, the `CONFIRM` store search, at its consent card. A look is not an act, so that `Cancelled` session
      * draws nothing at all — neither the title nor the card's «Dismiss»; the ordinary command surface is
      * what to look at then. The treatment asserts «Dismiss» IS drawn on its card, so the control's absence
@@ -268,13 +267,13 @@ class AgentSessionSurfaceUndoTest {
     }
 
     /**
-     * Phase 3b close, final review F1 — the N2 card a user can actually reach on Android today: a model plan's
+     * A model plan's
      * `launch_app` handed its act to the system (`HandedOff` — it left the launcher and may have happened),
      * then the user refused step 1, the `CONFIRM` uninstall, at its consent card. The test above covers an
      * `Effected` act; this is the `HandedOff` half of `anyStepActed`, which nothing else draws (the
      * ViewModel's own visibility helper calls `anyStepActed` and would agree with any regression of it).
-     * The card is drawn — «Plan stopped», both step lines, and each `EXTERNAL` step's provenance (the Task 12
-     * review's named gap M2) — and, with nothing that can be undone, no «Undo». Strings are matched whole;
+     * The card is drawn — «Plan stopped», both step lines, and each `EXTERNAL` step's provenance
+     * — and, with nothing that can be undone, no «Undo». Strings are matched whole;
      * no expected value shares a substring with another (R14-43).
      */
     @Test
@@ -316,7 +315,7 @@ class AgentSessionSurfaceUndoTest {
         compose.onNodeWithContentDescription("source SYSTEM INTENT · EXTERNAL").assertExists()
     }
 
-    /** T6 m5 (phase 2's final review): the `Blocked` card's «Undo» is not only drawn — its tap is the undo. */
+    /** The `Blocked` card's «Undo» is not only drawn — its tap is the undo. */
     @Test
     fun `a blocked plan's undo is wired`() {
         var undone = false
@@ -332,7 +331,7 @@ class AgentSessionSurfaceUndoTest {
     }
 
     /**
-     * T6 m5 (phase 2's final review): the `Failed` card names, in its «next» line, the step it cannot
+     * The `Failed` card names, in its «next» line, the step it cannot
      * undo — beside the «Undo» that covers the rest, so the button's reach is never implied larger than it
      * is (`B14`). Named against the plan's wording `a failed plan with nothing undoable…`: with NOTHING
      * undoable there is no «Undo» and, by design, no line (the line qualifies the button), so the shape

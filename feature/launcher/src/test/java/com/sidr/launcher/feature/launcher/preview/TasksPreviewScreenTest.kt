@@ -12,7 +12,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * Vision MVP Task 8: TasksPreviewScreen is a non-functional design preview of the future
+ * TasksPreviewScreen is a non-functional design preview of the future
  * intent → plan → execution → result flow. This test only checks the two load-bearing markers
  * that keep the preview honest: the PREVIEW banner heading, and the verbatim
  * "PLAN ≠ EXECUTION · nothing runs yet" copy that tells the user nothing on this screen executes.

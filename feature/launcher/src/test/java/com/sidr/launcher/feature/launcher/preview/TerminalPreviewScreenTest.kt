@@ -17,12 +17,12 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * Vision MVP Task 11: TerminalPreviewScreen looks like a Python REPL but is a **non-functional**
+ * TerminalPreviewScreen looks like a Python REPL but is a **non-functional**
  * design preview — no interpreter exists anywhere in this codebase. This test suite guards the
  * screen's one hard safety property: no matter what is typed and submitted, the screen must never
  * fabricate command output.
  *
- * [terminal_never_produces_output] is the literal test specified by the Task 11 brief and only
+ * [terminal_never_produces_output] is the literal assertion that only
  * checks the initial render (banner + prompt visible). It does not itself type or submit anything,
  * so it cannot alone prove the "no fabricated output" property — [typing_and_submitting_produces_no_output]
  * exercises the actual interaction (type a sample command, invoke submit, assert the transcript

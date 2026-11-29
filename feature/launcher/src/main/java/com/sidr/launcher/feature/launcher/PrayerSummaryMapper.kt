@@ -25,9 +25,9 @@ private val FIVE_PRAYERS_ORDER =
 
 /**
  * What Home's [com.sidr.launcher.core.ui.component.SidrPrayerSummary] strip may truthfully render
- * (DS-6B Task 9). Kept feature-local so `core/ui` stays domain-free.
+ * . Kept feature-local so `core/ui` stays domain-free.
  *
- * I18N-1 Task 13 / I18N-2: [provenance] and each [prayers] entry's name carry typed identifiers
+ * [provenance] and each [prayers] entry's name carry typed identifiers
  * rather than a baked English sentence (the `feedbackText`/`FeedbackText` pattern from
  * `LauncherPresentation.kt`) — [sidrString] needs `@Composable` context, which this mapper's plain
  * (non-Composable) functions deliberately do not have, so they stay unit-testable from a plain JVM
@@ -43,12 +43,11 @@ internal data class HomePrayerSummaryUi(
 )
 
 /**
- * One Home prayer cell, pre-render. [name] is the untranslated domain identifier — I18N-2: this used
- * to be `SidrPrayerTimeUi(name = name.name, ...)` built directly here, which put the raw enum name
- * (`"FAJR"`) into every cell's TalkBack `contentDescription`. Invisible in English (the locked
- * resource value happens to equal the enum name) but audible as literal English in `ru`/`tr`. Kept
- * typed here for the same JVM-testability reason as [PrayerProvenanceUi]; [prayerNameLabel] resolves
- * it at render time, mirroring `feature/prayer`'s `PrayerDetailScreen.toPrayerTimeUiList`.
+ * One Home prayer cell, pre-render. [name] is the untranslated domain identifier: building the UI value
+ * with `name.name` would put the raw enum name (`"FAJR"`) into every cell's TalkBack `contentDescription` —
+ * invisible in English (the locked resource value happens to equal the enum name) but audible as literal
+ * English in `ru`/`tr`. Kept typed here for the same JVM-testability reason as [PrayerProvenanceUi];
+ * [prayerNameLabel] resolves it at render time, mirroring `feature/prayer`'s `PrayerDetailScreen.toPrayerTimeUiList`.
  */
 internal data class HomePrayerTimeUi(
     val name: PrayerName,
@@ -106,9 +105,9 @@ private fun PrayerContext.Available.toSummaryStatus(): SidrPrayerSummaryStatus =
 }
 
 /**
- * `"LOCAL CALC · <METHOD LABEL> · <MADHAB>"` (spec §0.7). I18N-1 Task 13: the frame is Class A locked
- * (`launcher_prayer_provenance_frame`, `translatable="false"` — spec §7.1, byte-identical to the
- * pre-I18N-1 literal) while the method/madhab labels are Class B locked (spec §7.2 religious
+ * `"LOCAL CALC · <METHOD LABEL> · <MADHAB>"` (spec §0.7). The frame is Class A locked
+ * (`launcher_prayer_provenance_frame`, `translatable="false"` — spec §7.1) while the
+ * method/madhab labels are Class B locked (spec §7.2 religious
  * terminology, owner sign-off) — see `strings_locked.xml`.
  */
 @Composable
@@ -176,10 +175,10 @@ internal fun prayerNameLabel(name: PrayerName): String = when (name) {
 }
 
 /**
- * Resolves [HomePrayerSummaryUi.locationLabel] for display (I18N-2). The STORED value of a
+ * Resolves [HomePrayerSummaryUi.locationLabel] for display. The STORED value of a
  * [PrayerLocationSource.DEVICE] label never changes — `AndroidPrayerLocationProvider`'s
  * `"Current location"` identity doubles as `GetPrayerContextUseCase`'s cache-validity key — but the
- * DISPLAYED text now folds under the user's locale here, at the same render-time seam as
+ * DISPLAYED text folds under the user's locale here, at the same render-time seam as
  * [prayerNameLabel] / [prayerProvenanceText]. [PrayerLocationSource.CITY]'s label is a proper name
  * from the offline GeoNames index and is shown verbatim in every locale — there is nothing to
  * translate.

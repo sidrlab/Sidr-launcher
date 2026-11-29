@@ -12,7 +12,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * Vision MVP Task 10: ActivityPreviewScreen is a non-functional design preview of a sample
+ * ActivityPreviewScreen is a non-functional design preview of a sample
  * activity timeline. This test only checks the two load-bearing markers that keep the preview
  * honest: the PREVIEW banner heading, and the verbatim
  * "EPHEMERAL BY DEFAULT · OPT-IN PERSIST" copy that tells the user nothing on this screen is a

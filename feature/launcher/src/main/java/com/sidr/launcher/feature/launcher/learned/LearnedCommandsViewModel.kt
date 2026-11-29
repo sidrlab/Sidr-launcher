@@ -35,7 +35,7 @@ import javax.inject.Inject
 /**
  * One learned command as the screen shows it. [steps] are the template drawn as the session card's own
  * [PlanStep]s, so `PlanStep.line` renders them without a second wording: a slot is [SLOT_MARK], a constant its
- * text, a reference its source step (A4′ phase 4, B-11).
+ * text, a reference its source step (B-11).
  */
 data class LearnedCommandUiModel(
     val form: String,

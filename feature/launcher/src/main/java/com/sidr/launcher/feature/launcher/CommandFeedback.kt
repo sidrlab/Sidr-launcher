@@ -9,7 +9,7 @@ import com.sidr.launcher.domain.voice.SpeechRecognitionError
  * Transient, UI-layer feedback for a submitted command — distinct from [LauncherUiState], which
  * holds the app-grid state. The ViewModel maps each `CommandOutcome` to one of these via an
  * exhaustive `when`; `LauncherPresentation.feedbackText` maps each of these to a string resource +
- * args (I18N-1 spec §3.5 — the ViewModel names *what happened*, the mapper/screen pick the sentence).
+ * args (spec §3.5 — the ViewModel names *what happened*, the mapper/screen pick the sentence).
  */
 sealed interface CommandFeedback {
 
@@ -28,7 +28,7 @@ sealed interface CommandFeedback {
     /** Unrecognised input: show the usage examples. */
     data object UnknownCommand : CommandFeedback
 
-    /** A message named by the domain (I18N-1 spec §3.5). */
+    /** A message named by the domain (spec §3.5). */
     data class Domain(val message: CommandMessage) : CommandFeedback
 
     /** A technical failure named by the domain. */
@@ -41,18 +41,17 @@ sealed interface CommandFeedback {
     data class Suggestion(val intent: SuggestedIntent) : CommandFeedback
 
     /**
-     * An ambiguous query — render [candidates] as tappable suggestions (tap → launch). [confirm] (A4′ phase
-     * 3b, Task 7): the apps are only OFFERED for a word form of their labels; with one of them the title
+     * An ambiguous query — render [candidates] as tappable suggestions (tap → launch). [confirm]:
+     * the apps are only OFFERED for a word form of their labels; with one of them the title
      * asks for it by name (`LauncherPresentation.feedbackText`).
      */
     data class Ambiguous(val candidates: List<InstalledApp>, val confirm: Boolean = false) : CommandFeedback
 }
 
 /**
- * What [LauncherViewModel]'s old `describe()` used to word, named instead (I18N-1 spec §3.5) — one
+ * The wording of each outcome, named instead of written (spec §3.5) — one
  * variant per [com.sidr.launcher.domain.intent.LauncherIntent] branch, so
- * `LauncherPresentation.feedbackText` stays exhaustive without losing any of the seven original
- * sentences.
+ * `LauncherPresentation.feedbackText` stays exhaustive.
  */
 sealed interface SuggestedIntent {
     data class LaunchApp(val query: String) : SuggestedIntent

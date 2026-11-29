@@ -35,8 +35,8 @@ import com.sidr.launcher.domain.trace.TraceEvent
 import com.sidr.launcher.feature.launcher.R
 
 /**
- * Task 12 / A0. One component per runtime state, composed entirely from DS-5 primitives that already
- * shipped — nothing was added to `core/ui` for this, which is why no Roborazzi golden moves.
+ * One component per runtime state, composed entirely from shipped DS-5 primitives —
+ * nothing is added to `core/ui` for this, which is why no Roborazzi golden moves.
  *
  * The surface is a **function of the session**, not a script: the step list comes from
  * `session.plan.steps` and the marked row from `session.cursor`, so a 2-step plan and a 7-step plan
@@ -44,15 +44,15 @@ import com.sidr.launcher.feature.launcher.R
  *
  * `Cancelled` before any step acted renders nothing at all — the ordinary command surface is the right
  * thing to be looking at once a plan has been called off. `Cancelled` AFTER a step acted is a finished
- * card (A4′ phase 3b, Task 12 — phase 2's N2, plan §0.2 B-11): what acted is real, so the card says what
+ * card (B-11): what acted is real, so the card says what
  * ran and offers to undo it.
  *
- * A4′ phase 4, Task 7 (plan §0.2 B-10): the session a learned command started — [learned], its form, non-null
+ * B-10: the session a learned command started — [learned], its form, non-null
  * while that session is on screen (`LauncherAgentSession.learned`) — carries the line «Выученная команда» and
- * «Забыть» ([onForgetLearned]) under its card. Any other session is drawn exactly as before, with no node added;
+ * «Забыть» ([onForgetLearned]) under its card. Any other session is drawn with no node added;
  * a session that draws no card (`Cancelled` before any step acted) draws no mark either.
  *
- * A4′ acceptance tail, task 4 (controller ruling K4): the session a FRESH model reading started without the
+ * The session a FRESH model reading started without the
  * interpretation card — [proposedByModel], `LauncherAgentSession.proposedByModel` — carries the line «Предложено
  * моделью» under its card, the same way; any other session draws no such node.
  */
@@ -66,18 +66,18 @@ internal fun AgentSessionSurface(
     onDeny: (Int) -> Unit,
     onContinue: () -> Unit,
     onDismiss: () -> Unit,
-    // A4′ phase 2 (F2-3.3). Defaulted so a caller that has no undo — a test of another state — draws
+    // F2-3.3: defaulted so a caller that has no undo — a test of another state — draws
     // no button; the one production caller, `LauncherScreen`, passes both.
     undoReview: List<StepUndo> = emptyList(),
     onUndo: () -> Unit = {},
-    // A4′ phase 3b, Task 11 (fork 3b-A). Defaulted like undo: whether this finished `Failed`/`Blocked`
+    // Fork 3b-A: Defaulted like undo: whether this finished `Failed`/`Blocked`
     // model-plan card offers «Повторить остаток» (`LauncherAgentSession.remainderOffered`), and its tap.
     remainderOffered: Boolean = false,
     onRetryRemainder: () -> Unit = {},
-    // A4′ phase 4, Task 7. Defaulted like undo: a caller that shows no learned command draws no mark.
+    // Defaulted like undo: a caller that shows no learned command draws no mark.
     learned: CommandForm? = null,
     onForgetLearned: () -> Unit = {},
-    // A4′ acceptance tail, task 4 (K4). Defaulted like the learned mark: a caller that shows no model session draws none.
+    // Defaulted like the learned mark: a caller that shows no model session draws none.
     proposedByModel: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
@@ -116,7 +116,7 @@ private fun AgentSessionCard(
     modifier: Modifier,
 ) {
     // Null for exactly one shape — Cancelled before any step acted — which renders nothing; every other
-    // state has a title, and so has a Cancelled session in which a step acted (N2, `title()`'s KDoc).
+    // state has a title, and so has a Cancelled session in which a step acted (see `title()`'s KDoc).
     val title = session.title() ?: return
     val subject = session.goal.subject()
     val dismiss = SidrSurfaceAction(sidrString(R.string.launcher_agent_cancel), onDismiss)
@@ -137,7 +137,7 @@ private fun AgentSessionCard(
             .takeIf { it.isNotEmpty() }
             ?.let { sidrString(R.string.launcher_agent_undo_not_all, it.joinToString(", ")) }
     }
-    // «Повторить остаток» (A4′ phase 3b, Task 11): the steps after the last act, back on the interpretation
+    // «Повторить остаток»: the steps after the last act, back on the interpretation
     // card. The finished card has one secondary slot, and «Отменить» keeps it when both exist — the rest is
     // offered only when nothing can be undone (named in the task report, not decided by a test).
     val secondary = undo ?: if (remainderOffered) {
@@ -185,7 +185,7 @@ private fun AgentSessionCard(
                 SidrActionGate(
                     type = checkpoint.reasons.gateType(),
                     title = title,
-                    // A4′ phase 3b, Task 10 (A0.5's F5): the gated step names the value it WILL receive —
+                    // F5: the gated step names the value it WILL receive —
                     // a reference to an earlier step's output is resolved for display from what the
                     // session recorded (`PlanStep.line`'s KDoc); the plan list below keeps the default.
                     consequence = sidrString(
@@ -196,7 +196,7 @@ private fun AgentSessionCard(
                     onConfirm = { onConfirm(checkpoint.index) },
                     onCancel = { onDeny(checkpoint.index) },
                     modifier = modifier,
-                    // The plan list is NOT drawn in this state (a named A0 limitation), so the
+                    // The plan list is NOT drawn in this state, so the
                     // card carries the pending step's own provenance: without it the user would be
                     // asked to approve a step while being told nothing about where its effect goes.
                     provenance = {
@@ -240,9 +240,9 @@ private fun AgentSessionCard(
 
         // «Plan complete» is only true when every step actually ran AND no step's outcome is out of
         // our sight. Anything short of that is not success, and `DOC-ILM-4` says it must not be shown
-        // as success (review finding F3; A4′ phase 0).
+        // as success.
         ExecutionState.Completed -> {
-            // Three outcomes, and the ORDER is the behaviour (final review, controller ruling R17):
+            // Three outcomes, and the ORDER is the behaviour:
             //  1. a step did NOT run — skipped by its precondition, or failed and let pass by the
             //     budget: the plan is partial, «выполнено не всё». Asked FIRST, because that stays true
             //     even when another step was handed off, and the handed-off title below would hide it;
@@ -303,10 +303,9 @@ private fun AgentSessionCard(
             secondaryAction = secondary,
         )
 
-        // A4′ phase 3b, Task 12 — N2, answered «partial» (plan §0.2 B-11, `DOC-ILM-4`; the owner may
-        // overturn). Reached only when a step acted (`title()` returned above otherwise): the user refused a
+        // B-11, `DOC-ILM-4`. Reached only when a step acted (`title()` returned above otherwise): the user refused a
         // later step. The `Completed` card's shape, not `SidrBlockedState`, whose body is required and would
-        // have to say who stopped it: the title alone says the plan stopped (R12-1), the step lines say what
+        // have to say who stopped it: the title alone says the plan stopped, the step lines say what
         // acted and what never ran, and the undo is what it is on every finished card. The secondary slot is
         // `undo` only — «Повторить остаток» stays `Failed`/`Blocked`'s (`LauncherAgentSession.show`).
         ExecutionState.Cancelled -> SidrResultSurface(
@@ -330,7 +329,7 @@ private fun AgentSessionCard(
 }
 
 /**
- * «Выученная команда» and «Забыть» (A4′ phase 4, B-10) — under the card of a learned command's session, composed
+ * «Выученная команда» and «Забыть» (B-10) — under the card of a learned command's session, composed
  * of shipped primitives only (nothing added to `core/ui`). «Забыть» deletes the command's form; the card stays.
  */
 @Composable
@@ -350,7 +349,7 @@ private fun LearnedCommandMark(onForget: () -> Unit) {
 }
 
 /**
- * «Предложено моделью» (A4′ acceptance tail, task 4 — D3, second amendment; controller ruling K4; `DOC-NYH-1`
+ * «Предложено моделью» (D3; `DOC-NYH-1`
  * «показывает, как поняла» — after the fact): under the card of a session a fresh model reading started without the
  * interpretation card. Shipped primitives only (nothing added to `core/ui`); no action — the card's own controls stand.
  */
@@ -386,11 +385,11 @@ private fun AgentBlock(
 }
 
 /**
- * The plan, one row per step, in plan order. Each row names the step's own **tool** (Task 10 / A1' —
- * it used to name the rationale, which read as a launch for every `GOAL_DIRECT` step) **and** the
+ * The plan, one row per step, in plan order. Each row names the step's own **tool** (not the
+ * rationale, which would read as a launch for every `GOAL_DIRECT` step) **and** the
  * state the session actually recorded for it, rendered into the current locale — so done, skipped,
  * failed and not-yet-started read differently in greyscale and to TalkBack, not only in the colour of
- * the dot (`R-ADL-2`; review findings F3/F6).
+ * the dot (`R-ADL-2`).
  *
  * A step whose tool declares an `EXTERNAL` effect carries a provenance line under its row. This is the
  * **execution** half of `DOC-ILM-2` (spec §6.3), and for a `SAFE` tool it is the only half there is:
@@ -409,7 +408,7 @@ private fun AgentPlanSteps(
         session.plan.steps.forEach { step ->
             val state = session.stateOf(step)
             // A plan of two or more steps numbers its lines from one — the number «← из шага N» on the
-            // interpretation card names (`stepIndex + 1`); a one-step plan keeps its line (task 7, ruling 4).
+            // interpretation card names (`stepIndex + 1`); a one-step plan keeps its line.
             val line = step.line(subject, dynamicLabels)
             SidrStatusMarker(
                 status = state.marker(),

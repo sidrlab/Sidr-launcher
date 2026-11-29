@@ -102,13 +102,13 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * Task 10 review, finding 1. **The link that actually delivers provenance to a user.**
+ * **The link that actually delivers provenance to a user.**
  *
  * `AgentSessionSurfaceProvenanceTest` proves the disclosure renders *from [AgentSessionSurface]
  * inward*, i.e. given a populated `toolProvenance` map. It cannot see where that map comes from, and
  * the map is exactly the part no test held: deleting the `toolProvenance = viewModel.agentToolProvenance`
  * argument at `LauncherScreen`'s call site (or emptying [LauncherViewModel.agentToolProvenance]'s
- * projection of the registry) left the whole 1285-test suite green while no user saw a line.
+ * projection of the registry) would leave the whole suite green while no user saw a line.
  *
  * This test therefore starts one layer further out — at [LauncherScreen] over a real
  * [LauncherViewModel] — so the chain `ToolRegistry -> agentToolProvenance -> LauncherScreen ->
@@ -125,7 +125,7 @@ import org.robolectric.annotation.Config
  * **Why the A0 plan and not a hand-built one.** The plan comes from the real [TemplatePlanner] over
  * [FakeToolRegistry.withA0Tools] — the same registry instance the ViewModel is given — so the expected
  * count of disclosure lines is a function of the tools the registry actually declares, not of a map
- * this test wrote for itself (the sibling of review finding 2).
+ * this test wrote for itself.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -136,7 +136,7 @@ class LauncherScreenAgentProvenanceTest {
 
     private val dispatcher = UnconfinedTestDispatcher()
 
-    // `var` since A1″ Task 8: the dynamic-name test swaps in a registry carrying an `app_shortcut`
+    // `var`: the dynamic-name test swaps in a registry carrying an `app_shortcut`
     // tool before building the ViewModel. Every helper below reads the field at call time.
     private var agentRegistry: ToolRegistry = FakeToolRegistry.withA0Tools()
     private var agentToolLabels = DynamicToolLabels { emptyMap() }
@@ -172,7 +172,7 @@ class LauncherScreenAgentProvenanceTest {
     }
 
     /**
-     * A4′ phase 2 — the mid-call shape `restoreOnStart` must resume, never re-plan (plan Task 4): a
+     * The mid-call shape `restoreOnStart` must resume, never re-plan: a
      * one-step plan whose `ToolInvoked(0)` has no matching `ToolObserved(0)`, which is exactly what a
      * process death mid-call leaves behind. The step calls `launch_app` (`ToolIds.LAUNCH_APP`), the A0
      * tool itself, so [AgentSession.replansOnResume] must read this as "a call may still be acting"
@@ -225,7 +225,7 @@ class LauncherScreenAgentProvenanceTest {
             executor = AgentExecutor(agentRegistry, tools, RuntimeBudget.Default),
             store = agentStore,
         )
-        // A4′ phase 3a: one instance for the route and for the card's «Выполнить», so both starts share
+        // One instance for the route and for the card's «Выполнить», so both starts share
         // one store and one id sequence.
         val startAgentSession = StartAgentSessionUseCase(
             planner = TemplatePlanner(),
@@ -254,7 +254,7 @@ class LauncherScreenAgentProvenanceTest {
             store = FakeAliasStore(),
             installedApps = fakeRepo,
         )
-        // A4′ phase 4, Task 7: compile-follow — nothing here learns or forgets a command.
+        // Compile-follow — nothing here learns or forgets a command.
         val learnedPlanStore = com.sidr.launcher.core.testing.FakeLearnedPlanStore()
         return LauncherViewModel(
             installedAppsRepository = fakeRepo,
@@ -290,7 +290,7 @@ class LauncherScreenAgentProvenanceTest {
             mentionBinder = FakeMentionBinder(),
             toolRegistry = agentRegistry,
             dynamicToolLabels = agentToolLabels,
-            // A4′ acceptance tail, task 6: compile-follow — no command here waits on the model.
+            // Compile-follow — no command here waits on the model.
             modelAskedEvents = ModelAskedEvents(),
             ioDispatcher = dispatcher,
             applicationScope = CoroutineScope(dispatcher + SupervisorJob()),
@@ -333,7 +333,7 @@ class LauncherScreenAgentProvenanceTest {
     }
 
     /**
-     * A1″ Task 8. **The same supply chain, for a tool whose name is data rather than copy.**
+     * **The same supply chain, for a tool whose name is data rather than copy.**
      *
      * `toolLabelFor` maps a `ToolId` to a string resource, and a shortcut has no resource: its name was
      * authored by another app, in that app's language, and translating it is not ours to do. So the name
@@ -381,14 +381,14 @@ class LauncherScreenAgentProvenanceTest {
     }
 
     /**
-     * **Fix round 1, finding 5.** The two maps the surface is given are `get()` on the ViewModel — read
+     * **Typing does not re-read the ports.** The two maps the surface is given are `get()` on the ViewModel — read
      * bare, each access walks the whole federation (`ToolRegistry.all()`, plus a second full walk for
      * the names) and allocates a fresh `Map`. `LauncherScreen` recomposes on **every keystroke** in the
      * command field while a session is on screen, on the main thread, over a device's hundreds of
      * shortcut descriptors.
      *
-     * `get()` is nonetheless correct and must stay: the `by lazy` it replaced froze both maps at the
-     * first session ever shown, which silently lost every shortcut discovered afterwards. The fix is
+     * `get()` is nonetheless correct and must stay: a `by lazy` would freeze both maps at the
+     * first session ever shown, silently losing every shortcut discovered afterwards. The fix is
      * therefore at the **call site** — `remember(session)` — and this test is what holds it: typing must
      * not re-read either port.
      *
@@ -500,11 +500,11 @@ class LauncherScreenAgentProvenanceTest {
     }
 
     /**
-     * A4′ phase 2 — the seam for «Отменить», the way the precedent seams hold `DOC-ILM-2`: the real
+     * The seam for «Отменить», the way the sibling seams hold `DOC-ILM-2`: the real
      * screen, the real ViewModel, the real collaborator and use cases, and a fake only at the world.
      *
      * A session that died mid-call on `launch_app` comes back Paused; «Continue» performs the pending
-     * call (a call in flight is resumed, never re-planned — plan Task 4), which finishes the plan; the
+     * call, which finishes the plan; the
      * finished card offers «Undo»; «Undo» starts an undo session. The fixture's inverse for
      * `launch_app` is `play_store_search` — **a fixture pairing, not a claim that a store search
      * undoes a launch**: it is the one pair of tools this registry has, and `play_store_search` is

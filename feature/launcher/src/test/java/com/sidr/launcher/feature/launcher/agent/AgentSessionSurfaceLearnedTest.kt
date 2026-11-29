@@ -32,7 +32,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * A4′ phase 4, Task 7 (plan §0.2 B-10): the card of a session a learned command started says «Выученная команда»
+ * B-10: the card of a session a learned command started says «Выученная команда»
  * and offers «Забыть»; the card of any other session says neither. The same session is drawn both ways — the
  * mark is the only input that changes — so the line and the button cannot come from the session itself.
  */

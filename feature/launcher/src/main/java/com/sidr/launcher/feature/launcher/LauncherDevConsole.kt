@@ -5,16 +5,13 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * Этап 4 / A0, preparatory split. The Developer Command console — session-only and in-memory, with no
- * persisted key, exactly as it was inside `LauncherViewModel`. Extracted unchanged: this class is a
- * move, not a redesign, and `LauncherViewModelTest` must not need one character of edit.
+ * The Developer Command console — session-only and in-memory, with no
+ * persisted key.
  *
- * [ConsoleLine] stays a top-level type in `HomeInputResults.kt` (same package) — it was never declared
- * inside the ViewModel, so it is imported implicitly via the shared package, not moved.
+ * [ConsoleLine] is a top-level type in `HomeInputResults.kt` (same package), so it is imported
+ * implicitly via the shared package.
  *
- * Task 4 / A0, Ruling R7: the original `scope: CoroutineScope` constructor parameter had no consumer
- * in this class's body (nothing here launches a coroutine) and no external caller read it either —
- * confirmed by grepping `feature/` and `app/` for a use before removing it.
+ * The class takes no `scope: CoroutineScope`: nothing here launches a coroutine.
  */
 internal class LauncherDevConsole {
 

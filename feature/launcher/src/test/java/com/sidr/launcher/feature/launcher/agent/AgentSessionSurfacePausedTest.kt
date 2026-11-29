@@ -28,7 +28,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * A4′ phase 2, owner fork F2-3.2. The paused card promised «Sidr picks it up where it stopped», which
+ * F2-3.2. The paused card must not promise «Sidr picks it up where it stopped», which
  * is false for a plan that will be planned afresh. The body is chosen by `AgentSession.replansOnResume`
  * — the SAME predicate `ResumeAgentSessionUseCase` acts on — so the card cannot say one thing while
  * the button does another. The two bodies share their first words, so they are matched whole.

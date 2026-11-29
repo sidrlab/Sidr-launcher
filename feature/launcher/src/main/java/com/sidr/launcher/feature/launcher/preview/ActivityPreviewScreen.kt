@@ -21,7 +21,7 @@ import com.sidr.launcher.core.ui.theme.SidrShapes
 import com.sidr.launcher.core.ui.theme.Spacing
 
 /**
- * Vision MVP Task 10 — Activity tab design preview.
+ * Activity tab design preview.
  *
  * This is a **non-functional mock-up** of a future activity timeline (the A5 Activity Trace
  * backing contract Stage 3 (Agentic OS) may eventually implement). No such trace exists anywhere

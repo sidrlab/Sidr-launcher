@@ -44,43 +44,31 @@ import kotlinx.coroutines.launch
 import java.util.Locale
 
 /**
- * Task 4 / A0. The command pipeline — typed/voice input, the AIL-3 universal-input live results, the
- * transient command feedback, and the whole submit → resolve → [applyOutcome] cycle — extracted
- * unchanged from `LauncherViewModel`; since A4′ phase 3a it also holds the interpretation card (the
- * model's reading, shown before anything runs) where the deleted router's pending proposal and its
- * confirm/cancel used to be. Same
- * `resolveCommand.resolve()` branching, same dev-console pre-check and append points, same
- * `applyOutcome` exhaustive `when` (still no `else` — Task 11 adds a branch here, not an escape hatch).
- * This class is a move, not a redesign; `LauncherViewModelTest` must not need one character of edit.
+ * The command pipeline — typed/voice input, the AIL-3 universal-input live results, the
+ * transient command feedback, and the whole submit → resolve → [applyOutcome] cycle. It also holds the
+ * interpretation card (the model's reading, shown before anything runs). `applyOutcome` is an exhaustive
+ * `when` with no `else`.
  *
- * [setCommandInput] writes to [savedStateHandle] so the typed command survives process death (H3) —
- * that behaviour moves here unchanged.
+ * [setCommandInput] writes to [savedStateHandle] so the typed command survives process death.
  *
- * Ruling R2 (controller): `outcomeSummary()` moves here too — Tasks 1-3 deliberately left it in the
- * ViewModel until every collaborator existed.
+ * Naming: [input] (the ViewModel's `commandInput`), [feedback] (`commandFeedback`) and [liveResults]
+ * (`inputResults`). `LauncherViewModel` keeps every external name as a delegating one-liner, so nothing
+ * outside this class sees the rename.
  *
- * Naming: the Produces section of the task brief renames three of the four top-level properties on
- * the move (`commandInput` → [input], `commandFeedback` → [feedback], `inputResults` → [liveResults]).
- * `LauncherViewModel` keeps every original external name as a delegating one-liner, so nothing outside
- * this class sees the rename.
+ * [appList] is a **read-only** dependency: the `AutoLaunch` branch of [submit] needs the
+ * already-loaded app's `activityName` to pass a fully-resolved launch to [appLaunch] (read as
+ * `appList.state.value`). The dependency direction stays one-way, `CommandSession -> AppList`; nothing
+ * here writes back into `appList`.
  *
- * [appList] is not in the brief's "Consumes" line but is a real, load-bearing, **read-only** dependency
- * (per the controller's Tasks 1-3 precedent note): the `AutoLaunch` branch of [submit] needs the
- * already-loaded app's `activityName` to pass a fully-resolved launch to [appLaunch], exactly as the
- * original `onCommandSubmitted` read `uiState.value` (== `appList.state.value`) inline. The dependency
- * direction stays one-way, `CommandSession -> AppList`; nothing here writes back into `appList`.
+ * [onNavigate] is the narrow callback for the one piece of ViewModel-owned state this class still needs to
+ * touch: the `Channel`-backed navigation events ([applyOutcome]'s `OpenAssistant`/`OpenSettings`
+ * branches). Same pattern as [LauncherAppLaunch]'s `onFeedback`.
  *
- * [onNavigate] is the narrow callback for the one piece of ViewModel-owned state moved code here still
- * needs to touch: the `Channel`-backed navigation events ([applyOutcome]'s `OpenAssistant`/
- * `OpenSettings` branches used to call the ViewModel's own `navigateTo` directly). Same pattern as
- * [LauncherAppLaunch]'s `onFeedback`.
- *
- * [showFeedback] is new, and is the mirror image of that same problem: four call sites that stay in
- * `LauncherViewModel` (not part of the moved region) used to write `_commandFeedback.value` directly —
- * `LauncherAppLaunch`'s own `onFeedback` callback, `armDevMode()`, `startVoiceInput()`'s
- * mic-unavailable/voice-error branches, and `LauncherVoiceInput`'s `onError` callback. Now that
- * [feedback]'s backing field lives here, those VM-retained sites need a narrow way back in;
- * `onSuggestionClicked()`'s one touch point (`CommandFeedback.None`) reuses the already-public
+ * [showFeedback] is the mirror image of that same problem: call sites that stay in `LauncherViewModel`
+ * write feedback — `LauncherAppLaunch`'s own `onFeedback` callback, `armDevMode()`, `startVoiceInput()`'s
+ * mic-unavailable/voice-error branches, and `LauncherVoiceInput`'s `onError` callback. Because
+ * [feedback]'s backing field lives here, those VM-retained sites need a narrow way in;
+ * `onSuggestionClicked()`'s one touch point (`CommandFeedback.None`) uses the public
  * [dismissFeedback] instead, since that is exactly what it does.
  */
 internal class LauncherCommandSession(
@@ -91,20 +79,20 @@ internal class LauncherCommandSession(
     private val appLaunch: LauncherAppLaunch,
     private val appList: LauncherAppList,
     private val devConsole: LauncherDevConsole,
-    // Task 12 / A0: the seventh collaborator. `applyOutcome` hands it a started session and stops
+    // The seventh collaborator. `applyOutcome` hands it a started session and stops
     // there — the command pipeline neither drives the agent nor reads its state, which is what keeps
     // the two surfaces separable.
     private val agentSession: LauncherAgentSession,
-    // A4′ phase 3a: «Выполнить» on the interpretation card starts the model's plan through the
+    // «Выполнить» on the interpretation card starts the model's plan through the
     // engine — `startPlanned` validates it against the federation, the engine gates it by risk.
     private val startAgentSession: StartAgentSessionUseCase,
-    // A4′ phase 3b, Task 11 (fork 3b-A, B-10): the remainder of a model plan that acted is bound AGAIN on
+    // Fork 3b-A, B-10: the remainder of a model plan that acted is bound AGAIN on
     // the device before its card — no model is asked ([showRemainder]).
     private val binder: MentionBinder,
-    // A4′ phase 4, Task 7 (B-8): «Выполнить» on a fresh reading records what it teaches once its session started —
+    // B-8: «Выполнить» on a fresh reading records what it teaches once its session started —
     // on [applicationScope], like `LauncherAppLaunch.recordChoiceIfPending`, so the write survives the ViewModel.
     private val recordLearnedPlan: RecordLearnedPlanUseCase,
-    // A4′ acceptance tail, task 6 (controller ruling K9): «the model is being asked» — [ModelAskedEvents.events], raised
+    // «the model is being asked» — [ModelAskedEvents.events], raised
     // by the route right before it asks. The one thing the wait is shown on ([submit]).
     private val modelAsked: Flow<Unit>,
     private val applicationScope: CoroutineScope,
@@ -112,7 +100,7 @@ internal class LauncherCommandSession(
     private val onNavigate: (String) -> Unit,
 ) {
 
-    // ── Command input — backed by SavedStateHandle so the typed text survives process death (H3).
+    // ── Command input — backed by SavedStateHandle so the typed text survives process death.
     // Every writer goes through setCommandInput(...) so the handle stays the single source of truth.
     val input: StateFlow<String> = savedStateHandle.getStateFlow(KEY_COMMAND_INPUT, "")
 
@@ -121,7 +109,7 @@ internal class LauncherCommandSession(
     }
 
     // ── Universal-input live results (AIL-3) — derived purely from the buffer + the loaded app list.
-    // Enter still routes through the unchanged command pipeline; this only decides what the
+    // Enter still routes through the command pipeline; this only decides what the
     // "search overtakes" panel shows.
     val liveResults: StateFlow<HomeInputResults> = combine(
         input,
@@ -153,30 +141,30 @@ internal class LauncherCommandSession(
     private val _feedback = MutableStateFlow<CommandFeedback>(CommandFeedback.None)
     val feedback: StateFlow<CommandFeedback> = _feedback
 
-    // ── The interpretation card (A4′ phase 3a, spec §7.12.3 condition 1) — transient (plan §0.2 B-12).
+    // ── The interpretation card (spec §7.12.3 condition 1) — transient (B-12).
     private val _interpretation = MutableStateFlow<Interpretation?>(null)
     val interpretation: StateFlow<Interpretation?> = _interpretation
 
-    // Beside the card standing now (A4′ phase 4, plan §0.2 B-7, B-8), and cleared with it: what a fresh reading
+    // Beside the card standing now (B-7, B-8), and cleared with it: what a fresh reading
     // would teach if it runs ([CommandOutcome.Interpreted.learnable]), and the form of the learned command a
     // replay card came from ([CommandOutcome.Interpreted.learned]). Never both — step 7 sets the first, step 2c
     // the second. Read once, by «Выполнить» ([runInterpretation]).
     private var learnable: LearnedPlanShape? = null
     private var learned: CommandForm? = null
 
-    // ── The visible wait (spec §7.12.2, plan §0.2 B-10) and the command it waits for. Since the acceptance tail's task 6
-    // (K9) the wait is the model's: up while [pending] is being read by the model, never on a timer ([submit]). ──
+    // ── The visible wait (spec §7.12.2, B-10) and the command it waits for. The wait is the model's:
+    //  up while [pending] is being read by the model, never on a timer ([submit]). ──
     private val _thinking = MutableStateFlow(false)
     val thinking: StateFlow<Boolean> = _thinking
     private var pending: Job? = null
 
     // The picks made on the card standing now, in the order they were made — which is step order, because a
-    // pick answers the HEAD owed pick only and the head is the earliest step still owed (A4′ phase 3b, B-19,
-    // controller ruling E10-P4). Each keeps the token of the pick IT answered: recorded at «Выполнить», one
+    // pick answers the HEAD owed pick only and the head is the earliest step still owed (B-19).
+    // Each keeps the token of the pick IT answered: recorded at «Выполнить», one
     // by one, never at the pick. Cleared with the card — Run, «Отмена», an edit, any new outcome.
     private val picks = mutableListOf<CardPick>()
 
-    // ── The 2b target pick (A4′ phase 3b, fork 3b-E; plan §0.2 B-7) — transient, like the card, and
+    // ── The 2b target pick (fork 3b-E, B-7) — transient, like the card, and
     // NOT the card: the model read nothing here. A tap binds and starts the session directly.
     private val _targetPick = MutableStateFlow<UnresolvedTarget?>(null)
     val targetPick: StateFlow<UnresolvedTarget?> = _targetPick
@@ -188,9 +176,9 @@ internal class LauncherCommandSession(
         _interpretation.value = null
         picks.clear()
         clearLearnedBesideCard()
-        // A 2b pick stands for the old text as much as a card does (phase 3b).
+        // A 2b pick stands for the old text as much as a card does.
         _targetPick.value = null
-        // A4′ phase 3a, Task 9 review I1 (Review Focus 2, in flight): an edit also abandons a command
+        // An edit also abandons a command
         // still waiting on its answer. Left running, its late answer would put up a card for text the
         // user has already left — one tap from running on a SAFE step. Every caller is a user gesture
         // (a text change in the field, its ✕, a voice partial, leaving the agent surface); the
@@ -217,15 +205,15 @@ internal class LauncherCommandSession(
             return
         }
         pending?.cancel()
-        // The wait belongs to the command now pending (A4′ acceptance tail, task 6; K9): the one replaced takes its wait
-        // with it here, and its own end — however late it comes — no longer touches the wait (the `finally` below).
+        // The wait belongs to the command now pending: the one replaced takes its wait
+        // with it here, and its own end — however late it comes — does not touch the wait (the `finally` below).
         _thinking.value = false
         // Started lazily so that [pending] IS this command before its first line runs: on an immediate dispatcher the
         // body would otherwise run before the assignment, and the checks below would compare against the command it
         // replaced.
         val command = scope.launch(start = CoroutineStart.LAZY) {
             val self = coroutineContext.job
-            // A4′ acceptance tail, task 6 (owner decision 6, controller ruling K9): the wait — «Разбираю команду…», with
+            // The wait — «Разбираю команду…», with
             // «Отмена» — is shown the moment the route asks the model ([modelAsked], raised right before step 7's one
             // `modelPlanner.plan`), and on nothing else: no timer, so an answer from the device shows no wait however
             // long it takes. Subscribed before the route runs (UNDISPATCHED), as a CHILD of this command: cancelled with
@@ -238,8 +226,7 @@ internal class LauncherCommandSession(
             try {
                 when (val resolved = resolveCommand.resolve(text)) {
                     is ResolvedCommand.Outcome -> {
-                        // Non-ambiguous → learningToken is null (parity: identical to the pre-S2-1 outcome
-                        // path). Ambiguous with no stored preference → outcome is the original
+                        // Non-ambiguous → learningToken is null. Ambiguous with no stored preference → outcome is the original
                         // NeedsConfirmation, unchanged, plus a token for a later candidate tap to record.
                         appLaunch.rememberLearningToken(resolved.learningToken)
                         applyOutcome(resolved.outcome)
@@ -288,8 +275,8 @@ internal class LauncherCommandSession(
      * One-line console summary of a [CommandOutcome] (dev console only; display-safe, session-only,
      * developer-facing — exempt from I18N-1 per spec §3.2). [CommandOutcome.Message]/[CommandOutcome.Failed]
      * render their typed payload's own `toString()` (a `data object`/`data class` gives a readable
-     * name like `Help` or `NoAppFound(query=telegram)`) rather than resurrecting a user-facing English
-     * constant that I18N-1 deleted.
+     * name like `Help` or `NoAppFound(query=telegram)`) rather than a user-facing English
+     * constant.
      */
     private fun outcomeSummary(outcome: CommandOutcome): String = when (outcome) {
         CommandOutcome.Empty -> "empty"
@@ -313,23 +300,22 @@ internal class LauncherCommandSession(
     /**
      * Web-search route chip (AIL-3): the user has chosen the destination, so the chip dispatches the
      * act — [LauncherAction.WebSearch] through [ExecuteActionUseCase], with the same [applyOutcome]
-     * handling and the same dev-console line. No new executor path. Since A4′ phase 3a this is the one
+     * handling and the same dev-console line. No new executor path. This is the one
      * direct execution of a [LauncherAction] through [ExecuteActionUseCase] in the launcher
      * (`OneModelPathGuardTest`): the USER points it at a destination, so it is not the model's path (spec
      * §7.12.3). It is not the only thing the launcher runs directly — app taps, suggestions and a learned
      * AutoLaunch start apps through [LauncherAppLaunch] — but those are launches the user chose.
      *
-     * **Why it no longer goes through the command pipeline** (A4′ phase 1). It used to prefix the buffer
-     * with `search` and [submit] it, so FastPath re-scored the user's choice as if it were a typed
-     * command — and since phase 1 FastPath's search arm withdraws a query that carries a second goal
+     * **Why it does not go through the command pipeline.** A pipeline submit would re-score the user's choice
+     * as if it were a typed command: FastPath's search arm withdraws a query that carries a second goal
      * (`SecondGoal`, «… и закажи такси») to `LowConfidence`. An explicit destination must not be
      * re-scored: the chip would refuse exactly the text a user reaches for it with, and with a provider
      * configured that text would go to the cloud model instead of the browser the user picked. So the
-     * chip never consults the `IntentMatcher`. It therefore also records no `intent_match` SEARCH row
-     * any more — a row whose text was redacted anyway (`IntentMatchMapper`).
+     * chip never consults the `IntentMatcher`, and records no `intent_match` SEARCH row (whose text was
+     * redacted anyway — `IntentMatchMapper`).
      *
      * A buffer that already starts with the `search` verb drops it rather than searching for the word
-     * ("search cats" searches "cats"), as the old prefix de-duplication did.
+     * ("search cats" searches "cats").
      */
     fun submitWebSearch(query: String) {
         val q = query.trim()
@@ -340,12 +326,11 @@ internal class LauncherCommandSession(
             q
         }
         if (searchQuery.isEmpty()) return
-        // A web search answers no app ambiguity. The chip used to be a fresh submit, which always
-        // replaced the pending learning token; now that it is not, it drops the token itself — or a
-        // later grid tap on a former candidate would be recorded as the answer to an ambiguity the
+        // A web search answers no app ambiguity, so the chip drops the pending learning token itself —
+        // or a later grid tap on a former candidate would be recorded as the answer to an ambiguity the
         // user walked away from (the same misrecord [onChanged] guards against).
         appLaunch.rememberLearningToken(null)
-        // The user chose the browser: a command still waiting on the model is abandoned (T9 m2).
+        // The user chose the browser: a command still waiting on the model is abandoned.
         supersedeWaitingCommand()
         val action = LauncherAction.WebSearch(searchQuery)
         scope.launch {
@@ -368,7 +353,7 @@ internal class LauncherCommandSession(
     }
 
     /**
-     * A4′ phase 3a, Task 11 (Task 9 review m2): a gesture that does something ELSE abandons a command
+     * A gesture that does something ELSE abandons a command
      * still waiting on the model. Left running, the slow answer would land over what the user just did:
      * `OpenAssistant(question)` navigates away from the app or screen they opened, a card stands over the
      * search they chose. The command's coroutine is cancelled, the model call with it, and the wait goes.
@@ -381,7 +366,7 @@ internal class LauncherCommandSession(
      *    The prayer-details half is wired, and held by no test (plant F1-PRAYER stays green). It is
      *    reachable during a wait: the strip hides while the field holds text, but «Продолжить» on a
      *    model-written plan re-routes its goal with the field empty;
-     *  - a remainder card brought up from the agent surface — [showRemainder] (A4′ phase 3b, Task 11), held by
+     *  - a remainder card brought up from the agent surface — [showRemainder], held by
      *    no test.
      * [submitSite] needs no call: it is a [submit], which supersedes on its own. [onChanged] and
      * [cancelThinking] keep their own lines, written out where they are.
@@ -402,11 +387,10 @@ internal class LauncherCommandSession(
     }
 
     /**
-     * Narrow write-back for the four VM-retained call sites that used to write `_commandFeedback.value`
-     * directly before this state moved here: [LauncherAppLaunch]'s `onFeedback` callback, `armDevMode()`,
-     * and `startVoiceInput()`'s mic-unavailable/voice-error branches (the latter two still live in
-     * `LauncherViewModel`, not part of this task's moved region). Not part of the brief's stated public
-     * surface — added because ownership of [feedback]'s backing field crossed the class boundary.
+     * Narrow write-back for the VM-retained call sites that write feedback: [LauncherAppLaunch]'s
+     * `onFeedback` callback, `armDevMode()`, and `startVoiceInput()`'s mic-unavailable/voice-error
+     * branches (the latter two live in `LauncherViewModel`). Needed because ownership of [feedback]'s
+     * backing field sits in this class.
      */
     fun showFeedback(feedback: CommandFeedback) {
         _feedback.value = feedback
@@ -467,7 +451,7 @@ internal class LauncherCommandSession(
                 onNavigate(Routes.Settings.ROUTE)
             }
 
-            // Fork 3b-F (A4′ phase 3b, Task 7): the app grid is the drawer's own route — Home draws
+            // Fork 3b-F: the app grid is the drawer's own route — Home draws
             // favourites only — so «apps» opens it, in ONE place for every path: FastPath's own «apps» and
             // the card's «Выполнить» for a reading of the grid both arrive here, and navigate once.
             CommandOutcome.ShowApps -> {
@@ -481,22 +465,22 @@ internal class LauncherCommandSession(
                 _feedback.value = CommandFeedback.None
             }
 
-            // Task 11 started a session and persisted it; Task 12's job here is to hand the id over
-            // and get out of the way. The feedback line is cleared because the agent surface is now
+            // The session is already started and persisted; this branch hands the id over
+            // and gets out of the way. The feedback line is cleared because the agent surface is now
             // the honest account of what is happening — leaving "no such app" underneath it would
             // contradict the plan that was made precisely because of it.
-            // A4′ phase 4 (B-7, B-10): a learned command's session — started at once by step 2c, or by a learned
+            // B-7, B-10: a learned command's session — started at once by step 2c, or by a learned
             // card's «Выполнить» — carries its form on into the agent surface, which marks that session's card.
-            // A4′ acceptance tail, task 4 (K4): so does a session a fresh model reading started without the card — the
+            // So does a session a fresh model reading started without the card — the
             // model's mark («Предложено моделью»), the after-the-fact half of `DOC-NYH-1` — drawn only if the session's card
-            // is shown: a simple session closes itself and shows nothing (I12 × K4, an open owner question).
+            // is shown: a simple session closes itself and shows nothing.
             is CommandOutcome.AgentSessionStarted -> {
                 _feedback.value = CommandFeedback.None
                 agentSession.attach(outcome.id, outcome.learned, outcome.proposedByModel)
             }
 
-            // A4′ phase 3a (condition 1): the model's reading waits on the card. A pick binds; «Выполнить»
-            // records (B-3). Phase 3b, B-19 (ruling E10-P4): no token is armed while the card stands — each
+            // The model's reading waits on the card. A pick binds; «Выполнить»
+            // records (B-3). B-19: no token is armed while the card stands — each
             // pick carries its own, armed and recorded one by one at «Выполнить», in step order — so none is
             // left from before either (a grid tap under the card answers no ambiguity).
             is CommandOutcome.Interpreted -> {
@@ -507,7 +491,7 @@ internal class LauncherCommandSession(
                 _interpretation.value = outcome.interpretation
             }
 
-            // A4′ phase 3b (B-7, R14-39 closed): a target step 2b claimed and could not bind waits on the
+            // B-7, R14-39: a target step 2b claimed and could not bind waits on the
             // device's own pick list — not on the interpretation card, and not on FastPath's launch list,
             // whose tap launches. Nothing is learned from it: 2b's tools never read a learned launch
             // choice (B-3), so no learning token is armed and none is left from before.
@@ -544,26 +528,26 @@ internal class LauncherCommandSession(
      * the engine only once no pick is owed ([plan] is `null` until then, and Run does nothing); the engine
      * gates every step by its risk exactly as any plan, so a `CONFIRM` step costs a second card — the
      * regression spec §7.12.3 accepts. The card is taken down BEFORE the start, so a second tap finds
-     * nothing to run (Review Focus 1).
+     * nothing to run.
      *
-     * **The picks are learned here, in step order, each under its own token** (B-19, ruling E10-P4): for
+     * **The picks are learned here, in step order, each under its own token** (B-19): for
      * every pick whose token is non-null — a launch pick; `uninstall_app`'s pick carries none — the token is
      * armed and the package handed to [LauncherAppLaunch.recordChoiceIfPending], the ONE gated record call
      * (its membership check is the check; there is no second record path). Each call consumes the token it
      * was armed with, so no pick can be recorded under another pick's mention.
      *
-     * **What a fresh reading teaches is recorded only once its session started** (A4′ phase 4, plan §0.2 B-8):
+     * **What a fresh reading teaches is recorded only once its session started** (B-8):
      * the card's `learnable` is taken down with the card — a second tap finds neither — and recorded on
      * [applicationScope] only after `startPlanned` succeeded; a start that failed teaches nothing. A replay card's
      * `learned` form records nothing and rides on into [CommandOutcome.AgentSessionStarted.learned], so a learned
-     * command keeps its mark whether or not it needed the card (B-7; fork 4-5, review S4).
+     * command keeps its mark whether or not it needed the card (B-7, fork 4-5).
      */
     fun runInterpretation() {
         when (val reading = _interpretation.value ?: return) {
             is Interpretation.Navigate -> when (reading.destination) {
                 SidrDestination.LAUNCHER_SETTINGS -> applyOutcome(CommandOutcome.OpenSettings)
-                // Final review A1, then phase 3b Task 7 (fork 3b-F): the card promises the app grid, and
-                // `ShowApps` itself opens the drawer now — the one navigate, shared with FastPath's «apps».
+                // Fork 3b-F: the card promises the app grid, and
+                // `ShowApps` itself opens the drawer — the one navigate, shared with FastPath's «apps».
                 SidrDestination.APP_GRID -> applyOutcome(CommandOutcome.ShowApps)
             }
             is Interpretation.Act -> {
@@ -593,7 +577,7 @@ internal class LauncherCommandSession(
 
     /**
      * A tap on a 2b pick (spec criterion 15, second half): the domain's one binding function writes the
-     * package and the user's words into the pending step ([bind], controller ruling E5-P2 — not re-spelled
+     * package and the user's words into the pending step ([bind] — not re-spelled
      * here), and the session starts at once through `startPlanned` — no interpretation card in between.
      * The engine gates the step by its risk, so `uninstall_app` still stops at its consent card. The pick
      * is taken down BEFORE the start, so a second tap finds nothing to start; a package that was not
@@ -619,9 +603,9 @@ internal class LauncherCommandSession(
 
     /**
      * The remainder of a model plan that acted — «Продолжить» on it (`Resumption.NeedsCard`) or «Повторить
-     * остаток» on its finished card (A4′ phase 3b, Task 11; fork 3b-A, B-10). Its apps are bound AGAIN on the
+     * остаток» on its finished card (fork 3b-A, B-10). Its apps are bound AGAIN on the
      * device ([MentionBinder.rebind]) and what that finds reaches the screen through step 7's own mapping
-     * ([toCommandOutcome], controller ruling E11-P5): the interpretation card — the same card, so its picks,
+     * : the interpretation card — the same card, so its picks,
      * their tokens and «Выполнить» work exactly as for a fresh reading (B-19) — or «нет такого приложения»,
      * «не понял», a failure. No model is asked; nothing runs before «Выполнить», which starts a NEW session.
      * A command still waiting on the model is abandoned first ([supersedeWaitingCommand]); the binding rides
@@ -629,7 +613,7 @@ internal class LauncherCommandSession(
      */
     fun showRemainder(goal: AgentGoal, plan: ExecutionPlan) {
         supersedeWaitingCommand()
-        // A4′ phase 4 (B-8): a remainder is not a fresh reading — it teaches nothing, and carries no mark.
+        // B-8: a remainder is not a fresh reading — it teaches nothing, and carries no mark.
         clearLearnedBesideCard()
         pending = scope.launch { applyOutcome(binder.rebind(goal, plan).toCommandOutcome()) }
     }
@@ -682,7 +666,7 @@ internal class LauncherCommandSession(
     }
 
     /**
-     * What `describe()` used to word, named instead (I18N-1 spec §3.5) — one [SuggestedIntent]
+     * The wording of each branch, named instead of written (spec §3.5) — one [SuggestedIntent]
      * variant per [LauncherIntent] branch; `LauncherPresentation.feedbackText` picks the sentence.
      */
     private fun suggestedIntentFor(intent: LauncherIntent): SuggestedIntent = when (intent) {
@@ -701,7 +685,7 @@ internal class LauncherCommandSession(
     private companion object {
         // The WEB chip's de-duplication: a buffer already led by the search verb is not searched for it.
         const val SEARCH_VERB_PREFIX = "search "
-        // SavedStateHandle key for the typed command text (H3 process-death restoration).
+        // SavedStateHandle key for the typed command text.
         const val KEY_COMMAND_INPUT = "command_input"
     }
 }

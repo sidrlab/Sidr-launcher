@@ -13,27 +13,25 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 
 /**
- * Task 3 / A0. `launchApp()`/`recordChoiceIfPending()` extracted unchanged from
- * `LauncherViewModel` — they are called from both the app grid ([LauncherAppList]'s tap path) and
- * the command pipeline (`onCommandSubmitted`'s AutoLaunch branch), so a shared collaborator both
- * sides hold is what keeps [LauncherAppList] and the future `LauncherCommandSession` (Task 4) from
+ * `launchApp()`/`recordChoiceIfPending()` — they are called from both the app grid ([LauncherAppList]'s
+ * tap path) and the command pipeline (`onCommandSubmitted`'s AutoLaunch branch), so a shared collaborator
+ * both sides hold is what keeps [LauncherAppList] and `LauncherCommandSession` from
  * depending on each other.
  *
- * [launch]'s signature is deliberately the original `packageName`/`activityName`/`onResult` shape,
- * not the illustrative `launch(app: InstalledApp)` from the task brief: the AutoLaunch branch in
+ * [launch]'s signature is deliberately `packageName`/`activityName`/`onResult`,
+ * not `launch(app: InstalledApp)`: the AutoLaunch branch in
  * `onCommandSubmitted` only ever has a package name plus an optionally-resolved activity name (the
  * app may still be loading), and `onSuggestionClicked`'s fallback branch launches a bare
- * `suggestion.actionId` with no [com.sidr.launcher.domain.model.InstalledApp] at all — copying the
- * ViewModel's actual current declaration per the controller's instruction.
+ * `suggestion.actionId` with no [com.sidr.launcher.domain.model.InstalledApp] at all.
  *
  * [CommandFeedback] is ViewModel-owned state this class has no access to, so [onFeedback] is the
  * narrow callback that replaces the inline `_commandFeedback.value = ...` write (same pattern as
  * [LauncherVoiceInput]'s callbacks).
  *
- * The scope split is load-bearing and preserved exactly: [launch] itself — and therefore the
+ * The scope split is load-bearing: [launch] itself — and therefore the
  * feedback write it triggers — runs on [scope] (`viewModelScope`), so
- * it is cancelled if the ViewModel is cleared mid-flight, same as before. [recordChoiceIfPending]'s
- * actual store write runs on [applicationScope] on purpose (S2-1 Task 11): it must survive the user
+ * it is cancelled if the ViewModel is cleared mid-flight. [recordChoiceIfPending]'s
+ * actual store write runs on [applicationScope] on purpose: it must survive the user
  * navigating away right after a launch, which cancels `viewModelScope` but not the application scope.
  */
 internal class LauncherAppLaunch(
@@ -41,11 +39,11 @@ internal class LauncherAppLaunch(
     private val recordResolutionChoice: RecordResolutionChoiceUseCase,
     private val applicationScope: CoroutineScope,
     private val scope: CoroutineScope,
-    // Narrow callback for the one piece of ViewModel-owned state launchApp() used to touch directly.
+    // Narrow callback for the one piece of ViewModel-owned state launchApp() writes.
     private val onFeedback: (CommandFeedback) -> Unit,
 ) {
 
-    // S2-1 Task 11: transient, VM-internal only. Set whenever the last outcome was an app-ambiguity
+    // Transient, VM-internal only. Set whenever the last outcome was an app-ambiguity
     // list; consumed by a subsequent successful app launch to record the user's explicit choice.
     private val _pendingLearningToken = MutableStateFlow<ResolutionLearningToken?>(null)
 
@@ -57,9 +55,9 @@ internal class LauncherAppLaunch(
     fun launch(
         packageName: String,
         activityName: String?,
-        // S2-1 Task 11: optional success signal for callers that need to react to a real launch
+        // Optional success signal for callers that need to react to a real launch
         // result (e.g. recording a learned choice, or falling back on an AutoLaunch failure).
-        // Existing callers pass nothing, so their behavior is byte-for-byte unchanged.
+        // Callers that pass nothing get no signal.
         onResult: ((success: Boolean) -> Unit)? = null,
     ) {
         scope.launch {
@@ -76,13 +74,13 @@ internal class LauncherAppLaunch(
                 },
             )
             // Usage is not recorded here: every launch — this one, the drawer's, a command's — is recorded by the
-            // one `UsageRecordingActionExecutor` the `ActionExecutor` binding wears (A4′ tail fix round, task 2).
+            // one `UsageRecordingActionExecutor` the `ActionExecutor` binding wears.
             onResult?.invoke(result is ActionExecutionResult.Success)
         }
     }
 
     /**
-     * S2-1 Task 11: if the last outcome was an app-ambiguity list awaiting a choice, and
+     * If the last outcome was an app-ambiguity list awaiting a choice, and
      * [packageName] is one of the candidates that list actually offered, records the explicit choice
      * fire-and-forget on [applicationScope] — the returned [com.sidr.launcher.domain.result.OperationResult]
      * is ignored (the launch already completed; a failed/aborted record must never surface as a launch

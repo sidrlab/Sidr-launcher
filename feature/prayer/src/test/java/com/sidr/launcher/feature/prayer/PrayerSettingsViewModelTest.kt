@@ -34,7 +34,7 @@ import org.junit.Before
 import org.junit.Test
 
 /**
- * DS-6B Task 8 — [PrayerSettingsViewModel] JVM tests over the [com.sidr.launcher.core.testing] fakes.
+ * [PrayerSettingsViewModel] JVM tests over the [com.sidr.launcher.core.testing] fakes.
  * Covers exactly the acceptance-relevant behaviours: save requires method AND madhab (location
  * optional), clear returns to `NOT_CONFIGURED`, a device-location result is stored already-rounded
  * with `source = DEVICE`, a device-location failure/no-fix leaves an existing setup untouched, and —

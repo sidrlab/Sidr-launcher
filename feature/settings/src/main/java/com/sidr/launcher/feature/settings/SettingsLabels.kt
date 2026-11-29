@@ -5,12 +5,12 @@ import androidx.compose.runtime.Composable
 import com.sidr.launcher.core.ui.i18n.sidrString
 
 /**
- * I18N-1 Task 8. [ThemeOption.ALL]/[AccentOption.ALL] (`SettingsUiState.kt`) still carry their
+ * [ThemeOption.ALL]/[AccentOption.ALL] (`SettingsUiState.kt`) still carry their
  * original hardcoded-English second component — that file is not part of this task's scope (not in
  * the brief's "Files: Modify" list, and its `SYSTEM`/`LIGHT`/`DARK`/`GREY`/`GREEN`/`AMBER` value
  * constants are asserted directly by `SettingsViewModelTest`). [SettingsScreen] resolves the persisted
  * `value` key through these functions instead of reading the pair's stale label, mirroring
- * `feature/prayer`'s `PrayerLabels.kt` precedent (Task 7) for a domain/state-owned enumeration whose
+ * `feature/prayer`'s `PrayerLabels.kt` precedent for a domain/state-owned enumeration whose
  * *display* text belongs in the presentation layer.
  *
  * Split into a plain (non-`@Composable`) `*ResId` function + a thin `@Composable` wrapper, same shape

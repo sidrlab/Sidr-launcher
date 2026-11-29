@@ -94,7 +94,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * A4′ acceptance tail, task 12 (owner ruling 15; K13): Home's favourites header and the picker it opens, by semantics —
+ * Home's favourites header and the picker it opens, by semantics —
  * Home has no goldens and gets none. The real [LauncherScreen] over a real [LauncherViewModel] wired from
  * `:core:testing` fakes, as `LauncherScreenPrayerStripTest` builds it. The time is a fixed clock, so freshness is exact.
  */

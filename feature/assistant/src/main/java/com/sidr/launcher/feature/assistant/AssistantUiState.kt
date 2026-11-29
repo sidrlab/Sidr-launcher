@@ -26,13 +26,13 @@ sealed interface AssistantStatus {
 }
 
 /**
- * Why a generation failed, as a value rather than a sentence (I18N-1 Task 10).
+ * Why a generation failed, as a value rather than a sentence.
  *
- * Replaces `core.common.UiError` in this state slot: the wording now lives in string resources and is
+ * Used in this state slot instead of `core.common.UiError`: the wording lives in string resources and is
  * chosen by `AssistantPresentation`, so the ViewModel carries the *reason* and the screen carries the
  * *language*. The mapping from `domain.ai.AiError` (`AiError.toAssistantError()`) is the one before
- * it, unchanged in every case: `Offline` and `Network` both land on [Network] because they already
- * produced identical output (`UiError.Network`) before this task — preservation, not a merge.
+ * it: `Offline` and `Network` both land on [Network] because they produce identical output
+ * (`UiError.Network`).
  *
  * Public because it is a property type of the public [AssistantStatus.Error]; nothing outside this
  * module consumes it (`:app` imports only `AssistantScreen`/`AssistantProviderScreen`/
@@ -56,7 +56,7 @@ sealed interface AssistantError {
 }
 
 /**
- * Why saving the provider form failed, as a value rather than a sentence (I18N-1 Task 10). The
+ * Why saving the provider form failed, as a value rather than a sentence. The
  * wording lives in `strings.xml` and is selected by `ProviderSaveError.messageRes()`.
  */
 enum class ProviderSaveError { BASE_URL_NOT_HTTPS, KEY_SAVE_FAILED, CONFIG_SAVE_FAILED }

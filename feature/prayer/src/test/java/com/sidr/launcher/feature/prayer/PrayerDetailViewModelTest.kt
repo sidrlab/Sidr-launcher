@@ -24,10 +24,10 @@ import org.junit.Test
 
 /**
  * [PrayerDetailViewModel] JVM tests. The regression these pin: the detail screen's Method / Madhab /
- * Location rows used to emit the SAME argument-less `prayer_settings` route, so all three landed on
+ * Location rows must not emit the SAME argument-less `prayer_settings` route, because all three would land on
  * the top of the one long setup page — where the 11-row calculation-method list fills the whole
- * viewport and madhab/location sit below the fold. Every row therefore *looked* like "the method
- * picker". Each row must now carry its own [PrayerSettingsSection].
+ * viewport and madhab/location sit below the fold. Every row would therefore *look* like "the method
+ * picker". Each row must carry its own [PrayerSettingsSection].
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class PrayerDetailViewModelTest {

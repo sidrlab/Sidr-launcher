@@ -34,7 +34,7 @@ class LauncherPresentationTest {
         assertEquals(listOf("telegram"), text.args)
     }
 
-    // ── Additional coverage (I18N-1 Task 12 rulings) ────────────────────────
+    // ── Additional coverage ────────────────────────
 
     @Test fun empty_input_maps_with_the_open_telegram_example() {
         val text = requireNotNull(feedbackText(CommandFeedback.EmptyInput))
@@ -77,7 +77,7 @@ class LauncherPresentationTest {
     }
 
     /**
-     * A4′ phase 3b, Task 6: a value a tool's sort could not read («полчасика» is no duration) is said in
+     * A value a tool's sort could not read («полчасика» is no duration) is said in
      * the words given for it — the whole [FeedbackText] by equality, so a sentence without them goes red.
      */
     @Test
@@ -173,7 +173,7 @@ class LauncherPresentationTest {
     }
 
     /**
-     * Этап 4.0 — the three understanding-unavailable states must resolve to three DIFFERENT strings.
+     * The three understanding-unavailable states must resolve to three DIFFERENT strings.
      * Asserting each id individually would pass even if two branches were copy-pasted onto the same
      * resource, which is the mistake worth catching: three states that read identically are one state
      * wearing three names, and the user learns nothing about which fix applies to them.
@@ -206,7 +206,7 @@ class LauncherPresentationTest {
     }
 
     /**
-     * A4′ acceptance tail, task 5: the model's refusal of a command it read is its own sentence — not «unknown
+     * The model's refusal of a command it read is its own sentence — not «unknown
      * command» (`launcher_feedback_unknown_command`), not one of the four «understanding unavailable» states — and
      * offers no provider setup (nothing there to fix: understanding worked).
      */
@@ -219,7 +219,7 @@ class LauncherPresentationTest {
         assertFalse(CommandMessage.UnderstoodNoAction.offersProviderSetup())
     }
 
-    /** Finding (c) of the A1″ acceptance: each reason the model gave nothing usable is its own sentence. */
+    /** Each reason the model gave nothing usable is its own sentence. */
     @Test
     fun `each model-unavailable reason has its own sentence`() {
         val expected = mapOf(
@@ -238,7 +238,7 @@ class LauncherPresentationTest {
         assertEquals(ModelUnavailableReason.entries.size, actual.values.toSet().size)
     }
 
-    /** The one affordance (Этап 4.0, F1) is offered exactly where the user can fix it in the provider screen. */
+    /** The one affordance (F1) is offered exactly where the user can fix it in the provider screen. */
     @Test
     fun `the provider-setup affordance follows the reasons the user can fix there`() {
         val fixableThere = setOf(ModelUnavailableReason.CREDENTIALS, ModelUnavailableReason.REQUEST_REJECTED)

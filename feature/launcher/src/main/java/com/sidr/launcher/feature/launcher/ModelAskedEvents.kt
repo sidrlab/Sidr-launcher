@@ -9,7 +9,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * The launcher's end of [ModelAskedSignal] (A4′ acceptance tail, task 6; controller ruling K9): the route raises it
+ * The launcher's end of [ModelAskedSignal]: the route raises it
  * right before it asks the model, and the command session puts its wait up on it ([events];
  * `LauncherCommandSession.submit`). One per process — `:app` binds the domain port to this very instance
  * (`BridgeProvidesModule.provideModelAskedSignal`), and the ViewModel injects it — so the route and the launcher meet

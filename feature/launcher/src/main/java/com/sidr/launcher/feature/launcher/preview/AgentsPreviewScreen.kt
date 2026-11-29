@@ -26,7 +26,7 @@ import com.sidr.launcher.core.ui.theme.SidrShapes
 import com.sidr.launcher.core.ui.theme.Spacing
 
 /**
- * Vision MVP Task 9 — Agents tab design preview.
+ * Agents tab design preview.
  *
  * This is a **non-functional mock-up** of a single sample agent card, previewing what Stage 3
  * (Agentic OS) may eventually look like. No agent runtime exists anywhere in this codebase yet

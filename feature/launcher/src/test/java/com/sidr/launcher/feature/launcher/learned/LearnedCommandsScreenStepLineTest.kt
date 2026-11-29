@@ -17,7 +17,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * A4′ device acceptance 2026-11-21: opening Settings → «Выученные команды» crashed the launcher with
+ * Opening Settings → «Выученные команды» crashed the launcher with
  * `MissingFormatArgumentException: '%2$s'` once the store held «сотри …» — a learned `uninstall_app` whose
  * `app` is a slot and which carries no `app_label`. `PlanStep.line` fell through to `toolLabelFor`, whose
  * resource for `uninstall_app` (and `set_app_alias`) has TWO placeholders, and called it with one. The KDoc

@@ -10,7 +10,7 @@ import com.sidr.launcher.domain.agent.TemplatePlanner
 import com.sidr.launcher.domain.tool.ToolRegistry
 
 /**
- * A4′ phase 2 — the agent use cases a `LauncherViewModel` or `LauncherAgentSession` now also needs,
+ * The agent use cases a `LauncherViewModel` or `LauncherAgentSession` needs,
  * built one way for every test that constructs them. Not a fake: the real domain use cases over
  * whatever store, runner and registry the test already holds.
  */

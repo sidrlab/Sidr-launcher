@@ -25,7 +25,7 @@ import com.sidr.launcher.domain.trace.TraceEvent
 import com.sidr.launcher.feature.launcher.R
 
 /*
- * Task 12 / A0. The seam the hard rule requires: user-facing text never originates in `:domain` and
+ * The seam the hard rule requires: user-facing text never originates in `:domain` and
  * never in a ViewModel, so the engine reports typed values and THIS file — the feature layer — picks
  * the string. It is also the reason `StepRationale`, `ConsentReason` and `ObservedFact` are enums
  * rather than sentences: a sentence born in the domain cannot be translated, and a sentence born in a
@@ -33,13 +33,12 @@ import com.sidr.launcher.feature.launcher.R
  *
  * Every `when` here that dispatches on a **closed sum** is exhaustive with no `else`, so adding a value
  * to that sum breaks this build rather than silently rendering a blank. Three functions are outside
- * that rule, and each for a stated reason — the count is deliberate, because the previous wording named
- * two and `stateOf` made it false (final whole-branch review, finding 5):
+ * that rule, and each for a stated reason:
  *  - [toolLabelFor] and [provenanceLabelFor] key on [ToolId]/[ToolLevel]'s open `String` value rather
  *    than a closed sum, so a new domain constant cannot be caught at compile time and the `else` arm is
  *    load-bearing: an unrecognised value falls through to a generic/unknown resource (see each
  *    function's own KDoc), never to a build failure or a blank line.
- *  - [stateOf] is two halves since A4′ phase 0, and only the second is outside the rule. A step with a
+ *  - [stateOf] is two halves, and only the second is outside the rule. A step with a
  *    **recorded observation** is a dispatch on a sum — `ToolResult.stepState()`, exhaustive over
  *    [ToolResult] with no `else`, so a fifth `ToolResult` value breaks this build. Only a step with
  *    **no record** reaches the subject-less `when` that remains: it reads the trace, the cursor and the
@@ -49,16 +48,12 @@ import com.sidr.launcher.feature.launcher.R
  */
 
 /**
- * What the plan is about, in the user's own words. Exhaustive over [GoalShape] on purpose: A0 has one
- * shape, and a second one must make a deliberate decision about how it reads rather than fall into a
- * default.
+ * What the plan is about, in the user's own words. Exhaustive over [GoalShape] on purpose: a new shape
+ * must make a deliberate decision about how it reads rather than fall into a default.
  *
- * The [GoalShape.Free] arm is that deliberate decision, and since A1' Task 9 it is the **common** one
- * rather than an unreachable branch — `RouteCommandUseCase` step 2b builds a free-text goal for every
- * undecided command, `ToolMatchPlanner` plans it, and `AgentSessionMappers` persists it. (Until then
- * the arm was genuinely dead: `TemplatePlanner` answered `NoPlan` to a free-text goal and the Android
- * mapper refused to write one. Both premises are gone.) It renders the shape's own text rather than
- * throwing for the reason it always did — this is the UI seam, and a shape it cannot place must
+ * The [GoalShape.Free] arm is the **common** one: `RouteCommandUseCase` step 2b builds a free-text goal for
+ * every undecided command, `ToolMatchPlanner` plans it, and `AgentSessionMappers` persists it. It renders
+ * the shape's own text rather than throwing — this is the UI seam, and a shape it cannot place must
  * degrade to the user's own words, never to a crash.
  */
 internal fun AgentGoal.subject(): String = when (val shape = shape) {
@@ -67,27 +62,24 @@ internal fun AgentGoal.subject(): String = when (val shape = shape) {
 }
 
 /*
- * Task 10 / A1'. `Tier0ToolIds` lives in `:data:repository`, which `:feature:launcher` must not depend
+ * `Tier0ToolIds` lives in `:data:repository`, which `:feature:launcher` must not depend
  * on (no feature -> data edge), so its ids are written out here as literals — the same shape of
  * duplication `ToolIds`' own KDoc records for `SystemIntentToolSource`. **Deliberately not counted:**
- * this comment read "**four** of them since A1″ Phase 3a" and was false from the first tool of phase
- * 3b onward. A count in prose beside a list that grows is a claim nobody re-reads (R14-41); the
+ * a count in prose beside a list that grows is a claim nobody re-reads (R14-41); the
  * authoritative set is the `toolLabelFor` arms below, and `DoctrineGuardTest`'s literal scan is what
  * holds them against the registry.
  *
- * **Corrected 2026-09-19 (fix round 2, finding 3).** This comment used to say that nothing pinned these
- * strings to their declaration and that drift was merely *fail-soft*. That is no longer true and had
- * already stopped being true when `uninstall_app` landed: `DoctrineGuardTest > every tool in the
- * production federation has a non-generic label on the surface` textually scans **this file** for each
+ * **Drift is held by a guard.** `DoctrineGuardTest > every tool in the production federation has a
+ * non-generic label on the surface` textually scans **this file** for each
  * registered id's literal and goes RED on drift, so a renamed id is a build failure rather than a
  * quietly generic line. The fail-soft fallback below is still the runtime behaviour — an unrecognised id
  * reaches [R.string.launcher_agent_step_generic], so the surface says less and never something false —
- * but it is now the second line of defence, not the only one.
+ * but it is the second line of defence, not the only one.
  * `launch_app` / `play_store_search` need no literal — they are `ToolIds` in `:domain`.
  */
 private const val TIER0_SET_TIMER = "set_timer"
 
-// A4′ phase 3a: the two router actions projected as tools (`InAppToolIds`, `:data:repository`). Literals
+// The two router actions projected as tools (`InAppToolIds`, `:data:repository`). Literals
 // for the same no-feature->data reason as the TIER0_* ones; `DoctrineGuardTest` scans for them.
 private const val IN_APP_WEB_SEARCH = "web_search"
 private const val IN_APP_OPEN_URL = "open_url"
@@ -95,14 +87,14 @@ private const val TIER0_OPEN_SYSTEM_SETTINGS = "open_system_settings"
 private const val TIER0_SET_ALARM = "set_alarm"
 
 /**
- * Task 7. A **string literal**, like its three siblings above and for the same reason: the real
+ * A **string literal**, like its three siblings above and for the same reason: the real
  * constant is `Tier0ToolIds.UNINSTALL_APP` in `:data:repository`, and `:feature:launcher` has no edge
  * to that module. `DoctrineGuardTest` is what holds the two spellings together.
  */
 private const val TIER0_UNINSTALL_APP = "uninstall_app"
 
 /**
- * A1″ Phase 3b, Task 2 (Slice A). More string literals, same reason and the same idiom as those above:
+ * More string literals, same reason and the same idiom as those above:
  * the real constants are `Tier0ToolIds.*` in `:data:repository`, and `:feature:launcher` has no edge
  * to that module. `DoctrineGuardTest` holds the two spellings together.
  */
@@ -112,7 +104,7 @@ private const val TIER0_OPEN_WIFI_SETTINGS = "open_wifi_settings"
 private const val TIER0_OPEN_BLUETOOTH_SETTINGS = "open_bluetooth_settings"
 
 /**
- * A1″ Phase 3b, Task 3 (Slice B). More string literals, same reason and the same idiom as those above:
+ * More string literals, same reason and the same idiom as those above:
  * the real constants are `Tier0ToolIds.*` in `:data:repository`, and `:feature:launcher` has no edge
  * to that module. `DoctrineGuardTest` holds the two spellings together.
  */
@@ -122,7 +114,7 @@ private const val TIER0_OPEN_DISPLAY_SETTINGS = "open_display_settings"
 private const val TIER0_OPEN_SOUND_SETTINGS = "open_sound_settings"
 
 /**
- * A1″ Phase 3b, Task 4 (Slice C). The last three string literals of the eleven, same reason and the
+ * The last three string literals of the eleven, same reason and the
  * same idiom as the eight above: the real constants are `Tier0ToolIds.*` in `:data:repository`, and
  * `:feature:launcher` has no edge to that module. `DoctrineGuardTest` holds the two spellings
  * together, over a scan that strips comments — so only the declarations below satisfy it.
@@ -132,7 +124,7 @@ private const val TIER0_OPEN_NOTIFICATION_SETTINGS = "open_notification_settings
 private const val TIER0_OPEN_APP_INFO = "open_app_info"
 
 /**
- * Task 9, A1″ Phase 3a. Three more string literals, same reason as the Tier-0 ones above: the real
+ * Three more string literals, same reason as the Tier-0 ones above: the real
  * constants are `MemoryToolIds.*` in `:data:repository`'s `agent/memory` package, and `:feature:launcher`
  * has no edge to that module. `DoctrineGuardTest` holds the two spellings together the same way it does
  * for the Tier-0 four.
@@ -142,8 +134,8 @@ private const val MEMORY_FORGET_APP_ALIAS = "forget_app_alias"
 private const val MEMORY_FORGET_LEARNED_CHOICE = "forget_learned_choice"
 
 /**
- * Task 11 (A1″ Phase 3a). Argument NAMES read by [line]'s two-argument branches — never by position and
- * never by "the single literal" (controller rulings R14-18/R14-19). `Tier0IntentToolSource`'s
+ * Argument NAMES read by [line]'s two-argument branches — never by position and
+ * never by "the single literal". `Tier0IntentToolSource`'s
  * `uninstall_app` declares `app` (the resolved package) and `app_label` (optional — see that
  * descriptor's KDoc for why); `MemoryToolSource`'s `set_app_alias` declares all three. Written out as
  * literals for the same reason the ids above are: the real `ActionArg` names live in
@@ -160,12 +152,11 @@ private const val PHRASE_ARG = "phrase"
  * feature layer"), and it is what lets a one-step plan for any tool render correctly without
  * `StepRationale` growing a value per tool (spec §10.3).
  *
- * It replaced `StepRationale.label`, which keyed the line on WHY the step is in the plan. That was
- * indistinguishable from keying it on WHAT the step does only while the single A0 plan existed: since
- * Task 9 a matched tool is a one-step `GOAL_DIRECT` plan, and `GOAL_DIRECT -> "Open %1$s"` would have
- * rendered a timer as "Open set a timer for 10 minutes". The A0 plan is unaffected — `launch_app` maps
- * to the resource `GOAL_DIRECT` mapped to and `play_store_search` to the one
- * `APP_NOT_INSTALLED_FALLBACK` mapped to, which `AgentSessionSurfaceProvenanceTest` pins by rendering.
+ * It keys the line on WHAT the step does, not on WHY it is in the plan (`StepRationale`): a matched tool is
+ * a one-step `GOAL_DIRECT` plan, and `GOAL_DIRECT -> "Open %1$s"` would render a timer as
+ * "Open set a timer for 10 minutes". `launch_app` maps to the resource `GOAL_DIRECT` mapped to and
+ * `play_store_search` to the one `APP_NOT_INSTALLED_FALLBACK` mapped to, which
+ * `AgentSessionSurfaceProvenanceTest` pins by rendering.
  *
  * An unregistered id falls back to the generic step line rather than throwing: this is the UI seam,
  * and the hard rule forbids exceptions here.
@@ -230,7 +221,7 @@ data class DynamicToolLabel(val qualifier: String, val name: String)
  * of feature-layer mirror and needs none, because the ViewModel fills it from a `:domain` port it *can*
  * hold.
  *
- * A function rather than a value: unlike the registry A0 and A1′ wired, this set **moves while the
+ * A function rather than a value: unlike the authored tool registry, this set **moves while the
  * process lives** — an app installed or removed changes it — so a snapshot taken once at graph
  * construction would be wrong for the rest of the process.
  */
@@ -243,7 +234,7 @@ fun interface DynamicToolLabels {
  * or, for a tool whose name is **data**, that name.
  *
  * [subject] is the goal the plan is serving, which is the right filler only while the step's argument
- * IS the goal — true for every A0 step and false the moment a tool takes an argument of its own. A
+ * IS the goal — true for `launch_app` and false the moment a tool takes an argument of its own. A
  * free-text goal carries the whole typed command (`RouteCommandUseCase` builds `GoalShape.Free` from
  * it), so a timer step filled with [subject] reads "Set a timer for set a timer for 10 minutes".
  *
@@ -252,33 +243,32 @@ fun interface DynamicToolLabels {
  * principled way to pick, so the line falls back to the goal — saying less rather than guessing.
  *
  * **A bound argument ([ArgSource.FromStep]) is shown only where the caller passes [observations]**
- * (A4′ phase 3b, Task 10; controller ruling E10-P5). Then it is one of the step's shown values like a
+ * . Then it is one of the step's shown values like a
  * literal — so it is the line's SUBJECT when it is the step's only argument, and it fills its named slot
  * in the branches below — and its value is:
  *  - the earlier step's output, read through `InvocationValidator.resolve(invocation, observations)` —
  *    the engine's own pure binding, called for display only and never written back — when that output
  *    exists. The consent card passes the session's observations, so the gated step names the value it
- *    WILL receive (A0.5's F5);
+ *    WILL receive (F5);
  *  - otherwise `launcher_interpretation_from_step` with the source step's 1-based number («← из шага 1»):
  *    the interpretation card passes an empty map (nothing has run before «Выполнить»), and a missing or
  *    unusable output reads the same. `resolve` is all-or-nothing, as it is for the engine: one reference it
  *    cannot bind marks every reference of the step, and the engine would not run that step either.
  *
- * With [observations] `null` — the plan list and the undo line — a reference is not read, exactly as
- * before this task: the plan holds a reference, and the line falls back to the goal. That default is
- * what keeps A0's rendering baseline: step 0's single literal IS the goal query, and step 1 binds rather
- * than repeats, so it has no literal at all and reads the goal's query («Find убер in the app store»,
- * `AgentSessionSurfaceProvenanceTest`). On the A0 consent card step 1 now reads step 0's
+ * With [observations] `null` — the plan list and the undo line — a reference is not read: the plan
+ * holds a reference, and the line falls back to the goal. Step 0's single literal IS the goal query,
+ * and step 1 binds rather than repeats, so it has no literal at all and reads the goal's query
+ * («Find убер in the app store», `AgentSessionSurfaceProvenanceTest`). On the consent card step 1 reads step 0's
  * `resolved_query` instead — the value the store search will actually receive.
  *
- * **[dynamicLabels] is empty for every authored tool** (A1″), so A0's and A1′'s lines are byte-for-byte
- * what they were. A shortcut has no string resource to map to, and [toolLabelFor] would fall through to
+ * **[dynamicLabels] is empty for every authored tool**, so authored lines are unaffected.
+ * A shortcut has no string resource to map to, and [toolLabelFor] would fall through to
  * the generic line forever — a tool the user can reach and cannot identify. What IS ours is the sentence
  * around the name, which is why the resource takes both halves as arguments rather than this function
  * joining them.
  *
- * **Two tools are read BY ARGUMENT NAME instead of falling through to [subject]** (owner condition 2 for
- * `uninstall_app`, controller rulings R14-18/R14-19, Task 11). `uninstall_app`'s target is the product of
+ * **Two tools are read BY ARGUMENT NAME instead of falling through to [subject]**.
+ * `uninstall_app`'s target is the product of
  * a **fuzzy** resolution (`AppTargetResolver`, above the consent checkpoint), so the consent card must
  * show BOTH the label the user said and the package that will actually be removed — the human has to be
  * able to check them before tapping Confirm. The single-literal fallback below cannot do this: a step
@@ -290,9 +280,9 @@ fun interface DynamicToolLabels {
  * `MEMORY_SET_APP_ALIAS` above) — never against `Tier0ToolIds` / `MemoryToolIds`, which live in
  * `:data:repository` and which this module has no edge to — and read `invocation.args` by the
  * argument's declared **name** (`APP_ARG` / `APP_LABEL_ARG` / `PHRASE_ARG`), never by position and never
- * by a literal *count*: after Task 6b `set_app_alias` carries three literals and `uninstall_app` two, so
+ * by a literal *count*: `set_app_alias` carries three literals and `uninstall_app` two, so
  * a count check (`literals.size == 2`) cannot tell them apart, and reading positionally risks printing
- * the package where the label belongs — the exact defect owner condition 2 was raised about.
+ * the package where the label belongs.
  *
  * `set_app_alias`'s line names the phrase the user coined for the name they actually said —
  * `app_label` ("telegram") if it is bound, `app` (the resolved package) only if some future producer
@@ -310,8 +300,8 @@ fun interface DynamicToolLabels {
  * "says less" rather than to an unhandled `MissingFormatArgumentException`.
  *
  * The single-value fallback below still governs every other tool — over the literals alone wherever
- * [observations] is `null`, byte-for-byte the `singleOrNull()` it always was. CLAUDE.md's named
- * limitation (5) is therefore closed **for these two tools by name**, not in general.
+ * [observations] is `null`, the `singleOrNull()` rule. The limitation of keying on literal count is
+ * therefore closed **for these two tools by name**, not in general.
  */
 @Composable
 @ReadOnlyComposable
@@ -331,7 +321,7 @@ internal fun PlanStep.line(
 
     when (invocation.id.value) {
         ToolIds.LAUNCH_APP.value -> {
-            // A4′ phase 3a: a launch the device pinned (the binding pick) names what the user called it
+            // A launch the device pinned (the binding pick) names what the user called it
             // AND the package that will open — two apps can share a label. Unpinned, it has one literal
             // and falls through to the line it always had.
             val label = shownArg(QUERY_ARG)
@@ -348,7 +338,7 @@ internal fun PlanStep.line(
             }
         }
         TIER0_UNINSTALL_APP -> {
-            // Owner condition 2: the card names BOTH the label and the package, because resolution is
+            // The card names BOTH the label and the package, because resolution is
             // fuzzy and the user must see what will actually be removed before tapping Confirm.
             val pkg = shownArg(APP_ARG)
             val label = shownArg(APP_LABEL_ARG)
@@ -363,9 +353,9 @@ internal fun PlanStep.line(
 
 /**
  * The ONE-placeholder resource for [line]'s fallback. [toolLabelFor] gives `uninstall_app` and `set_app_alias`
- * their TWO-placeholder lines, and calling those with one argument threw `MissingFormatArgumentException` — on the
- * phone, 2026-11-21, the learned-commands screen crashed on «сотри …» (an `uninstall_app` whose `app` is a slot,
- * with no `app_label`). An incompletely-bound step of those two tools now says less, as the KDoc above promises.
+ * their TWO-placeholder lines, and calling those with one argument throws `MissingFormatArgumentException` (an
+ * `uninstall_app` whose `app` is a slot, with no `app_label`, as on the learned-commands screen for «сотри …»).
+ * An incompletely-bound step of those two tools says less, as the KDoc above promises.
  */
 private fun singleValueLabelFor(id: ToolId): Int = when (id.value) {
     TIER0_UNINSTALL_APP -> R.string.launcher_agent_step_uninstall_one
@@ -446,10 +436,9 @@ internal fun provenanceLabelFor(level: ToolLevel, effect: ToolEffect): Int? {
  * renders nothing at all: a session cancelled before any step acted hands the screen back to the
  * ordinary command surface.
  *
- * **A session cancelled AFTER a step acted is a finished card** (A4′ phase 3b, Task 12 — phase 2's N2,
- * answered «partial», plan §0.2 B-11; the owner may overturn): what acted is real, and the card says so
- * and offers to undo it. Its title is the `Blocked` one, «План остановлен» (controller ruling R12-1 — no
- * new string key; the owner may overturn): the plan did stop part-way. The `Blocked` BODY is not used
+ * **A session cancelled AFTER a step acted is a finished card** (B-11): what acted is real, and the card says so
+ * and offers to undo it. Its title is the `Blocked` one, «План остановлен» (no new string key): the plan did
+ * stop part-way. The `Blocked` BODY is not used
  * with it, because it says Sidr stopped the plan, and here the user did.
  */
 @Composable
@@ -469,7 +458,7 @@ internal fun AgentSession.title(): String? = when (state) {
  * A step of this session acted: its observation is `Effected`, or `HandedOff` (the act left the launcher
  * and may have happened). Looks (`Observed`) and failures are not acts. The same reading as
  * `AgentSession.replansOnResume`'s and `Compensation.review`'s — what the card of a `Cancelled` session
- * is drawn on (A4′ phase 3b, Task 12, N2).
+ * is drawn on.
  */
 internal fun AgentSession.anyStepActed(): Boolean =
     observations.values.any { it is ToolResult.Effected || it is ToolResult.HandedOff }
@@ -477,13 +466,12 @@ internal fun AgentSession.anyStepActed(): Boolean =
 /**
  * Why the engine stopped -> which kind of boundary the gate announces. This is a mapping of typed
  * values, NOT of copy: `SidrActionGate` renders the type as its own already-translated risk chip
- * (`ui_gate_type_*`), so the reason survives translation without this task inventing more keys.
+ * (`ui_gate_type_*`), so the reason survives translation without inventing more keys.
  *
- * **A stop can have several reasons** (A4′ phase 2, F2-2), and the chip shows the one that says most
+ * **A stop can have several reasons** (F2), and the chip shows the one that says most
  * about what is at stake: irreversibility first (`DESTRUCTIVE`, which also tones the surface as a
  * risk — `DOC-HMA-3`'s "marked before execution" as the user sees it), then a declared permission,
- * then risk. The trace keeps every reason; the chip is one word. Until phase 2 `DURABLE_EFFECT` mapped
- * to `ExternalHandoff`, which was never reached and would have understated it.
+ * then risk. The trace keeps every reason; the chip is one word.
  */
 internal fun Set<ConsentReason>.gateType(): SidrActionGateType = when {
     ConsentReason.DURABLE_EFFECT in this -> SidrActionGateType.Destructive
@@ -492,8 +480,7 @@ internal fun Set<ConsentReason>.gateType(): SidrActionGateType = when {
 }
 
 /**
- * Where one step actually stands — **read from what the session recorded, not from the cursor**
- * (review findings F3/F6, 2026-08-23).
+ * Where one step actually stands — **read from what the session recorded, not from the cursor**.
  *
  * The cursor moves for three different reasons: a step ran, a step was skipped by an unsatisfied
  * precondition, and a step failed. Reading `stepIndex < cursor` collapsed all three into
@@ -504,7 +491,7 @@ internal fun Set<ConsentReason>.gateType(): SidrActionGateType = when {
  *    so step 1 skips on its precondition and the plan again closes `Completed` — two success markers
  *    over a plan in which nothing succeeded at all.
  *
- * Everything needed to tell them apart was already in the session: the observation for an executed
+ * Everything needed to tell them apart is in the session: the observation for an executed
  * step, and `TraceEvent.StepSkipped` for a skipped one.
  */
 internal enum class AgentStepState { DONE, OBSERVED, HANDED_OFF, SKIPPED, FAILED, CURRENT, WAITING, PENDING }
@@ -512,10 +499,9 @@ internal enum class AgentStepState { DONE, OBSERVED, HANDED_OFF, SKIPPED, FAILED
 /**
  * **The observation decides, exhaustively; only when there is none does the session decide.**
  *
- * `when (this)` over [ToolResult] with no `else` is the point of the split: this function had a
- * `!= null -> DONE` catch-all, and that catch-all is precisely how `Observed` came to be drawn as
- * «выполнено». A fifth [ToolResult] value is now a compile error here instead of a fifth silent
- * success marker.
+ * `when (this)` over [ToolResult] with no `else` is the point of the split: a `!= null -> DONE` catch-all
+ * would draw `Observed` as «выполнено». A new [ToolResult] value is a compile error here instead of a
+ * silent success marker.
  */
 private fun ToolResult.stepState(): AgentStepState = when (this) {
     is ToolResult.Effected -> AgentStepState.DONE
@@ -526,30 +512,24 @@ private fun ToolResult.stepState(): AgentStepState = when (this) {
 
 /**
  * Where one step actually stands — read from what the session recorded, and, for a step with no
- * record yet, **from the session's own state** (A4' phase 0, spec §3 0.2(1б)(1в)).
+ * record yet, **from the session's own state** (spec §3 0.2(1б)(1в)).
  *
- * The 2026-08-23 round corrected the first half of this function (a step's marker had been derived
- * from the cursor, collapsing ran / skipped / failed into SUCCESS) and left the second half
- * uncorrected in three ways, all of which this rule closes at once:
- *  - `Observed` had **no branch at all** and fell into `!= null -> DONE`, so the most common shape
- *    A0 produces — "the app is not installed" — was drawn as «выполнено» (D1);
- *  - `step.index == cursor -> CURRENT` never consulted `state`, so a step the engine had stopped
- *    on was CURRENT whatever it had stopped for. On screen that was visible on the **Paused** card —
- *    of the two states the engine stops in mid-plan, the only one that draws the plan list — where
- *    the pending step read «выполняется» directly above «Продолжить» (D2). For a step stopped on
- *    for **consent** the function gave the same wrong answer, but `AwaitingConsent` draws no plan
- *    list (a named A0 limitation), so that half was wrong at the function and never drawn;
- *  - the same line answered CURRENT for the cursor step of a **terminal** session, because
- *    `AgentExecutor.perform` advances the cursor before `ended(...)` (found 2026-09-22, named in no
- *    document before this one). Also wrong at the function and not drawn at the time: `Failed` and
- *    `Blocked` draw no step lines, `Cancelled` drew nothing at all, and `Completed` — then the one
- *    terminal surface that drew them — is reached only once the cursor is past the last step,
- *    so no step sits at it.
+ * A step's marker is never derived from the cursor alone (that collapses ran / skipped / failed into
+ * SUCCESS), and the rule closes three shapes at once:
+ *  - `Observed` has its own branch, so the most common shape the planner produces — "the app is not
+ *    installed" — is not drawn as «выполнено» (D1);
+ *  - `step.index == cursor -> CURRENT` consults `state`, so a step the engine has stopped on is not CURRENT
+ *    whatever it stopped for. This shows on the **Paused** card — of the two states the engine stops in
+ *    mid-plan, the only one that draws the plan list — where the pending step must not read «выполняется»
+ *    directly above «Продолжить» (D2). For a step stopped on for **consent** the function answers the same
+ *    way, though `AwaitingConsent` draws no plan list;
+ *  - the cursor step of a **terminal** session is not CURRENT, because `AgentExecutor.perform` advances the
+ *    cursor before `ended(...)`: `Failed` and `Blocked` draw no step lines, and `Completed` is reached only
+ *    once the cursor is past the last step, so no step sits at it.
  *
- * The two undrawn cases are corrected anyway, so that a future surface drawing the plan list in those
- * states cannot inherit them. **That future arrived for `Cancelled`** (A4′ phase 3b, Task 12, N2): a plan
- * refused after a step acted draws its plan list, and the refused step — at the cursor of a terminal
- * session — reads [AgentStepState.PENDING], «не начат», by the correction made here in advance.
+ * The undrawn cases are corrected anyway, so that a surface drawing the plan list in those states cannot
+ * inherit them: a plan refused after a step acted draws its plan list, and the refused step — at the cursor
+ * of a terminal session — reads [AgentStepState.PENDING], «не начат».
  *
  * The order is load-bearing and is not alphabetical: a recorded observation outranks any state, a
  * skipped step outranks the cursor, and only a step that is *at* the cursor is allowed to ask what
@@ -579,9 +559,9 @@ internal fun AgentStepState.marker(): SidrStatus = when (this) {
 
 /**
  * The state as a word, because `SidrStatusMarker`'s own contract is that the dot is decorative and
- * **the label carries meaning** (`R-ADL-2`: status is never colour alone). The label used to be the
- * step's rationale and nothing else, so done / skipped / failed / pending were distinguishable only
- * by the colour of the dot — invisible in greyscale and to TalkBack.
+ * **the label carries meaning** (`R-ADL-2`: status is never colour alone). A dot alone would make
+ * done / skipped / failed / pending distinguishable only by its colour —
+ * invisible in greyscale and to TalkBack.
  */
 @Composable
 @ReadOnlyComposable
@@ -604,12 +584,12 @@ internal fun AgentStepState.word(): String = when (this) {
  * `DOC-ILM-4` forbids — a partial result presented as success. The surface pairs this with
  * `SidrResultTone.Partial`, which is the primitive already built for saying so.
  *
- * A [ToolResult.HandedOff] step **counts as executed here**, on purpose (A4′ phase 0): it did run.
+ * A [ToolResult.HandedOff] step **counts as executed here**, on purpose: it did run.
  * Whether its outcome is in sight is a different question, asked by [anyStepHandedOff]. The one place
  * the two are read together is the `Completed` branch of `AgentSessionSurface`, and they are read in
  * ORDER, not joined into one boolean: this predicate first — a step that did not run makes the plan
  * partial whatever else happened in it — and [anyStepHandedOff] only for a plan every step of which
- * ran (final review, controller ruling R17; the two-way `&&` join it replaced sent a handed-off plan
+ * ran (a two-way `&&` join would send a handed-off plan
  * to the «not every step ran» title, contradicting its own step list).
  */
 internal fun AgentSession.everyStepExecuted(): Boolean =

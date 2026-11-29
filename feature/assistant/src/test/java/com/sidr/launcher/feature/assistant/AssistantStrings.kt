@@ -5,14 +5,13 @@ import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
 
 /**
- * Reads this module's **shipped English** string resources straight off disk (I18N-1 Task 10).
+ * Reads this module's **shipped English** string resources straight off disk.
  *
  * A plain JVM test cannot resolve a `@StringRes` id to its text, and this module's tests are mostly
- * plain JVM tests (a Robolectric host exists here since A4' tail task 10, for the compose tests only).
+ * plain JVM tests (a Robolectric host exists here for the compose tests only).
  * Extracting copy into resources would therefore have silently turned every
  * "this sentence says X" assertion into a vacuous one. This helper keeps them real: the tests still
- * pin the exact words that ship, and now they pin them in the file that actually ships rather than in
- * a Kotlin constant that no longer exists.
+ * pin the exact words that ship, in the file that actually ships.
  *
  * Reads `values/` only — the locale-completeness of `values-ru`/`values-tr` is `:app`'s
  * `LocaleCompletenessGuardTest`, not this module's job.

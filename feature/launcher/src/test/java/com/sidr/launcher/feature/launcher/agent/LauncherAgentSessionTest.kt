@@ -90,7 +90,7 @@ class LauncherAgentSessionTest {
     private val remainders = mutableListOf<Pair<AgentGoal, ExecutionPlan>>()
     private val learnedStore = FakeLearnedPlanStore()
 
-    /** `launch_app`'s missing-app result, carrying the `resolved_query` step 1 binds to (F6). */
+    /** `launch_app`'s missing-app result, carrying the `resolved_query` step 1 binds to. */
     private fun notInstalled() = ToolResult.Observed(
         ObservedFact.APP_NOT_INSTALLED,
         ToolOutput(mapOf("resolved_query" to "убер")),
@@ -205,11 +205,9 @@ class LauncherAgentSessionTest {
     }
 
     /**
-     * A4′ phase 2 (owner fork F2-3.1). This test used to pin «resuming re-evaluates rather than steps
-     * past, and the world is still untouched». Its seed is exactly A0's §12.8 stale shape — step 0 has
-     * only LOOKED — and the owner decided such a plan looks again: a fresh session re-runs the launch
-     * and, still finding nothing, returns to the store's consent gate. The world is touched once more,
-     * on purpose; the gate is still there.
+     * Fork F2-3: the seed is A0's §12.8 stale shape — step 0 has only LOOKED — and such a plan looks again: a
+     * fresh session re-runs the launch and, still finding nothing, returns to the store's consent gate.
+     * The world is touched once more, on purpose; the gate is still there.
      */
     @Test
     fun `continuing a plan that has only looked looks at the world again before it asks`() = runTest {
@@ -243,7 +241,7 @@ class LauncherAgentSessionTest {
         assertEquals(listOf(ToolIds.LAUNCH_APP, ToolIds.LAUNCH_APP), tools.invocations.map { it.id })
     }
 
-    /** Review Focus 1 (plan §0.3 P6): each tap would re-plan into a new id, so two taps = two looks. */
+    /** Each tap would re-plan into a new id, so two taps = two looks. */
     @Test
     fun `a second Continue tap while the first is still running starts nothing`() = runTest {
         val tools = FakeToolExecutor(listOf(notInstalled(), notInstalled(), notInstalled()))
@@ -259,7 +257,7 @@ class LauncherAgentSessionTest {
         assertEquals("two taps, one fresh look", 2, tools.invocations.size)
     }
 
-    // A4′ phase 2: the resume re-plans (F2-3.1), so the fresh session's own look takes the second script entry.
+    // The resume re-plans (F2-3.1), so the fresh session's own look takes the second script entry.
     @Test
     fun `confirming the same step twice invokes the tool once`() = runTest {
         val tools = FakeToolExecutor(listOf(notInstalled(), notInstalled(), ToolResult.Effected()))
@@ -300,7 +298,7 @@ class LauncherAgentSessionTest {
     }
 
     /**
-     * **The seam this class shares with the engine, end to end** (review finding F1, 2026-08-23).
+     * **The seam this class shares with the engine, end to end**.
      *
      * A process death *during* a tool call leaves the one shape the split exists to record:
      * `ToolInvoked(0)` with no `ToolObserved(0)`. This drives the real product path over it —
@@ -308,9 +306,9 @@ class LauncherAgentSessionTest {
      * [LauncherAgentSession.continueSession], which appends `SessionResumed` — and requires the pending
      * call to be *resumed*, not re-issued.
      *
-     * Nothing covered this before: the domain test simulates the restart by calling `advance` straight
-     * on the prepared session, so both restore events were missing from every test that existed, and
-     * the two events are precisely what used to hide the pending call from the engine.
+     * Nothing else covers this: the domain test simulates the restart by calling `advance` straight
+     * on the prepared session, so both restore events would be missing from it, and
+     * the two events are precisely what hides the pending call from the engine.
      */
     @Test
     fun `continuing a session interrupted mid-tool-call runs the pending step exactly once`() = runTest {
@@ -346,7 +344,7 @@ class LauncherAgentSessionTest {
         assertEquals(ExecutionState.AwaitingConsent, agent.session.value?.state)
     }
 
-    // --- «Отменить» (A4′ phase 2, spec §6.6, owner fork F2-3.3) --------------------------------
+    // --- «Отменить» (spec §6.6, fork F2-3) --------------------------------
 
     private val note = ToolId("fixture_note")
     private val unnote = ToolId("fixture_unnote")
@@ -401,7 +399,7 @@ class LauncherAgentSessionTest {
         assertEquals("an undo offers no undo of its own", emptyList<StepUndo>(), agent.undoReview.value)
     }
 
-    /** Review Focus 1: two taps, two new sessions otherwise — the store's conditional write cannot see them. */
+    /** Two taps, two new sessions otherwise — the store's conditional write cannot see them. */
     @Test
     fun `a second Undo tap while the first is running starts nothing`() = runTest {
         val tools = FakeToolExecutor(listOf(ToolResult.Effected(), ToolResult.Effected(), ToolResult.Effected()))
@@ -504,7 +502,7 @@ class LauncherAgentSessionTest {
         assertEquals(emptyList<Any>(), tools.invocations)
     }
 
-    // --- A4′ phase 3b, Task 11 (forks 3b-A and 3b-F) -------------------------------------------------------
+    // --- Remainder cards (forks 3b-A and 3b-F) -------------------------------------------------------
 
     private fun modelNote(index: Int, name: String) =
         PlanStep(index, ToolInvocation(note, mapOf("name" to ArgSource.Literal(name))), ActionRiskLevel.SAFE, StepPrecondition.None, StepRationale.MODEL_PROPOSED)
@@ -512,7 +510,7 @@ class LauncherAgentSessionTest {
     /**
      * «Повторить остаток» on a finished `Failed` card of a plan the model wrote: the steps after the last act
      * — the failed one and the one after it — go to the interpretation card, re-indexed, built from the
-     * session on screen (a terminal session is no longer in the store). Nothing runs again here, and the
+     * session on screen (a terminal session is not in the store). Nothing runs again here, and the
      * finished card gives way to the remainder card.
      */
     @Test
@@ -536,8 +534,8 @@ class LauncherAgentSessionTest {
     }
 
     /**
-     * Fork 3b-F (the A1′ residual's third fail-silent instance): «Продолжить» the store cannot carry out used
-     * to take the card down and put nothing in its place. Now it is said. The stale card is not left
+     * Fork 3b-F: a «Продолжить» the store cannot carry out is SAID — the card is not taken down with nothing in its place.
+     * The stale card is not left
      * standing with its «Продолжить»: a save that failed after a step acted would have it offer that step
      * again — the next start restores what the store actually holds, as Paused.
      */
@@ -559,12 +557,12 @@ class LauncherAgentSessionTest {
         assertEquals("the paused plan is still on disk", ExecutionState.Paused, store.active.state)
     }
 
-    // --- A4′ phase 4, Task 7 (plan §0.2 B-10): the mark of a learned command --------------------------------------
+    // --- B-10: the mark of a learned command --------------------------------------
 
     private val searchTool = ToolId("web_search")
 
     /**
-     * A4′ acceptance tail, task 4 (owner answer I12 «простая — закрывается сама»): a session of ONE `SAFE` step that
+     * A session of ONE `SAFE` step that
      * acted and has nothing to undo now takes its card down when it finishes. The learned searches below are given an
      * undo so that they keep their card — the mark needs a card to sit under; the property under test (the mark
      * belongs to its session) is unchanged. The undo is never run here.
@@ -671,9 +669,9 @@ class LauncherAgentSessionTest {
     }
 
     /**
-     * Owner answer I12 (A4′ acceptance tail, task 4), the collaborator's half: a learned search — one `SAFE` step that
+     * A learned search — one `SAFE` step that
      * acted, nothing to undo — closes itself when it finishes: no card, so no mark either, and the collaborator says
-     * so once, with the session's goal, for the ViewModel to put the launcher back at rest. The model's mark (K4) goes
+     * so once, with the session's goal, for the ViewModel to put the launcher back at rest. The model's mark goes
      * the same way.
      */
     @Test
@@ -722,7 +720,7 @@ class LauncherAgentSessionTest {
     }
 
     /**
-     * Task 7 review, fix round 1 (Important 1): «Забыть» forgets the command whose card is ON SCREEN. A learned
+     * «Забыть» forgets the command whose card is ON SCREEN. A learned
      * command started while another learned session's card stands takes its mark only when its own run returns
      * and it is shown — until then the screen still shows the previous card and that card's mark, and «Забыть»
      * under it must forget that command, not the one still running. The second run is held on a gate and driven

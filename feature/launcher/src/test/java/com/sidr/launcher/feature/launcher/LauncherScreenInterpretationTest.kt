@@ -96,7 +96,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * A4′ phase 3a, Task 10: **the screen half of the interpretation card.** `InterpretationSurfaceTest`
+ * **the screen half of the interpretation card.** `InterpretationSurfaceTest`
  * renders the two areas in isolation, so it cannot see the twelve lines of [LauncherScreen] that put
  * them on screen and connect them to the ViewModel; this class starts one layer further out, at the
  * real screen over a real [LauncherViewModel] (the fixture is [LauncherScreenAgentProvenanceTest]'s),
@@ -120,11 +120,11 @@ class LauncherScreenInterpretationTest {
     private val dispatcher = UnconfinedTestDispatcher(scheduler)
     private val agentRegistry = FakeToolRegistry.withA0Tools()
     private val agentStore = FakeAgentSessionStore()
-    // A field (it was built inline below) so a test can read what the engine invoked. Two `Effected`
+    // A field so a test can read what the engine invoked. Two `Effected`
     // answers for the one test that runs two SAFE steps; every other test here stops at a consent gate
     // before any invocation, so the script reaches none of them.
     private val toolExecutor = FakeToolExecutor(listOf(ToolResult.Effected(), ToolResult.Effected()))
-    // A4′ acceptance tail, task 6 (K9): the wait is shown on this signal — the one the real route raises right before it
+    // The wait is shown on this signal — the one the real route raises right before it
     // asks the model. A stubbed slow route raises it itself, where the real one would ask.
     private val modelAskedEvents = ModelAskedEvents()
 
@@ -186,8 +186,8 @@ class LauncherScreenInterpretationTest {
     /**
      * Wiring 2: while a command waits on the model the wait is drawn, and its «Cancel» cancels it.
      *
-     * A4′ acceptance tail, task 6 (K9): drawn from the moment the model is asked — the stub raises the signal where the
-     * real route asks — not after a 300 ms timer, so the 301 ms advance went. «Cancel» and its assertion are unchanged.
+     * Drawn from the moment the model is asked — the stub raises the signal where the
+     * real route asks — not after a timer.
      */
     @Test
     fun `while the model is thinking the wait is drawn, and Cancel takes it down`() {
@@ -240,7 +240,7 @@ class LauncherScreenInterpretationTest {
     }
 
     /**
-     * Task 11 fix round 1 (review m2): the ASK chip is the user taking the command to the assistant while
+     * The ASK chip is the user taking the command to the assistant while
      * the model is still reading it. The chip's own navigation happens and the command is abandoned — its
      * slow answer (the assistant with the question) would otherwise queue a SECOND navigation, which fires
      * into the assistant again the next time Home collects its events. Driven through the real screen,
@@ -251,7 +251,7 @@ class LauncherScreenInterpretationTest {
         var answered = false
         val vm = show(
             CommandRouteStep {
-                // A4′ acceptance tail, task 6 (K9): the slow answer is the model's — raised where the real route asks it.
+                // The slow answer is the model's — raised where the real route asks it.
                 modelAskedEvents.modelAsked()
                 delay(10_000)
                 answered = true
@@ -286,7 +286,7 @@ class LauncherScreenInterpretationTest {
     }
 
     /**
-     * A4′ phase 3b, controller ruling E5-R3 (review M2): **the screen half of the 2b target pick.** The
+     * **The screen half of the 2b target pick.** The
      * ViewModel tests hold the state; only this holds that [LauncherScreen] draws it — without the draw
      * block a `ChooseTarget` clears the feedback line and the user sees nothing at all. The pick is drawn
      * by `AppChoiceList` (label and package per candidate), it is NOT the interpretation card, and a tap
@@ -331,7 +331,7 @@ class LauncherScreenInterpretationTest {
     }
 
     /**
-     * A4′ phase 3b, Task 10 (fork 3b-B): **the screen half of the card for N steps.** The card is drawn with
+     * Fork 3b-B: **the screen half of the card for N steps.** The card is drawn with
      * every step of the reading, in plan order — compared WHOLE, so a card drawing the head alone cannot pass
      * — and «Run» hands BOTH steps to the engine, which invokes each through the tool executor. Both steps
      * are `SAFE`, so no consent gate stands between Run and the invocations. Compared literally (English,
@@ -417,7 +417,7 @@ class LauncherScreenInterpretationTest {
             store = FakeAliasStore(),
             installedApps = fakeRepo,
         )
-        // A4′ phase 4, Task 7: compile-follow — nothing here learns or forgets a command.
+        // Compile-follow — nothing here learns or forgets a command.
         val learnedPlanStore = com.sidr.launcher.core.testing.FakeLearnedPlanStore()
         return LauncherViewModel(
             installedAppsRepository = fakeRepo,

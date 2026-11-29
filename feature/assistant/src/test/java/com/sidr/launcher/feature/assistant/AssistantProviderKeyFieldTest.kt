@@ -13,11 +13,11 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * A4' tail task 10 (owner ruling 9): on the phone the provider-key field sat under the soft keyboard.
+ * The provider-key field must not sit under the soft keyboard.
  * The panel asks to be brought into view when the key field takes focus; the ask goes through an
  * injectable callback because `BringIntoViewRequester` is a sealed interface (foundation 1.12.0) and
  * cannot be faked. That the field actually rises above the real IME is not provable here — it is a
- * line of the acceptance checklist.
+ * device check.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])

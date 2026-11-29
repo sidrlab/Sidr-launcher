@@ -42,25 +42,25 @@ import com.sidr.launcher.core.ui.theme.SidrTheme
 import com.sidr.launcher.core.ui.theme.Spacing
 
 /**
- * Vision MVP Task 11 — Terminal tab design preview.
+ * Terminal tab design preview.
  *
  * This is a **non-functional mock-up** of a future on-device Python REPL. No interpreter of any
  * kind exists anywhere in this codebase, so this screen carries a sharper version of the Honesty
- * hard rule than its Task 8/9/10 siblings: it is the one preview screen where a naive
+ * hard rule than its sibling preview screens: it is the one preview screen where a naive
  * implementation might be tempted to echo the typed command back as fake "output" for visual
  * completeness. It must not — and does not. The transcript [Column] below the banner is rendered
  * once and never appended to: there is no code path, anywhere in this file, that writes a line
  * into it. Submitting the prompt field only clears that field; nothing is interpreted, nothing is
  * echoed, nothing is sampled/canned.
  *
- * Uses the standard [SidrPreviewBanner] default copy (matching the Task 8/9/10 sibling screens and
+ * Uses the standard [SidrPreviewBanner] default copy (matching the sibling preview screens and
  * the literal `TerminalPreviewScreenTest.terminal_never_produces_output` assertion) plus one extra
- * terminal-specific honesty line calling out on-device Python by name — the Task 11 brief asked for
- * both, and they aren't mutually exclusive (`SidrPreviewBanner` only renders one string at a time).
+ * terminal-specific honesty line calling out on-device Python by name — both are shown, and they
+ * aren't mutually exclusive (`SidrPreviewBanner` only renders one string at a time).
  *
  * Do not add navigation, ViewModels, or domain/data imports to this file. [onBack] is the one
- * exception (added 2026-07-12 when this screen was demoted from a tab root to a pushed
- * destination, reached via the icon-only button in the app-shell footer): it only pops the back
+ * exception (this screen is a pushed destination, reached via the icon-only button in the
+ * app-shell footer): it only pops the back
  * stack, like every other pushed destination's back arrow — legitimate chrome, not a fabricated
  * feature.
  *
@@ -99,9 +99,9 @@ fun TerminalPreviewScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
         ) {
             // Banner + honesty line + transcript share one weighted, scrollable region so that in
             // landscape (where the keyboard eats most of the height) they compress/scroll instead of
-            // starving the prompt row: the fixed-height banner and honesty text used to consume all
+            // starving the prompt row: the fixed-height banner and honesty text would consume all
             // the space above a tall landscape keyboard, pushing the prompt off-screen behind it
-            // (2026-07-12 fix). The prompt row stays OUTSIDE this region, pinned at the bottom and
+            // — so they scroll instead. The prompt row stays OUTSIDE this region, pinned at the bottom and
             // lifted by its own `imePadding()`, so it is always visible just above the keyboard.
             Column(
                 modifier = Modifier

@@ -29,19 +29,18 @@ import java.net.URI
 import javax.inject.Inject
 
 /**
- * ViewModel for the assistant streaming screen (Block N).
+ * ViewModel for the assistant streaming screen.
  *
  * Deps are all domain interfaces — no `:data` / `:core:android` edge from this feature.
  *
- * **No SavedStateHandle (deliberate).** Unlike [LauncherViewModel] (H3), the assistant does NOT
+ * **No SavedStateHandle (deliberate).** Unlike [LauncherViewModel], the assistant does NOT
  * persist prompt / reply across process death — [lastPrompt] is transient by design, and the API
- * key must never touch SavedStateHandle. This is an intentional deviation from the H3 precedent,
- * not an oversight; see decisions.md "ADR Block N".
+ * key must never touch SavedStateHandle. This is intentional, not an oversight.
  *
- * **VM-collected streaming (Fork P5-5 resolution).** The stream is collected in [viewModelScope]
+ * **VM-collected streaming.** The stream is collected in [viewModelScope]
  * so: (a) rotation does NOT restart the request — the VM and its StateFlow outlive config-change;
  * (b) screen-leave aborts the request — `onCleared` cancels `viewModelScope` → the cold Ktor flow
- * tears down. [retry] cancels the in-flight job before relaunching (latest-wins, H2 pattern).
+ * tears down. [retry] cancels the in-flight job before relaunching.
  */
 @HiltViewModel
 class AssistantViewModel @Inject constructor(
@@ -133,7 +132,7 @@ class AssistantViewModel @Inject constructor(
      *
      * `providerId` is derived from the base-URL host (lowercase, port and path stripped) so
      * switching endpoints gives isolated Keystore slots. Two providers sharing a host collapse to
-     * one slot — acceptable for Phase 5 single-active-config (see decisions.md "ADR Block N").
+     * one slot — acceptable for a single active config.
      *
      * A blank [apiKey] skips the Keystore write (existing key is preserved). [apiKey] is never
      * logged, placed in state, or returned after this call.
@@ -156,7 +155,7 @@ class AssistantViewModel @Inject constructor(
         }
         val providerId = AiProviderId(host)
         viewModelScope.launch {
-            // Key BEFORE config (2026-08-10). The config write is what makes `activeConfig()` emit, and
+            // Key BEFORE config. The config write is what makes `activeConfig()` emit, and
             // every observer — including the *other* screen's ViewModel instance — recomputes `keySet`
             // from the secret store on that emit. Writing the config first left a window where an
             // observer read the store before the key landed and then cached "no key set" until the next
@@ -197,14 +196,13 @@ class AssistantViewModel @Inject constructor(
 }
 
 // ── AiError → AssistantError mapping (feature-local) ─────────────────────────────────────────────
-// Lives in :feature:assistant, NOT in core:common. Per ADR Block B, the shared UI error type is in
+// Lives in :feature:assistant, NOT in core:common. The shared UI error type is in
 // core:common with no domain dep by design; putting the mapper there would add a forbidden
 // core/common → domain edge. AiError is a domain type, so the mapping happens here in the VM layer.
-// I18N-1 Task 10 changed only the *type* this produces (was `UiError`, whose `Message` variant
-// carried an English sentence): every case still lands on exactly the copy it did before, now chosen
+// The result is an `AssistantError` (a reason, not a sentence): every case lands on a copy chosen
 // from resources by `AssistantPresentation`. `Offline` and `Network` share a case because both
-// already produced `UiError.Network` — the same single rendered sentence.
-// Per Block-I KDoc retryability table:
+// produce the same single rendered sentence.
+// Retryability table:
 //   Retryable:     Offline / Network / Timeout / RateLimited / ServerError / Unknown
 //   Not-retryable: MissingCredentials / Unauthorized / InvalidRequest
 

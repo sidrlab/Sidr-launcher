@@ -63,8 +63,7 @@ import com.sidr.launcher.domain.model.InstalledApp
 import java.util.Locale
 
 /**
- * App Drawer (Block X3, restyled to the Vision-MVP artifact look — Task 2; promoted to the "Apps"
- * bottom tab 2026-07-12): the full installed-app list, rendered as a 4-column icon grid with sticky
+ * App Drawer (the "Apps" bottom tab): the full installed-app list, rendered as a 4-column icon grid with sticky
  * alphabet headers by default. Tapping an app launches it (feeding Favorites / Suggestions on home).
  *
  * [onBack] is optional: it renders a back arrow only when this screen is reached as a *pushed*
@@ -74,7 +73,7 @@ import java.util.Locale
  *
  * A screen-local `Groups`/`A-Z` toggle lets the user preview a future grouped-by-category layout.
  * `A-Z` is the real, VM-backed alphabetical grid ([groupIntoSections], unit-tested); `Groups` is a
- * clearly-labelled *design preview* ([SidrPreviewBanner]/[SidrPreviewBadge]) built from a local sample
+ * clearly-labelled *design preview* built from a local sample
  * category assignment over the same installed apps — it is NOT a real categorisation engine, and none
  * of this screen-local UI state reaches the ViewModel.
  */
@@ -85,7 +84,7 @@ fun AppDrawerScreen(
     viewModel: AppDrawerViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    // I18N-1 Task 13: the typed detail behind a PermissionDenied/DeviceNotCapable load failure,
+    // The typed detail behind a PermissionDenied/DeviceNotCapable load failure,
     // exposed alongside uiState (see AppDrawerViewModel.loadErrorDetail's kdoc). Resolved via
     // appDrawerErrorText(...) + sidrString(...) below; uiState's own UiError.Message English fallback
     // is used only when this is null (core/common's untyped Network/Unknown, out of scope).
@@ -119,7 +118,7 @@ fun AppDrawerScreen(
                 .padding(innerPadding)
                 .imePadding(),
         ) {
-            // Live app filter (Block X4). Voice stays on home, so no mic here; Clear is built in.
+            // Live app filter. Voice stays on home, so no mic here; Clear is built in.
             // Submit launches the top match rather than dispatching a command (that lives on home).
             DrawerSearchField(
                 value = query,
@@ -127,7 +126,7 @@ fun AppDrawerScreen(
                 onSubmit = { viewModel.onQuerySubmitted() },
             )
 
-            // "Ask assistant" affordance (Block X6-C): when the user has typed something, offer to
+            // "Ask assistant" affordance: when the user has typed something, offer to
             // send it to the assistant with the text prefilled (never auto-sent). The route carries
             // the URL-encoded query; the assistant consumes it once and never persists it.
             if (query.isNotBlank()) {
@@ -189,7 +188,7 @@ fun AppDrawerScreen(
 private enum class DrawerMode { AZ, GROUPS }
 
 /**
- * `Groups` / `A-Z` toggle (Step 3): two press-invert filter chips. `Groups` carries a
+ * `Groups` / `A-Z` toggle: two press-invert filter chips. `Groups` carries a
  * [SidrPreviewBadge] so the not-yet-real grouped view is never mistaken for a shipped feature.
  */
 @Composable
@@ -218,7 +217,7 @@ private fun GroupsAzToggle(
 }
 
 /**
- * DS search row (Step 1): a [SidrSurface] wrapping a mono [BasicTextField], styled like
+ * DS search row: a [SidrSurface] wrapping a mono [BasicTextField], styled like
  * [com.sidr.launcher.core.ui.component.SidrUniversalInput]'s field but without its mic/route-chip
  * concerns (the drawer search has no mic and no route chips — just text + clear).
  */
@@ -280,7 +279,7 @@ private fun DrawerSearchField(
 }
 
 /**
- * The real, VM-backed alphabetical grid (Step 2): a [LazyColumn] with a sticky [SidrAlphabetHeader]
+ * The real, VM-backed alphabetical grid: a [LazyColumn] with a sticky [SidrAlphabetHeader]
  * per [DrawerSection], each section's apps chunked into 4-wide rows of [AppTile]s.
  */
 @OptIn(ExperimentalFoundationApi::class)
@@ -310,7 +309,7 @@ private fun DrawerGrid(
 }
 
 /**
- * **Preview only** (Step 3): a grouped-by-category grid built from a fixed local sample-category
+ * **Preview only**: a grouped-by-category grid built from a fixed local sample-category
  * list, with the real installed apps distributed round-robin across it — index-based, no content
  * signal read from the app at all. This is deliberately not a categorisation engine; the banner +
  * badge (in [GroupsAzToggle]) make the preview status explicit to the user at all times.
@@ -322,11 +321,11 @@ private fun GroupsPreviewGrid(
     onAppClick: (InstalledApp) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // I18N-1 Task 13 fix round 1 (reviewer finding 1): resolved here, not as a top-level constant,
+    // Resolved here, not as a top-level constant,
     // because sidrString needs @Composable context. These render as real sticky-header text in the
     // shipped App Drawer "Groups" mode - they are NOT exempt preview/*.kt sample data (spec §3.2/§3.3
     // exempt only the five named PREVIEW-badged screens); this file is production code guarded only by
-    // a UI badge (SidrPreviewBanner/SidrPreviewBadge), not a build-time exclusion.
+    // a UI badge, not a build-time exclusion.
     val sampleCategories = SAMPLE_CATEGORY_RES_IDS.map { sidrString(it) }
     val buckets = remember(apps, sampleCategories) {
         val byCategory = LinkedHashMap<String, MutableList<InstalledApp>>()
@@ -345,7 +344,7 @@ private fun GroupsPreviewGrid(
             stickyHeader(key = "group_header_$category") {
                 SidrAlphabetHeader(
                     // DISPLAY: category is caller-supplied human copy (resolved sampleCategories), so
-                    // it folds under the user's locale (I18N-1 spec §3.4/brief Step 4).
+                    // it folds under the user's locale (spec §3.4).
                     text = category.uppercase(Locale.getDefault()),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -374,7 +373,7 @@ private fun GroupsPreviewGrid(
 
 /**
  * Fixed, clearly-illustrative sample category labels for the Groups preview — not real categories.
- * I18N-1 Task 13 fix round 1: extracted as ordinary translatable strings (`launcher_drawer_sample_category_*`)
+ * Extracted as ordinary translatable strings (`launcher_drawer_sample_category_*`)
  * — these are sample category names, not locked vocabulary or consent copy — resolved via [sidrString]
  * inside [GroupsPreviewGrid] (a `@Composable`), not here.
  */

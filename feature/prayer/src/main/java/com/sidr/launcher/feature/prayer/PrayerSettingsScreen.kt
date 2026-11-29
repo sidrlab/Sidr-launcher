@@ -44,7 +44,7 @@ import com.sidr.launcher.domain.prayer.PrayerLocationSource
 import com.sidr.launcher.feature.prayer.R
 
 /**
- * Prayer setup screen (DS-6B Task 8, spec §0.1/§0.2/§0.4/§0.5). Stateless render over
+ * Prayer setup screen (spec §0.1). Stateless render over
  * [PrayerSettingsViewModel] — the VM owns every decision; this file is presentation only.
  *
  * Method and madhab selectors are explicit radio rows with NO preselected default. City search
@@ -299,7 +299,7 @@ private fun DestructiveRow(
     }
 }
 
-// methodLabel()/methodLabelResId() moved to PrayerLabels.kt (Task 7 fix-round) — shared with
+// methodLabel()/methodLabelResId() live in PrayerLabels.kt — shared with
 // PrayerDetailScreen so there is one place to keep in sync and one place for
 // MethodLabelCoverageTest to pin against domain.prayer.SupportedPrayerMethods.ALL.
 
@@ -316,10 +316,9 @@ private fun locationSourceLabel(source: PrayerLocationSource): String = when (so
 }
 
 /**
- * Resolves [PrayerLocation.label] for display (I18N-2). A THIRD leak site alongside
- * `PrayerDetailScreen.kt`'s: this "Current: %1$s (%2$s)" line already translated the parenthetical
- * source via [locationSourceLabel], but was still splicing the raw `location.label` in front of
- * it — "Текущее: Current location (местоположение устройства)" in `ru`. Same render-time seam as
+ * Resolves [PrayerLocation.label] for display. The "Current: %1$s (%2$s)" line translates the parenthetical
+ * source via [locationSourceLabel]; splicing the raw `location.label` in front of
+ * it would read "Текущее: Current location (местоположение устройства)" in `ru`. Same render-time seam as
  * [locationSourceLabel] / [madhabLabel]; the stored identity value is untouched (see
  * `AndroidPrayerLocationProvider.DEVICE_LOCATION_LABEL`'s kdoc).
  */

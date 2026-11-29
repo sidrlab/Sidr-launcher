@@ -178,7 +178,7 @@ class InterpretationSurfaceTest {
         compose.onNodeWithText("Open Sidr settings").assertExists()
     }
 
-    /** T1: «Cancel» on the card calls `onDismiss` once and runs nothing. */
+    /** «Cancel» on the card calls `onDismiss` once and runs nothing. */
     @Test
     fun `Cancel on the card dismisses it once and runs nothing`() {
         render(act("web_search", "query", "ostravel lectures", ValueOrigin.SaidBy(PrincipalId.USER)))
@@ -201,7 +201,7 @@ class InterpretationSurfaceTest {
         assertEquals(0, runs)
     }
 
-    /** T2: a navigation reading is run by the same «Run», exactly once. */
+    /** A navigation reading is run by the same «Run», exactly once. */
     @Test
     fun `Run on a navigation reading calls onRun once`() {
         render(Interpretation.Navigate(SidrDestination.LAUNCHER_SETTINGS))
@@ -212,7 +212,7 @@ class InterpretationSurfaceTest {
         assertEquals(0, dismissals)
     }
 
-    /** T3: the other destination has its own sentence, compared with the resolved resource by equality. */
+    /** The other destination has its own sentence, compared with the resolved resource by equality. */
     @Test
     fun `a navigation reading of the app grid names the grid`() {
         render(Interpretation.Navigate(SidrDestination.APP_GRID))
@@ -224,7 +224,7 @@ class InterpretationSurfaceTest {
     }
 
     /**
-     * T5: after a pick the package is the DEVICE's determination ([ValueOrigin.Ours]) — built here through
+     * After a pick the package is the DEVICE's determination ([ValueOrigin.Ours]) — built here through
      * the real `choose()` — and carries no model mark, though the step is `EXTERNAL`.
      */
     @Test
@@ -240,7 +240,7 @@ class InterpretationSurfaceTest {
     }
 
     /**
-     * Controller ruling T2-R2 (A4′ acceptance tail, task 4): the card draws model text going out from the domain's ONE
+     * The card draws model text going out from the domain's ONE
      * reading of it (`modelTextGoingOut`), the reading `needsCard()` counts — so the name the MODEL wrote for an app
      * the device bound (the step's app words, here after the user's pick) carries no model mark: the package goes
      * out, not the word. The control: the same words not marked as the app's are drawn as the model's.
@@ -266,7 +266,7 @@ class InterpretationSurfaceTest {
     }
 
     /**
-     * A4′ tail fix round, task 10 (owner decision 5: а — D3, third amendment): a card still owed for a pick (shown once it is made) does not
+     * D3: a card still owed for a pick (shown once it is made) does not
      * list, under «Suggested by the model», a duration the DEVICE read from the model's words
      * ([Interpretation.Act.readOnDevice]) — the card's model values read the one function `needsCard()` counts
      * (`modelTextGoingOut`), and the number, not the words, reaches the clock. The control: the same duration not so
@@ -301,7 +301,7 @@ class InterpretationSurfaceTest {
         readOnDevice = readOnDevice,
     )
 
-    /** T6: a step that needs consent is drawn with the CONFIRM tone, not the SAFE one. */
+    /** A step that needs consent is drawn with the CONFIRM tone, not the SAFE one. */
     @Test
     fun `a step that needs consent is drawn with the confirm tone`() {
         render(act("play_store_search", "query", "ostravel lectures", ValueOrigin.SaidBy(PrincipalId.USER), risk = ActionRiskLevel.CONFIRM))
@@ -310,7 +310,7 @@ class InterpretationSurfaceTest {
         compose.onNodeWithText("SAFE").assertDoesNotExist()
     }
 
-    /** T7: where the step's effect goes is disclosed on the card (`DOC-ILM-2`) — the same line the plan list draws. */
+    /** Where the step's effect goes is disclosed on the card (`DOC-ILM-2`) — the same line the plan list draws. */
     @Test
     fun `the card discloses where the step's effect goes`() {
         render(
@@ -321,7 +321,7 @@ class InterpretationSurfaceTest {
         compose.onNodeWithContentDescription("source SIDR · EXTERNAL").assertExists()
     }
 
-    // ── A4′ phase 3b, Task 10 (fork 3b-B): the card for N steps ─────────────────────────────
+    // ── Fork 3b-B: the card for N steps ─────────────────────────────
 
     private fun step(index: Int, tool: String, args: Map<String, ArgSource>, risk: ActionRiskLevel = ActionRiskLevel.SAFE) =
         PlanStep(
@@ -383,7 +383,7 @@ class InterpretationSurfaceTest {
     }
 
     /**
-     * Controller ruling E10-P1 (`DOC-MZN-2`): nothing the model wrote leaves the phone unshown — a LATER
+     * `DOC-MZN-2`: nothing the model wrote leaves the phone unshown — a LATER
      * step's model-written value on an `EXTERNAL` step is marked exactly as the head's would be. The head
      * here is `LOCAL`, so its own value carries no mark and the only mark on the card is step 1's.
      */
@@ -406,7 +406,7 @@ class InterpretationSurfaceTest {
         compose.onNodeWithText("Suggested by the model: ostravel lectures").assertExists()
     }
 
-    /** Controller ruling E10-P3: the card's tone answers for EVERY step — one needing consent makes it CONFIRM. */
+    /** The card's tone answers for EVERY step — one needing consent makes it CONFIRM. */
     @Test
     fun `a later step that needs consent gives the card the confirm tone`() {
         render(
@@ -422,7 +422,7 @@ class InterpretationSurfaceTest {
         compose.onNodeWithText("SAFE").assertDoesNotExist()
     }
 
-    // ── A4′ acceptance tail, task 7 (owner ruling 4): the steps are numbered ─────────────────
+    // ── The steps are numbered ─────────────────
 
     /** A reading of two or more steps numbers its lines from one — `"1. %s"`, the same on every line. */
     @Test

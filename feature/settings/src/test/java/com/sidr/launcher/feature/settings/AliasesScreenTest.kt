@@ -21,7 +21,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * A4' tail task 11 (owner ruling 10, K6): the learned aliases sit on their own tab ("My aliases"), the
+ * The learned aliases sit on their own tab ("My aliases"), the
  * form and the app list on the other ("Add"). The tab opens on the aliases when there are any. "Forget"
  * still goes through `SidrForgetGate` (`DOC-AML-5`): nothing is deleted before its confirmation.
  */
@@ -109,7 +109,7 @@ class AliasesScreenTest {
         assertEquals(listOf("zametki"), deleted)
     }
 
-    /** Fix round, task 4: the two tabs are one width — that of the wider («Мои алиасы» / "My aliases"), not stretched. */
+    /** The two tabs are one width — that of the wider («Мои алиасы» / "My aliases"), not stretched. */
     @Test fun `the alias tabs are the same width`() {
         show(listOf(notes))
 

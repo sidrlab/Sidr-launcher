@@ -29,18 +29,17 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * A4′ phase 0, Task 6, retargeted by the final review's fix wave (controller ruling R17). **What holds
- * the one `when` where `everyStepExecuted()` meets `anyStepHandedOff()`** — `AgentSessionSurface`'s
+ * **What holds the one `when` where `everyStepExecuted()` meets `anyStepHandedOff()`** — `AgentSessionSurface`'s
  * `ExecutionState.Completed` branch, which picks one of THREE titles, in this order:
  *  1. not every step executed → the Partial title («Plan finished, not every step ran»);
  *  2. every step executed, at least one handed off → the handed-off title («Plan finished — the
  *     outcome is with the system»);
  *  3. otherwise → «Plan complete».
  *
- * Task 6 shipped a two-way join (`everyStepExecuted() && !anyStepHandedOff()`) that sent case 2 to the
+ * A two-way join (`everyStepExecuted() && !anyStepHandedOff()`) would send case 2 to the
  * Partial title, whose body says a step «did not run» — directly above a step list that says the step
- * was «handed to the system». Every `uninstall_app` session is case 2, so the surface contradicted
- * itself on exactly the tool this phase exists to stop lying about.
+ * was «handed to the system». Every `uninstall_app` session is case 2, so the surface would contradict
+ * itself on exactly the tool this ordering exists to keep honest.
  *
  * `everyStepExecuted()` has exactly one production call site, and it is inside a `@Composable`. A unit
  * test on the two predicates (`AgentSessionPresentationTest > a handed-off step is neither done nor a
@@ -165,7 +164,7 @@ class AgentSessionSurfaceHandedOffTest {
     }
 
     /**
-     * A0's two-step plan in the shape the wall-clock budget can now produce: `launch_app` ran past its
+     * `launch_app` ran past its
      * deadline and was recorded `HandedOff`, so the store step's precondition — "the previous step
      * observed APP_NOT_INSTALLED" — did not hold and the store step was skipped. The session closed
      * `Completed`, with one step handed off AND one step that did not run.

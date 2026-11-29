@@ -26,7 +26,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * A4′ phase 2, Task 2 (owner fork F2-2). `DOC-HMA-3`'s first half reaches the user HERE: before an
+ * Fork F2-2: `DOC-HMA-3`'s first half reaches the user HERE: before an
  * irreversible step runs, the gate announces it as `DESTRUCTIVE` — a `SidrActionGateType` that already
  * existed (and tones the surface as a risk) but that no agent step could reach, because the checkpoint
  * carried one reason and risk always won. The chip labels are locked machine vocabulary

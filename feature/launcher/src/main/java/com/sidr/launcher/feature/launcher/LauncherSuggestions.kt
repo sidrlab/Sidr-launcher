@@ -21,18 +21,12 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 /**
- * Этап 4 / A0, preparatory split. The home suggestions row (Phase 7, Block W-lite) extracted
- * unchanged from `LauncherViewModel`: same flag-gated collection, same cache-first-then-fresh
- * restore sequence, same [suggestionsJob] cancel/restart semantics. This class is a move, not a
- * redesign, and `LauncherViewModelTest` must not need one character of edit.
+ * The home suggestions row: flag-gated collection, cache-first-then-fresh
+ * restore sequence, [suggestionsJob] cancel/restart semantics.
  *
  * `resolveLabels(raw, apps)` is deliberately a plain function with no hidden dependency on
- * ViewModel-only state (per the Task 3 ruling: `LauncherAppList` will take this instance as a
- * constructor parameter and call it directly once the app-list `combine` moves there).
- *
- * Task 4 / A0, Ruling R7: the `installedAppsRepository` constructor parameter Task 2 carried ahead
- * of later blocks "just in case" was never actually read by any member here, and no block since has
- * needed it — confirmed by grepping `feature/` and `app/` for a use before removing it.
+ * ViewModel-only state: `LauncherAppList` takes this instance as a
+ * constructor parameter and calls it directly inside its `combine`.
  */
 internal class LauncherSuggestions(
     private val suggestionEngine: SuggestionEngine,

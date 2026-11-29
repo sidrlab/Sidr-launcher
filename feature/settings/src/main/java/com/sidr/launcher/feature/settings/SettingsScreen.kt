@@ -38,7 +38,7 @@ import com.sidr.launcher.core.ui.i18n.sidrString
 import com.sidr.launcher.core.ui.theme.SidrTheme
 
 /**
- * Real launcher settings surface (Block X5). Stateless render over [SettingsViewModel]; built on the
+ * Real launcher settings surface. Stateless render over [SettingsViewModel]; built on the
  * shared `core:ui` primitives so it reads like the drawer/home. Back + Assistant navigation flow
  * through the VM's [NavigationEvent] channel (collected by the app NavHost); "Set as default" is a
  * pure Android intent fired from here via [LocalContext] (Fork X5-C — no new port).
@@ -60,7 +60,7 @@ fun SettingsScreen(
         ActivityResultContracts.StartActivityForResult(),
     ) { /* no-op */ }
 
-    // I18N-1 Task 14: AppCompatDelegate is the single reader AND writer of the per-app language - no
+    // AppCompatDelegate is the single reader AND writer of the per-app language - no
     // DataStore key, no ViewModel field, no mutableStateOf mirror. A locale change recreates this
     // Activity, which rebuilds this composition, so a plain read on every composition never goes stale.
     val currentLanguageTag = AppCompatDelegate.getApplicationLocales()
@@ -158,8 +158,8 @@ private fun SettingsContent(
                 )
             }
 
-            // Accent (brand phosphor) — AIL-6 / DF-7. Applies immediately + persists.
-            // DS-1/ADR: accent is inert (grey identity), but the stored preference key is preserved.
+            // Accent (brand phosphor). Applies immediately + persists.
+            // Accent is inert (grey identity), but the stored preference key is preserved.
             SidrSectionHeader(text = sidrString(R.string.settings_section_accent))
             Row(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -176,9 +176,8 @@ private fun SettingsContent(
                 }
             }
 
-            // Auto-hiding bottom nav (2026-07-12; inverted by DS-11 A1 2026-08-10). Off (the default)
-            // = the bar stays pinned; on = it recedes after idle and is summoned via a handle. The
-            // toggle is now named for the opt-in behaviour rather than for keeping the default on.
+            // Auto-hiding bottom nav. Off (the default)
+            // = the bar stays pinned; on = it recedes after idle and is summoned via a handle.
             // Presentation-only shell behaviour.
             SidrToggleRow(
                 title = sidrString(R.string.settings_auto_hide_nav_title),
@@ -188,7 +187,7 @@ private fun SettingsContent(
             )
 
             // ── Language ────────────────────────────────────────────────────────
-            // I18N-1 Task 14: AppCompatDelegate is the only writer (Step in SettingsScreen above) - no
+            // AppCompatDelegate is the only writer (Step in SettingsScreen above) - no
             // persisted preference key, so this section can never disagree with the system's own
             // per-app language picker (Settings > Apps > Sidr > Language).
             SidrSectionHeader(text = sidrString(R.string.settings_section_language))
@@ -258,10 +257,10 @@ private fun SettingsContent(
             // ── Assistant ───────────────────────────────────────────────────────
             SidrSectionHeader(text = sidrString(R.string.settings_section_assistant))
             SidrNavigationRow(title = sidrString(R.string.settings_ai_provider_title), onClick = onAssistantProvider)
-            // Этап 4.0 (ADR 1/4) — the local-only opt-OUT that replaced the AIL-4 router opt-in.
+            // The local-only opt-OUT.
             // Off by default: a command FastPath can't handle is routed to the provider configured
             // above (a reading that owes a pick or sends the model's text out waits on the card; any other starts
-            // through the engine, a risky step at its consent card — D3 amended twice). On, nothing leaves the device and
+            // through the engine, a risky step at its consent card — D3). On, nothing leaves the device and
             // an unrecognized command says so instead of pretending it was never understandable.
             SidrToggleRow(
                 title = sidrString(R.string.settings_local_only_title),

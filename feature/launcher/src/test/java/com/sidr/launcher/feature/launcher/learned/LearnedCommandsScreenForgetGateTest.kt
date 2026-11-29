@@ -23,7 +23,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * A4′ phase 4, owner decision «T8: a» (2026-11-20): «Забыть» on a learned command asks first, as the sibling
+ * «Забыть» on a learned command asks first, as the sibling
  * memory screens do (`LearnedChoicesScreen`) — a destructive one-tap on a row the user is scrolling past is the
  * thing the gate exists for. Nothing is deleted until the gate's own «Forget» is tapped.
  */

@@ -26,7 +26,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
- * Host ViewModel for the real launcher settings surface (Block X5). Lives in `:feature:settings`;
+ * Host ViewModel for the real launcher settings surface. Lives in `:feature:settings`;
  * all deps are `:domain` ports (no `:data` / `:app` edge).
  *
  * MVP slice (Fork X5-B): **theme**, **AI suggestions**, **Assistant provider entry**,
@@ -72,7 +72,7 @@ class SettingsViewModel @Inject constructor(
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.Eagerly,
-        // Fix round 1 (review finding 4): appVersion is known immediately (it does not depend on
+        // AppVersion is known immediately (it does not depend on
         // either repository flow), so the initial emission carries it too — otherwise the line
         // could render "Build " until both flows have emitted at least once.
         initialValue = SettingsUiState(appVersion = buildInfo.versionName),
@@ -121,7 +121,7 @@ class SettingsViewModel @Inject constructor(
     }
 
     /**
-     * Persist the brand accent (AIL-6 / DF-7; grey/green/amber, grey is the default since 2026-07-12).
+     * Persist the brand accent.
      * Applied immediately by `LauncherActivity` (which reads `UserPreferences.accentColor` reactively)
      * and survives restart. No-op when unchanged; a write failure surfaces a transient message.
      */
@@ -145,7 +145,7 @@ class SettingsViewModel @Inject constructor(
     }
 
     /**
-     * Persist the usage-history opt-in (Phase UX follow-up). When on, the launcher records app
+     * Persist the usage-history opt-in. When on, the launcher records app
      * launches so the home Favorites row and usage-based suggestion ranking can populate; off by
      * default (privacy-first). No-op when unchanged.
      */
@@ -168,7 +168,7 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
-    /** Persist the home Favorites row size (Block X6). No-op when unchanged. */
+    /** Persist the home Favorites row size. No-op when unchanged. */
     fun setFavoritesCount(count: Int) {
         viewModelScope.launch(ioDispatcher) {
             saveError.value = null
@@ -189,7 +189,7 @@ class SettingsViewModel @Inject constructor(
     }
 
     /**
-     * Persist the local-only opt-out (Этап 4.0, ADR 1/4). Off by default: understanding is available
+     * Persist the local-only opt-out. Off by default: understanding is available
      * whenever a provider is configured, and this is the explicit "never leave the device" switch for
      * users who want it. No-op when unchanged; a write failure surfaces a transient, display-safe
      * message.
@@ -214,7 +214,7 @@ class SettingsViewModel @Inject constructor(
     }
 
     /**
-     * Persist the "always show navigation bar" toggle (2026-07-12). When off (default) the bottom nav
+     * Persist the "always show navigation bar" toggle. When off (default) the bottom nav
      * auto-hides after idle; when on it stays pinned. No-op when unchanged; a write failure surfaces a
      * transient, display-safe message.
      */
@@ -237,7 +237,7 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
-    /** Persist the voice/mic input toggle (Block X6). No-op when unchanged. */
+    /** Persist the voice/mic input toggle. No-op when unchanged. */
     fun setMicInputEnabled(enabled: Boolean) {
         viewModelScope.launch(ioDispatcher) {
             saveError.value = null
@@ -274,7 +274,7 @@ class SettingsViewModel @Inject constructor(
         _navigationEvents.trySend(NavigationEvent.NavigateTo(Routes.Aliases.ROUTE))
     }
 
-    /** DS-6B Task 8 — routes to the prayer setup screen. */
+    /** */
     fun openPrayerSettings() {
         _navigationEvents.trySend(NavigationEvent.NavigateTo(Routes.PrayerSettings.ROUTE))
     }

@@ -37,7 +37,7 @@ import com.sidr.launcher.feature.launcher.R
 import com.sidr.launcher.feature.launcher.agent.line
 
 /**
- * «Выученные команды» (A4′ phase 4, B-11, `DOC-AML-5`): every learned command, its steps as the session card
+ * «Выученные команды» (B-11, `DOC-AML-5`): every learned command, its steps as the session card
  * words them, its streak — and «Забыть». Composed by `:app`'s `NavHost` from Settings' one row.
  */
 @Composable
@@ -65,7 +65,7 @@ internal fun LearnedCommandsContent(
     modifier: Modifier = Modifier,
 ) {
     val title = sidrString(R.string.launcher_learned_commands_title)
-    // «Забыть» asks first (owner «T8: a», 2026-11-20), as `LearnedChoicesScreen` does: the row's tap only names the
+    // «Забыть» asks first, as `LearnedChoicesScreen` does: the row's tap only names the
     // form; the store is touched by the gate's own confirm.
     var pendingForget by remember { mutableStateOf<String?>(null) }
     SidrScaffold(

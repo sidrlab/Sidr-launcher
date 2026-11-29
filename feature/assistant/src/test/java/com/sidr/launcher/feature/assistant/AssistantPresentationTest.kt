@@ -9,12 +9,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * DS-10 presentation mapping (plan Task 5). The ViewModel's status mapping is untouched, so these
+ * Presentation mapping. The ViewModel's status mapping is untouched, so these
  * tests build `AssistantStatus.Error` exactly the way `AssistantViewModel` does — from the real
  * `AiError` → `toAssistantError()`/`isButtonRetryable()`/`needsProviderSetup()` helpers — and assert
- * only what DS-10 added: the DS-5 what/why/next copy and which single action appears.
+ * only what the mapper adds: the DS-5 what/why/next copy and which single action appears.
  *
- * I18N-1 Task 10: the mapper now returns `@StringRes` ids plus at most one argument, so an assertion
+ * The mapper returns `@StringRes` ids plus at most one argument, so an assertion
  * that pinned a sentence pins the exact id instead — and, where the *words* were the point (the cloud
  * disclosure, the "unknown" fallback, the provenance vocabulary), it pins the shipped English resource
  * value via [AssistantStrings] so the guarantee is not weakened to "some id was returned".
@@ -81,7 +81,7 @@ class AssistantPresentationTest {
         }
 
         // Offline and Network deliberately share one sentence (they rendered identical copy before
-        // I18N-1 too); every other failure keeps its own. This also proves the ids are real, distinct
+        // This also proves the ids are real, distinct
         // resources rather than a collapsed placeholder.
         val whyIds = errors.map { errorStatus(it).toPresentation().why }
         assertEquals("Offline and Network share one why; the other seven are distinct", 8, whyIds.toSet().size)

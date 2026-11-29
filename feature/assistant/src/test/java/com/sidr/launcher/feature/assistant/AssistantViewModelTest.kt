@@ -166,7 +166,7 @@ class AssistantViewModelTest {
 
     @Test
     fun `RateLimited message says retry`() {
-        // I18N-1 Task 10: the ViewModel now carries the reason as a value and the sentence lives in
+        // The ViewModel carries the reason as a value and the sentence lives in
         // resources, so this pins both halves — the mapping, and the English copy that ships.
         assertEquals(AssistantError.RateLimited, AiError.RateLimited(retryAfterMs = 1_000L).toAssistantError())
 
@@ -274,11 +274,11 @@ class AssistantViewModelTest {
     }
 
     /**
-     * Regression, found on-device during DS-10 (2026-08-10). The provider form and the chat live on two
+     * Regression: the provider form and the chat live on two
      * nav destinations, so they hold two ViewModel instances over the same repositories, and `keySet` is
      * only recomputed when `activeConfig()` emits. Writing the config *before* the key therefore leaves a
      * window in which the other instance reads the secret store, finds nothing, and caches "no key set"
-     * until the next config change — which is exactly what the device showed.
+     * until the next config change.
      *
      * The interleaving itself is not reproducible against in-memory fakes (whether the collector resumes
      * inside or after the gap is a scheduling detail), so this pins the invariant that removes the window

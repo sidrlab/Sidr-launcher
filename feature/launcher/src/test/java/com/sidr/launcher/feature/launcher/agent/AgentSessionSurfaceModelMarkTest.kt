@@ -28,7 +28,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * A4′ acceptance tail, task 4 (controller ruling K4; `DOC-NYH-1` «показывает, как поняла» — after, not before): the
+ * `DOC-NYH-1` («показывает, как поняла» — after, not before): the
  * card of a session a FRESH model reading started without the interpretation card says «Предложено моделью»; the card
  * of any other session does not. The same session is drawn both ways — the flag is the only input that changes — so
  * the line cannot come from the session itself. Rendered with real resources (`en`).
