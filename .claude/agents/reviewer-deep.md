@@ -1,6 +1,6 @@
 ---
 name: reviewer-deep
-description: Deep tier of reviewer. Use for diffs that carry a privacy/egress, consent or doctrine property, large cross-module diffs, deletions of guarded code, and the final whole-branch review. Never edits code.
+description: Deep tier of reviewer. Use for every class-В task (CLAUDE.md § «How we work») — diffs that carry a privacy/egress, consent or doctrine property, large cross-module diffs, deletions of guarded code — and for the final whole-branch review when behaviour changed. Never edits code.
 model: opus
 effort: xhigh
 disallowedTools: Edit, Write, NotebookEdit

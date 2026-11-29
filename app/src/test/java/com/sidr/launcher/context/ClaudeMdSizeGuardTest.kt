@@ -50,7 +50,8 @@ class ClaudeMdSizeGuardTest {
         assertTrue(
             "CLAUDE.md is $bytes bytes, over the ceiling of $CEILING_BYTES. Do not raise the ceiling: " +
                 "move narrative out of the file — a line of status and a pointer stay, the full text goes " +
-                "to the block's ADR in ai-context/decisions.md or to §HANDOFF of the track plan " +
+                "to the block's ADR in ai-context/decisions.md, ai-context/known-debt.md, docs/architecture.md " +
+                "or a .claude/skills/ skill " +
                 "(precedents: Этап 0.4, 2026-08-19; context hygiene, 2026-11-11).",
             bytes <= CEILING_BYTES,
         )
@@ -58,11 +59,11 @@ class ClaudeMdSizeGuardTest {
 
     private companion object {
         /**
-         * 48 000 bytes: the 2026-11-11 compression landed at ~42 KB with the five verbatim rule sections
-         * (Hard rules, Build & verification gate, Contract → Owner module, Do not, Source of truth) at
-         * ~24 KB of that, so the ceiling leaves about 6 KB — a few block closes of status lines — before
-         * the next move of text is due. Raising it is an owner decision.
+         * 16 000 bytes (owner decision 2026-11-29, cleanup plan question 1; was 48 000): the file holds rules,
+         * the gate, «Do not», one line per capability and pointers — known debt, the contract table and the
+         * procedures live in `ai-context/known-debt.md`, `docs/architecture.md` and `.claude/skills/`. It landed
+         * at ~15 KB, so a new paragraph means moving one out. Raising it is an owner decision.
          */
-        const val CEILING_BYTES = 48_000L
+        const val CEILING_BYTES = 16_000L
     }
 }

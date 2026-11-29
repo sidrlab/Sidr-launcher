@@ -500,3 +500,114 @@ Build security:
 The first implementation milestone is a compile-ready skeleton with stubs and interfaces, not complete business logic.
 
 Release readiness requires validation on Android 9, 11, 13, and 14, plus memory profiling on the `LOW_END` device profile.
+
+## Shipped surface — detail
+
+> Moved out of `CLAUDE.md` verbatim on 2026-11-29 (its heading there was «Shipped surface (2026-11-21)»); `CLAUDE.md`
+> keeps one line per capability. Statuses: `CODE-GREEN` / `DEVICE-ACCEPTED` / `CLOSED` (vocabulary in `CLAUDE.md`).
+
+
+Everything below is on `launcher--7` and `CODE-GREEN`; most of it `DEVICE-ACCEPTED` on the SM-A325F
+(Android 13, the owner's own run; A4′ on 2026-11-21) **except** DS-5, I18N-1, FastPath's `tr` forms and the A4′
+tail's batches 1–3 (run by the owner 2026-11-28, not signed off) and fix round — `CODE-GREEN` only, see Known debt. Status vocabulary (Этап 0.5): `CODE-GREEN` (gate green,
+no device claim) / `DEVICE-ACCEPTED` (owner ran on-device verification and signed off — an agent-driven
+`adb`/`uiautomator` pass does not count) / `CLOSED` (both, plus any residual limitation named, not implied
+absent).
+
+- **Launcher core** — home, drawer, settings, launch; fully offline. **FastPath** —
+  `RuleBasedIntentMatcher`, `en`/`ru`/`tr` vocabulary (`FastPathLocaleGuardTest`); trigger matching is
+  **locale-blind**, only rendered strings need a locale switch.
+- **BYOK cloud AI** — Assistant (SSE, OpenAI-compatible, key in Keystore) + **the bridge**, the one model
+  path: a FastPath miss past the local-only / provider / connectivity gates (each blocked state says which) —
+  and, online, FastPath's own confident search or missing app (tail batch 1) unless a whitespace word of it is an
+  address `UrlDetector` only searches (an address glued to a word, a homograph in the TLD and undecided text still
+  reach the model; no host check — owner 2026-11-27) —
+  sends the command and our tool descriptions; an interpretation card comes back; nothing runs before
+  «Выполнить» (but a learned command and, since 2026-11-22, a reading with no pick and no model text going out —
+  D3 amended three times; a device-read duration/time is not model text), then only through the engine. A
+  model-written app name binds on the device, after the answer, by exact label, alias or package tail.
+- **Memory** (learned resolutions at streak ≥ 3, aliases; on-device, correctable) · **Suggestions**
+  (time/usage offline, calendar/location permission-gated, WorkManager) · **Prayer** (offline `adhan2`,
+  bundled city index, location rounded to 2dp before the port, never persisted) · **Design system v1.1**
+  (`core/ui`, Roborazzi) · **i18n** (`en`/`ru`/`tr` via `sidrString`, four guard tests, owner-sign-off
+  release gate).
+- **Agent engine (A0)** — `domain/tool` + `domain/agent` + `domain/trace`; `ToolExecutor` the only path to
+  the world (**one** call site below the consent checkpoint, `ToolExecutorCallSiteGuardTest` +
+  `AgentExecutorTest`); deterministic `TemplatePlanner` over `GoalShape`, runs in every network state (a
+  FastPath «no such app» → launch → offer the store); session in Room (schema 5), cascade-deleted on any
+  terminal state (`AgentAtRestGuardTest`).
+- **Second consumer (A0.5)** — `:consumer:jvm`, zero Android artifacts, same engine contracts, sandboxed
+  file tools, `FilePlanner`, JSON session store, console harness walking both process-death shapes;
+  `commonMain` footprint `GoalShape.Free` + its `NoPlan` arm.
+- **Federated registry (A1′)** — `ToolFederation`'s `registry` and `executor` read one adapter list by
+  construction; every tool declares `level`/`effect`, `EXTERNAL` provenance reaches the user
+  (`DOC-ILM-2`); `requiresConsent(risk)` the one gate predicate (`DOC-ADL-1`); routing step **2b** tries a
+  miss against the tool vocabulary in every local state; `ToolWorkerCallSiteGuardTest` holds the second hop.
+- **Tool mass + selection (A1″)** — five acting tools (`set_alarm`; **`uninstall_app`**, first
+  `CONFIRM`/`DURABLE`; three `launcher_memory` tools), eleven navigating screens (each `Intent` inline in
+  its own `when` arm; `SAFE` because they perform no act); `ShortcutToolSource` (every app shortcut a tool
+  whose name is data; gated by the `HOME` **role**); `ToolSelector` (authored beats dynamic, equal
+  candidates **decline**, every token accounted for); `AppTargetResolver` resolves **above** the consent
+  gate (fork F5) so the `CONFIRM` card names the package; permissions keyed on the registry; worker throws
+  contained at the single call site; two-slot form `<A> <infix> <B> <suffix>`.
+- **Learned-plan cache (A4′ phase 4)** — a model reading confirmed three times (one form + template) is kept as
+  a form with slots (the user's words, word forms too since batch 3, except `web_search`/`open_url`) + the validated answer (`learned_plans`, schema 5); step **2c** replays it on the device
+  through the same validator, binder and engine, in every network state; a card only for an owed pick (D3, third
+  amendment); the session card says «Выученная команда» + «Забыть» (not a simple one: it closes itself,
+  I12 — only Settings remains); Settings → «Выученные команды»; databases
+  and DataStore out of Auto Backup / transfer (`BackupRulesGuardTest`); `:consumer:jvm` replays from a JSON file,
+  but since tail batch 1 its `ask` never needs a card there and so never teaches (K12 + I5).
+- **A4′** — see the stage table and its block ADR. **PREVIEW surfaces** (Tasks / Agents / Activity / Terminal) —
+  non-functional badged mock-ups, zero fabricated data (owner decision 2026-08-18: they stay).
+
+
+## Contract → Owner module
+
+> Which module owns which contract — **open before adding a class, a port or a file**. Moved out of `CLAUDE.md`
+> verbatim on 2026-11-29.
+
+| Contract / artifact | Owner module |
+|---|---|
+| Domain models (`InstalledApp`, `LauncherIntent`, `ExecutableAction`, `IntentMatchResult`, `AiChunk`) | `domain` |
+| Repository & use-case interfaces (`InstalledAppsRepository`, `HandleUserCommandUseCase`) | `domain` |
+| `OperationResult` / `OperationError` | `domain` |
+| Ports: `IntentMatcher`, `IntentConfidencePolicy`, `GenerativeAiEngine` | `domain` |
+| `ActionExecutor` contract + `ActionExecutionResult` | `domain` |
+| `ActionId`/`ActionIds` (**frozen**), `LauncherAction`, `ActionDescriptor`, `ActionCatalog`, `ActionRiskLevel`, `requiresConsent(risk)` (the one risk → gate predicate, `DOC-ADL-1`) | `domain` |
+| The bridge (A4′ phase 3a, the one model path): `ModelPlanner` + `ModelPlanning` / `BridgeModelPlanner` / `BridgeValidator` / `BridgeRendering` / `BridgeFilter` / `BridgeBudget` / `BridgeTransport` / `ToolDescriptions` / `MentionBinder` / `Interpretation` | `domain/ai/bridge` |
+| `RouteCommandUseCase` (incl. step 2b — a FastPath miss tried against the tool vocabulary — step 2c, a learned command, and step 7, the bridge) | `domain/ai/router` |
+| `ExecuteActionUseCase` (`LauncherAction` → resolve → execute → `CommandOutcome`; callers: the `in_app` tool worker and the web chip) | `domain` |
+| Tool vocabulary — `ToolId`/`ToolIds`, `ToolDescriptor`/`ToolDurability`/`ToolLevel`/`ToolLevels`/`ToolEffect` (provenance, `DOC-ILM-2`), `ToolInvocation`/`ResolvedInvocation`, `ToolOutput`, `ArgSource`, `ToolResult`/`ObservedFact`, `InvocationValidator` | `domain/tool` |
+| Argument sorts (A4′ phase 3b): `ArgSort`/`ArgSorts`, `SortResolver`/`SortResolution`, `ArgumentSorts` port (`CatalogArgumentSorts` in `:data:repository` since Task 3; was `ToolArgumentSorts`), the pure value sorts (`DurationSort`, `ClockTimeSort`, `UrlSort`), `TextFolding` port (`IcuTextFolding` on Android, JDK on JVM) + `AppNameMatcher` (word-form rule B-2), `LearnedChoiceKeys` | `domain/sort`, `domain/text`, `domain/memory/resolution` |
+| Learned-plan cache (A4′ phase 4): `CommandForm`/`FormPart`, `PlanTemplate`/`TemplateStep`/`TemplateArg`, `LearnedPlan`, `LearnedForms` (learn/match/fill), `LearnedPlanStore` port + `Record`/`Forget`/`ObserveLearnedPlansUseCase`, `LearnedPlans`/`DefaultLearnedPlans`/`Replay` (replay through the bridge's validator and binder) | `domain/memory/plan` |
+| Ports: `ToolRegistry`, `ToolExecutor` (**the only path to the world**; one call site, below the consent checkpoint), `ToolWorker` (per-adapter port, one hop below `ToolExecutor`, its own call-site guard) | `domain/tool` |
+| `ToolAdapter` + `ToolFederation` (one object; `registry`/`all()`/`find()` and the sole `ToolExecutor` implementation read the same adapter list by construction; first-adapter-wins collision; **both faces derived per call since A1″**) | `domain/tool` |
+| Agent engine — `AgentGoal`/`GoalShape`, `ExecutionPlan`/`PlanStep`, `AgentSession`/`ExecutionState`/`ConsentCheckpoint`/`RuntimeBudget`, `AgentExecutor`, `Planner`/`TemplatePlanner`/`CompositePlanner`, `PlanningResult`, the use cases (`Start`/`Run`/`ResolveConsent`/`Cancel`/`Resume`) | `domain/agent` |
+| Ports: `AgentSessionStore`, `AgentSessionIdFactory` | `domain/agent` |
+| `TraceEvent` / `ExecutionTrace` (no timestamps — the data layer stamps rows) | `domain/trace` |
+| `PromptContextBuilder` + `OutboundContextPolicy` (outbound allow-list/guards) | `domain` |
+| Pref models (`UserPreferences`, `FeatureFlags`, `CachedSuggestion`) + history models + their repos | `domain` |
+| Permission contracts (`PermissionFeature`, `PermissionStatus`, `PermissionChecker`, `PermissionPrefsRepository`) | `domain` |
+| `DeviceProfile`/`DeviceCapability` + `DeviceProfileProvider` port | `domain` |
+| Suggestion + voice contracts; prayer domain (`PrayerContext`, `GetPrayerContextUseCase`) | `domain` |
+| `RuleBasedIntentMatcher`, `InstalledAppsRepository` impl, `AndroidActionExecutor` | `data/repository` |
+| `SystemIntentToolSource` (projects `ActionCatalog` → four `ToolDescriptor`s, level `in_app`: A0's two + `web_search`/`open_url` since A4′ phase 3a) + `SystemIntentToolWorker` (over the unchanged `ExecuteActionUseCase → IntentActionResolver → ActionExecutor` chain) + `RoomAgentSessionStore` | `data/repository` |
+| `Tier0IntentToolSource`/`Tier0IntentToolWorker` (level `system_intent`, **fifteen tools in four families**: `set_timer`/`set_alarm` (both need `com.android.alarm.permission.SET_ALARM`); **`uninstall_app`** (the track's first `CONFIRM`/`DURABLE` tool, needs `android.permission.REQUEST_DELETE_PACKAGES`, refuses our own package); `show_alarms` + `open_camera`; and the settings-screen family `open_system_settings` / `open_wifi_settings` / `open_bluetooth_settings` / `open_battery_settings` / `open_data_usage_settings` / `open_display_settings` / `open_sound_settings` / `open_location_settings` / `open_notification_settings` / `open_app_info` — all `SAFE`, none needing a declared permission, `open_app_info` the only argument-carrying one. Every `Intent` is built **inline in its own `when` arm**: a shared helper would take the whole worker out from under `ToolPermissionManifestGuardTest`) + `ToolMatchPlanner`/`ToolVocabulary` (localized `en`/`ru`/`tr` reachability feeding `RouteCommandUseCase` step 2b; **bounded two-slot form** `<A> <infix> <B> <suffix>`) | `data/repository` |
+| `AuthoredToolDescriptions` (the bridge's `ToolDescriptions`) + `DeviceMentionBinder` (the bridge's `MentionBinder`: binds the model's app mention on the device, after the answer) + `AppSortResolver` + `SortProvidesModule`'s registry (`SortRegistryGuardTest`, `:app`) | `data/repository` |
+| `MemoryToolSource`/`MemoryToolWorker`/`MemoryToolIds` (level `launcher_memory`, all `SAFE`+`LOCAL`+`TRANSIENT`: `set_app_alias`, `forget_app_alias`, `forget_learned_choice` — thin adapters over `SaveAliasUseCase`/`DeleteAliasUseCase`/`DeleteLearnedChoiceUseCase`) | `data/repository` |
+| `ShortcutToolSource`/`ShortcutToolWorker`/`ShortcutToolIds`/`ShortcutCatalog` (level `app_shortcut`; one tool per Android app shortcut, **name is data not a literal**; availability is the `android.app.role.HOME` **role** — without it the catalog is empty and the source advertises nothing) + `DynamicToolNames`/`DynamicToolName` | `data/repository` |
+| `ToolSelector` (one command → at most one tool over a partly third-party registry: authored beats dynamic, a dynamic candidate must name its app, equal candidates **decline**, every command token must be accounted for) + `AppTargetResolver` (a name → one package or nothing, never a guess; consulted by the planner **above** the consent gate; windows + word forms since 3b) + `ToolPermissionCatalog` (production `ToolId` → manifest permissions; a missing row is **not** consent) | `data/repository` |
+| DataStore impls + `PreferencesMapper`/`PreferencesKeys`; Room entities/DAOs/`SidrDatabase`/migrations/mappers; `LearnedPlanStoreImpl` (`learned_plans`, schema 5) | `data/repository` |
+| Suggestion providers + `SuggestionEngineImpl`; `SecureSecretStore` impl + `KeystoreSecretCipher` | `data/repository` |
+| Cloud AI client (Ktor SSE engine, `OpenAiCompatibleBridgeTransport`) | `data/ai-cloud` |
+| Offline prayer calculation (`AdhanPrayerCalculator`), city index, schedule cache DTOs | `data/prayer` |
+| `AndroidPermissionChecker`, `AndroidDeviceProfiler` + `DeviceProfileClassifier`, `AndroidSpeechInputSource`, `PackageManager` access | `core/android` |
+| `UiState`, dispatchers, logging contracts; `Routes`, `NavigationEvent` | `core/common` *(→ `core/navigation` on trigger)* |
+| Design system, theme, primitives/controls, `sidrString`/`SidrStringOverlay`, Roborazzi goldens | `core/ui` |
+| `SandboxToolIds`/`SandboxToolSource`/`SandboxToolWorker` (level `sandbox`, one adapter in the same `ToolFederation`) + `FilePlanner` + `JvmAgentSessionStore`/`JvmAgentSessionIdFactory` + `SessionDto`/`SessionMapper` + `ConsoleHarness`; since A4′ 3b the same bridge: `JdkBridgeTransport` (`PROMPT_ONLY`, https only) + `SandboxToolDescriptions` + `SandboxArgumentSorts`/`SandboxFileSort` + `SandboxMentionBinder` + `JdkTextFolding`; since A4′ phase 4 `JvmLearnedPlanStore` (learned commands in a JSON file) | `consumer/jvm` |
+| Test fakes / fixtures | `core/testing` |
+| Feature UI + ViewModels + feature-local presentation mappers | `feature/*` |
+| Single `NavHost`, composition root, Hilt graph, DI modules, i18n guard tests, WorkManager wiring, doc guards (`DoctrineMatrixGuardTest`, `DeviceDatabaseReadGuardTest`, `ClaudeMdSizeGuardTest`, `DecisionsOrientationGuardTest`) | `app` |
+| Gradle convention plugins | `build-logic` *(planned)* |
+| Claude Code hooks: `tools/claude/guard-bash.sh` (PreToolUse), `tools/claude/codegraph-prompt-hook.sh` (UserPromptSubmit filter), each with a cases file and a test script | `tools/claude` |
+
