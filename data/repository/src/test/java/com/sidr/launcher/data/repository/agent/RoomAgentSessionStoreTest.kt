@@ -250,8 +250,7 @@ class RoomAgentSessionStoreTest {
     /**
      * A session row whose steps are gone is the two tables disagreeing, and it must fail closed.
      *
-     * This is what a `delete` landing between two of the reads used to produce, back when `active()`
-     * issued three separate queries: an empty `ExecutionPlan` is constructible, so it assembled into a
+     * This is what a `delete` landing between two separate reads would produce: an empty `ExecutionPlan` is constructible, so it assembled into a
      * well-formed `Success` whose plan was empty — and `AgentExecutor.prepare` then finds no step at
      * the cursor and ends the session `Completed`. The run would report success for a goal on which
      * nothing executed and nothing was traced. `loadActive`'s transaction closes the race; this test
@@ -273,10 +272,10 @@ class RoomAgentSessionStoreTest {
     }
 
     /**
-     * A row that cannot be read back is **removed**, not left behind (review finding F10, 2026-08-23).
+     * A row that cannot be read back is **removed**, not left behind.
      *
      * `LauncherAgentSession.restoreOnStart` is the one caller that cleans up after a dead process, and
-     * it returns early on a `Failure` — it has no id to delete. So an unreadable row used to sit on
+     * it returns early on a `Failure` — it has no id to delete. So an unreadable row would sit on
      * disk holding `goal_text`, the user's raw command, waiting for a reader that can never come. The
      * failure is still reported: deleting it is cleanup, not recovery, and a corrupt row never becomes
      * a guessed session.
@@ -330,20 +329,13 @@ class RoomAgentSessionStoreTest {
     }
 
     /**
-     * The mapper's `Free` arm. It **refused** until A1' Task 9 composed a planner that produces
-     * `GoalShape.Free` on Android, at which point the refusal stopped protecting an absent consumer
-     * and started killing the block's headline capability in silence; this test replaces the one that
-     * pinned the refusal (`saving a free-text goal is a contained Failure that writes no row`).
-     *
-     * It is deliberately at least as strong as the test it replaces, which was itself written after a
-     * mutation survived (fix round 2, 2026-08-23 — the arm shipped held by nothing and a mutation
-     * persisting a `Free` goal under the `AppNotInstalled` string went unnoticed, so `readShape`
-     * decoded it back as the **wrong shape**). That exact mutation is still red here: the assertion is
-     * on the restored `GoalShape`, so encoding `Free` under the other discriminator fails, and so does
-     * a decode arm that reads `Free` back as `AppNotInstalled`.
+     * The mapper's `Free` arm persists a free-text goal; refusing it would kill that capability in
+     * silence. The assertion is on the restored `GoalShape`, so encoding `Free` under the
+     * `AppNotInstalled` discriminator fails (`readShape` would decode it back as the **wrong shape**),
+     * and so does a decode arm that reads `Free` back as `AppNotInstalled`.
      *
      * The goal's `text` and the shape's `text` are **different** on purpose. They are independent
-     * fields — today's one construction site (`RouteCommandUseCase` step 2b) sets them equal, but the
+     * fields — the one construction site (`RouteCommandUseCase` step 2b) sets them equal, but the
      * type does not — so this pins that `goal_shape_arg` carries the shape's own argument rather than
      * being reconstructed from `goal_text` on the way back. A mapper that stored the shape empty and
      * rebuilt it from the goal text passes a same-text round-trip and fails this one.

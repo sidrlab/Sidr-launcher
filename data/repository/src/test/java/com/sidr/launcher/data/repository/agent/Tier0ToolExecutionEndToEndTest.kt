@@ -56,16 +56,14 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * **The last join of the headline path** (final whole-branch review, finding 2).
+ * **The last join of the headline path**.
  *
  * [FreeTextGoalEndToEndTest] stops at persistence — its worker errors if anything invokes it — and
  * `Tier0IntentToolWorkerTest` starts from a hand-built [ResolvedInvocation]. Between them sat the one
  * hop nothing ran: plan -> [AgentExecutor] -> [ToolFederation] -> [Tier0IntentToolWorker]. That is the
- * same shape as the CRITICAL this block found in review, where four layers each fully tested in
- * isolation summed to a capability that was dead in production with 1285 tests green; and it is the
- * join finding 1 (the uncaught `startActivity`) lived inside — a test crossing it would have caught
- * that for free, which is why the second test below plants a throwing launcher rather than only a
- * recording one.
+ * shape where four layers each fully tested in isolation can sum to a capability that is dead in
+ * production with every test green; and it is the join the uncaught `startActivity` lives inside,
+ * which is why the second test below plants a throwing launcher rather than only a recording one.
  *
  * **Where it lives and why.** `:data:repository`'s test source set is the only place that sees both
  * modules: [ToolMatchPlanner]/[ToolVocabulary]/[Tier0IntentToolSource]/[Tier0IntentToolWorker] are
@@ -82,7 +80,7 @@ import org.robolectric.annotation.Config
  * own `IN_APP`-first order, the real [AgentExecutor] over that federation's own executor, the real
  * [StartAgentSessionUseCase] / [RunAgentSessionUseCase], and the real [RoomAgentSessionStore] over a
  * real Room database. Only what a JVM test cannot have is faked — FastPath's matcher, the model
- * planner, the provider config, connectivity, and (since Task 11) the dynamic shortcut-name source —
+ * planner, the provider config, connectivity, and the dynamic shortcut-name source —
  * plus the one seam an intent leaves through, which is the point of the test.
  *
  * The `IN_APP` adapter keeps a [RefusingInAppWorker]: the timer tool belongs to the `SYSTEM_INTENT`
@@ -93,7 +91,7 @@ import org.robolectric.annotation.Config
 class Tier0ToolExecutionEndToEndTest {
 
     /**
-     * Task 2 made `Tier0IntentToolSource` filter by held permission, so every construction of it now
+     * `Tier0IntentToolSource` filters by held permission, so every construction of it
      * states which presence it is read under. Grant-everything because **the subject here is not the
      * filter** — these tests plan and execute specific goals, and the permission gate is only
      * scenery they must not trip over. The filter's own tests are `Tier0IntentToolSourceTest`'s.
@@ -214,14 +212,14 @@ class Tier0ToolExecutionEndToEndTest {
 
     /**
      * The same crossing with the world refusing: no activity is registered for
-     * `AlarmClock.ACTION_SET_TIMER` (an AOSP or ROM build, or Deskclock disabled). Before finding 1's
-     * fix this threw out of `Tier0IntentToolWorker`, through `AgentExecutor.perform`'s one call site
-     * and `RunAgentSessionUseCase.run`, into `viewModelScope` — and killed the home screen. The step
+     * `AlarmClock.ACTION_SET_TIMER` (an AOSP or ROM build, or Deskclock disabled). Uncaught, this
+     * would throw out of `Tier0IntentToolWorker`, through `AgentExecutor.perform`'s one call site
+     * and `RunAgentSessionUseCase.run`, into `viewModelScope` — and kill the home screen. The step
      * must be observed as [ToolResult.Failed] and the run must return normally.
      *
      * The plan still ends [ExecutionState.Completed] rather than `Failed`: one failure is under
      * `RuntimeBudget.Default`'s consecutive-failure limit and the plan then runs out of steps. That is
-     * A0's already-recorded "план пройден, выполнено не всё" shape — the per-step state is what the
+     * the "план пройден, выполнено не всё" shape — the per-step state is what the
      * surface reads — so the assertion is on the observation, not on the terminal state.
      */
     @Test

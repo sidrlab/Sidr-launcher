@@ -178,8 +178,8 @@ class AgentSessionMappersTest {
 
     /**
      * One set, one row: the reasons are written in declaration order whatever order the set was built
-     * in, so the same checkpoint never reads as two different rows. A row written before A4′ phase 2
-     * holds one name, and `every ConsentReason round-trips…` above is what reads it back.
+     * in, so the same checkpoint never reads as two different rows. A row holding one name
+     * is read back as a one-reason set, which `every ConsentReason round-trips…` above holds.
      */
     @Test
     fun `a ConsentRequested row lists its reasons in declaration order`() {
@@ -271,11 +271,11 @@ class AgentSessionMappersTest {
      * The tripwire for the list above. `sealedSubclasses` is reflection over a sealed hierarchy the
      * compiler already knows about, so this cannot go stale the way a hand-maintained count can.
      *
-     * **Coverage is compared by class, not by name** (review finding F9, 2026-08-23). It used to
-     * compare `simpleName` against `typeNameOf`, which quietly required the on-disk vocabulary to
+     * **Coverage is compared by class, not by name**: comparing `simpleName` against `typeNameOf`
+     * would quietly require the on-disk vocabulary to
      * equal the Kotlin class name for ever — the exact coupling `typeNameOf`'s KDoc says the longhand
      * exists to avoid ("a rename is then a migration decision, not a silent format change"). Renaming
-     * a variant while keeping its persisted discriminator would have turned this red on correct code,
+     * a variant while keeping its persisted discriminator would turn this red on correct code,
      * and the natural fix — edit `typeNameOf` to match — is the silent format change itself.
      */
     @Test
@@ -287,8 +287,7 @@ class AgentSessionMappersTest {
     }
 
     /**
-     * A0.5's "a whole class of reality unsayable" coming due (A1″ acceptance finding (a)):
-     * `uninstall_app` raises the OS dialog and the caller learns nothing about what the user then
+     * The fourth observation value: `uninstall_app` raises the OS dialog and the caller learns nothing about what the user then
      * did. `Effected` claimed the removal happened; `Failed` claims a technical failure that did
      * not occur; `Observed` needs a frozen `ObservedFact` that has no value for this. The fourth
      * value says exactly what is true — the act left the launcher and the outcome is not ours to
@@ -296,7 +295,7 @@ class AgentSessionMappersTest {
      *
      * **Encode AND decode.** It goes out through the three `to…Entities` mappers and back through
      * `toDomain`, like `every TraceEvent variant round-trips` — not a hand-written row, which would
-     * hold the reader only. M4a (decode) and M4c (encode) each redden it on its own.
+     * hold the reader only. Breaking decode or encode each reddens it on its own.
      */
     @Test
     fun `a HandedOff observation survives a round trip with its output`() {
@@ -346,7 +345,7 @@ class AgentSessionMappersTest {
 
     /**
      * The tripwire for the list above — the identical idiom as "the sample covers every TraceEvent
-     * variant" above, applied to [GoalShape] (Task 10 review, finding 6). `readShape`'s `when` is over
+     * variant" above, applied to [GoalShape]. `readShape`'s `when` is over
      * a `String`, not the sealed type (its own KDoc says why: the encode side is exhaustive by
      * compiler, the decode side cannot be). Nothing else forces a third `GoalShape` to gain a decode
      * arm: `toSessionEntity` would happily encode it, and the row would come back unreadable as

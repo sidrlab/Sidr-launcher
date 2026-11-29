@@ -30,7 +30,7 @@ class ToolPermissionCatalogTest {
 
     @Test
     fun `rows is stable and non-empty, so a caller reading it twice sees one answer`() {
-        // Controller ruling R14-23: this asserts stability and non-vacuity, NOT immutability.
+        // R14-23: this asserts stability and non-vacuity, NOT immutability.
         // `rows()` returns the companion's map directly and Kotlin's `Map` is already read-only, so
         // "a caller cannot mutate the catalog" would be a name promising a property no code holds.
         val first = catalog.rows()

@@ -58,13 +58,12 @@ private object NeverInvokedWorker : ToolWorker {
 }
 
 /**
- * **The seam no single-layer test covers.** A1' Task 9 composed `TemplatePlanner` with
- * `ToolMatchPlanner`, so the Android planner now produces [GoalShape.Free]; every layer of that path
- * was tested against a fake of the next one — `RouteCommandUseCase` against `FakeAgentSessionStore`,
+ * **The seam no single-layer test covers.** The Android planner composes
+ * `TemplatePlanner` with `ToolMatchPlanner` and so produces [GoalShape.Free]; every layer of that path
+ * is tested against a fake of the next one — `RouteCommandUseCase` against `FakeAgentSessionStore`,
  * `ToolMatchPlanner` against `FakeToolRegistry`, the mapper against hand-built sessions — and the one
- * join none of them crossed was planner -> **real Room store**, where `toSessionEntity` refused
- * `Free`. The whole block's headline capability was therefore dead in production with 1285 green
- * tests.
+ * join none of them crosses is planner -> **real Room store**, where a refusal of `Free` in
+ * `toSessionEntity` would kill the capability in production with every other test green.
  *
  * So everything below the fakes is the production object: the real [ToolVocabulary] and the real
  * `ToolSelector` inside the real [ToolMatchPlanner] inside the real [CompositePlanner] that
@@ -74,22 +73,21 @@ private object NeverInvokedWorker : ToolWorker {
  * [Tier0IntentToolSource], in `AgentProvidesModule.provideToolFederation`'s own order — the real
  * [StartAgentSessionUseCase], and the real [RoomAgentSessionStore] over a real Room database. Only
  * the things a JVM test cannot have — FastPath's matcher, the model planner, the provider config,
- * connectivity, and (since Task 11) the dynamic shortcut-name source — are fakes, and each is set to
+ * connectivity, and the dynamic shortcut-name source — are fakes, and each is set to
  * the state that makes the agent branch the one under test.
  *
- * Task 10 review, finding 5: the federation used to carry the `SYSTEM_INTENT` adapter alone, so this
- * test could not see an `IN_APP` source shadowing a later adapter's tool — exactly the risk
- * first-adapter-wins ordering exists to guard. Both adapters are now built, `IN_APP` first as
- * production orders them; `set_timer`/`open_system_settings` and `launch_app`/`play_store_search`
- * declare disjoint ids today, so no shadowing actually fires here, but the federation this test drives
- * is now the same shape production composes rather than a one-adapter stand-in for it.
+ * The federation carries both adapters, `IN_APP` first as production orders them, so this
+ * test can see an `IN_APP` source shadowing a later adapter's tool — exactly the risk
+ * first-adapter-wins ordering exists to guard. `set_timer`/`open_system_settings` and
+ * `launch_app`/`play_store_search` declare disjoint ids, so no shadowing actually fires here, but the
+ * federation this test drives is the same shape production composes.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(manifest = Config.NONE)
 class FreeTextGoalEndToEndTest {
 
     /**
-     * Task 2 made `Tier0IntentToolSource` filter by held permission, so every construction of it now
+     * `Tier0IntentToolSource` filters by held permission, so every construction of it
      * states which presence it is read under. Grant-everything because **the subject here is not the
      * filter** — these tests plan and execute specific goals, and the permission gate is only
      * scenery they must not trip over. The filter's own tests are `Tier0IntentToolSourceTest`'s.

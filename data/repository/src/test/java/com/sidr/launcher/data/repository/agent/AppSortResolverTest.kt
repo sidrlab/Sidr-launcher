@@ -12,7 +12,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /**
- * The app sort's resolver is a thin adapter (A4′ phase 3b, fork 3b-C) — and a thin adapter is exactly
+ * The app sort's resolver is a thin adapter (fork 3b-C) — and a thin adapter is exactly
  * where one answer silently becomes another. Each [AppCandidates] value is produced by the REAL
  * [AppTargetResolver] over invented fixtures (R14-43) and compared with its [SortResolution] by equality,
  * so the five rows cannot drift apart without this test seeing which one moved.

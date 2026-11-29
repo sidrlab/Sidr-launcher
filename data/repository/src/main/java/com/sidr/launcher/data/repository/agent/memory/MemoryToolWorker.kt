@@ -24,7 +24,7 @@ import javax.inject.Inject
  * The `launcher_memory` level's worker: three thin adapters over `SaveAliasUseCase`,
  * `DeleteAliasUseCase` and `DeleteLearnedChoiceUseCase` (spec §7.6).
  *
- * **This worker resolves NOTHING (controller ruling R14-17).** `invocation.args["app"]` on
+ * **This worker resolves NOTHING (R14-17).** `invocation.args["app"]` on
  * `set_app_alias` already arrives as a package — `ToolMatchPlanner` resolves it at plan time, above the
  * consent checkpoint, the same shape `Tier0IntentToolWorker.uninstallApp` uses and for the identical
  * reason: a name resolved *here* would be resolved after any consent already given, and a worker handed
@@ -37,19 +37,19 @@ import javax.inject.Inject
  * three. `DeleteLearnedChoiceUseCase.delete` is `suspend fun delete(key, context) = store.delete(key,
  * context)` with **no `try` of its own**, so a throwing `ResolutionPreferenceStore` would otherwise
  * escape into `AgentExecutor.perform`'s one un-`try`ed `toolExecutor.invoke` call site — the exact crash
- * class the final A1′ review fixed once already for `Tier0IntentToolWorker`. This worker's own outer
+ * class `Tier0IntentToolWorker` guards against. This worker's own outer
  * catch is therefore the net the third use case does not carry itself; it is harmless for the other two,
  * whose own catches never let anything through it would otherwise see.
  *
- * **Two things this worker must do that `SaveAliasUseCase` does not** (review finding I6):
+ * **Two things this worker must do that `SaveAliasUseCase` does not**:
  * `SaveAliasUseCase.save` answers `Success(Unit)` **without writing** for a blank or over-length phrase
  * (`MAX_ALIAS_PHRASE_LENGTH` = 64), so passing that straight through as [ToolResult.Effected] would put
  * a success marker in the trace for an alias that was never stored — the exact class of lie this whole
  * block exists to remove. This worker therefore rejects a blank or over-length phrase itself, before
  * calling the use case, and likewise rejects a blank resolved package.
  *
- * **`Effected` for `forget_*` means the operation RAN, not that a row was removed.** Since A4′ phase 2
- * `forget_app_alias` reads the alias before deleting it and reports what it pointed at
+ * **`Effected` for `forget_*` means the operation RAN, not that a row was removed.** `forget_app_alias`
+ * reads the alias before deleting it and reports what it pointed at
  * ([MemoryToolKeys.PREVIOUS_APP]) — blank means there was nothing to remove, and an undo then has
  * nothing to put back. `forget_learned_choice` reports nothing, and cannot be undone.
  */
@@ -58,7 +58,7 @@ class MemoryToolWorker @Inject constructor(
     private val deleteAlias: DeleteAliasUseCase,
     private val deleteChoice: DeleteLearnedChoiceUseCase,
     private val aliases: AliasStore,
-    // The device's one folding (A4′ phase 3b, Task 7 fix round; B-4): the forget key is the key FastPath
+    // The device's one folding (B-4): the forget key is the key FastPath
     // and the bridge write. Injected — the single binding is `BridgeProvidesModule.provideTextFolding`.
     private val folding: TextFolding,
 ) : ToolWorker {
@@ -86,7 +86,7 @@ class MemoryToolWorker @Inject constructor(
         if (phrase.isBlank() || phrase.length > MAX_ALIAS_PHRASE_LENGTH) {
             return ToolResult.Failed(CommandFailure.Generic)
         }
-        // A4′ phase 2 (spec §6.2): read what the key points at BEFORE writing. `save` is an upsert, so
+        // Spec §6.2: read what the key points at BEFORE writing. `save` is an upsert, so
         // an undo that only forgot would delete the user's older alias along with ours. A prior alias
         // that cannot be read writes nothing — an act whose undo cannot be told is not taken.
         val key = CommandNormalizer.normalize(phrase)
@@ -118,10 +118,10 @@ class MemoryToolWorker @Inject constructor(
     /**
      * [LearnedChoiceKeys.launch] of the phrase under the device's [folding], with `ResolutionContext.None`
      * — `launch_app` is v1's only learning family and `None` its only context value (spec §7.6). It is the
-     * one key every path that learns a launch choice writes (A4′ phase 3b, B-4: FastPath on the name it
+     * one key every path that learns a launch choice writes (B-4: FastPath on the name it
      * extracted, the bridge on the model's mention), so forgetting «vemblic'i» deletes the row FastPath's
      * confirmation of «Vemblic'i aç» wrote (`vemblici`); a raw-phrase key would miss it while the store
-     * still answered Success (Task 7 fix round, review I1). A learned resolution is never used to resolve a
+     * still answered Success. A learned resolution is never used to resolve a
      * package name for this tool: this binds the phrase the user gave for *forgetting*, it does not read or
      * reuse whatever preference was actually stored under that key.
      */

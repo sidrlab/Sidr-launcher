@@ -198,9 +198,9 @@ class DeviceMentionBinderTest {
     }
 
     /**
-     * Owner decision 2026-11-17 (the bridge's half of narrow entry (a)): «lumora» names «Lumora+» only after
+     * The bridge's half: «lumora» names «Lumora+» only after
      * folding — for `uninstall_app`, whose act cannot be undone, that is a one-app pick marked to confirm and
-     * nothing is bound; for `open_app_info` it binds as before. An exact-as-typed mention still binds the
+     * nothing is bound; for `open_app_info` it binds. An exact-as-typed mention still binds the
      * uninstall (`one candidate binds the package and keeps the user's words where the tool shows them`).
      */
     @Test
@@ -257,9 +257,8 @@ class DeviceMentionBinderTest {
     }
 
     /**
-     * Rewritten in phase 3b (fork 3b-G) at constant count: 3a's limit — «телегу» is not the alias «телега»,
-     * so not found — is gone. A form of an alias is now offered for the user's confirmation, never bound;
-     * a word nothing on the device names is still not found, never guessed.
+     * A form of an alias (fork 3b-G: «телегу» for the alias «телега») is offered for the user's
+     * confirmation, never bound; a word nothing on the device names is not found, never guessed.
      */
     @Test
     fun `a word form of an alias is offered to confirm, and a word nothing names is not found`() = runTest {
@@ -337,13 +336,13 @@ class DeviceMentionBinderTest {
     }
 
     /**
-     * Plan §0.2 B-4 across two paths, with every layer that decides the key real (plan review S9): FastPath
+     * B-4 across two paths, with every layer that decides the key real: FastPath
      * — the real [RuleBasedIntentMatcher] and resolver — answers «открой tessar» with a choice between the
      * two «Tessar»; the production decorator builds its learning token; the VM's own recording use case
      * stores the user's pick; and the binder, reading the model's mention «tessar», asks the store. One
-     * recording store sees both, and the key the binder READS is the key FastPath WROTE. Before Task 7
-     * FastPath keyed «открой tessar» and the bridge «tessar»: a choice learned on one path was never seen
-     * by the other. `RouteCommandUseCase` sits between FastPath and the decorator in production and
+     * recording store sees both, and the key the binder READS is the key FastPath WROTE. Were they keyed differently
+     * — FastPath on «открой tessar», the bridge on «tessar» — a choice learned on one path would never be
+     * seen by the other. `RouteCommandUseCase` sits between FastPath and the decorator in production and
      * returns this decided outcome unchanged. The last assertion is what the key is for: the pick FastPath
      * learned is the one the bridge offers first.
      */
@@ -425,7 +424,7 @@ class DeviceMentionBinderTest {
         assertEquals(emptyList<Pair<ToolId, String>>(), unread)
     }
 
-    // --- A4′ phase 3b, Task 6: every sorted argument the model wrote resolves here, before the card ---
+    // --- every sorted argument the model wrote resolves here, before the card ---
 
     /**
      * B-5, fork 3b-C. The model wrote the user's «полчасика» as `set_timer`'s duration; no duration reads
@@ -464,15 +463,14 @@ class DeviceMentionBinderTest {
         assertEquals(Binding.NotUnderstood("https://quillmere.example/a b"), refused)
     }
 
-    // --- A4′ phase 3b, Task 9: a reading of several steps is bound whole, before the card ---
+    // --- a reading of several steps is bound whole, before the card ---
 
     /**
      * Fork 3b-B, §7.12.3 condition 2, B-19 (the binder's half): every step's app mention is bound before
      * the card, each exactly as a one-step reading is. Step 0's one «Lumora» is pinned at once, with the
      * user's words where `uninstall_app` shows them; step 1's two «Pellix» and step 2's two «Tessar» are
      * two picks owed — in STEP ORDER, each on its own step and each carrying its own launch's learning
-     * token (keyed `LearnedChoiceKeys.launch` of its own mention: «pellix», «tessar»). Fix round 1
-     * (finding I1, ruling E9-R1): with one pick owed, an order or a shared token was never seen. Origins
+     * token (keyed `LearnedChoiceKeys.launch` of its own mention: «pellix», «tessar»). With one pick owed, an order or a shared token would never be seen (E9-R1). Origins
      * and effects are each step's own — step 1 is planted `LOCAL` between two `EXTERNAL` steps so that a
      * mix-up would show. Compared whole, by equality.
      */
@@ -562,10 +560,10 @@ class DeviceMentionBinderTest {
     }
 
     /**
-     * Controller ruling E9-P5: what the device cannot bind in ANY step answers for the whole reading —
+     * E9-P5: what the device cannot bind in ANY step answers for the whole reading —
      * there is no card for the steps that did bind. The first two unbound steps come SECOND, after a step
      * that binds on its own (the control): an app nothing on the device names is not found; a duration the
-     * sort cannot read is not understood. Fix round 1 (finding M1, ruling E9-R3): when two steps cannot be
+     * sort cannot read is not understood. (E9-R3) When two steps cannot be
      * bound, the FIRST refusal answers — step 0's unknown app, not step 1's unreadable value.
      */
     @Test
@@ -596,7 +594,7 @@ class DeviceMentionBinderTest {
         )
     }
 
-    // --- A4′ acceptance tail, task 2 — amendment D1: an app name the model wrote, not the user ----------------
+    // --- D1: an app name the model wrote, not the user ----------------
 
     /**
      * A step whose app mention the MODEL wrote — `BridgeValidator` found its words nowhere in the command and
@@ -665,12 +663,12 @@ class DeviceMentionBinderTest {
     }
 
     /**
-     * A4′ tail fix round, task 9 (owner ruling 2: а): «удали приложение клод», the model writes «Claude», and one
+     * «удали приложение клод», the model writes «Claude», and one
      * installed label is exactly «Claude» — the uninstall binds ONCE, with no «Вы имели в виду Claude?» before it:
      * the engine's consent card, which shows the model's word and the package (`launcher_agent_step_uninstall`), is the one
      * card, and it is asked every time (`requiresConsent(risk)`, `DOC-ADL-1`). The same holds for an exact alias. The
      * model's word stays marked the model's, as the step's app words, so the reading owes no interpretation card.
-     * The owner decision 2026-11-17 for the USER's typed fold-only name is untouched (`uninstall by a name the user
+     * The USER's typed fold-only name is untouched (`uninstall by a name the user
      * typed exact only after folding is still confirmed`), and so is a name bound by the package's tail only
      * (`uninstall by a model name bound only by its package is still confirmed`).
      */
@@ -703,7 +701,7 @@ class DeviceMentionBinderTest {
     }
 
     /**
-     * Owner decision 2026-11-17, unchanged by task 9: the USER's own «lumora» names «Lumora+» only after folding, and
+     * The USER's own «lumora» names «Lumora+» only after folding, and
      * `uninstall_app` cannot be undone — a one-app pick marked to confirm, nothing bound.
      */
     @Test
@@ -721,7 +719,7 @@ class DeviceMentionBinderTest {
     }
 
     /**
-     * Task 9, the other half of the owner decision above: the same fold-only relation, but the name is the MODEL's
+     * The other half: the same fold-only relation, but the name is the MODEL's
      * — «Lumora» against the installed label «Lumora+». The model's word is not the user's typed one, so it is not a
      * pick: the uninstall binds ONCE, to the package, with the model's word kept as the step's app words (the consent
      * card shows that word and the package; only Android's own dialog shows the real label «Lumora+»).
@@ -742,8 +740,8 @@ class DeviceMentionBinderTest {
     }
 
     /**
-     * The controller's ruling on task 9: a name the model wrote that only the package's tail answers («Maps» →
-     * `com.google.android.apps.maps`, label «Карты»; task 8) matches no label on the phone, and the consent card would
+     * A name the model wrote that only the package's tail answers («Maps» →
+     * `com.google.android.apps.maps`, label «Карты») matches no label on the phone, and the consent card would
      * lead with the model's word, not the installed label — so for `uninstall_app` it stays a one-app pick to
      * confirm, which shows the installed label. Nothing is bound yet.
      */
@@ -761,7 +759,7 @@ class DeviceMentionBinderTest {
         assertNull(uninstall.steps.single().invocation.args["app"])
     }
 
-    /** Task 9 changes nothing for a reversible tool: a launch by a model name the package's tail answers binds at once. */
+    /** A reversible tool is unaffected: a launch by a model name the package's tail answers binds at once. */
     @Test
     fun `launch by a model name bound by its package binds at once`() = runTest {
         val googleMaps = InstalledApp(packageName = "com.google.android.apps.maps", label = "Карты")
@@ -777,7 +775,7 @@ class DeviceMentionBinderTest {
     }
 
     /**
-     * A4′ tail fix round, task 8 (owner ruling 4: а, iii): the user said «карты», the model read it as «Maps», and the
+     * The user said «карты», the model read it as «Maps», and the
      * Russian label of Google Maps is «Карты» — no label is «Maps». The package `com.google.android.apps.maps` answers
      * on the device, after the model answered: the launch binds it and needs no card.
      */
@@ -796,7 +794,7 @@ class DeviceMentionBinderTest {
     }
 
     /**
-     * Controller ruling T2-R2 (A4′ acceptance tail, task 4), the binder's half: the words the MODEL wrote to name an
+     * T2-R2, the binder's half: the words the MODEL wrote to name an
      * app are recorded as the step's app words ([Interpretation.Act.appWords]) — the label argument beside the app,
      * `query` for `launch_app`, `app_label` for `uninstall_app` — so `needsCard()` does not count them: the package
      * bound here reaches the world, not the model's name for it. «открой клод» → «Claude» → the one «Claude» bound
@@ -828,7 +826,7 @@ class DeviceMentionBinderTest {
         val uninstall = binder(listOf(claude))
             .bind(goal, listOf(modelWritten(Tier0ToolIds.UNINSTALL_APP, "Claude", risk = ActionRiskLevel.CONFIRM))).act()
         assertEquals(mapOf(0 to "app_label"), uninstall.appWords)
-        // Task 9 (owner ruling 2: а): an exact label binds the irreversible tool once — the engine's consent card is the one card.
+        // An exact label binds the irreversible tool once — the engine's consent card is the one card.
         assertFalse("an irreversible tool bound once owes no interpretation card", uninstall.needsCard())
 
         val users = binder(listOf(claude)).bind(goal, listOf(proposed(ToolIds.LAUNCH_APP, "app" to "Claude"))).act()
@@ -838,7 +836,7 @@ class DeviceMentionBinderTest {
         assertEquals("a tool with no label carries no app words", emptyMap<Int, String>(), info.appWords)
     }
 
-    // --- A4′ tail fix round, task 10 (owner decision 5: а — D3, third amendment): what the device read is not model text ---
+    // --- D3: what the device read is not model text ---
 
     /** A value the MODEL wrote for [arg] of [tool] — not the user's words (`BridgeValidator`, amendment D1). */
     private fun modelValue(tool: ToolId, arg: String, value: String) = ProposedStep(
@@ -850,7 +848,7 @@ class DeviceMentionBinderTest {
     )
 
     /**
-     * Owner decision 5: а (D3, third amendment): a duration the MODEL wrote is read on this device by its sort
+     * D3: a duration the MODEL wrote is read on this device by its sort
      * (`DurationSort`) and what reaches the world is the number of seconds (`EXTRA_LENGTH`), not the words — so it is
      * recorded as read on the device ([Interpretation.Act.readOnDevice]) and is not model text going out: no card owed.
      */
@@ -914,7 +912,7 @@ class DeviceMentionBinderTest {
         assertFalse(act.needsCard())
     }
 
-    // --- A4′ phase 3b, Task 11 (fork 3b-A, B-10): the remainder of a model plan that acted, bound again ------
+    // --- fork 3b-A, B-10: the remainder of a model plan that acted, bound again ------
 
     private val orvane = "net.fixture.orvane"
     private val vemblic = InstalledApp(packageName = "net.fixture.vemblic", label = "Vemblic")
@@ -928,12 +926,12 @@ class DeviceMentionBinderTest {
     )
 
     /**
-     * Controller ruling E11-P4: a remainder's app is resolved AGAIN from the words the user typed, which the
+     * E11-P4: a remainder's app is resolved AGAIN from the words the user typed, which the
      * step kept in `launch_app`'s `query` — through the same mention branch as a first binding, never the
      * package the step kept. Two cases, each compared whole:
      *  - the app those words named then (`net.fixture.orvane`) is gone, and they now name «Lumora»: bound to
      *    it, ours; the user's words stay the user's, and the second step's value — written by the model —
-     *    is marked the model's (ruling E11-P1); each effect is the registry's;
+     *    is marked the model's (E11-P1); each effect is the registry's;
      *  - the words now name two «Tessar»: a pick is owed before the card, carrying the launch's own learning
      *    token keyed on those words (B-19) — and the step keeps no package until it is made.
      */
@@ -1021,7 +1019,7 @@ class DeviceMentionBinderTest {
     }
 
     /**
-     * Task 8 fix round (review I1, controller ruling (a)): a step bound by its package's tail kept the model's
+     * A step bound by its package's tail kept the model's
      * «Maps» and `com.google.android.apps.maps`; on resume those words are read as the user's, and no label is
      * «Maps» (it is «Карты»). The kept package is still installed and the package step answers exactly it, so the
      * remainder binds it again — not «нет такого приложения» for an app bound minutes earlier.
@@ -1042,7 +1040,7 @@ class DeviceMentionBinderTest {
     }
 
     /**
-     * Task 8 fix round: the kept package is installed but the words no longer answer it — the package step answers
+     * The kept package is installed but the words no longer answer it — the package step answers
      * ANOTHER installed package («Maps» → `net.fixture.maps`, not `net.fixture.lumora`, which the step kept). The
      * remainder is not bound again to the other package, nor to the kept one: it is «нет такого приложения», the
      * words the step kept, and nothing is launched.

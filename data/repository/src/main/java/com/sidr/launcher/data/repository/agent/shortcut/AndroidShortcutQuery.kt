@@ -9,9 +9,8 @@ import javax.inject.Inject
 /**
  * The Android implementation of [ShortcutQuery]: the **read** seam onto `LauncherApps`.
  *
- * **`LauncherApps` has exactly three production callers, and this is one of them.** The earlier wording
- * here claimed it was the only one; A1″ Task 7 made that false in the same commit that wrote it, so the
- * three are enumerated instead of counted — each is one verb, behind its own port, so each is testable
+ * **`LauncherApps` has exactly three production callers, and this is one of them.** The three are
+ * enumerated instead of counted — each is one verb, behind its own port, so each is testable
  * and replaceable on its own:
  *  - **this class** — `hasShortcutHostPermission` + `getShortcuts`, the snapshot [ShortcutCatalog] holds;
  *  - [AndroidShortcutChangeObserver] — `registerCallback`, the notification that the snapshot is stale;
@@ -24,15 +23,14 @@ import javax.inject.Inject
  *
  * Shortcut host access is gated by the `android.app.role.HOME` role — held by exactly one package at a
  * time and assigned by the user, not by a manifest permission. What each call actually does across
- * that role boundary is measured, verbatim, on the SM-A325F in
- * `docs/superpowers/plans/2026-09-12-a1-device-measurements.md` (rows 1, 2 and 6) — this class follows
- * that measurement rather than the platform documentation or the API's name, per the block's own rule
- * (spec §3.1) that no Android premise in A1″ may come from either:
+ * that role boundary is measured on the SM-A325F — this class follows
+ * that measurement rather than the platform documentation or the API's name, per the rule
+ * (spec §3.1) that no Android premise may come from either:
  *
  *  - [LauncherApps.hasShortcutHostPermission] answers `false`/`true` across the HOME-role transition
- *    **without throwing** (rows 1 and 6). It is checked first, as the primary gate.
+ *    **without throwing**. It is checked first, as the primary gate.
  *  - [LauncherApps.getShortcuts] **throws** `SecurityException("Caller can't access shortcut
- *    information")` when Sidr does not hold the role (row 2) — it does **not** return an empty list or
+ *    information")` when Sidr does not hold the role — it does **not** return an empty list or
  *    `null`. Relying on `getShortcuts(...).orEmpty()` alone (no gate) would crash the launcher at
  *    exactly the moment most users meet it: installed and not yet chosen as the default home.
  *  - The `SecurityException` catch below is kept as a **fail-closed backstop**, not the primary
@@ -40,7 +38,7 @@ import javax.inject.Inject
  *    check and the [LauncherApps.getShortcuts] call.
  *
  * [android.content.pm.ShortcutInfo.getLongLabel] is populated for only about half of shortcuts on the
- * measured device (row 9: `shortLabel` 205/205, `longLabel` 109/205), so [android.content.pm.ShortcutInfo.getShortLabel]
+ * measured device (`shortLabel` 205/205, `longLabel` 109/205), so [android.content.pm.ShortcutInfo.getShortLabel]
  * is the fallback, never the other way round.
  */
 class AndroidShortcutQuery @Inject constructor(
@@ -71,7 +69,7 @@ class AndroidShortcutQuery @Inject constructor(
             val label = (info.longLabel?.takeIf { it.isNotBlank() } ?: info.shortLabel)
                 ?.toString()?.trim().orEmpty()
             if (label.isEmpty()) return@mapNotNull null
-            // Unmeasured branch (docs/superpowers/plans/2026-09-12-a1-device-measurements.md, row 12):
+            // Unmeasured branch:
             // no device was available to observe whether `getApplicationInfo` throws
             // `NameNotFoundException` for a shortcut-contributing package with no `LAUNCHER` activity —
             // `LauncherApps` is exempt from Android 11+ package-visibility filtering for the HOME-role

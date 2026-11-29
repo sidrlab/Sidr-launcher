@@ -7,10 +7,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /**
- * The trigger's own behaviour, testable at all only because fix round 1 put `registerCallback` behind
- * [ShortcutChangeObserver] (finding 6). Before that this class called `getSystemService` inline and was
- * the one new Android touch in the `app_shortcut` adapter with no seam and no test — while every other
- * touch sat behind [ShortcutQuery] or [ShortcutLauncher] precisely so it could be tested.
+ * The trigger's own behaviour, testable at all only because `registerCallback` sits behind
+ * [ShortcutChangeObserver], as every other Android touch in the `app_shortcut` adapter sits behind
+ * [ShortcutQuery] or [ShortcutLauncher].
  *
  * Nothing here needs Robolectric: both seams are `fun interface`s and the catalog is the production
  * [ShortcutCatalog] over a recording query, so the ordering assertions below read the real object's
@@ -64,8 +63,8 @@ class ShortcutRefreshTriggerTest {
 
     /**
      * The containment the trigger exists to provide. `registerCallback`'s behaviour across the
-     * `android.app.role.HOME` boundary has **no row** in the device-measurement file, and row 2 proves
-     * the family is role-sensitive, so the call is wrapped rather than trusted — and a registration that
+     * `android.app.role.HOME` boundary has **no measurement**, and the family is
+     * role-sensitive, so the call is wrapped rather than trusted — and a registration that
      * fails must still leave the first refresh to run, degrading to refresh-at-start-only rather than to
      * nothing at all.
      */

@@ -12,11 +12,11 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 /**
- * A1' Task 6: the federation's second real source. Two Android system intents that are not among the
+ * The federation's second real source. Two Android system intents that are not among the
  * frozen seven `ActionIds`, so they mint their own [com.sidr.launcher.domain.tool.ToolId]s rather than
  * projecting `ActionCatalog` the way [SystemIntentToolSource] does.
  *
- * A1" Phase 3a Task 2 adds the other half: what the source withholds. The two families of test below
+ * The other half: what the source withholds. The two families of test below
  * are deliberately built on **opposite** fixtures, and which one a test gets is not a convenience —
  * see [grantsEverything].
  */
@@ -40,9 +40,9 @@ class Tier0IntentToolSourceTest {
     private val grantsEverything = PermissionPresence { true }
 
     /**
-     * **The blanket `none { requiresConsent(it.risk) }` is gone, and its replacement is stronger rather
-     * than weaker** (Task 7, A1″ Phase 3a). Until `uninstall_app` this source declared one risk for
-     * everything it held, so a single quantifier said it all; `DoctrineGuardTest`'s own KDoc cites that
+     * **The blanket `none { requiresConsent(it.risk) }` is not asserted, and its replacement is stronger rather
+     * than weaker.** One quantifier said it all while the source declared one risk for
+     * everything it held; `DoctrineGuardTest`'s own KDoc cites that
      * assertion as the reason a `SAFE → CONFIRM` mutation on a Tier-0 tool reddens `:data:repository`.
      * With two risk levels in one source a quantifier can no longer carry that, and dropping it would
      * quietly hand the whole pin to `:app`'s hand-written map. The per-id map below keeps the pin here,
@@ -59,19 +59,19 @@ class Tier0IntentToolSourceTest {
                 Tier0ToolIds.OPEN_SYSTEM_SETTINGS,
                 Tier0ToolIds.SET_ALARM,
                 Tier0ToolIds.UNINSTALL_APP,
-                // A1″ Phase 3b, Task 2 (Slice A) — four navigating tools, all SAFE, none behind
+                // Four navigating tools, all SAFE, none behind
                 // consent. The "one behind consent" clause below stays true: uninstall_app remains
                 // the only CONFIRM tool this source declares.
                 Tier0ToolIds.SHOW_ALARMS,
                 Tier0ToolIds.OPEN_CAMERA,
                 Tier0ToolIds.OPEN_WIFI_SETTINGS,
                 Tier0ToolIds.OPEN_BLUETOOTH_SETTINGS,
-                // A1″ Phase 3b, Task 3 (Slice B) — four more navigating tools, all SAFE.
+                // Four more navigating tools, all SAFE.
                 Tier0ToolIds.OPEN_BATTERY_SETTINGS,
                 Tier0ToolIds.OPEN_DATA_USAGE_SETTINGS,
                 Tier0ToolIds.OPEN_DISPLAY_SETTINGS,
                 Tier0ToolIds.OPEN_SOUND_SETTINGS,
-                // A1″ Phase 3b, Task 4 (Slice C) — the last three navigating tools. Two are
+                // The last three navigating tools. Two are
                 // zero-argument; `open_app_info` is the only argument-carrying one of the eleven.
                 // All three SAFE, so the "one behind consent" clause stays true.
                 Tier0ToolIds.OPEN_LOCATION_SETTINGS,
@@ -124,12 +124,11 @@ class Tier0IntentToolSourceTest {
     }
 
     /**
-     * Task 7. The first `CONFIRM` tool of the track and the first `DURABLE` one — and the two halves
+     * The first `CONFIRM` tool of the track and the first `DURABLE` one — and the two halves
      * of that pair are asserted together on purpose: `DURABLE` is what says the effect cannot be
      * undone, `CONFIRM` is what stops the loop for consent, and a tool that lost either while keeping
      * the other would read as safer than it is. (`DURABLE_EFFECT` is not what fires the checkpoint at
-     * `CONFIRM` or above — `checkpointFor` takes the `RISK_LEVEL` branch first, the A0.5 finding this
-     * block does not fix — so the user is stopped by `risk`, and `durability` is what the trace says.)
+     * `CONFIRM` or above — `checkpointFor` takes the `RISK_LEVEL` branch first — so the user is stopped by `risk`, and `durability` is what the trace says.)
      *
      * **`app_label` is `required = false`, and that is load-bearing rather than tidy.**
      * `ToolMatchPlanner` checks required arguments **before** it resolves, and the vocabulary never
@@ -157,22 +156,20 @@ class Tier0IntentToolSourceTest {
     }
 
     /**
-     * A1″ Phase 3b, Task 4 — the second consecutive per-descriptor `required` pin. **Its reason
-     * changed in A4′ phase 0; the pin did not.**
+     * The second per-descriptor `required` pin.
      *
      * The pin above holds `uninstall_app`'s `app_label` OPTIONAL (R14-35); this one holds
-     * `open_app_info`'s `app` REQUIRED. Until A4′ phase 0 both guarded one gap: `ToolMatchPlanner`'s
-     * resolution branch keyed on the argument being **named** `app`, never on `required`, so an
-     * optional `app` the vocabulary did not supply gave `raw = ""`, `AppTargetResolver.resolve("")`
-     * declined, and the planner answered `NoPlan` for every goal, forever, with the suite green
-     * (R14-37). That branch is gone: the planner resolves only a tool with an app row in
-     * [CatalogArgumentSorts] and reads `required`, leaving a declared, optional, unsupplied argument
-     * absent — held by `ToolMatchPlannerTest`'s
+     * `open_app_info`'s `app` REQUIRED. A resolution branch keyed on the argument being **named**
+     * `app`, never on `required`, would let an optional `app` the vocabulary did not supply give
+     * `raw = ""`, `AppTargetResolver.resolve("")` decline, and the planner answer `NoPlan` for every
+     * goal, forever, with the suite green (R14-37). That branch does not exist: the planner resolves
+     * only a tool with an app row in [CatalogArgumentSorts] and reads `required`, leaving a declared,
+     * optional, unsupplied argument absent — held by `ToolMatchPlannerTest`'s
      * `an optional app argument the vocabulary did not supply does not kill the plan`, with the rows
-     * held to the descriptors by `ToolArgumentSortGuardTest`. This test is no longer the whole of the
+     * held to the descriptors by `ToolArgumentSortGuardTest`. This test is not the whole of the
      * enforcement for that direction.
      *
-     * What it guards now is the other side of that fix. With `required = false`, a trigger that
+     * What it guards is the other side of that. With `required = false`, a trigger that
      * supplied no `app` would PLAN a `SAFE` step with no target and no consent card, and the worker
      * would return `Failed` on the blank package; with `required = true`, the planner's
      * required-argument check declines before any plan exists. Today's vocabulary entry declares
@@ -216,13 +213,12 @@ class Tier0IntentToolSourceTest {
     }
 
     /**
-     * **The floor Task 2's own filter made necessary** (fix round 1, finding I1).
+     * **The floor the source's own filter makes necessary.**
      *
-     * Before Task 2, a Tier-0 tool with no [ToolPermissionCatalog] row was still *registered*, so
-     * `ToolRegistryPermissionGuardTest`'s `every registered tool has a permission row` could see it and
-     * go red. After Task 2 it is withheld by `available()`, so it is registered nowhere — and a guard
-     * that quantifies over the registry has nothing left to find. That inverts the 2026-09-05 defect
-     * from "registered but refused" into "silently never registered", which is worse: nothing is red
+     * A Tier-0 tool with no [ToolPermissionCatalog] row is withheld by `available()`, so it is
+     * registered nowhere — and `ToolRegistryPermissionGuardTest`'s `every registered tool has a
+     * permission row`, which quantifies over the registry, has nothing left to find. That turns the
+     * defect "registered but refused" into "silently never registered", which is worse: nothing is red
      * anywhere, because a newly-added id is not in that guard's hand-written `REQUIRED_TOOL_IDS`
      * either.
      *
@@ -241,7 +237,7 @@ class Tier0IntentToolSourceTest {
      * descriptor *and* extending this list while forgetting the row is also RED. What it cannot catch
      * is a descriptor added with **neither** a row nor a line here: `available()` drops it, `all()` is
      * unchanged, and the equality still holds. Closing that last case needs the source to expose its
-     * *declared* descriptors, which is a production API this fix round did not open.
+     * *declared* descriptors, which is a production API that does not exist.
      */
     @Test
     fun `every tool this source declares is registered when every permission is held`() {

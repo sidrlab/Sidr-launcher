@@ -20,7 +20,7 @@ import javax.inject.Named
 /**
  * The one place an intent leaves this worker. Injected so the parse can be tested without Android.
  *
- * **`launch` may throw, and that is deliberate** (final whole-branch review, finding 1). It is the raw
+ * **`launch` may throw, and that is deliberate.** It is the raw
  * `startActivity` seam: on a device with no activity registered for the intent — an AOSP or ROM build,
  * or Deskclock disabled — it raises `ActivityNotFoundException`, and a restricted caller raises
  * `SecurityException`. [Tier0IntentToolWorker] catches both; see its KDoc for why the catch is the
@@ -50,9 +50,9 @@ class ContextIntentLauncher @Inject constructor(
 }
 
 /**
- * **This action string is OURS, not the platform's** (A1″ Phase 3b, Task 4, finding P1).
+ * **This action string is OURS, not the platform's.**
  *
- * Row 25 of the device-measurement file records that `javap` over
+ * `javap` over
  * `platforms/android-37.0/android.jar` finds **no** `Settings.ACTION_NOTIFICATION_SETTINGS` field:
  * `ACTION_APP_NOTIFICATION_SETTINGS` and `ACTION_NOTIFICATION_LISTENER_SETTINGS` exist, the bare one
  * does not. The screen is reachable only through a hardcoded action string, so this constant is a
@@ -75,33 +75,30 @@ private const val ACTION_NOTIFICATION_SETTINGS = "android.settings.NOTIFICATION_
 /**
  * The `SYSTEM_INTENT` level's worker: the Android intents that are not among the frozen seven
  * `ActionIds`, so they do not travel the `ExecuteActionUseCase` chain and this class is the whole of
- * their execution. Most are `SAFE`; `uninstall_app` (Task 7) is the track's first `CONFIRM` tool, and
+ * their execution. Most are `SAFE`; `uninstall_app` is the track's first `CONFIRM` tool, and
  * the consent gate — not anything in this file — is what stops the loop before it runs. (Neither the
- * tools nor the safe ones are counted here: this KDoc said "four" and "three" until A1″ Phase 3b, and
- * a count in prose beside a `when` that grows is a claim nobody re-reads — the same correction
- * `Tier0IntentToolSource`'s KDoc already carries.)
+ * tools nor the safe ones are counted here: a count in prose beside a `when` that grows is a claim
+ * nobody re-reads — the same rule `Tier0IntentToolSource`'s KDoc follows.)
  *
- * **`EXTRA_SKIP_UI = false` is not "prefilled but not sent" — corrected 2026-09-10.** This KDoc used
- * to read "neither skips the OS's own UI, so the final act is the user's", and to offer that as the
- * ground for `SAFE` and as Master Plan §3.6 `B4`'s form. Driven on the SM-A325F 2026-09-05 the Samsung
- * clock opened *with the timer already counting down* (`Пауза`/`Удалить`, no start button): the flag
- * governs whether the responding app shows **its UI**, not whether it **acts**. It bought visibility,
- * not consent. **Since 2026-11-21 it is `true`** for `set_timer` and `set_alarm` (A4′ device acceptance,
- * owner ruling (a)), on two measurements of that day on the SM-A325F: with `false` the clock stayed open
- * over the next step of a plan («…и открой tg» needed «Назад»), and a timer started with `false` left an
+ * **`EXTRA_SKIP_UI` is `true` for `set_timer` and `set_alarm`; `false` is not "prefilled but not sent".**
+ * Driven on the SM-A325F with `false`, the Samsung clock opened *with the timer already counting down*
+ * (`Пауза`/`Удалить`, no start button): the flag governs whether the responding app shows **its UI**,
+ * not whether it **acts**. It buys visibility, not consent. Two measurements on the SM-A325F decide for
+ * `true`: with `false` the clock stayed open over the next step of a plan («…и открой tg» needed
+ * «Назад»), and a timer started with `false` left an
  * **ongoing notification ticking after the timer was stopped** — reproduced with the same intent from
  * `adb`, without Sidr, and not with a timer set by hand in the clock; with `true` the timer ran, rang and
- * its notification cleared, and the alarm was created enabled with nothing drawn. `SAFE` stands by owner
- * decision on the same four grounds, «immediately visible» now meaning Sidr's own finished card names the
- * step (a Home indicator for the next alarm is a follow-up task); see [Tier0IntentToolSource]'s KDoc. `open_system_settings` is untouched by any of this: opening a settings screen performs
- * nothing, so for it there was never an act to complete.
+ * its notification cleared, and the alarm was created enabled with nothing drawn. `SAFE` stands on the
+ * same four grounds, «immediately visible» meaning Sidr's own finished card names the
+ * step; see [Tier0IntentToolSource]'s KDoc. `open_system_settings` is untouched by any of this: opening a
+ * settings screen performs nothing, so for it there is no act to complete.
  *
- * **The launch is caught HERE, not in [ContextIntentLauncher]** (final whole-branch review, finding 1,
- * CRITICAL). `startActivity` was called bare and nothing above it catches — `AgentExecutor.perform`'s
+ * **The launch is caught HERE, not in [ContextIntentLauncher]**.
+ * A bare `startActivity` would be caught by nothing above it — `AgentExecutor.perform`'s
  * one call site has no `try`, neither does `RunAgentSessionUseCase.run`, and `LauncherAgentSession`
  * runs on `viewModelScope` with no `CoroutineExceptionHandler` — so an `ActivityNotFoundException`
- * from a device with no clock app killed the home-screen process. That breaks the hard rule that a
- * repository/use-case operation never throws to UI, and it was a regression against this repo's own
+ * from a device with no clock app would kill the home-screen process. That would break the hard rule
+ * that a repository/use-case operation never throws to UI, and diverge from this repo's own
  * `AndroidActionExecutor`, which catches the same two exceptions at every one of its `startActivity`
  * call sites.
  *
@@ -116,42 +113,39 @@ private const val ACTION_NOTIFICATION_SETTINGS = "android.settings.NOTIFICATION_
  * where `AndroidActionExecutor` puts its own, and covers every intent this worker issues and every
  * [IntentLauncher] implementation rather than one of each.
  *
- * **The Task 3 precondition does not replace that catch, and could not** (A1" Phase 3a). `invoke`
+ * **The permission precondition does not replace that catch, and could not.** `invoke`
  * re-checks the tool's permissions against [PermissionPresence] immediately before dispatch. The two
  * answer different questions — "may this process do it" versus "did the call itself blow up" — and
- * **which of them can see a refusal at all depends on where the refusal is enforced.** Row 32 draws
- * that distinction in its own cell and forbids collapsing the two into one mechanism; spec §7.7 keeps
- * them apart for the same reason.
+ * **which of them can see a refusal at all depends on where the refusal is enforced.** Spec §7.7
+ * keeps them apart: collapsing the two into one mechanism is forbidden.
  *
  * *Framework-side* enforcement is this worker's own alarm-permission family: `ActivityTaskManager`
- * rejects the intent **before** dispatch and **throws `SecurityException` at the caller** (row 27,
- * measured on `ACTION_SET_ALARM` with the manifest line removed; A1''s device acceptance saw the same
+ * rejects the intent **before** dispatch and **throws `SecurityException` at the caller** (measured on
+ * `ACTION_SET_ALARM` with the manifest line removed, and seen on a device as
  * `Permission Denial … requires com.android.alarm.permission.SET_ALARM` for this worker's own
  * `ACTION_SET_TIMER`). So for `set_timer` the catch below **already** produces [ToolResult.Failed] on
  * its own, and the precondition is the earlier, cheaper and more specific of two working signals —
  * not the only one.
  *
- * *Responder-side* enforcement is the opposite mode, and since Task 7 it is no longer hypothetical —
+ * *Responder-side* enforcement is the opposite mode, and
  * `uninstall_app` is in this `when`: the responding app refuses **silently**, `startActivity` returns
- * normally and throws nothing, and the caller's answer is byte-identical to the success case (rows
- * 16/28/32, measured on `ACTION_DELETE` itself; the refusal appears only in the responder's own
+ * normally and throws nothing, and the caller's answer is byte-identical to the success case (measured
+ * on `ACTION_DELETE` itself; the refusal appears only in the responder's own
  * logcat, which another app cannot read). There **neither** catch fires in either direction, and the
  * precondition is the **only** signal there is: without it a refused step would come back exactly as
- * a dispatched one does — since A4′ phase 0 (Task 5) that is [ToolResult.HandedOff], "handed to the
- * system, outcome unknown", where it used to be [ToolResult.Effected]. The trace would no longer
- * claim a removal, but it would still record a failure we can see before the call as an outcome we
+ * a dispatched one does — that is [ToolResult.HandedOff], "handed to the
+ * system, outcome unknown". The trace does not claim a removal, but it would still record a failure we can see before the call as an outcome we
  * cannot see, in a trace `DOC-ILM-3` requires to be 1:1 with reality; with the check it is the
  * [ToolResult.Failed] it really is. Said the way it must always be said: the precondition is
  * **checked before the call**, and a refusal is never *detected* afterwards — and it closes one cause
  * of refusal only, a missing permission.
  *
  * Neither may therefore be removed on the strength of the other, and the catch additionally covers a
- * state that is no permission at all — `ActivityNotFoundException` on a device with no clock app,
- * which is the crash the final A1' review fixed.
+ * state that is no permission at all — `ActivityNotFoundException` on a device with no clock app.
  *
  * The failure is [com.sidr.launcher.domain.intent.CommandFailure.Generic], the same value every other
- * fail-closed path here already uses. A dedicated variant is deliberately not minted: the A1' ADR
- * records a richer per-tool failure vocabulary as rejected with a measured reason, and a new
+ * fail-closed path here already uses. A dedicated variant is deliberately not minted: a richer per-tool failure vocabulary
+ * is rejected with a measured reason, and a new
  * `CommandFailure` is a closed-sum widening in `commonMain` plus three locale strings for a state the
  * user can do nothing about.
  */
@@ -163,14 +157,14 @@ class Tier0IntentToolWorker @Inject constructor(
 ) : ToolWorker {
 
     override suspend fun invoke(invocation: ResolvedInvocation): ToolResult {
-        // The source already withheld this tool if its permission was absent (Task 2). This is the
+        // The source already withheld this tool if its permission was absent. This is the
         // narrower window that check cannot cover — state can move between the snapshot and the call.
         //
         // It is a *precondition* and it replaces nothing; the class KDoc has the full reason, which
         // turns on WHERE a refusal is enforced. Short form: for this worker's alarm-permission family
         // the framework refuses before dispatch and throws, so the SecurityException catch below would
-        // answer too (row 27) and this check is the earlier of two working signals; for a
-        // responder-side refusal nothing whatever is observable afterwards (row 32) and this check is
+        // answer too and this check is the earlier of two working signals; for a
+        // responder-side refusal nothing whatever is observable afterwards and this check is
         // the only signal there is. A missing catalog row fails closed for the reason the catalog's own
         // KDoc gives: "nobody stated an answer" must never read as "needs nothing".
         val needed = catalog.permissionsFor(invocation.id) ?: return ToolResult.Failed(CommandFailure.Generic)
@@ -181,8 +175,8 @@ class Tier0IntentToolWorker @Inject constructor(
             Tier0ToolIds.OPEN_SYSTEM_SETTINGS -> launch(Intent(Settings.ACTION_SETTINGS))
             Tier0ToolIds.SET_ALARM -> setAlarm(invocation.args["time"].orEmpty())
             Tier0ToolIds.UNINSTALL_APP -> uninstallApp(invocation.args["app"].orEmpty())
-            // A1″ Phase 3b, Task 2 (Slice A). Each `Intent(...)` is built INLINE in its own arm
-            // (finding P9): `ToolPermissionManifestGuardTest` admits a file only when it both
+            // Each `Intent(...)` is built INLINE in its own arm:
+            // `ToolPermissionManifestGuardTest` admits a file only when it both
             // declares `: ToolWorker` and contains `Intent(` itself, so a shared intent-building
             // helper would take every intent it built out from under that guard's totality check
             // entirely. No such helper exists here or anywhere in this file.
@@ -190,15 +184,15 @@ class Tier0IntentToolWorker @Inject constructor(
             Tier0ToolIds.OPEN_CAMERA -> launch(Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA))
             Tier0ToolIds.OPEN_WIFI_SETTINGS -> launch(Intent(Settings.ACTION_WIFI_SETTINGS))
             Tier0ToolIds.OPEN_BLUETOOTH_SETTINGS -> launch(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))
-            // A1″ Phase 3b, Task 3 (Slice B). Same inline-per-arm shape as Slice A (P9); no helper.
-            // Row 20, finding P4: `Intent.ACTION_POWER_USAGE_SUMMARY` resolves to Samsung Device Care
+            // Same inline-per-arm shape; no helper.
+            // `Intent.ACTION_POWER_USAGE_SUMMARY` resolves to Samsung Device Care
             // on the measured device, not `com.android.settings` — a ROM-dependent premise, named on
             // the descriptor, not fixed here; `launch()` already fails closed on `ActivityNotFoundException`.
             Tier0ToolIds.OPEN_BATTERY_SETTINGS -> launch(Intent(Intent.ACTION_POWER_USAGE_SUMMARY))
             Tier0ToolIds.OPEN_DATA_USAGE_SETTINGS -> launch(Intent(Settings.ACTION_DATA_USAGE_SETTINGS))
             Tier0ToolIds.OPEN_DISPLAY_SETTINGS -> launch(Intent(Settings.ACTION_DISPLAY_SETTINGS))
             Tier0ToolIds.OPEN_SOUND_SETTINGS -> launch(Intent(Settings.ACTION_SOUND_SETTINGS))
-            // A1″ Phase 3b, Task 4 (Slice C). Same inline-per-arm shape (P9); no helper, no new file.
+            // Same inline-per-arm shape; no helper, no new file.
             Tier0ToolIds.OPEN_LOCATION_SETTINGS -> launch(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
             // Finding P1: `ACTION_NOTIFICATION_SETTINGS` is the file-level constant above, NOT a
             // platform field — read its KDoc before touching this line.
@@ -223,10 +217,10 @@ class Tier0IntentToolWorker @Inject constructor(
     }
 
     /**
-     * Task 5. `EXTRA_SKIP_UI` is not "prefilled but not sent" here either — [Tier0IntentToolSource]'s
-     * KDoc on the `SET_ALARM` descriptor carries the measurements (row 13/29 with `false`, 2026-11-21 with
-     * `true`: `ACTION_SET_ALARM` creates the alarm already enabled either way; the flag governs only the
-     * responder's own UI). `true` since 2026-11-21 — the class KDoc says why.
+     * `EXTRA_SKIP_UI` is not "prefilled but not sent" here either — [Tier0IntentToolSource]'s
+     * KDoc on the `SET_ALARM` descriptor carries the measurements (`ACTION_SET_ALARM` creates the alarm already
+     * enabled with either value; the flag governs only the responder's own UI). It is `true` — the class
+     * KDoc says why.
      */
     private fun setAlarm(raw: String): ToolResult {
         val at = ClockTimeSort.timeOf(raw) ?: return ToolResult.Failed(CommandFailure.Generic)
@@ -239,7 +233,7 @@ class Tier0IntentToolWorker @Inject constructor(
     }
 
     /**
-     * Task 7 — the track's first `CONFIRM` tool, and the only one so far whose effect cannot be undone.
+     * The track's first `CONFIRM` tool, and the only one so far whose effect cannot be undone.
      *
      * **This worker resolves nothing.** [target] is **already a package name**: `ToolMatchPlanner`
      * resolved it at plan time, above the consent checkpoint, which is what lets the consent card name
@@ -252,17 +246,17 @@ class Tier0IntentToolWorker @Inject constructor(
      *  - a **blank** target, for the same fail-closed reason `DurationSort.secondsOf` and
      *    `ClockTimeSort.timeOf` decline what they cannot read: `package:` names no package, so the
      *    call cannot remove anything and that is known before it is made. Without this check, a
-     *    dispatch that returned normally would come back as this arm's success, [ToolResult.HandedOff] (since A4′ phase 0,
-     *    Task 5 — [ToolResult.Effected] before it): "outcome unknown" for an outcome already known,
+     *    dispatch that returned normally would come back as this arm's success, [ToolResult.HandedOff]:
+     *    "outcome unknown" for an outcome already known,
      *    where the answer `DOC-ILM-3` requires is [ToolResult.Failed]. It is a second line of defence — a target that did not resolve never becomes a plan
      *    (`ToolMatchPlanner` answers `PlanningResult.Unresolved`, and only a tap on an offered package
      *    binds it), so a blank should never arrive — and second lines are kept, not argued away;
-     *  - **our own package** (owner condition 4, 2026-09-18): uninstalling Sidr mid-session kills the
+     *  - **our own package**: uninstalling Sidr mid-session kills the
      *    surface the session is running on. [ownPackageName] is injected rather than read from a
      *    `Context` here, so this is an ordinary equality a unit test can state.
      *
      * **What the permission precondition above does and does not buy, in this tool's own terms.** This
-     * is the responder-side family rows 16/28/32 measured: without
+     * is the responder-side family: without
      * `android.permission.REQUEST_DELETE_PACKAGES` the uninstaller starts and dies in ~190 ms drawing
      * nothing, and `startActivity` **returns normally and throws nothing** — byte-identical to the
      * success case. So the precondition is **checked before the call**; a refusal is never *detected*
@@ -271,18 +265,18 @@ class Tier0IntentToolWorker @Inject constructor(
      * nothing to read (spec §7.7).
      *
      * `Uri.fromParts` rather than `Uri.parse`: it is the shape `Tier0IntentProbe` fired on the
-     * SM-A325F when those rows were measured, so what ships is what was measured, and it builds the
+     * SM-A325F, so what ships is what was measured, and it builds the
      * opaque URI without parsing a string the caller assembled.
      */
     private fun uninstallApp(target: String): ToolResult {
         if (target.isBlank()) return ToolResult.Failed(CommandFailure.Generic)
         if (target == ownPackageName) return ToolResult.Failed(CommandFailure.Generic)
 
-        // The ONE arm of this worker where `Effected` was a lie (A1″ acceptance finding (a)).
+        // The ONE arm of this worker where `Effected` was a lie.
         // `launch` is not changed and must not be: the eleven navigating tools really do open their
-        // screen, and `set_alarm`/`set_timer` really do create the alarm (rows 13/29) — for them
+        // screen, and `set_alarm`/`set_timer` really do create the alarm — for them
         // `startActivity` returning IS the effect. Here it is only the dialog being raised, and the
-        // caller learns nothing about what the user then did (rows 16/28/32: the return is
+        // caller learns nothing about what the user then did (the return is
         // byte-identical for confirm, cancel and a silent responder refusal).
         //
         // Only the SUCCESS branch is converted. A `Failed` from `launch` stays `Failed`: a dialog
@@ -295,9 +289,9 @@ class Tier0IntentToolWorker @Inject constructor(
     }
 
     /**
-     * A1″ Phase 3b, Task 4 — the only argument-carrying tool of the eleven navigating ones.
+     * The only argument-carrying tool of the eleven navigating ones.
      *
-     * **This is a per-tool private function, not the shared intent helper finding P9 forbids.** P9's
+     * **This is a per-tool private function, not a shared intent helper, which is forbidden.** The
      * measured risk is an `Intent(…)` built in a file that is not a `ToolWorker`:
      * `ToolPermissionManifestGuardTest` admits a file only when it both declares `: ToolWorker` **and**
      * contains `Intent(`, and a `call_number` probe whose worker delegated construction to a plain
@@ -314,7 +308,7 @@ class Tier0IntentToolWorker @Inject constructor(
      * **Our own package is deliberately NOT refused here, unlike [uninstallApp]** — and the asymmetry
      * is the reason, not an oversight. That refusal exists because uninstalling Sidr mid-session kills
      * the surface the session is running on. Opening Sidr's own app-info screen does nothing of the
-     * kind, and row 15 run 1 measured exactly that call succeeding. Adding the refusal here would
+     * kind, and that call was measured succeeding. Adding the refusal here would
      * remove a capability for a danger that was measured not to exist.
      *
      * [target] is **already a package name** for the same reason [uninstallApp]'s is: `ToolMatchPlanner`
@@ -330,8 +324,7 @@ class Tier0IntentToolWorker @Inject constructor(
     /**
      * The only place this worker touches the world, and the only place it can fail from the world's
      * side. **Every** tool in the `when` above goes through it, so the catch cannot be forgotten by
-     * whoever adds the next one. (It said "all four … whoever adds a fifth" until A1″ Phase 3b, which
-     * was false from the moment the fifth landed — the property is "every", and it does not need a
+     * whoever adds the next one. (The property is "every", and it does not need a
      * number to be checkable.)
      *
      * The exception set is `AndroidActionExecutor`'s, deliberately: the two world-facing paths of this

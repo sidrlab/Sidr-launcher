@@ -14,8 +14,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The `in_app` source registers exactly four tools, all projected from the real `ActionCatalog`: A0's
- * two (`launch_app`, `play_store_search`) and, since A4′ phase 3a, `web_search` and `open_url`. The
+ * The `in_app` source registers exactly four tools, all projected from the real `ActionCatalog`: `launch_app`,
+ * `play_store_search`, `web_search` and `open_url`. The
  * projection is still deliberately narrow: the three navigation families (settings, assistant, app
  * grid) are not tools — they are answers of the model.
  */
@@ -25,8 +25,8 @@ class SystemIntentToolSourceTest {
 
     @Test
     fun `exactly four tools are registered, their ids derived from ActionIds`() {
-        // Identity C (owner fork F1, 2026-08-29): the projected id must equal ActionIds directly. Since
-        // A4′ phase 3a the two router actions with an executor are projected too (spec §7.12.3).
+        // Identity C (fork F1): the projected id must equal ActionIds directly. The two router
+        // actions with an executor are projected too (spec §7.12.3).
         assertEquals(
             listOf(
                 ActionIds.LAUNCH_APP.value,
@@ -48,7 +48,7 @@ class SystemIntentToolSourceTest {
 
     @Test
     fun `the argument schema is carried over from the catalog`() {
-        // The catalog's `query`, plus the tool-level pin (A4′ phase 3a): optional, set only by the device.
+        // The catalog's `query`, plus the tool-level pin: optional, set only by the device.
         assertEquals(listOf("query", "app"), source.find(ToolIds.LAUNCH_APP)!!.argSchema.map { it.name })
         assertEquals(false, source.find(ToolIds.LAUNCH_APP)!!.argSchema.single { it.name == "app" }.required)
         assertEquals(listOf("query"), source.find(ToolIds.PLAY_STORE_SEARCH)!!.argSchema.map { it.name })

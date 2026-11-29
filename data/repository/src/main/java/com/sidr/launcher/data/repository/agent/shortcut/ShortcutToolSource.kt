@@ -13,7 +13,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * A1″'s third adapter: one agent tool per Android app shortcut, read from [ShortcutCatalog]'s snapshot.
+ * One agent tool per Android app shortcut, read from [ShortcutCatalog]'s snapshot.
  *
  * **The first source whose tool set moves while the process lives.** Both faces below read
  * [ShortcutCatalog.current] on every call rather than caching, which is the same decision
@@ -22,13 +22,13 @@ import javax.inject.Singleton
  *
  * **The first source whose availability is a runtime role rather than a permission.** Shortcut host
  * access is `android.app.role.HOME`, held by one package at a time and assigned by the user
- * (`docs/superpowers/plans/2026-09-12-a1-device-measurements.md` §2, rows 1/3/4/6). On a device where
+ * (measured on the SM-A325F). On a device where
  * Sidr is not the home app the catalog is empty and this source advertises **nothing** — which is the
  * required degradation, not a failure: the registry never offers a tool the dispatcher cannot run.
  *
  * **`SAFE`, with the reason stated rather than assumed** (spec §5.4). A shortcut launch is the same act
  * the user performs by long-pressing an app icon: it happens in front of them, it is what the OS itself
- * offers, and nothing about it leaves the device (row 10: `startShortcut` needed nothing `getShortcuts`
+ * offers, and nothing about it leaves the device (`startShortcut` needed nothing `getShortcuts`
  * did not). The one property that does **not** transfer from the `set_timer` ruling is *"we know what it
  * does"*: nothing in the `ShortcutInfo` contract forbids an app from shipping a shortcut that acts
  * immediately. That is the limit of this rating, named here rather than implied absent.
@@ -45,14 +45,13 @@ class ShortcutToolSource @Inject constructor(
     /**
      * Every shortcut whose derived id reads back **as the same pair**, and no others.
      *
-     * The round-trip filter is not decoration, and it is a round trip rather than a null check — fix
-     * round 1 (finding 8) corrected the second half, which the first version got wrong while its own
-     * KDoc described the right thing. Two distinct defects are caught, and only an equality sees both:
+     * The round-trip filter is not decoration, and it is a round trip rather than a null check.
+     * Two distinct defects are caught, and only an equality sees both:
      *  - a **blank** shortcut id produces `shortcut:pkg/`, which [ShortcutToolIds.parse] refuses
      *    outright, so [ShortcutToolWorker] could never route it;
      *  - a `/` anywhere in [AppShortcut.packageName] — a plain `String` with nothing validating it —
      *    re-parses into a **different** pair (`of("com.a/b", "x")` reads back as `("com.a", "b/x")`).
-     *    That is not `null`, so the old check admitted it, and the worker would have asked
+     *    That is not `null`, so a null check would admit it, and the worker would ask
      *    `LauncherApps` to start some other shortcut.
      *
      * Advertising either would put a tool in the registry that fails, or misfires, every time it is

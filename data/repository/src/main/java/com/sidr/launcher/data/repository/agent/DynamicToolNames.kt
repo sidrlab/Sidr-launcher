@@ -10,9 +10,9 @@ import com.sidr.launcher.domain.tool.ToolId
  * copy is the feature layer's to choose from a resource, never this layer's to concatenate. See
  * `AgentSessionPresentation.line` for where the two halves are finally put together.
  *
- * Both strings are third-party: authored by another app, in whatever language that app chose. The
- * measured device shows them arriving already localized and mixed (`ru` and `tr` labels side by side in
- * one list — `docs/superpowers/plans/2026-09-12-a1-device-measurements.md`, row 11), so they are not
+ * Both strings are third-party: authored by another app, in whatever language that app chose.
+ * On a device they arrive already localized and mixed (`ru` and `tr` labels side by side in
+ * one list), so they are not
  * ours to translate and they do not pass through `sidrString`.
  */
 data class DynamicToolName(val id: ToolId, val qualifier: String, val name: String)
@@ -20,7 +20,7 @@ data class DynamicToolName(val id: ToolId, val qualifier: String, val name: Stri
 /**
  * Display names that came from data.
  *
- * `ToolDescriptor`'s KDoc says it carries no user-facing copy, and A1″ keeps that true: a shortcut's
+ * `ToolDescriptor`'s KDoc says it carries no user-facing copy, and that stays true: a shortcut's
  * name travels through this port — read by the tool selector for matching and, through a composition-root
  * projection, by the launcher's ViewModel for rendering — and never enters `:domain`.
  *

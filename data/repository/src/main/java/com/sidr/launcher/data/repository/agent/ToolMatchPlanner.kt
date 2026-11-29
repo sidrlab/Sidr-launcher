@@ -23,30 +23,29 @@ import javax.inject.Inject
 
 /**
  * **One generic arm, not a taxonomy** (spec §8.4). A recognised tool becomes a one-step plan, whatever
- * the tool is — so every tool `A1"` added cost one vocabulary entry and **zero** planner branches.
- * (The number is deliberately not written: this line said "twelve tools" and was already false when
- * phase 3b shipped the eleven navigating ones — R14-41.)
+ * the tool is — so every tool added costs one vocabulary entry and **zero** planner branches.
+ * (The number is deliberately not written: a count in prose goes stale — R14-41.)
  * The rejected alternative was one `GoalShape` value and one arm per tool, which is linear per tool
  * and contradicts in code the claim this whole block exists to establish.
  *
- * `GoalShape` gains nothing: this plans the `Free` value A0.5 already added, which until now answered
- * `NoPlan` on Android. `StepRationale` gains nothing either — a one-step plan is `GOAL_DIRECT`, and
+ * `GoalShape` gains nothing: this plans the `Free` value, which `TemplatePlanner` alone answers with
+ * `NoPlan`. `StepRationale` gains nothing either — a one-step plan is `GOAL_DIRECT`, and
  * the surface names the tool rather than assuming a launch.
  *
  * **Risk comes from the registry, never from here.** The planner records what the registry declares at
  * plan time, and `AgentExecutor` gates on `maxOf(step.risk, registry.find(...)?.risk ?: DANGEROUS)`
- * (A0 finding F2), so a tool that becomes riskier between planning and execution still stops.
+ * so a tool that becomes riskier between planning and execution still stops.
  *
- * **It recognises, and since phase 3b's Task 6 it reads every sorted value before any session.**
+ * **It recognises, and it reads every sorted value before any session.**
  * [ToolSelector] hands the remainder over **normalized** — lower-cased and whitespace-collapsed, never
- * the raw span; see `ToolVocabulary`'s KDoc for the free-text limitation that implies. Until Task 6 this
- * planner only checked that a required argument was *present*, so «поставь таймер на полчасика» planned,
- * started a session and failed at the worker. Now each argument [CatalogArgumentSorts] declares with a
+ * the raw span; see `ToolVocabulary`'s KDoc for the free-text limitation that implies. A check
+ * that only found a required argument *present* would plan «поставь таймер на полчасика», start a session
+ * and fail at the worker; so each argument [CatalogArgumentSorts] declares with a
  * VALUE sort (duration, clock time, address) is read by the resolver the sort registry
  * (`Map<ArgSort, SortResolver>`, `SortProvidesModule` in `:app`) holds for it — the same pure sorts the
  * workers read after «Выполнить» (fork 3b-C, B-5; `valuesOf` has the rules). A value that reads binds as
- * the sort gives it. **A value that does not read is `NoPlan` — left to the model** (controller ruling
- * E6-R1; ADR 1/4 rules 1 and 3): the vocabulary is a latency path, not a filter on understanding, so
+ * the sort gives it. **A value that does not read is `NoPlan` — left to the model** (E6-R1;
+ * the understanding/execution rules 1 and 3): the vocabulary is a latency path, not a filter on understanding, so
  * «поставь таймер на пять минут» goes on to steps 3–7 like any text no tool claimed — the local-only,
  * no-provider or offline line where one applies, the model online — rather than «не понял» from a
  * parser that knows no number words. No session starts and no card is drawn here either way. R14-39's
@@ -54,16 +53,16 @@ import javax.inject.Inject
  * pure function of the command text the model would receive anyway, so no device data decides what is
  * sent. A value sort the device cannot consult — no resolver registered, [SortResolution.Unavailable],
  * a [SortResolution.Choice] — fails closed instead (E6-F2): a broken registry is not a reason to send.
- * Not a richer `ArgType`, which stays `STRING` for good (ADR «… сорт — отдельная ось; F6 закрыт»), and
+ * Not a richer `ArgType`, which stays `STRING` for good (fork F6), and
  * not a second parser here. The workers keep reading the same values: a belt under this check, not a
  * replacement for it. Reachable at 2b today: `set_timer`'s duration and `set_alarm`'s clock time — the
  * URL row is not, because no vocabulary entry claims `open_url` (a typed address is FastPath's
- * `UrlDetector`; controller ruling E6-P1).
+ * `UrlDetector`; E6-P1).
  *
  * **An argument the tool DECLARES to carry an app is resolved to a package HERE, above the consent
- * checkpoint** (review finding C4, owner decision 2026-09-18; fork F5, «consent fires before argument
+ * checkpoint** (fork F5, «consent fires before argument
  * binding»). Which argument that is, if any, is read from [CatalogArgumentSorts.appArgOf] — never from
- * the argument's spelling (A4′ phase 0, spec §3 0.4). `AgentExecutor` evaluates `checkpointFor` before it
+ * the argument's spelling (spec §3 0.4). `AgentExecutor` evaluates `checkpointFor` before it
  * ever reaches `toolExecutor.invoke`, so anything a **worker** resolves is resolved *after* the user
  * has already consented: the card for «удали telegram»
  * could then only echo the words typed, while the package that would actually be uninstalled did not
@@ -72,40 +71,36 @@ import javax.inject.Inject
  * that will be acted on. This does not close F5 in general; it closes it for the arguments this planner
  * can resolve deterministically.
  *
- * **A target that does not bind by itself is [PlanningResult.Unresolved] — never `NoPlan`** (A4′ phase
- * 3b, fork 3b-E as refined in plan §0.1; R14-39 closed). The decline still happens *before* a plan
+ * **A target that does not bind by itself is [PlanningResult.Unresolved] — never `NoPlan`** (fork 3b-E; R14-39). The decline still happens *before* a plan
  * exists, so no consent card is ever drawn for a name that did not resolve, and the resolver still
- * never "falls back to the raw text". What changed is who hears it: `NoPlan` at step 2b falls through to
- * the cloud model, so from A1″ Task 6b until this phase an unresolved name decided that a command a
- * registered tool had already claimed left the device as raw text. `Unresolved` is answered by step 2b
+ * never "falls back to the raw text". Who hears it matters: `NoPlan` at step 2b falls through to
+ * the cloud model, so an unresolved name would decide that a command a
+ * registered tool had already claimed leaves the device as raw text. `Unresolved` is answered by step 2b
  * on the device. The search is [AppTargetResolver.windows] over the target's words:
- *  - the whole words name one app exactly → the plan, as before — except that for a tool whose act cannot
+ *  - the whole words name one app exactly → the plan — except that for a tool whose act cannot
  *    be undone (`ToolDurability.DURABLE`, `uninstall_app`) a name exact only after folding («lumora» for
- *    «Lumora+») is offered, `confirm = true` (owner decision 2026-11-17, `AppCandidates.forIrreversible`);
+ *    «Lumora+») is offered, `confirm = true` (`AppCandidates.forIrreversible`);
  *  - two apps answer exactly → the user picks (`confirm = false`);
  *  - a word form, or a name found in a **window shorter than the words** («удали приложение миравин
  *    пожалуйста» → «Миравин») → offered for confirmation, **never bound** (`confirm = true`): the extra
- *    words may name another app (phase 1's F1-2, «lumora studio»), and for `uninstall_app` a bind on a
+ *    words may name another app (F1-2, «lumora studio»), and for `uninstall_app` a bind on a
  *    guess is an irreversible act;
  *  - nothing → «нет такого приложения» in the user's words; the list unreadable → a failure, marked
- *    `unreadable` (controller ruling E5-P1).
+ *    `unreadable` (E5-P1).
  *
- * **A second goal in the target's words still reaches the model** (B-15). Phase 1's `SecondGoal`
+ * **A second goal in the target's words still reaches the model** (B-15). The `SecondGoal`
  * check runs on the words BEFORE the windows — «удали приложение lumora и проверь почту» is `NoPlan` —
  * because a window would otherwise offer «Lumora» and silently drop «проверь почту», where the model
- * plans both — as one reading of several steps, which the interpretation card draws in order (phase 3b
- * Task 10). Two limits, named: aliases answer the whole words only, never a window (controller ruling
- * E5-P5 — «телега пожалуйста» does not reach the alias «телега»); and the check reads the app argument
+ * plans both — as one reading of several steps, which the interpretation card draws in order. Two limits, named: aliases answer the whole words only, never a window (E5-P5 — «телега пожалуйста» does not reach the alias «телега»); and the check reads the app argument
  * only. A second goal in a VALUE slot reaches the model by the value rule above instead, not by this
  * check: each value parser refuses trailing words (a unit word with whitespace in it, an anchored `H:MM`,
  * whitespace in an address), so «поставь будильник на 7:30 и открой lumora» reads as no clock time and
  * is `NoPlan` (E6-R1).
  *
- * **The sort is a catalog row, not a string convention** (A4′ phase 0). Until then a descriptor opted
- * in by declaring an argument literally named `app` — `const val APP_ARG`, a sort implemented by
- * comparing strings, which keyed on the name and never on `required` (R14-37: an OPTIONAL `app` the
- * vocabulary did not supply answered `NoPlan` for every goal, with the suite green). Now a tool opts in
- * only through an app-sorted row in [CatalogArgumentSorts]: the row's argument name is the argument to
+ * **The sort is a catalog row, not a string convention.** A descriptor does not opt in by declaring an
+ * argument literally named `app` — a sort implemented by comparing strings would key on the name and
+ * never on `required` (R14-37: an OPTIONAL `app` the vocabulary did not supply would answer `NoPlan` for
+ * every goal, with the suite green). A tool opts in only through an app-sorted row in [CatalogArgumentSorts]: the row's argument name is the argument to
  * resolve, and its [com.sidr.launcher.domain.sort.SortedArg.labelArg], when the row names one **and**
  * the descriptor declares it, receives the raw text the user typed, so a surface can show both what was
  * said and what it resolved to. Rows of the other sorts are read before this one, by `valuesOf` (see
@@ -121,12 +116,12 @@ import javax.inject.Inject
  *
  * What holds the rows to the descriptors is a test, not the type system: `ToolArgumentSortGuardTest`
  * checks both directions over the production authored sources — every tool declaring an argument named
- * `app` has a row (the bridge from the old convention, which is why that test still reads the name), and
- * no row names an argument its tool does not declare. `F6` is closed by ADR in phase 3b (spec §7.8):
+ * `app` has a row (that test reads the name), and
+ * no row names an argument its tool does not declare. `F6` (spec §7.8):
  * `ArgType` stays `STRING` permanently, and what an argument MEANS is its sort, declared in the catalog
  * beside the descriptor — so this stays a catalog held by a test, by decision rather than by debt.
  *
- * **Selection now also covers third-party names.** [ToolSelector] (Task 10) chooses between our
+ * **Selection also covers third-party names.** [ToolSelector] chooses between our
  * authored, localized vocabulary and a dynamic `app_shortcut` name, declining rather than guessing when
  * neither or both claim the text. This planner deliberately learns nothing about that distinction: a
  * [ToolMatch] arrives the same shape whichever source produced it, and the one-step plan built from it
@@ -157,7 +152,7 @@ class ToolMatchPlanner @Inject constructor(
         if (required.any { match.args[it].isNullOrBlank() }) return PlanningResult.NoPlan
 
         // Every VALUE-sorted argument (a duration, a clock time, an address) is read HERE, through the
-        // sort registry, before any session and any card (A4′ phase 3b, Task 6); one that does not read
+        // sort registry, before any session and any card; one that does not read
         // is left to the model, `NoPlan` (E6-R1) — see the class KDoc.
         val args = when (val values = valuesOf(request, descriptor, match.args)) {
             is Values.Read -> values.args
@@ -166,12 +161,11 @@ class ToolMatchPlanner @Inject constructor(
 
         // An app name becomes a package HERE — above the consent checkpoint, see the class KDoc.
         //
-        // **What decides is the tool's DECLARED sort, not the argument's spelling** (A4' phase 0,
-        // spec §3 0.4). `const val APP_ARG = "app"` was a definition of a sort implemented by
-        // comparing strings, and R14-37 is the failure mode that produced: it keyed on the NAME and
-        // never on `required`, so a descriptor declaring an OPTIONAL `app` returned `NoPlan` for
-        // every goal, forever, with a green suite. Both halves are fixed here — the sort is
-        // declared, and an absent optional value is a value that was not needed.
+        // **What decides is the tool's DECLARED sort, not the argument's spelling** (spec §3 0.4).
+        // A sort implemented by comparing the argument's name to a literal would key on the NAME and
+        // never on `required` (R14-37): a descriptor declaring an OPTIONAL `app` would return `NoPlan`
+        // for every goal, forever, with a green suite. So the sort is declared, and an absent
+        // optional value is a value that was not needed.
         val binding = sorts.appArgOf(descriptor.id)
         val appArg = binding?.first?.let { name -> descriptor.argSchema.firstOrNull { it.name == name } }
         if (binding == null || appArg == null) return planned(descriptor, args)
@@ -224,7 +218,7 @@ class ToolMatchPlanner @Inject constructor(
 
     /**
      * Each argument [descriptor] declares with a VALUE sort, read through that sort's registered
-     * [SortResolver] (A4′ phase 3b, Task 6; fork 3b-C, B-5). The app sort is skipped: its search is the
+     * [SortResolver] (fork 3b-C, B-5). The app sort is skipped: its search is the
      * windows below, a 2b-only search the registry's app resolver does not run. An argument the
      * descriptor does not declare is skipped too — [stepOf] drops it — and so is one the vocabulary left
      * absent or blank: nothing to read (a required one never arrives blank, the check above declined).
@@ -232,7 +226,7 @@ class ToolMatchPlanner @Inject constructor(
      * [SortResolution.Resolved] replaces the words with the sort's value — the words themselves for a
      * duration or a clock time (they validate, they do not rewrite), the normalised address for a URL.
      * Unreadable words are [PlanningResult.NoPlan] — the command goes on down the route as one no tool
-     * claimed, and the model reads the words when it may be asked (controller ruling E6-R1; the class
+     * claimed, and the model reads the words when it may be asked (E6-R1; the class
      * KDoc); so is [SortResolution.NotFound], which no value sort produces today. A sort with no resolver
      * registered, the device unable to ask ([SortResolution.Unavailable]), or a [SortResolution.Choice] —
      * which [UnresolvedTarget.candidates] (`InstalledApp`) cannot carry, and no value sort produces — fail

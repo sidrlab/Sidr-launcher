@@ -27,7 +27,7 @@ import org.junit.Test
  * The load-bearing mapping is `Message(NoAppFound) -> ToolResult.Observed(APP_NOT_INSTALLED)`: what the
  * command pipeline treats as a dead end becomes the observation step 1's precondition reads.
  *
- * `launch_app` reports `resolved_query` on **every** result it can carry an output on (F6, Task 5b) —
+ * `launch_app` reports `resolved_query` on **every** result it can carry an output on (F6) —
  * `Effected` included, not only the `APP_NOT_INSTALLED` branch, because an output is a property of the
  * tool and not of the branch it happened to take.
  */
@@ -134,7 +134,7 @@ class SystemIntentToolWorkerTest {
     }
 
     /**
-     * A4′ phase 3a, Task 1 (spec §7.12.3): the router's two actions with an executor become tools. The
+     * Spec §7.12.3: the router's two actions with an executor are tools. The
      * worker reads each tool's OWN argument — `query` for a search, `url` for an address — through the
      * same unchanged `ExecuteActionUseCase` chain the launch has always used.
      */
@@ -168,7 +168,7 @@ class SystemIntentToolWorkerTest {
     }
 
     /**
-     * Final review A3: the address is the MODEL's, and `ACTION_VIEW` opens whatever app claims a scheme —
+     * The address is the MODEL's, and `ACTION_VIEW` opens whatever app claims a scheme —
      * a payment or a deep link, not a page. FastPath's `UrlDetector` never sees this path, so the worker,
      * below the consent card, is where the web-only rule holds: anything but `http`/`https` fails closed
      * and nothing is opened. Each form here is refused by the scheme check alone — none is blank.

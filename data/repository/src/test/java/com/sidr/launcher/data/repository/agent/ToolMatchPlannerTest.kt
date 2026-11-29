@@ -50,14 +50,14 @@ private object NoopWorker : ToolWorker {
 }
 
 /**
- * A1' Task 8. **One generic arm, not a taxonomy** — every test here is about a tool the planner has
+ * **One generic arm, not a taxonomy** — every test here is about a tool the planner has
  * never heard of by name, reached through the vocabulary and the registry alone.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ToolMatchPlannerTest {
 
     /**
-     * Task 2 made `Tier0IntentToolSource` filter by held permission, so every construction of it now
+     * `Tier0IntentToolSource` filters by held permission, so every construction of it
      * states which presence it is read under. Grant-everything because **the subject here is not the
      * filter** — these tests plan and execute specific goals, and the permission gate is only
      * scenery they must not trip over. The filter's own tests are `Tier0IntentToolSourceTest`'s.
@@ -67,10 +67,9 @@ class ToolMatchPlannerTest {
     /**
      * `appTargetsOf()` is a resolver over an **empty** installed list, so it declines every query.
      * Every test that uses this planner names a tool with no `app` argument and no APP row in the
-     * production [CatalogArgumentSorts] (`set_timer` and `set_alarm` carry DURATION and CLOCK_TIME rows
-     * since phase 3b, which `appArgOf` does not answer for), so `appArgOf` returns `null` and resolution
-     * must never be consulted at all — a decline here would turn those plans into `Unresolved` (since
-     * A4′ phase 3b; `NoPlan` before it) and say so loudly.
+     * production [CatalogArgumentSorts] (`set_timer` and `set_alarm` carry DURATION and CLOCK_TIME rows,
+     * which `appArgOf` does not answer for), so `appArgOf` returns `null` and resolution
+     * must never be consulted at all — a decline here would turn those plans into `Unresolved` and say so loudly.
      */
     private val planner =
         ToolMatchPlanner(ToolSelector(ToolVocabulary(), namesOf()), appTargetsOf(), CatalogArgumentSorts(), sortResolversOf())
@@ -130,8 +129,7 @@ class ToolMatchPlannerTest {
      * The *recognition* refusal. "set a timer" completes no trigger — the `en` forms are
      * "set a timer for" / "set timer for" / "timer for" and none of them is a prefix of it — so nothing
      * is recognised and the planner never reaches the argument question. Named for what it actually
-     * exercises: the same input was in this task's brief under the argument-refusal name, where it
-     * would have passed for the wrong reason.
+     * exercises: under an argument-refusal name the same input would pass for the wrong reason.
      */
     @Test
     fun `words that complete no trigger are not recognised at all`() = runTest {
@@ -211,15 +209,15 @@ class ToolMatchPlannerTest {
     }
 
     // ---------------------------------------------------------------------------------------------
-    // Task 6b — an `app` argument is resolved HERE, above the consent checkpoint.
+    // An `app` argument is resolved HERE, above the consent checkpoint.
     //
-    // The fixtures below are deliberately **synthetic and test-local**. `uninstall_app` is Task 7's
-    // descriptor and its triggers are Task 10's, so neither is invented here; and nothing below
+    // The fixtures below are deliberately **synthetic and test-local**. `uninstall_app`'s descriptor and
+    // triggers belong to production, so neither is invented here; and nothing below
     // touches `ToolVocabulary.DEFAULT_ENTRIES`, because a production trigger is owner-visible and one
     // invented in a planner test could silently claim a verb FastPath already owns. What is under
     // test is the planner's treatment of an argument its tool DECLARES to carry an app — through a
-    // [CatalogArgumentSorts] row ([appSorts]), since A4′ phase 0; before that, through the spelling
-    // `app` alone, which is the convention the last two tests below pin as gone.
+    // [CatalogArgumentSorts] row ([appSorts]), never through the spelling
+    // `app` alone, which the last two tests below pin.
     // ---------------------------------------------------------------------------------------------
 
     /** Synthetic on purpose: no production `ToolId` is invented by this task. */
@@ -249,9 +247,9 @@ class ToolMatchPlannerTest {
      * (`argName = null`, so it matches only as the whole text). [appSelector] declares
      * `argName = "app"`, and `ToolVocabulary` refuses a bare trigger for such an entry — a goal
      * through it declines in the selector, before the resolution block the R14-37 test is about.
-     * Measured 2026-09-25 on a copy of the tree: `appSelector.select("удали приложение")` is `null`;
-     * this selector's `select("покажи приложение")` is `ToolMatch(test_app_tool, {})`, and the
-     * pre-A4′ planner then returned `NoPlan` from `resolve("")` — R14-37 itself.
+     * `appSelector.select("удали приложение")` is `null`;
+     * this selector's `select("покажи приложение")` is `ToolMatch(test_app_tool, {})`, which a planner
+     * keyed on the name `app` would turn into `NoPlan` from `resolve("")` — R14-37 itself.
      */
     private val bareAppSelector = ToolSelector(
         ToolVocabulary(
@@ -272,7 +270,7 @@ class ToolMatchPlannerTest {
      * would decline every goal it was ever offered.
      *
      * [optional] declares an `app` argument **not** required — the descriptor half of the R14-37
-     * shape, which the helper's `required = name == "app"` could not express before A4′ phase 0.
+     * shape, which the helper's `required = name == "app"` cannot express.
      */
     private fun appToolDescriptor(vararg argNames: String, optional: Set<String> = emptySet()) =
         ToolDescriptor(
@@ -310,10 +308,9 @@ class ToolMatchPlannerTest {
     /**
      * The resolver **declines**, never "use the raw text". The decline has to land before a plan
      * exists: a plan is what a consent card is drawn from, so a plan built on an unresolved name would
-     * ask the user to confirm an act whose target is not yet known. Since A4′ phase 3b (R14-39 closed)
-     * the decline is [PlanningResult.Unresolved] with no candidates — answered on the device by step
-     * 2b — where it used to be `NoPlan`, which fell through to the cloud model. Still no plan, so still
-     * no consent card.
+     * ask the user to confirm an act whose target is not yet known. The decline is
+     * [PlanningResult.Unresolved] with no candidates (R14-39) — answered on the device by step
+     * 2b, not `NoPlan`, which would fall through to the cloud model. No plan, so no consent card.
      *
      * The second half is the **non-vacuity** check, and it is here rather than in a comment: the very
      * same goal text, vocabulary, descriptor and registry *do* produce a plan once the resolver knows
@@ -351,7 +348,7 @@ class ToolMatchPlannerTest {
      * App resolution is keyed on a declared APP row: a tool with no APP row — `set_timer`'s only row in
      * the production [CatalogArgumentSorts] is its DURATION row, so `appArgOf` returns `null` — never
      * reaches the app resolver, which is why the class-level `planner` can carry one that declines
-     * everything and still plan a timer. Since phase 3b's Task 6 the duration goes through the duration
+     * everything and still plan a timer. The duration goes through the duration
      * sort instead, which validates and does not rewrite (B-5): «10 minutes» arrives as written.
      */
     @Test
@@ -365,18 +362,17 @@ class ToolMatchPlannerTest {
     }
 
     /**
-     * **R14-37, closed for the shape that produced it.** The old planner keyed on the argument being
-     * NAMED `app`, never on whether it was `required`: a descriptor declaring an OPTIONAL `app`
-     * entered the branch anyway, `match.args["app"]` was missing, `raw` became `""`,
-     * `resolve("")` returned `null` — the resolver's considered refusal — and the elvis returned
-     * `NoPlan` for EVERY goal, forever, with the whole suite green. A tool registered, reachable by
-     * its trigger, and dead.
+     * **R14-37.** A planner keyed on the argument being NAMED `app`, never on whether it was
+     * `required`, would let a descriptor declaring an OPTIONAL `app` enter the branch anyway:
+     * `match.args["app"]` is missing, `raw` becomes `""`, `resolve("")` returns `null` — the
+     * resolver's considered refusal — and the elvis returns `NoPlan` for EVERY goal, forever, with
+     * the whole suite green. A tool registered, reachable by its trigger, and dead.
      *
      * [bareAppSelector], not [appSelector]: this needs a trigger that supplies no `app` at all, and
      * [appSelector]'s cannot match without one.
      *
-     * Two per-descriptor pins were shipped against the opposite direction (`uninstall_app` R14-35,
-     * `open_app_info` phase 3b) and neither generalised. This is the generalisation.
+     * Per-descriptor pins hold the opposite direction (`uninstall_app` R14-35, `open_app_info`);
+     * this test holds this direction for every tool.
      */
     @Test
     fun `an optional app argument the vocabulary did not supply does not kill the plan`() = runTest {
@@ -417,7 +413,7 @@ class ToolMatchPlannerTest {
     }
 
     // ---------------------------------------------------------------------------------------------
-    // A4′ phase 3b, Task 5 — R14-39 closed. Once the vocabulary has claimed a target, the planner
+    // R14-39. Once the vocabulary has claimed a target, the planner
     // answers it on the device: `Unresolved` (nothing found, several, a form or a window to confirm,
     // or a list that could not be read), never `NoPlan`, which step 2b hands to the cloud model. Only
     // a second goal in the target's words still goes to the model (B-15).
@@ -428,7 +424,7 @@ class ToolMatchPlannerTest {
 
     private val removeDescriptor = appToolDescriptor("app", "app_label")
 
-    /** [removeDescriptor] declared as `uninstall_app` is — its act cannot be undone (owner decision 2026-11-17). */
+    /** [removeDescriptor] declared as `uninstall_app` is — its act cannot be undone. */
     private val irreversibleRemove = removeDescriptor.copy(durability = ToolDurability.DURABLE)
 
     /** What the planner hands step 2b for [text]: the step without its target, the words typed for it. */
@@ -474,9 +470,9 @@ class ToolMatchPlannerTest {
     }
 
     /**
-     * Fork 3b-E as refined in plan §0.1: «a window equal to the whole slot → plan; a window shorter
-     * than the slot → confirm». The extra word may be politeness or may name another app (phase 1's
-     * F1-2: «lumora studio»), so a target found inside extra words is OFFERED — never bound, least of
+     * Fork 3b-E: «a window equal to the whole slot → plan; a window shorter
+     * than the slot → confirm». The extra word may be politeness or may name another app (F1-2:
+     * «lumora studio»), so a target found inside extra words is OFFERED — never bound, least of
      * all for an irreversible act. The control is the same name typed alone, which plans.
      */
     @Test
@@ -498,13 +494,10 @@ class ToolMatchPlannerTest {
     }
 
     /**
-     * Owner decision 2026-11-17 (phase 3b close, final review B-I1, «2: a» — narrow entry (a)). One of the
-     * ways into `uninstall_app` the owner's condition (3) record names (`Tier0IntentToolSource`): a name
-     * that is exact only AFTER the text folding (B-1) — «lumora» for «Lumora+» — is no longer bound without
+     * One of the ways into `uninstall_app` that condition (3) names (`Tier0IntentToolSource`): a name
+     * that is exact only AFTER the text folding (B-1) — «lumora» for «Lumora+» — is not bound without
      * a pick for an irreversible tool; it is offered as a one-app confirmation (`confirm = true`) and the
-     * user's tap binds it. Until this decision the same command bound «Lumora+» with no pick (this test
-     * pinned that, under the name «…binds the uninstall without a pick»); at the phase's base it declined.
-     * The first assertion keeps the test from passing vacuously — before folding, the label and the words
+     * user's tap binds it. The first assertion keeps the test from passing vacuously — before folding, the label and the words
      * differ; the second ties the fixture to production: `uninstall_app` is the tool the rule reads, by its
      * declared durability.
      */
@@ -521,7 +514,7 @@ class ToolMatchPlannerTest {
         assertEquals(claimed(text, "lumora", listOf(lumoraPlus), confirm = true), result)
     }
 
-    /** The other half of the owner's rule: a name exact as typed binds an irreversible tool as before, with no pick. */
+    /** The other half of the rule: a name exact as typed binds an irreversible tool with no pick. */
     @Test
     fun `a name exact as typed still binds the uninstall without a pick`() = runTest {
         val planner = ToolMatchPlanner(appSelector, appTargetsOf("Lumora" to "net.fixture.lumora"), appSorts, sortResolversOf())
@@ -543,7 +536,7 @@ class ToolMatchPlannerTest {
         assertEquals(mapOf("app" to ArgSource.Literal("net.fixture.qelvarn"), "app_label" to ArgSource.Literal("lumora")), args)
     }
 
-    /** Controller ruling E5-P3: two exact answers are the user's choice — `Several`, never a guess, never `NoPlan`. */
+    /** E5-P3: two exact answers are the user's choice — `Several`, never a guess, never `NoPlan`. */
     @Test
     fun `two candidates are an unresolved target with both`() = runTest {
         val tessars = listOf(InstalledApp("net.fixture.tessar.one", "Tessar"), InstalledApp("net.fixture.tessar.two", "Tessar"))
@@ -561,7 +554,7 @@ class ToolMatchPlannerTest {
     }
 
     /**
-     * B-15: phase 1's `SecondGoal` check runs on the target's words BEFORE the windows. Without it the
+     * B-15: the `SecondGoal` check runs on the target's words BEFORE the windows. Without it the
      * window «lumora» would be offered and «проверь почту» silently dropped; the model, which plans
      * several steps, gets the command instead. The control — the same name with words that carry no
      * second goal — is what proves the windows would have found it.
@@ -582,7 +575,7 @@ class ToolMatchPlannerTest {
     }
 
     /**
-     * Controller ruling E5-P1: the app list could not be read. The device does not know whether the app
+     * E5-P1: the app list could not be read. The device does not know whether the app
      * is there, so this is neither "not found" nor a reason to ask the model — it is an `Unresolved`
      * marked unreadable, which step 2b answers as a failure.
      */
@@ -601,12 +594,12 @@ class ToolMatchPlannerTest {
     }
 
     // ---------------------------------------------------------------------------------------------
-    // A4′ phase 3b, Task 6 — every sorted argument resolves HERE, before any session and any card,
+    // Every sorted argument resolves HERE, before any session and any card,
     // through the registry of sort resolvers (`Map<ArgSort, SortResolver>`). A value its sort cannot
-    // read is `NoPlan` — left to the model, like any text no tool claimed (controller ruling E6-R1) —
-    // where until this task it planned, started a session and failed at the worker.
+    // read is `NoPlan` — left to the model, like any text no tool claimed (E6-R1) —
+    // rather than planning, starting a session and failing at the worker.
     //
-    // Fixtures (plan Global Constraints, 3b): «полчасика» (unreadable), «10 dakika», «7:30», «Lumora».
+    // Fixtures: «полчасика» (unreadable), «10 dakika», «7:30», «Lumora».
     // Every assertion is an equality over the whole answer.
     // ---------------------------------------------------------------------------------------------
 
@@ -622,7 +615,7 @@ class ToolMatchPlannerTest {
         ).start(free(text))
 
     /**
-     * Controller ruling E6-R1 (ADR 1/4 rules 1 and 3; B-5). The first assertion is the premise — the
+     * E6-R1 (the understanding/execution rules 1 and 3; B-5). The first assertion is the premise — the
      * production vocabulary claims the text for `set_timer` — so `NoPlan` here is about the VALUE, not
      * about recognition. «полчасика» reads as no duration (`DurationSort`), and the vocabulary is a latency
      * path, not a filter on understanding: the command goes on down the route as one no tool claimed,
@@ -647,7 +640,7 @@ class ToolMatchPlannerTest {
     }
 
     /**
-     * Owner decision 2026-11-17: «полчаса» and its `en` / `tr` neighbours now read as a duration, so at 2b the
+     * «полчаса» and its `en` / `tr` neighbours read as a duration, so at 2b the
      * production vocabulary and sort plan the timer on the device with the words as written — nothing goes to
      * the model. A second goal after the phrase still reads as no duration (B-15): `NoPlan`, the model's.
      */
@@ -665,11 +658,11 @@ class ToolMatchPlannerTest {
     }
 
     /**
-     * B-15 for value slots (review I1, closed by controller ruling E6-R1). The vocabulary claims the whole
+     * B-15 for value slots (E6-R1). The vocabulary claims the whole
      * remainder as `set_alarm`'s time — the premise, asserted as the whole match — and a clock time
      * refuses trailing words (`ClockTimeSort` is anchored `H:MM`), so «7:30 и открой lumora» reads as no
      * time: `NoPlan`, and the model gets the command — it plans both goals, as one reading of several
-     * steps the card draws in order (phase 3b Task 10). Nothing is offered or started on the device for the
+     * steps the card draws in order. Nothing is offered or started on the device for the
      * first goal alone. The control is the first goal by itself, which plans.
      */
     @Test

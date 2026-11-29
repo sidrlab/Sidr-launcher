@@ -18,7 +18,7 @@ import javax.inject.Inject
 /**
  * The `SYSTEM_INTENT` tier of the agent's world: the **unchanged**
  * `ExecuteActionUseCase -> IntentActionResolver -> ActionExecutor` chain, wearing the [ToolWorker]
- * contract — A1' federation's registered worker for this source, reachable only from
+ * contract — the federation's registered worker for this source, reachable only from
  * `ToolFederation`'s dispatcher, not a boundary of its own. No new executor surface is introduced,
  * which is why the launcher's existing behaviour is unaffected by construction rather than by testing.
  *
@@ -26,7 +26,7 @@ import javax.inject.Inject
  * pipeline "no such app" is a terminal message; to the agent it is an observation, and the whole
  * two-step plan hangs off that reinterpretation.
  *
- * [invoke] takes a [ResolvedInvocation] (F6, Task 5b): its arguments are already concrete values, so
+ * [invoke] takes a [ResolvedInvocation] (F6): its arguments are already concrete values, so
  * this adapter never resolves an [com.sidr.launcher.domain.tool.ArgSource] itself.
  */
 class SystemIntentToolWorker @Inject constructor(
@@ -42,8 +42,8 @@ class SystemIntentToolWorker @Inject constructor(
      * Each tool reads its OWN argument (`query`, or `url` for `open_url`), trimmed once; a blank or
      * missing one fails closed before the action path. An unregistered tool never reaches it either.
      *
-     * `open_url` reads its address through [UrlSort.normalized] (phase 3b, B-5): any address that is
-     * not `http://` or `https://` fails closed (final review A3 of phase 3a), as does one with whitespace
+     * `open_url` reads its address through [UrlSort.normalized] (B-5): any address that is
+     * not `http://` or `https://` fails closed, as does one with whitespace
      * inside it, and an upper-case scheme reaches the action path lower-cased — Android's filter
      * matching is case-sensitive, so `HTTPS://…` would open nothing. The address is the MODEL's, and
      * the action path ends in `ACTION_VIEW`, which opens whatever app claims the scheme —

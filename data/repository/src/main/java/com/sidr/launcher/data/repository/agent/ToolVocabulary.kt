@@ -16,8 +16,8 @@ data class ToolMatch(val id: ToolId, val args: Map<String, String>)
  * consumer is unaffected by anything here.
  *
  * **It recognises, it does not understand.** A miss is not an error and never becomes "unknown
- * command" — [ToolMatchPlanner] answers `NoPlan` and routing falls through to the model exactly as it
- * did before. That is the doctrine's rule 1: FastPath is a latency optimization, not a filter. Because
+ * command" — [ToolMatchPlanner] answers `NoPlan` and routing falls through to the model.
+ * That is the doctrine's rule 1: FastPath is a latency optimization, not a filter. Because
  * a miss is free and a false positive performs an effect, every ambiguity below is resolved by
  * declining.
  *
@@ -48,15 +48,15 @@ data class ToolMatch(val id: ToolId, val args: Map<String, String>)
  *
  * **A trigger FastPath already claims is a capability that exists only in this table.** FastPath runs
  * first and `RouteCommandUseCase` only builds a `GoalShape.Free` goal for a command it left undecided,
- * so a trigger colliding with a FastPath verb does not reach the planner as itself. Since A4′ phase 1
- * FastPath leaves a command it claimed by its verb undecided when the rest carries a second goal —
+ * so a trigger colliding with a FastPath verb does not reach the planner as itself. FastPath
+ * leaves a command it claimed by its verb undecided when the rest carries a second goal —
  * the launch arm (an app name that does not resolve) and the search arm (a query) alike — but the text
  * then still carries the FastPath verb where FastPath claims it: first in `en`/`ru`, last in `tr`.
  * `Entry.matchIn` anchors a prefix trigger at the start of the text and a suffix trigger at its end, so a
  * trigger could match such a text through that verb only by beginning with an `en`/`ru` FastPath verb
  * or ending with a `tr` one, and no entry here does: [ToolVocabularyReachabilityTest] builds each
  * trigger's sample command with the trigger at that same end and requires FastPath to leave it
- * unclaimed. Six of the triggers this task's brief proposed were dead on exactly that rule, Turkish
+ * unclaimed. Six candidate triggers are dead on exactly that rule, Turkish
  * entirely so:
  *  - `"open system settings"` / `"открой настройки системы"` — the `LAUNCH_VERBS` prefixes `"open"` /
  *    `"открой"` take them first, so they arrive as an app launch. The verbless `"system settings"` and
@@ -74,7 +74,7 @@ class ToolVocabulary internal constructor(val entries: List<Entry>) {
     /**
      * Hilt's entry point. The `internal` primary constructor exists so tests can build a vocabulary
      * whose entries are chosen to exercise a branch the shipping two cannot reach — [match]'s
-     * ambiguity refusal — rather than leaving it untested the way A0's `D11` findings were.
+     * ambiguity refusal.
      */
     @Inject constructor() : this(DEFAULT_ENTRIES)
 
@@ -86,7 +86,7 @@ class ToolVocabulary internal constructor(val entries: List<Entry>) {
      * yields `"10 minutes"`. Reading the value is the worker's business, not the vocabulary's.
      *
      * **The cost of that, named here rather than discovered in a worker.** A duration does not care.
-     * The first `A1"` tool whose argument is free text — a note body, a search phrase, a contact name —
+     * The first tool whose argument is free text — a note body, a search phrase, a contact name —
      * will receive a case-folded, whitespace-collapsed payload, and **the original is unrecoverable
      * from this type**: [ToolMatch] carries the value, not a span into the raw command. Such a tool
      * needs the raw text handed back (offsets into the unnormalized string, or a per-entry opt-out),
@@ -118,7 +118,7 @@ class ToolVocabulary internal constructor(val entries: List<Entry>) {
      * With the two shipping entries the refusal is **unreachable**, and provably so: an ambiguity needs
      * a text that both claims, `open_system_settings` claims only a text it equals exactly, and no such
      * text also carries a `set_timer` trigger. The branch stays because the vocabulary is precisely the
-     * thing designed to grow — `A1"`'s twelve tools make collisions a question of when, and the answer
+     * thing designed to grow — the many tools make collisions a question of when, and the answer
      * must not be "whichever entry was listed first". `ToolVocabularyTest` exercises it on a
      * purpose-built pair.
      */
@@ -237,8 +237,7 @@ class ToolVocabulary internal constructor(val entries: List<Entry>) {
                     "tr" to setOf("sistem ayarları", "android ayarları"),
                 ),
             ),
-            // Task 10 (A1″ Phase 3a) — the five acting tools' triggers. See §7.6 of the second-tool-mass
-            // design and this task's report for which candidates were rejected as FastPath collisions.
+            // The five acting tools' triggers. Candidates that collide with FastPath are not here (§7.6).
             Entry(
                 id = Tier0ToolIds.SET_ALARM,
                 prefixByLocale = mapOf(
@@ -247,8 +246,7 @@ class ToolVocabulary internal constructor(val entries: List<Entry>) {
                 ),
                 // NOT "alarm kur": `INSTALL_VERBS.suffixByLocale["tr"]` is `setOf("kur")` and matches on
                 // `endsWith(" kur")`, so "07:30 alarm kur" would become a Play Store search — the same
-                // collision that already deleted "zamanlayıcı kur" / "sayaç kur" from this vocabulary
-                // (review finding I2).
+                // collision that keeps "zamanlayıcı kur" / "sayaç kur" out of this vocabulary.
                 suffixByLocale = mapOf("tr" to setOf("alarm ayarla")),
                 argName = "time",
             ),
@@ -300,7 +298,7 @@ class ToolVocabulary internal constructor(val entries: List<Entry>) {
                 suffixByLocale = mapOf("tr" to setOf("için seçimi unut")),
                 argName = "phrase",
             ),
-            // A1″ Phase 3b, Task 2 (Slice A) — the first four of the eleven navigating tools. All four
+            // The first four of the eleven navigating tools. All four
             // are zero-argument, so per the class KDoc every form goes in `prefixByLocale` in every
             // locale (a zero-argument entry's two maps are interchangeable: the text must equal the
             // trigger either way). Every `en` form avoids the `open`/`launch`/`start` prefixes
@@ -349,15 +347,14 @@ class ToolVocabulary internal constructor(val entries: List<Entry>) {
                     "tr" to setOf("bluetooth ayarları"),
                 ),
             ),
-            // A1″ Phase 3b, Task 3 (Slice B) — the next four navigating tools. Same zero-argument shape
-            // and the same three exclusions as Slice A: no `open`/`launch`/`start` prefix, no ` aç`/
+            // The next four navigating tools. Same zero-argument shape
+            // and the same three exclusions as the first four: no `open`/`launch`/`start` prefix, no ` aç`/
             // ` kur` `tr` suffix, no bare settings synonym.
             //
-            // **Two of the three least-confident `tr` forms named in the plan's §0.3 are here, and
+            // **Two of the three least-confident `tr` forms are here, and
             // neither is judged by a native speaker:** `pil ayarları` (battery — `pil` is the everyday
             // word, but Samsung's own screen is «Действия с аккумулятором» / One UI's own Turkish
-            // wording may differ) and `veri kullanımı` (data usage). Named, not resolved — owner-level,
-            // per §0.3.
+            // wording may differ) and `veri kullanımı` (data usage). Named, not resolved — owner-level.
             Entry(
                 id = Tier0ToolIds.OPEN_BATTERY_SETTINGS,
                 prefixByLocale = mapOf(
@@ -390,8 +387,8 @@ class ToolVocabulary internal constructor(val entries: List<Entry>) {
                     "tr" to setOf("ses ayarları"),
                 ),
             ),
-            // A1″ Phase 3b, Task 4 (Slice C) — the last three navigating tools. The first two are
-            // zero-argument and follow Slices A and B exactly: every form in `prefixByLocale` in every
+            // The last three navigating tools. The first two are
+            // zero-argument and follow the earlier eight exactly: every form in `prefixByLocale` in every
             // locale, no `open`/`launch`/`start` `en` prefix, no ` aç`/` kur` `tr` suffix, and no bare
             // `settings`/`настройки`/`ayarlar` form — which is not a style rule but a
             // FastPath-collision rule: a bare settings synonym does not risk colliding with
@@ -404,8 +401,8 @@ class ToolVocabulary internal constructor(val entries: List<Entry>) {
                     "tr" to setOf("konum ayarları"),
                 ),
             ),
-            // **`bildirim ayarları` is the third of the three least-confident Turkish forms the plan
-            // named in advance** (§0.3), after Slice B's `pil ayarları` and `veri kullanımı`: it is the
+            // **`bildirim ayarları` is the third of the three least-confident Turkish forms**,
+            // after `pil ayarları` and `veri kullanımı`: it is the
             // literal rendering, but whether One UI's own Turkish labels the screen that way is
             // exactly the question no guard and no agent can answer. Named, not resolved — owner-level,
             // and «assumed fine» is not an acceptable answer to it.
@@ -422,11 +419,10 @@ class ToolVocabulary internal constructor(val entries: List<Entry>) {
             // `uninstall_app` above declares `uygulamasını kaldır`. `argName = "app"` only names which
             // descriptor argument the matched remainder fills (and, since an entry with an `argName`
             // refuses a bare trigger, why «app info» alone matches nothing); it opts nothing into
-            // resolution. Since A4′ phase 0 `ToolMatchPlanner` resolves an app only for a tool with a
+            // resolution. `ToolMatchPlanner` resolves an app only for a tool with a
             // `CatalogArgumentSorts` app row — this one has one — and it reads `required`; why the
             // descriptor's `required = true` is written out and pinned by its own test is said on the
-            // descriptor. Until then resolution keyed on the argument NAME regardless of `required`
-            // (R14-37).
+            // descriptor.
             Entry(
                 id = Tier0ToolIds.OPEN_APP_INFO,
                 prefixByLocale = mapOf(

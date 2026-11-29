@@ -12,7 +12,7 @@ import com.sidr.launcher.domain.tool.Undo
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** A4′ phase 2, spec §6.2: which launcher tool undoes which, and — as often — why none does. */
+/** Spec §6.2: which launcher tool undoes which, and — as often — why none does. */
 class ToolInverseCatalogTest {
 
     private val catalog = ToolInverseCatalog()

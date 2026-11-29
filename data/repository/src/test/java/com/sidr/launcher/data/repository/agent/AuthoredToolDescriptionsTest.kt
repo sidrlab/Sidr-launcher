@@ -46,7 +46,7 @@ class AuthoredToolDescriptionsTest {
     }
 
     /**
-     * Amendment D1 (A4′ acceptance tail, task 2): `BridgeValidator` admits a name the model corrected only for a
+     * D1: `BridgeValidator` admits a name the model corrected only for a
      * mention of the APP sort, so every app mention must say so — and nothing else may: a mention row without the
      * sort would leave «открой клод» unbindable on the phone with every per-tool test green, and a non-mention
      * argument carrying it would mean nothing. Read over the production rows and sorts.
@@ -65,7 +65,7 @@ class AuthoredToolDescriptionsTest {
     }
 
     /**
-     * Owner ruling 4: а, part ii (the A4′ tail's fix round, task 7): the model is asked for the app's usual name, so
+     * The model is asked for the app's usual name, so
      * every app mention says so — «the app, in the user's own words» made it echo «плюс», «cloude», «клод», which the
      * device could not bind. Read over the production rows.
      */
@@ -112,11 +112,11 @@ class AuthoredToolDescriptionsTest {
     }
 
     /**
-     * B-8 (A4′ phase 3b, Task 8): Android describes no tool output to the model, so the Android prompt never
+     * B-8: Android describes no tool output to the model, so the Android prompt never
      * mentions references — the reference sentence, the `ref` marker and the schema's reference form all
      * need an output in the offering (`BridgeRenderingTest`). Nor does any argument accept a reference: with
      * nothing to name, one would be inert today and a silent widening the day an output is added. The JVM
-     * sandbox's descriptions declare theirs (Task 13).
+     * sandbox's descriptions declare theirs.
      */
     @Test
     fun `no authored tool describes an output on Android yet`() {

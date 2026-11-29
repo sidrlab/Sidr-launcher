@@ -13,7 +13,7 @@ import com.sidr.launcher.domain.tool.Undo
 import javax.inject.Inject
 
 /**
- * How each tool the launcher authors is undone (A4′ phase 2, spec §6.2). **Compensable: one family of
+ * How each tool the launcher authors is undone (spec §6.2). **Compensable: one family of
  * six, and within it two tools of three** — said, not implied:
  *  - `set_app_alias` → forget the key it wrote, or, if it replaced an alias, point the key back;
  *  - `forget_app_alias` → set the alias again, if there was one;
@@ -75,10 +75,10 @@ class ToolInverseCatalog @Inject constructor() : ToolInverses {
         val ROWS: Map<ToolId, Row> = mapOf(
             ToolIds.LAUNCH_APP to Row.NOTHING_TO_UNDO,
             ToolIds.PLAY_STORE_SEARCH to Row.NOTHING_TO_UNDO,
-            // A4′ phase 3a: opening a page or a search leaves nothing to put back.
+            // Opening a page or a search leaves nothing to put back.
             InAppToolIds.WEB_SEARCH to Row.NOTHING_TO_UNDO,
             InAppToolIds.OPEN_URL to Row.NOTHING_TO_UNDO,
-            // A real timer / alarm runs (spec §6.2, rows 13/29 of the A1″ measurements); no tool removes one.
+            // A real timer / alarm runs (spec §6.2); no tool removes one.
             Tier0ToolIds.SET_TIMER to Row.NOT_UNDOABLE,
             Tier0ToolIds.SET_ALARM to Row.NOT_UNDOABLE,
             // DURABLE, and it reports HandedOff — which Compensation never offers anyway.

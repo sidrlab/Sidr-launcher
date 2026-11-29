@@ -64,12 +64,8 @@ class ToolSelectorTest {
     }
 
     /**
-     * Fix round 1, IMPORTANT 2 — corrected in fix round 2, item 1. The original KDoc here called
-     * `normalizedName.isBlank()` "the load-bearing half" of a guard that no longer exists: that was true
-     * only of the token-set implementation this class started with. Fix round 1's IMPORTANT 3 replaced
-     * that implementation with a contiguity check in the same round, and contiguity rejects a blank name
-     * on its own, for every possible input — the guard disjunct has since been removed as dead code (see
-     * `DynamicToolName.matches`'s KDoc). This test therefore pins the **behaviour** — a blank shortcut
+     * Contiguity rejects a blank name on its own, for every possible input, so there is no separate
+     * `normalizedName.isBlank()` guard (see `DynamicToolName.matches`'s KDoc). This test therefore pins the **behaviour** — a blank shortcut
      * name never selects, whatever the qualifier — not any particular line of the implementation.
      */
     @Test
@@ -82,7 +78,7 @@ class ToolSelectorTest {
     }
 
     /**
-     * Fix round 1, IMPORTANT 3 (adopted half). The shortcut's own name must appear as a contiguous,
+     * The shortcut's own name must appear as a contiguous,
      * word-bounded run — not merely as a set of tokens present somewhere in the command.
      */
     @Test
@@ -104,11 +100,11 @@ class ToolSelectorTest {
     }
 
     /**
-     * Fix round 2, item 2. Contiguity requires the name to appear on **word boundaries**, not merely as
+     * Contiguity requires the name to appear on **word boundaries**, not merely as
      * a substring — a plain `String.contains` would still find "new message" inside "renew messages"
      * (via "re**new** **messages**"), which is exactly the kind of false positive that fires an effect
      * for a reason no user could see. Mutation-verified: replacing the padded contiguity check with a raw
-     * `normalizedText.contains(normalizedName)` turns this test red (see the fix-round-2 report).
+     * `normalizedText.contains(normalizedName)` turns this test red.
      */
     @Test
     fun `the shortcut name must occur as a whole word run, not merely as a substring`() {
@@ -120,11 +116,11 @@ class ToolSelectorTest {
     }
 
     /**
-     * Task 10b — the leftover-word rule. A sentence that merely *contains* the app token and the
-     * shortcut's contiguous name run used to select regardless of what the surrounding words meant;
+     * The leftover-word rule. A sentence that merely *contains* the app token and the
+     * shortcut's contiguous name run must not select regardless of what the surrounding words mean;
      * "отправь saved messages в telegram" ("send saved messages to telegram") is an intent to *send*,
-     * not to open, yet both requirements the old code checked (contiguous name run, qualifier token
-     * present) were satisfied. Every command token must now be accounted for by the shortcut's own name
+     * not to open, yet both contiguity and the qualifier token are satisfied. Every command token must
+     * be accounted for by the shortcut's own name
      * or qualifier tokens — "отправь" and "в" are neither, so this must decline.
      */
     @Test
@@ -137,7 +133,7 @@ class ToolSelectorTest {
     }
 
     /**
-     * Task 10b — the rule must not break the working case: a command that is exactly the app token
+     * The rule must not break the working case: a command that is exactly the app token
      * followed by the shortcut's own name (nothing left over) still selects.
      */
     @Test
@@ -150,7 +146,7 @@ class ToolSelectorTest {
     }
 
     /**
-     * Task 10b — the subset direction is command-into-allowed, not the reverse: a two-token app label
+     * The subset direction is command-into-allowed, not the reverse: a two-token app label
      * need not be fully used by the command. "whatsapp new chat" never says "business", yet it must
      * still select, because every one of *its own* tokens ("whatsapp", "new", "chat") is covered by the
      * union of the qualifier's tokens ("whatsapp", "business") and the name's tokens ("new", "chat").
@@ -165,7 +161,7 @@ class ToolSelectorTest {
     }
 
     /**
-     * Task 10b — rule 2 (a dynamic candidate must name its app) is unchanged by the new leftover-word
+     * Rule 2 (a dynamic candidate must name its app) is independent of the leftover-word
      * rule: a command that is exactly the shortcut's own name, with no qualifier token anywhere, still
      * declines. (Every command token is trivially accounted for by the name alone here — this pins that
      * the qualifier-presence check still fires independently.)
@@ -180,12 +176,11 @@ class ToolSelectorTest {
     }
 
     /**
-     * Task 10b, fix round 1, item 4 — a behaviour change worth pinning, not just noting in prose.
-     * Before rule 4, "telegram new message" matched **both** a candidate named "New" and one named
-     * "New message" (contiguity plus a qualifier token was enough for either), so `singleOrNull`
-     * declined the ambiguity. Rule 4 removes "New" from the hits — "message" is a command token
+     * A consequence of rule 4 worth pinning. Without it, "telegram new message" would match **both**
+     * a candidate named "New" and one named "New message" (contiguity plus a qualifier token is enough
+     * for either), so `singleOrNull` would decline the ambiguity. Rule 4 removes "New" from the hits — "message" is a command token
      * neither its name nor its qualifier accounts for — leaving "New message" as the sole survivor,
-     * which now selects rather than declining. This is not a new false-positive risk: the survivor is,
+     * which selects rather than declining. This is not a new false-positive risk: the survivor is,
      * by construction, the one candidate whose name and qualifier between them cover every command
      * token.
      */
@@ -202,7 +197,7 @@ class ToolSelectorTest {
     }
 
     /**
-     * Fix round 1, CRITICAL 1. `ToolVocabulary.match` returns `null` for two different reasons — nothing
+     * `ToolVocabulary.match` returns `null` for two different reasons — nothing
      * of ours claimed the text, or two of our own entries claimed it and it refuses to guess — and only
      * the second must stop the selector outright rather than fall through to a dynamic name that would
      * otherwise break the tie. The dynamic candidate below would match if the selector fell through, so

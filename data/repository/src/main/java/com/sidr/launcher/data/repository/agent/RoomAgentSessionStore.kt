@@ -22,8 +22,8 @@ import javax.inject.Inject
  *    what makes "at rest the three tables are empty" true rather than aspirational. [active] reads all
  *    three in one transaction too — a writer that is atomic and a reader that is not still tears.
  *  - **consent is a conditional `UPDATE`.** [recordConsentIfPending] reports whether it applied, and
- *    two racing taps cannot both be told yes. Whole-object writes were avoided deliberately: that
- *    pattern already cost this project the `autoHideNavBar` bug (DS-11), which only surfaced on device.
+ *    two racing taps cannot both be told yes. Whole-object writes are avoided deliberately: that
+ *    pattern is what the `autoHideNavBar` bug (DS-11) came from.
  *  - **nothing throws to the caller.** Every method returns [OperationResult], and a row that cannot
  *    be read back is a [OperationError.UnknownError] with reason `db_agent_session_corrupt` — never a
  *    session assembled from guessed defaults.
@@ -47,7 +47,7 @@ class RoomAgentSessionStore(
 
     /**
      * The active session, or `null`. A row that cannot be read back is **deleted before the failure is
-     * reported** (review finding F10, 2026-08-23).
+     * reported**.
      *
      * An unreadable recovery record is not a recovery record: nothing can resume it, nothing can show
      * it, and `LauncherAgentSession.restoreOnStart` — the one caller that would clean up after a dead

@@ -63,11 +63,11 @@ internal data class ArgSourceDto(
  * over a string with an `else` that throws [CorruptAgentRowException].
  *
  * **The named fidelity gap (A0 spec §7).** A persisted `ToolResult.Failed` keeps its type but not the
- * `CommandFailure` variant, and restores as [CommandFailure.Generic]. In A0 that never round-trips: a
+ * `CommandFailure` variant, and restores as [CommandFailure.Generic]. That never round-trips today: a
  * failed step ends the session, and a terminal session is deleted, so the value is written and then
  * dropped rather than written and then read back wrong. `Failed` also carries no output by
- * construction, so nothing is lost on the F6 side of the same row. **If A4' starts keeping failed
- * sessions, `observation_type` must widen to carry the variant** — this comment is the marker for
+ * construction, so nothing is lost on the F6 side of the same row. **If failed sessions are ever
+ * kept, `observation_type` must widen to carry the variant** — this comment is the marker for
  * that, and `AgentSessionMappersTest` pins the current behaviour so the widening is a deliberate edit.
  */
 internal object AgentSessionMappers {
@@ -90,45 +90,35 @@ internal object AgentSessionMappers {
     // ---------------------------------------------------------------- domain -> rows
 
     /**
-     * Persists exactly the shapes **this** consumer's planner produces — a set A1' Task 9 widened, and
-     * this arm is the correction that came with it.
+     * Persists exactly the shapes **this** consumer's planner produces: `AgentProvidesModule` binds
+     * `CompositePlanner(TemplatePlanner, ToolMatchPlanner)` and `RouteCommandUseCase` step 2b builds a
+     * [GoalShape.Free] goal for every undecided command, so `Free` is persisted alongside
+     * [GoalShape.AppNotInstalled]. Refusing it would be silent: `RoomAgentSessionStore.save` would contain
+     * the throw as a `Failure`, step 2b fails open on anything that is not `Success`, and a matched tool
+     * would start no session, run nothing and report nothing. `FreeTextGoalEndToEndTest` holds that
+     * closed end to end; it exists because every layer of the path had a green test against a *fake* of
+     * the next one.
      *
-     * **What changed.** A0 bound `TemplatePlanner` alone, which answers `NoPlan` to [GoalShape.Free],
-     * so no Android session could carry that shape; this arm therefore **threw**, on the argument that
-     * extending the `agent_session.goal_shape` vocabulary for a value this surface cannot construct is
-     * the contract for an absent consumer that Master Plan §3.4 forbids. That argument died with its
-     * premise: `AgentProvidesModule` now binds `CompositePlanner(TemplatePlanner, ToolMatchPlanner)`
-     * and `RouteCommandUseCase` step 2b builds a `GoalShape.Free` goal for every undecided command, so
-     * the Android planner does produce `Free`. The refusal was silently killing the block's headline
-     * capability — `RoomAgentSessionStore.save` contained the throw as a `Failure`, step 2b fails open
-     * on anything that is not `Success`, and a matched tool started no session, ran nothing and
-     * reported nothing. `FreeTextGoalEndToEndTest` reproduces that end to end and now holds it closed;
-     * it exists because every layer of the path had a green test against a *fake* of the next one.
-     *
-     * **What still holds.** §3.4 is satisfied by whether the shape is produced here, not by the
-     * persisted vocabulary staying at one value — so this is an additive entry in an existing column's
-     * vocabulary, not a schema change: `goal_shape` has been a discriminator `TEXT NOT NULL` column
-     * since schema 4 precisely so a second shape is additive rather than a reinterpretation of rows
-     * already on disk. The mirror in the second consumer is unchanged and still correct:
-     * `consumer/jvm/src/main/kotlin/com/sidr/launcher/consumer/jvm/store/SessionMapper.kt` still throws
+     * A shape is persisted when this surface's planner produces it (Master Plan §3.4), not when the
+     * persisted vocabulary stays small — so a further shape is an additive entry in an existing column's
+     * vocabulary, not a schema change: `goal_shape` is a discriminator `TEXT NOT NULL` column precisely so
+     * a second shape is additive rather than a reinterpretation of rows already on disk. The mirror in the
+     * second consumer,
+     * `consumer/jvm/src/main/kotlin/com/sidr/launcher/consumer/jvm/store/SessionMapper.kt`, throws
      * `IllegalArgumentException` on [GoalShape.AppNotInstalled], because `FilePlanner` never produces
-     * that shape. Each consumer persists only its own planner's shapes and refuses the other's; what
-     * moved is which shapes the *Android* planner produces, not the rule.
+     * that shape. Each consumer persists only its own planner's shapes and refuses the other's.
      *
-     * **[readShape] learns the same value in the same commit.** The old KDoc argued `readShape` could
-     * be left alone because a throwing encode writes no row for a decode to fail on. Once rows exist
-     * that reasoning inverts: an encode/decode pair out of step is exactly the failure it claimed
-     * impossible.
+     * **[readShape] knows the same values as the encoder.** An encode/decode pair out of step writes
+     * rows that cannot be read back.
      *
      * **`goal_shape_arg` for `Free` is the shape's own `text`**, duplicated with `goal_text` rather
      * than stored empty and rebuilt from it on the way back. [AgentGoal] `text` and `GoalShape.Free`
-     * `text` are independent fields: today's one construction site sets them equal, but nothing in the
+     * `text` are independent fields: the one construction site sets them equal, but nothing in the
      * type says so, and `AgentSessionPresentationTest` deliberately builds them *different* to pin
      * which of the two the surface reads. Rebuilding the shape from `goal_text` would therefore be a
-     * lossy encode that silently rewrites the shape's text whenever the two differ — the same class of
-     * round-trip defect as the one fix round 2 caught, where a `Free` goal persisted under the
-     * `AppNotInstalled` string decoded back as the wrong shape. The cost is one duplicated column of
-     * text that is already in the row and is deleted with it on any terminal state.
+     * lossy encode that silently rewrites the shape's text whenever the two differ. The cost is one
+     * duplicated column of text that is already in the row and is deleted with it on any terminal
+     * state.
      */
     fun toSessionEntity(session: AgentSession, now: Long): AgentSessionEntity {
         val (shape, arg) = when (val goalShape = session.goal.shape) {
@@ -452,9 +442,9 @@ internal object AgentSessionMappers {
     }
 
     /**
-     * Every reason a step stopped for (A4′ phase 2, F2-2), comma-joined in DECLARATION order, so one
-     * set is always one row. `detail` is TEXT, so the format widened without a migration: a row
-     * written before phase 2 holds one name and reads back as a one-reason set.
+     * Every reason a step stopped for (F2-2), comma-joined in DECLARATION order, so one
+     * set is always one row. `detail` is TEXT, so a set needs no migration: a row holding one name
+     * reads back as a one-reason set.
      */
     private fun encodeConsentReasons(reasons: Set<ConsentReason>): String =
         ConsentReason.entries.filter { it in reasons }.joinToString(",") { it.name }

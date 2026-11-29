@@ -88,8 +88,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * **The learned-plan cache, end to end** (A4′ phase 4, Task 5; spec §8, §10 criterion 9; plan §0.2 B-4…B-9, Review
- * Focus 5). One seam, over production objects: the production [RouteCommandUseCase] with step 2c's
+ * **The learned-plan cache, end to end** (spec §8, §10 criterion 9; B-4…B-9). One seam, over production objects: the production [RouteCommandUseCase] with step 2c's
  * [DefaultLearnedPlans] over [LearnedPlanStoreImpl] on an in-memory Room database, the production
  * [BridgeValidator] (it reads the model's answer for step 7 and the filled template for the replay alike),
  * [DeviceMentionBinder], [AuthoredToolDescriptions], [IcuTextFolding] (the device's one folding,
@@ -100,10 +99,10 @@ import org.robolectric.annotation.Config
  * Faked, and only these: FastPath's matcher (undecided, so the command reaches 2b), the model planner (the one
  * outbound seam — its answer is the production validator's verdict on a raw answer, so the steps carry exactly
  * the origins production gives them), the provider and connectivity, the installed-app list, the intent
- * launcher and the two memory stores. The launcher's «Выполнить» (Task 7) is stood in for by recording the
+ * launcher and the two memory stores. The launcher's «Выполнить» is stood in for by recording the
  * outcome's `learnable` with the production [RecordLearnedPlanUseCase].
  *
- * Fixtures are the phase's (R14-43): «Lumora», «Vemblic», «Miravin», and the learned command «сотри lumora» →
+ * Fixtures follow R14-43: «Lumora», «Vemblic», «Miravin», and the learned command «сотри lumora» →
  * `uninstall_app(app = lumora)`. Packages occur in no command; assertions compare by equality.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -121,8 +120,8 @@ class LearnedPlanSeamTest {
     /** Every intent the Tier-0 worker issues. Empty is an assertion: nothing reaches the world before consent. */
     private val launched = mutableListOf<Intent>()
 
-    // Two «Lumora» apps (A4′ acceptance tail, task 4): since the D3 second amendment a reading that owes no pick and
-    // sends no model text out starts at once and teaches nothing (owner answer I5), so «сотри lumora» must owe the
+    // Two «Lumora» apps: under D3 a reading that owes no pick and
+    // sends no model text out starts at once and teaches nothing (I5), so «сотри lumora» must owe the
     // user a pick to stay on the card — the only reading that can teach. The pick is the card's; the lesson is the
     // same validated reading's, and the replays below name «Vemblic» and «Miravin», one app each.
     private val apps = FakeInstalledAppsRepository().apply {
@@ -268,7 +267,7 @@ class LearnedPlanSeamTest {
 
     /**
      * Three step-7 readings of «сотри lumora», each recorded as the launcher's «Выполнить» will record it. Each is the
-     * card because it owes a pick between the two «Lumora» apps (task 4: a reading with nothing to show would start at
+     * card because it owes a pick between the two «Lumora» apps (a reading with nothing to show would start at
      * once and teach nothing); what it teaches is computed from the validated steps, before binding, so the pick does
      * not enter the lesson.
      */

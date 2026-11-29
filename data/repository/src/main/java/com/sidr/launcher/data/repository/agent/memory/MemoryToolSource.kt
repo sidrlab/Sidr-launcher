@@ -11,7 +11,7 @@ import com.sidr.launcher.domain.tool.ToolRegistry
 import javax.inject.Inject
 
 /**
- * A1″ Phase 3a's fourth adapter: the agent's own memory, acted on by explicit command. Three thin
+ * The agent's own memory, acted on by explicit command. Three thin
  * adapters over contracts that already ship — `SaveAliasUseCase`, `DeleteAliasUseCase`
  * (`domain/memory/alias`) and `DeleteLearnedChoiceUseCase` (`domain/memory/resolution`) — spec §7.6.
  *
@@ -24,14 +24,14 @@ import javax.inject.Inject
  * `ToolRegistryPermissionGuardTest`'s totality check quantifies over the whole federation, not over
  * which sources happen to filter.
  *
- * **`TRANSIENT`, never `DURABLE` (owner decision 2026-09-18, review finding C1).** `DURABLE` is a
+ * **`TRANSIENT`, never `DURABLE`.** `DURABLE` is a
  * consent trigger in `AgentExecutor.checkpointFor`'s fourth branch, and these are `SAFE` tools: marking
  * one `DURABLE` would stop the loop for consent over an operation that hands nothing outside the
  * launcher and is undone in Settings in two taps — not the "irreversible footprint" `ToolDurability`'s
  * own KDoc defines `DURABLE` to mean.
  *
  * **`app`/`phrase`/`app_label` on `set_app_alias` are all declared, because an undeclared argument is
- * dropped silently rather than rejected** (review finding I4): `ToolMatchPlanner` drops any argument its
+ * dropped silently rather than rejected**: `ToolMatchPlanner` drops any argument its
  * schema does not name, so a missing `app_label` entry would never surface a symptom — the alias would
  * simply save without it. `app_label` is `required = false` for the same reason
  * [com.sidr.launcher.data.repository.agent.Tier0IntentToolSource]'s `uninstall_app` declares its own

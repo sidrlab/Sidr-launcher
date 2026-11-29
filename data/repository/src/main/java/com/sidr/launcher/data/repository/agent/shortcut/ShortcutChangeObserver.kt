@@ -14,9 +14,8 @@ import javax.inject.Singleton
  * The seam onto `LauncherApps.registerCallback`: "tell me when the shortcut set may have changed".
  *
  * It exists for the same reason [ShortcutQuery] and [ShortcutLauncher] do — every Android touch in this
- * adapter sits behind a port so the behaviour around it is testable without a device. Fix round 1
- * (finding 6) added this one: `ShortcutRefreshTrigger` called `getSystemService` inline, which made it
- * the only production file in the adapter with no tests at all.
+ * adapter sits behind a port so the behaviour around it is testable without a device. Keeping
+ * `getSystemService` out of `ShortcutRefreshTrigger` is what makes the trigger testable.
  *
  * **An implementation may throw**, and containment is [ShortcutRefreshTrigger]'s — the same division
  * [ShortcutQuery] documents against [ShortcutCatalog]. A seam that swallowed would make "registered" and
@@ -41,37 +40,32 @@ fun interface ShortcutChangeObserver {
  * `registerCallback`, delivered on a thread this class owns.
  *
  * **Registration goes through a [Handler] on a private [HandlerThread], and that is a correctness
- * decision rather than a preference.** The first version of this code passed
- * `Handler(Looper.getMainLooper())` and the prose around it claimed the path never touched the main
- * thread — false on its face, since every package and shortcut change was then delivered onto the main
- * looper of a launcher whose home screen is the thing being recomposed there. Choosing the looper
- * ourselves removes that contradiction.
+ * decision rather than a preference.** `Handler(Looper.getMainLooper())` would deliver every package
+ * and shortcut change onto the main looper of a launcher whose home screen is the thing being
+ * recomposed there. Choosing the looper ourselves avoids that.
  *
- * It also removes one **unmeasured premise**: an earlier KDoc asserted what `registerCallback`'s
- * no-handler overload does with the calling thread's looper, which came from documentation, and the
- * block's rule (spec §3.1) forbids an Android premise sourced that way. Supplying the handler
- * explicitly means nothing has to be claimed about an overload that is not used.
+ * It also avoids one **unmeasured premise**: what `registerCallback`'s no-handler overload does with the
+ * calling thread's looper would come from documentation, and the rule (spec §3.1) forbids an Android
+ * premise sourced that way. Supplying the handler explicitly means nothing has to be claimed about an
+ * overload that is not used.
  *
- * **It does not remove the premise entirely, and fix round 2 (finding C) stopped this file from
- * pretending otherwise.** That a callback registered with this `Handler` is *delivered* on that
- * `HandlerThread` — and therefore never on the main looper — is the `Handler`/`Looper` contract:
- * documentation and recall. The measurement file has **no row** for it, and §3.1's preamble forbids
- * filling a premise from documentation *including when the documented answer seems obvious*. So the
- * honest statement is: this class **asks** for off-main delivery by the only mechanism the API offers,
- * and every "nothing on this path touches the main thread" sentence downstream
- * ([ShortcutRefreshTrigger], `SidrLauncherApp`) rests on that ask being honoured, not on a measured
- * row. The practical risk is near zero and the rule is the point — the previous round's own headline
- * error was a claim that looked obviously true. Addressed to the next device round, beside
- * `registerCallback`'s own missing row below.
+ * **It does not remove the premise entirely.** That a callback registered with this `Handler` is
+ * *delivered* on that `HandlerThread` — and therefore never on the main looper — is the
+ * `Handler`/`Looper` contract: documentation and recall. There is **no measurement** for it, and §3.1's
+ * preamble forbids filling a premise from documentation *including when the documented answer seems
+ * obvious*. So the honest statement is: this class **asks** for off-main delivery by the only mechanism
+ * the API offers, and every "nothing on this path touches the main thread" sentence downstream
+ * ([ShortcutRefreshTrigger], `SidrLauncherApp`) rests on that ask being honoured, not on a measurement.
+ * The practical risk is near zero and the rule is the point. Open for a device round, beside
+ * `registerCallback`'s own missing measurement below.
  *
- * **What is still unmeasured, contained rather than assumed.**
- * `docs/superpowers/plans/2026-09-12-a1-device-measurements.md` has rows for
- * `hasShortcutHostPermission`, `getShortcuts` and `startShortcut` (1, 2, 6, 10) and **no row for
- * `registerCallback`**. Row 2 shows the family is role-sensitive — `getShortcuts` throws
+ * **What is still unmeasured, contained rather than assumed.** The device measurements cover
+ * `hasShortcutHostPermission`, `getShortcuts` and `startShortcut` and have **no entry for
+ * `registerCallback`**. The family is role-sensitive — `getShortcuts` throws
  * `SecurityException` when Sidr does not hold `android.app.role.HOME` — so a throw here is a real
  * possibility of unknown shape. This class therefore does not catch: it lets the call fail and
  * [ShortcutRefreshTrigger] degrade to refresh-at-start-only, which is safe because a failed refresh
- * leaves the snapshot **empty** rather than stale. Addressed to the next device round, like row 12.
+ * leaves the snapshot **empty** rather than stale. Open for a device round.
  */
 @Singleton
 class AndroidShortcutChangeObserver @Inject constructor(

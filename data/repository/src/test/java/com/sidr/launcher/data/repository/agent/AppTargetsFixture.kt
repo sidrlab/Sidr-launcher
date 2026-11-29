@@ -6,7 +6,7 @@ import com.sidr.launcher.domain.model.InstalledApp
 import com.sidr.launcher.domain.text.PlainTextFolding
 
 /**
- * Shared by the three test files that build a [ToolMatchPlanner] (Task 6b, A1″ Phase 3a).
+ * Shared by the three test files that build a [ToolMatchPlanner].
  *
  * [AppTargetResolver] is a concrete class over two ports and a text folding rather than an interface,
  * so a double is built by faking its **inputs** rather than by subclassing it. That is the stronger

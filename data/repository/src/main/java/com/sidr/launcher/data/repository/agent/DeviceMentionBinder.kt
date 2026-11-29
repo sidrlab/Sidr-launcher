@@ -36,58 +36,54 @@ import com.sidr.launcher.domain.tool.ToolRegistry
 import javax.inject.Inject
 
 /**
- * The bridge's [MentionBinder] on Android (spec §7.12.1, §7.12.3 condition 2; plan §0.2 B-3).
+ * The bridge's [MentionBinder] on Android (spec §7.12.1, §7.12.3 condition 2; B-3).
  *
  * For a tool with an app-sorted argument ([CatalogArgumentSorts.appArgOf]) the model's word for the app
  * ([AuthoredToolDescriptions.MENTION_ARG]) leaves the model-facing name: the package goes into the
  * row's argument once known, the user's words into its `labelArg`. [AppTargetResolver.candidates] answers —
  * it never guesses and consults aliases; two candidates are a choice for the USER before any card, and a
- * word FORM of a name (phase 3b, fork 3b-G: «миравину» for «Миравин») is a pick of that one app marked
+ * word FORM of a name (fork 3b-G: «миравину» for «Миравин») is a pick of that one app marked
  * [AppChoice.confirm] — «Вы имели в виду…?» — never a bind. So is a name the user typed exact only after folding
- * when the tool's act cannot be undone (`uninstall_app`; owner decision 2026-11-17, [forIrreversible]).
+ * when the tool's act cannot be undone (`uninstall_app`; [forIrreversible]).
  *
- * **A name the MODEL wrote** (amendment D1, ADR «2026-11-22 — D1, поправка: имя приложения, исправленное
- * моделью») — the mention `BridgeValidator` admitted as [ValueOrigin.ModelGenerated] because the user's words
+ * **A name the MODEL wrote** (D1) — the mention `BridgeValidator` admitted as [ValueOrigin.ModelGenerated] because the user's words
  * do not contain it («Claude» for «открой клод») — binds only to an installed label that is exactly it after the
  * folding, or to an alias exactly, or — when neither answers — to an installed app whose package name carries it
- * («Maps» or «Google Maps» → `com.google.android.apps.maps` where the label is «Карты»; A4′ tail fix round, task 8,
- * owner ruling 4: а, iii; compared on the device, after the answer, nothing sent) ([AppTargetResolver.exactly]): one
+ * («Maps» or «Google Maps» → `com.google.android.apps.maps` where the label is «Карты»; compared on the device, after the answer, nothing sent) ([AppTargetResolver.exactly]): one
  * such app binds, several are the user's pick, none is [Binding.NotFound]. No word form is read for the model's word. The words the tool shows keep the
- * model's mark, and are recorded as the step's app words ([Interpretation.Act.appWords]; controller ruling T2-R2, A4′
- * acceptance tail task 4): they name the app this binding turns into a package, and the package — not the words —
+ * model's mark, and are recorded as the step's app words ([Interpretation.Act.appWords]; T2-R2): they name the app this binding turns into a package, and the package — not the words —
  * reaches the world, so `needsCard()` and the card's model values do not count them («открой клод» → «Claude» starts
- * at once, the owner's C1). For an irreversible tool (A4′ tail fix round, task 9, owner ruling 2: а) a model-written
+ * at once). For an irreversible tool a model-written
  * exact label or alias binds ONCE — no «Вы имели в виду…?»: the engine's consent card (`launcher_agent_step_uninstall`)
  * is the one card, asked every time (`requiresConsent(risk)`, `DOC-ADL-1`). It shows the MODEL's word — equal to the
  * label only after folding («Lumora» for «Lumora+») — and the package; the real installed label is shown only by
  * Android's own ACTION_DELETE dialog. A model-written name only the package's tail answers
  * ([AppCandidates.One.byPackage]) matches no label on the phone, so it is still a pick to confirm ([forIrreversible]),
  * which shows the installed label. [rebind] reads a remainder's
- * kept words as the user's, as before: the plan on disk keeps no origin.
+ * kept words as the user's: the plan on disk keeps no origin.
  *
  * **Learned choices answer for `launch_app` only**, with FastPath's policy — a confident one binds
  * without asking, a weak one is offered first — and for a confirmation exactly as for a choice between
  * several (B-3): the same key, the same read, so a form confirmed three times binds without asking.
  * `uninstall_app` and `open_app_info` neither carry a token nor read one: consent learned for opening an
  * app is not consent for removing it (`AppTargetResolver`). The key is [LearnedChoiceKeys.launch] of the
- * model's mention (B-4) — the app name, folded — the same key FastPath writes for the name it extracted
- * (phase 3b, Task 7): a choice learned for «открой tessar» on FastPath is the one read here for the
+ * model's mention (B-4) — the app name, folded — the same key FastPath writes for the name it extracted:
+ * a choice learned for «открой tessar» on FastPath is the one read here for the
  * mention «tessar» (`DeviceMentionBinderTest > a choice learned by FastPath for «открой tessar» is the one
  * the bridge reads for «tessar»`).
  *
- * **Every VALUE the model wrote is read before the card, too** (phase 3b, Task 6; fork 3b-C, B-5; the
- * plan's Review Focus 5). Each argument [CatalogArgumentSorts] declares with a value sort — `set_timer`'s
+ * **Every VALUE the model wrote is read before the card, too** (fork 3b-C, B-5). Each argument [CatalogArgumentSorts] declares with a value sort — `set_timer`'s
  * duration, `set_alarm`'s clock time, `open_url`'s address — goes through the resolver the sort registry
  * (`Map<ArgSort, SortResolver>`, `SortProvidesModule` in `:app`) holds for it, before the app mention is
  * bound: `HTTPS://…` reaches the card as `https://…`, and «полчасика» or an address with a space in it
  * is [Binding.NotUnderstood] — said to the user, never a card that fails after «Выполнить». The app sort's
  * registry entry is not read here: the mention keeps its own binding above, with learned choices.
- * **A named limit (controller ruling E6-R2):** the words [Binding.NotUnderstood] carries are what the
+ * **A named limit (E6-R2):** the words [Binding.NotUnderstood] carries are what the
  * MODEL wrote for the argument, and «Не понял «…».» quotes them with no model mark — they may be the
  * user's words or the model's own («1.5 hours»). Nothing runs and nothing leaves; a model-marked variant
  * would be a sixth string key, which is the owner's decision.
  *
- * **A reading of several steps is bound whole** (phase 3b Task 9; fork 3b-B, §7.12.3 condition 2): each
+ * **A reading of several steps is bound whole** (fork 3b-B, §7.12.3 condition 2): each
  * step in plan order, exactly as one step is bound above — values first, then the app mention, learned
  * choices for `launch_app` only — and the first step that is not bound ([Binding.NotFound],
  * [Binding.NotUnderstood], [Binding.Unavailable]) is the answer for the whole reading: no card for the
@@ -97,15 +93,13 @@ import javax.inject.Inject
  * conversion, [toPlanStep], so a reference the model wrote reaches the plan as `ArgSource.FromStep`; on
  * Android no authored tool describes an output yet (B-8), so none arrives here today.
  *
- * **The remainder of a model plan that acted is bound AGAIN before its card** ([rebind]; A4′ phase 3b,
- * Task 11, fork 3b-A, B-10) — after a pause or a failure the apps it named may be gone. Each app argument is
+ * **The remainder of a model plan that acted is bound AGAIN before its card** ([rebind]; fork 3b-A, B-10) — after a pause or a failure the apps it named may be gone. Each app argument is
  * re-resolved from the user's words the step kept in its `labelArg` (`launch_app`'s `query`,
  * `uninstall_app`'s `app_label`), through the SAME mention branch as [bind] — candidates, learned choices
- * for `launch_app` only, a pick with its own token (controller ruling E11-P4); a step that kept the package
+ * for `launch_app` only, a pick with its own token (E11-P4); a step that kept the package
  * only (`open_app_info`) is checked against the installed list instead. Words that now answer nothing still bind
  * the package the step kept when it is installed and the package step ([AppTargetResolver.exactly]) answers exactly
- * it — a name the model wrote, bound by the package's tail («Maps» for «Карты»; A4′ tail fix round, task 8, review
- * I1). A package no longer installed is [Binding.NotFound] («нет такого приложения»), never launched stale. Origins (controller ruling E11-P1):
+ * it — a name the model wrote, bound by the package's tail («Maps» for «Карты»). A package no longer installed is [Binding.NotFound] («нет такого приложения»), never launched stale. Origins (E11-P1):
  * the re-bound package is [ValueOrigin.Ours], its words [ValueOrigin.SaidBy] the user, as in [bind]; every
  * other literal — a value the model wrote, or one a finished step recorded — is [ValueOrigin.ModelGenerated],
  * so an `EXTERNAL` step shows it (over-shown, never under-shown). Effects are the CURRENT [registry]'s; a
@@ -123,7 +117,7 @@ class DeviceMentionBinder @Inject constructor(
     private val preferences: ResolutionPreferenceStore,
     private val policy: ResolutionPreferencePolicy,
     private val folding: TextFolding,
-    // A4′ phase 3b, Task 11 (ruling E11-P1): a remainder's effects are the current registry's.
+    // E11-P1: a remainder's effects are the current registry's.
     private val registry: ToolRegistry,
 ) : MentionBinder {
 
@@ -156,14 +150,14 @@ class DeviceMentionBinder @Inject constructor(
         effects = bound.associate { it.step.index to it.effect },
         choices = bound.mapNotNull { step -> step.choice?.let { PendingChoice(step.step.index, it) } },
         appWords = bound.mapNotNull { step -> step.appWords?.let { step.step.index to it } }.toMap(),
-        // A4′ tail fix round, task 10 («D3, третья поправка»): the durations and clock times read here are not model text.
+        // D3: the durations and clock times read here are not model text.
         readOnDevice = bound.filter { it.readOnDevice.isNotEmpty() }.associate { it.step.index to it.readOnDevice },
     )
 
     /** One step at plan position [index], bound exactly as a one-step reading always was. */
     private suspend fun bindStep(index: Int, proposed: ProposedStep): StepBinding {
-        // Every VALUE the model wrote for a sorted argument is read on the device first (A4′ phase 3b,
-        // Task 6) — through the sort registry, before any card; see the class KDoc.
+        // Every VALUE the model wrote for a sorted argument is read on the device first —
+        // through the sort registry, before any card; see the class KDoc.
         val values = when (val values = valuesOf(proposed)) {
             is Values.Read -> values
             is Values.NotRead -> return StepBinding.Refused(values.binding)
@@ -177,7 +171,7 @@ class DeviceMentionBinder @Inject constructor(
     }
 
     /**
-     * One step of a remainder at plan position [index], bound again (controller rulings E11-P1, E11-P4): the
+     * One step of a remainder at plan position [index], bound again (E11-P1, E11-P4): the
      * step is read back into the shape the model's step had before [bind] — the user's words under the
      * mention, no package — and goes through [bindMention], the one mention branch; a step that kept no
      * words for its app has its package checked against the installed list.
@@ -203,12 +197,12 @@ class DeviceMentionBinder @Inject constructor(
         val words = label?.let { literals[it] }
         if (label != null && words != null) {
             val again = asProposed(literals - appArg - label + (AuthoredToolDescriptions.MENTION_ARG to words))
-            // The kept words are read as the user's (E11-P4), as before amendment D1: the plan on disk keeps no origin.
+            // The kept words are read as the user's (E11-P4): the plan on disk keeps no origin.
             val first = bindMention(index, again, again.args, modelWritten = false)
-            // Task 8 fix round (review I1, controller ruling (a)): words the MODEL wrote may have bound by the package
+            // Words the MODEL wrote may have bound by the package
             // only («Maps» → `com.google.android.apps.maps`, label «Карты») — the user's words never read it. When they
             // now answer nothing, the kept package is still installed and the package step answers exactly it, it binds
-            // again as before; anything else is the answer above.
+            // again; anything else is the answer above.
             val keptPackage = literals[appArg]
             if (first is StepBinding.Refused && first.binding is Binding.NotFound && keptPackage != null &&
                 appTargets.stillInstalled(keptPackage) == true && appTargets.exactly(words).names(keptPackage)
@@ -230,7 +224,7 @@ class DeviceMentionBinder @Inject constructor(
      * The mention branch — the ONE place an app mention becomes a package, a pick, «not found» or
      * «unavailable», for [bind] and [rebind] alike: [args] are the step's model-facing arguments, its app
      * (if it has one) under [AuthoredToolDescriptions.MENTION_ARG] — in the user's words, or, when
-     * [modelWritten] (amendment D1), in the MODEL's: then only an exact label or alias answers, or failing both the
+     * [modelWritten] (D1), in the MODEL's: then only an exact label or alias answers, or failing both the
      * package's name ([AppTargetResolver.exactly] — no word forms of the model's word), and the words the tool shows
      * are marked the model's.
      */
@@ -246,15 +240,15 @@ class DeviceMentionBinder @Inject constructor(
         val said = if (modelWritten) ValueOrigin.ModelGenerated else ValueOrigin.SaidBy(PrincipalId.USER)
         val wordOrigins = (proposed.origins - AuthoredToolDescriptions.MENTION_ARG) +
             listOfNotNull(sorted.labelArg?.let { it to said })
-        // Controller ruling T2-R2 (A4′ acceptance tail, task 4): the model's words for the app are the words NAMING the
+        // T2-R2: the model's words for the app are the words NAMING the
         // step's app — bound here to a package (or picked by the user), never sent anywhere — so they are marked as the
         // step's app words, which `needsCard()` and the card's model values do not count. The user's own words need no
         // mark: they are theirs, and never counted.
         val appWords = sorted.labelArg?.takeIf { modelWritten }
 
-        // Owner decision 2026-11-17: an irreversible tool binds only a name the USER typed exact as typed
+        // An irreversible tool binds only a name the USER typed exact as typed
         // (`forIrreversible`); a tool the registry does not know is treated as irreversible — the stricter reading.
-        // Task 9 of the A4′ tail fix round (owner ruling 2: а): a name the MODEL wrote that is exactly a label or an
+        // A name the MODEL wrote that is exactly a label or an
         // alias binds once — the engine's consent card (the model's word + the package) is the one card; only a model name the
         // package's tail answered (`byPackage`, no label is its word) still goes through `forIrreversible`.
         val irreversible = registry.find(proposed.tool)?.durability.isIrreversible()
@@ -314,7 +308,7 @@ class DeviceMentionBinder @Inject constructor(
 
     /**
      * Each argument of the proposed tool that carries a VALUE sort, read through that sort's registered
-     * [SortResolver] (A4′ phase 3b, Task 6; fork 3b-C, B-5). The model writes these under the TOOL's own
+     * [SortResolver] (fork 3b-C, B-5). The model writes these under the TOOL's own
      * argument names (`AuthoredToolDescriptions`: `duration`, `time`, `url`), so they are read where they
      * stand. The app sort is skipped — the mention has its own binding, with learned choices, below — and
      * so is a value the model left absent or blank: nothing to read — a skip that is unreachable at the
@@ -333,7 +327,7 @@ class DeviceMentionBinder @Inject constructor(
      * never the model's words passed on unread. Origins are unchanged: a normalised address keeps the
      * origin the model's words had (only its scheme's case differs).
      *
-     * A4′ tail fix round, task 10 (owner decision 5: а, «D3, третья поправка»): the names of the arguments read
+     * The names of the arguments read
      * through a sort of [ArgSorts.READ_ON_DEVICE] — a duration, a clock time, which the worker turns into a number —
      * come back beside the values ([Values.Read.readOnDevice]), whoever wrote them; the model's among them are not
      * model text going out ([Interpretation.Act.readOnDevice]). A URL is read but not listed: the address goes out.
@@ -358,7 +352,7 @@ class DeviceMentionBinder @Inject constructor(
     }
 
     /**
-     * [valuesOf]'s answer: every value read — with the names read into a number ([readOnDevice], task 10) — or the
+     * [valuesOf]'s answer: every value read — with the names read into a number ([readOnDevice]) — or the
      * binding for the first one that was not.
      */
     private sealed interface Values {
@@ -368,8 +362,8 @@ class DeviceMentionBinder @Inject constructor(
 
     /**
      * [bindStep]'s answer: the step bound (a pick may still be owed on it), or the reading's answer for all of it.
-     * [appWords] — the step's label argument when the MODEL wrote the app's name (ruling T2-R2), else `null`.
-     * [readOnDevice] — the step's arguments read into a number on the device ([valuesOf], task 10); empty on [rebind].
+     * [appWords] — the step's label argument when the MODEL wrote the app's name (T2-R2), else `null`.
+     * [readOnDevice] — the step's arguments read into a number on the device ([valuesOf]); empty on [rebind].
      */
     private sealed interface StepBinding {
         data class Bound(
@@ -383,14 +377,14 @@ class DeviceMentionBinder @Inject constructor(
         data class Refused(val binding: Binding) : StepBinding
     }
 
-    /** Whether this answer is exactly [packageName], alone or among several (the remainder's kept package, I1). */
+    /** Whether this answer is exactly [packageName], alone or among several (the remainder's kept package). */
     private fun AppCandidates.names(packageName: String): Boolean = when (this) {
         is AppCandidates.One -> app.packageName == packageName
         is AppCandidates.Several -> apps.any { it.packageName == packageName }
         else -> false
     }
 
-    /** The plan's step through the domain's one conversion ([toPlanStep], controller ruling E9-P3). */
+    /** The plan's step through the domain's one conversion ([toPlanStep], E9-P3). */
     private fun step(
         index: Int,
         proposed: ProposedStep,

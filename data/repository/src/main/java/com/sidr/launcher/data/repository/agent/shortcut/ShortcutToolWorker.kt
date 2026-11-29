@@ -12,9 +12,8 @@ import javax.inject.Inject
 
 /**
  * The Android seam: `LauncherApps.startShortcut`. Kept behind an interface so the worker is testable
- * without a device — and, as A1′'s `set_timer` defect proved, so that "testable" is never mistaken for
- * "verified": what the real call does is measured on the phone
- * (`docs/superpowers/plans/2026-09-12-a1-device-measurements.md`, row 10), not asserted here.
+ * without a device — and so that "testable" is never mistaken for
+ * "verified": what the real call does is measured on the phone, not asserted here.
  *
  * **`start` may throw, and that is deliberate**, the same division [com.sidr.launcher.data.repository.agent.IntentLauncher]
  * uses: containment belongs to the object that owns the result type, because a seam that swallows makes
@@ -29,7 +28,7 @@ class AndroidShortcutLauncher @Inject constructor(
 ) : ShortcutLauncher {
 
     /**
-     * `sourceBounds` and `startActivityOptions` are `null` — the shape row 10 actually measured
+     * `sourceBounds` and `startActivityOptions` are `null` — the shape actually measured
      * (`startShortcut(pkg, id, null, null, myUserHandle)` → `RETURNED_NORMALLY`, the target app opened,
      * no additional permission and no throw). Nothing here is inferred from the API's name.
      */
@@ -48,21 +47,21 @@ class AndroidShortcutLauncher @Inject constructor(
  * a narrow, named pair (`ActivityNotFoundException`/`SecurityException`) and argues in its own KDoc
  * against a `RuntimeException` net, because the exception set `startActivity` raises was known from
  * `AndroidActionExecutor`'s measured precedent. No such precedent exists for `startShortcut`: the
- * device-measurement file has a row for the **success** path (row 10) and **none** for what the call
+ * device measurements cover the **success** path and **not** what the call
  * raises when the `android.app.role.HOME` role has been taken away between the snapshot that advertised
- * this tool and the moment the step runs. Row 2 shows that this API family is role-sensitive and that at
+ * this tool and the moment the step runs. This API family is role-sensitive and that at
  * least one member throws across that boundary, so the failure mode is real and its shape is unmeasured.
  * Per the block rule (spec §3.1) that an Android premise may not be filled in from documentation or from
  * an API's name, this worker does not name a set it cannot cite; it contains everything and says so. The
  * cost of the opposite choice is not hypothetical — `AgentExecutor.perform`'s one `toolExecutor.invoke`
  * call site still has no `try` (`CLAUDE.md`, residual (8)), so an uncaught throw here kills the
- * home-screen process, which is exactly the crash A1′'s final review had to fix.
+ * home-screen process, which is the crash this catch exists to prevent.
  *
- * The floor Task 1 added to the engine does not make this redundant: adapter-level catches produce a
+ * The engine's floor does not make this redundant: adapter-level catches produce a
  * specific failure at the place that knows what failed, and a floor is a floor.
  *
  * The failure is [CommandFailure.Generic], the same value every other fail-closed path here uses — a
- * richer per-tool failure vocabulary was rejected with a measured reason in the A1′ ADR, and a new
+ * richer per-tool failure vocabulary is rejected with a measured reason, and a new
  * variant is a closed-sum widening in `commonMain` plus three locale strings for a state the user can do
  * nothing about.
  */

@@ -12,10 +12,9 @@ import org.junit.Test
 
 /**
  * The third adapter's execution face. The Android call (`LauncherApps.startShortcut`) sits behind
- * [ShortcutLauncher], so these tests reach every branch without a device — and, as A1′'s own
- * `set_timer` defect proved, that also means they can say nothing about whether the real call is
- * permitted. What governs that is measured, not tested:
- * `docs/superpowers/plans/2026-09-12-a1-device-measurements.md` rows 6 and 10.
+ * [ShortcutLauncher], so these tests reach every branch without a device — and that
+ * also means they can say nothing about whether the real call is
+ * permitted. What governs that is measured on the device, not tested.
  */
 class ShortcutToolWorkerTest {
 
@@ -60,8 +59,8 @@ class ShortcutToolWorkerTest {
     }
 
     /**
-     * The one the measurement file actually predicts: the HOME role can be taken away between the
-     * snapshot that advertised this tool and the moment it runs (rows 1, 2 and 6). `getShortcuts`
+     * The one the measurements predict: the HOME role can be taken away between the
+     * snapshot that advertised this tool and the moment it runs. `getShortcuts`
      * throws `SecurityException` across that boundary; what `startShortcut` does is **unmeasured**, so
      * containment here is broad by decision rather than narrow by measurement.
      */

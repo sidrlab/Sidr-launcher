@@ -47,23 +47,16 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Task 9, A1″ Phase 3a: `MemoryToolWorker`.
+ * `MemoryToolWorker`.
  *
- * **Deviations from the work-order's own sketch, found by reading the real signatures rather than
- * assumed (dispatch instruction: report every difference rather than working around it silently).**
- *  1. The work order's own sketch for `an over-length phrase is Failed…` passed `resolver =
- *     FakeResolver(...)` to a `memoryWorker(...)` helper. `MemoryToolWorker` takes **no** resolver
- *     (controller ruling R14-17 — revision 2 moved resolution into the planner, above the consent
- *     checkpoint, and the worker receives an already-resolved package); that parameter does not exist
- *     on this worker's constructor and the sketch does not compile against it. Removed.
- *  2. The sketch's `forget_app_alias deletes the phrase EXACTLY as the vocabulary normalized it` test
- *     invoked the worker with `"phrase" to "телега"` — a string that is **already** in
- *     `CommandNormalizer`-normalized form — and asserted the delete equals
- *     `CommandNormalizer.normalize("телега")`. Normalization is idempotent on an already-normalized
- *     string, so that assertion holds identically whether or not the worker (incorrectly) re-normalized
- *     the argument: it cannot fail on the property it names. Replaced below with a phrase that is
- *     **not** already normalized, so the two behaviours (pass-through vs. re-normalize) produce
- *     different results and the test can actually discriminate them.
+ * The worker takes **no** resolver (R14-17): resolution happens in the planner, above the consent
+ * checkpoint, and the worker receives an already-resolved package.
+ *
+ * The `forget_app_alias deletes the phrase EXACTLY as the vocabulary normalized it` test uses a phrase
+ * that is **not** already normalized: `CommandNormalizer.normalize` is idempotent on an
+ * already-normalized string, so with one the assertion would hold whether or not the worker
+ * (incorrectly) re-normalized the argument. With a phrase that is not normalized the two behaviours
+ * (pass-through vs. re-normalize) produce different results and the test can discriminate them.
  */
 class MemoryToolWorkerTest {
 
@@ -156,7 +149,7 @@ class MemoryToolWorkerTest {
         val store = RecordingAliasStore()
         val worker = memoryWorker(aliasStore = store)
 
-        // R14-17: `app` arrives ALREADY RESOLVED (Task 6b's planner-side resolution), and this worker
+        // R14-17: `app` arrives ALREADY RESOLVED (the planner's resolution), and this worker
         // never calls a resolver of its own — it has none to call.
         val result = worker.invoke(
             ResolvedInvocation(
@@ -188,13 +181,13 @@ class MemoryToolWorkerTest {
      * The property spec §7.6 names explicitly and requires held by a test, not assumed:
      * `DeleteAliasUseCase.delete` passes its argument to `AliasStore.delete` **unchanged** — it does not
      * normalize. `forget_app_alias` only ever matches the stored key because `ToolVocabulary` normalizes
-     * on the way in (Task 10); this worker's own job is simply to not undo, or redundantly repeat, that
+     * on the way in; this worker's own job is simply to not undo, or redundantly repeat, that
      * contract.
      *
      * The phrase below is deliberately **not** already normalized (mixed case, leading/trailing
      * whitespace), so the assertion can actually tell "passed through unchanged" apart from "silently
      * re-normalized" — the sanity assertion at the end confirms the input needed normalizing at all, so
-     * this test could not have passed by accident the way the work order's own sketch could have.
+     * this test cannot pass by accident.
      */
     @Test
     fun `forget_app_alias passes the phrase to the store UNCHANGED, never re-normalizing it`() = runTest {
@@ -248,9 +241,9 @@ class MemoryToolWorkerTest {
     }
 
     /**
-     * Owner decision 2026-11-17 (phase 3b close M5): the key is on folded words, so a choice learned for the
-     * label «Tessar.» is the one «забудь выбор tessar» removes — before, the two were two keys and the
-     * auto-launch of «tessar.» survived the forget with the tool reporting it done.
+     * The key is on folded words, so a choice learned for the
+     * label «Tessar.» is the one «забудь выбор tessar» removes — with two keys the
+     * auto-launch of «tessar.» would survive the forget with the tool reporting it done.
      */
     @Test
     fun `forget_learned_choice removes a choice learned for the same name with a symbol`() = runTest {
@@ -273,7 +266,7 @@ class MemoryToolWorkerTest {
     }
 
     /**
-     * A4′ phase 3b, Task 7 fix round (review I1, controller ruling E7-R1; plan §0.2 B-4 «one key on every
+     * E7-R1, B-4 («one key on every
      * path»). FastPath — the real [RuleBasedIntentMatcher] and resolver — reads «Vemblic'i aç» as a word
      * form of the installed «Vemblic» and only offers it; the production decorator arms its token and the
      * VM's own recording use case stores the user's confirmation. Then «forget the choice for Vemblic'i»
@@ -326,7 +319,7 @@ class MemoryToolWorkerTest {
     }
 
     /**
-     * Review finding I6: `SaveAliasUseCase` answers `Success(Unit)` WITHOUT WRITING for a blank or
+     * `SaveAliasUseCase` answers `Success(Unit)` WITHOUT WRITING for a blank or
      * over-length phrase (`MAX_ALIAS_PHRASE_LENGTH` = 64). Passing that through as `Effected` would put
      * a success marker on the surface and `ToolObserved(Effected)` in the trace for an alias that does
      * not exist.
@@ -357,7 +350,7 @@ class MemoryToolWorkerTest {
     }
 
     /**
-     * Since A4′ phase 2 the worker itself CAN tell "removed one" from "there was none" — it reads the
+     * The worker itself CAN tell "removed one" from "there was none" — it reads the
      * alias before deleting it and reports what it pointed at in [MemoryToolKeys.PREVIOUS_APP], blank
      * for "there was none" (see `forget_app_alias reports the app the removed alias pointed at` below
      * and `ToolInverseCatalog`, which reads exactly that field to decide whether there is anything to
@@ -386,7 +379,7 @@ class MemoryToolWorkerTest {
         assertTrue(result is ToolResult.Failed)
     }
 
-    // --- A4′ phase 2: what an undo needs, reported by the act itself (spec §6.2, plan §0.3 P7) ---
+    // --- what an undo needs, reported by the act itself (spec §6.2) ---
 
     private class FindFailingAliasStore : AliasStore {
         val upserted = mutableListOf<Alias>()
@@ -463,7 +456,7 @@ class MemoryToolWorkerTest {
     }
 
     /**
-     * Fix round 1, I1: `FakeAliasStore(failWrites = true)` reads succeed and writes fail, so
+     * `FakeAliasStore(failWrites = true)` reads succeed and writes fail, so
      * `setAppAlias` reaches its `aliasTargetOf` read (which succeeds, reporting no prior alias) and only
      * then hits `save.save(...)`, which fails. The existing `a store failure is Failed, never Effected`
      * test uses a store whose READ also fails, so it never reached this branch — this is the one that
@@ -482,7 +475,7 @@ class MemoryToolWorkerTest {
     }
 
     /**
-     * Fix round 1, I1: same gap for `forgetAppAlias`'s delete-failure branch. The alias is seeded first
+     * The same gap for `forgetAppAlias`'s delete-failure branch. The alias is seeded first
      * so the (succeeding) read finds a target, and only the delete itself fails.
      */
     @Test

@@ -48,7 +48,7 @@ private class FakeAliases(private val byNormalizedPhrase: Map<String, String>) :
 }
 
 /**
- * Task 6 (A1″ Phase 3a). `null` means decline, never a guess — this resolver feeds `uninstall_app`,
+ * `null` means decline, never a guess — this resolver feeds `uninstall_app`,
  * an irreversible act. See [AppTargetResolver]'s own KDoc for why learned resolutions are excluded.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -108,7 +108,7 @@ class AppTargetResolverTest {
         assertNull(resolver.resolve("telegram"))
     }
 
-    // --- candidates (A4′ phase 3a, spec §7.12.3 condition 2): the decline is no longer one shape ---
+    // --- candidates (spec §7.12.3 condition 2): the decline is not one shape ---
 
     @Test
     fun `two apps sharing a label are both candidates, never one guessed`() = runTest {
@@ -129,9 +129,9 @@ class AppTargetResolverTest {
 
     /**
      * Both reads the answer rests on. The app list failing is the first half. The second half is the
-     * alias read failing while the apps read fine — task 4 review I1, ruling E4-F1. An alias may name a
+     * alias read failing while the apps read fine — E4-F1. An alias may name a
      * different app than the label does, so answering from the label would be a guess on an irreversible
-     * `uninstall_app`. The pre-phase-3b fall-through would answer `One(zantor)` here through the label, so
+     * `uninstall_app`. A fall-through to the label would answer `One(zantor)` here, so
      * this half tells the two shapes apart. `FakeAliasStore.failReads` fails `find` only; its `observeAll`
      * still answers, so the read that decides is the one under test.
      */
@@ -147,7 +147,7 @@ class AppTargetResolverTest {
         assertNull(aliasesFail.resolve("zantor"))
     }
 
-    // --- word forms (A4′ phase 3b, fork 3b-G; plan §0.2 B-2): a form is offered, never bound ---
+    // --- word forms (fork 3b-G, B-2): a form is offered, never bound ---
 
     private val zantor = app("Zantor", "net.fixture.zantor")
 
@@ -177,7 +177,7 @@ class AppTargetResolverTest {
     }
 
     /**
-     * Owner decision 2026-11-17: whether an exact answer is exact AS TYPED or only after folding is kept, so an
+     * Whether an exact answer is exact AS TYPED or only after folding is kept, so an
      * irreversible tool can ask instead of binding. «lumora» names «Lumora+» only after folding; «lumora+» names
      * it as typed; and the rule itself — a fold-only answer offered for an irreversible tool, every other answer
      * unchanged — is [forIrreversible]'s.
@@ -208,11 +208,11 @@ class AppTargetResolverTest {
     }
 
     /**
-     * A4′ acceptance tail, task 3 (K10) — a regression pin of step 2b's own slot ([AppTargetResolver.windows], what
+     * K10 — a regression pin of step 2b's own slot ([AppTargetResolver.windows], what
      * `ToolMatchPlanner` reads; the tests above go through [AppTargetResolver.candidates]). An alias is read before a
      * label there too — «кварцелот» is the alias of Zantor and the label of another app, and Zantor binds — and a FORM
      * of the alias is offered beside a form of the label, never bound: 2b feeds `uninstall_app`. FastPath's launch
-     * binds a form of an alias since task 3 (`IntentActionResolver`); this slot does not, and task 3 leaves it so.
+     * binds a form of an alias (`IntentActionResolver`); this slot does not.
      */
     @Test
     fun `in step 2b's slot an alias wins over a label, and a form of it is offered`() = runTest {
@@ -223,7 +223,7 @@ class AppTargetResolverTest {
         assertEquals(AppCandidates.Confirm(listOf(zantor, other)), resolver.windows("кварцелота"))
     }
 
-    // --- A4′ tail fix round, task 8 (owner ruling 4: а, iii): a name the MODEL wrote, by its package -------------
+    // --- a name the MODEL wrote, by its package -------------
 
     private val maps = app("Карты", "com.google.android.apps.maps")
 
@@ -231,7 +231,7 @@ class AppTargetResolverTest {
      * The cloud model cannot see the phone: it writes «Maps» where the Russian label is «Карты». The package is the
      * stable bridge — compared here, on the device, after the model answered. When no alias and no label answers
      * [AppTargetResolver.exactly], an installed app whose package's LAST segment is the folded name (spaces, `-` and
-     * `_` removed) answers, marked fold-only and [AppCandidates.One.byPackage] — the provenance task 9 reads to keep
+     * `_` removed) answers, marked fold-only and [AppCandidates.One.byPackage] — the provenance `DeviceMentionBinder` reads to keep
      * an irreversible tool's pick for it. A label still answers first, not marked so (the control).
      */
     @Test
@@ -282,7 +282,7 @@ class AppTargetResolverTest {
     }
 
     /**
-     * Controller ruling (task 8): the model is told to write the app's usual published name, so «Google Maps» rather
+     * The model is told to write the app's usual published name, so «Google Maps» rather
      * than «Maps» — every word of it a segment of the package, and its last word the package's last segment.
      */
     @Test

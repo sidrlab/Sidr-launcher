@@ -18,8 +18,7 @@ import javax.inject.Singleton
  *
  * **Degradation is a requirement, not politeness.** [refresh] never throws: a device where Sidr is not
  * the default home yields an empty tool set, which means the registry advertises nothing it cannot
- * run. The opposite failure — advertising a tool that always fails — is what cost A1′ its first
- * acceptance run. That same fail-closed preference means a **failed** refresh discards any
+ * run. The opposite failure — advertising a tool that always fails — is what this refuses. That same fail-closed preference means a **failed** refresh discards any
  * previously-good snapshot rather than keeping it: [current] returns `emptyList()` after a refresh
  * whose [ShortcutQuery] call threw, even if an earlier refresh had succeeded. This is a deliberate
  * choice, not an oversight — contrast `SuggestionEngineImpl.refresh(): OperationResult<…>` elsewhere in

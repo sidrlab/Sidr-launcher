@@ -86,19 +86,18 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * **The acting seam, end to end** (A1″ Phase 3a, Task 12) — the one test in this block that crosses
+ * **The acting seam, end to end** — the one test in this block that crosses
  * *vocabulary → selector → planner → federation → executor → worker → store* in a single run, over
  * production objects, with only the four things a JVM test cannot have faked.
  *
  * It exists because this block's most expensive lesson, three times over, is that four layers each
  * fully tested in isolation summed to a dead capability. [Tier0ToolExecutionEndToEndTest] already
- * crosses the seam for a `SAFE` tool; what had never been crossed once is the seam **with the consent
- * gate in it**, which is the whole of what Phase 3a added: `uninstall_app` is the track's first
- * `CONFIRM` tool, so until this file no test drove a real command into a real stop.
+ * crosses the seam for a `SAFE` tool; what this one adds is the seam **with the consent
+ * gate in it**: `uninstall_app` is the track's first `CONFIRM` tool, so this file is where a real
+ * command is driven into a real stop.
  *
- * **It goes through [AgentExecutor], never straight to `federation.executor`** (plan review finding
- * I7). Calling the federation's executor directly skips `prepare`/`checkpointFor` — and that is
- * exactly where both of this phase's Critical review findings lived: a `DURABLE` memory tool silently
+ * **It goes through [AgentExecutor], never straight to `federation.executor`**. Calling the federation's executor directly skips `prepare`/`checkpointFor` — and that is
+ * exactly where two failures lived: a `DURABLE` memory tool silently
  * raising a consent card, and a consent card built *before* the package was resolved. A seam test that
  * cannot see the consent decision is not testing this block's seam. So every assertion below is on
  * **`AgentSession.state` plus the persisted trace** — [AgentSession] has no `consentCheckpoint`
@@ -106,8 +105,8 @@ import org.robolectric.annotation.Config
  * reaches the outside world only as [TraceEvent.ConsentRequested] and a state change.
  *
  * **Fixture values are chosen so that no expected value is a substring of another, or of the goal
- * text.** That is not fussiness: the two preceding tasks each shipped an assertion that passed for the
- * wrong reason and was caught only by mutation, and in one of them the real package
+ * text.** That is not fussiness: an assertion over values that are substrings of each other can pass for
+ * the wrong reason — the real package
  * `org.telegram.messenger` *contains* the label `telegram`, so binding the label where the package
  * belonged still matched. Here [TARGET_LABEL] `zephyr` resolves to [TARGET_PACKAGE]
  * `com.quill.notepad`; the package shares no substring with the label, with the goal text, or with
@@ -189,8 +188,8 @@ class AgentActingSeamTest {
      * `app_shortcut` workers refuse: nothing planned here belongs to them, so the federation routing to
      * one is a defect this file must see rather than pass over.
      *
-     * [ownPackage] is a parameter and [OWN_PACKAGE] is deliberately *not* `com.sidr.launcher`: owner
-     * condition 4 must key on the injected name rather than on a literal the worker recognises, and a
+     * [ownPackage] is a parameter and [OWN_PACKAGE] is deliberately *not* `com.sidr.launcher`: the
+     * own-package refusal (condition 4) must key on the injected name rather than on a literal the worker recognises, and a
      * fixture that used the real value could not tell the two apart.
      */
     private fun federation(
@@ -311,10 +310,10 @@ class AgentActingSeamTest {
 
     /**
      * **The headline of the phase.** A typed Russian command crosses every layer and the loop stops at
-     * [ExecutionState.AwaitingConsent] with the *resolved package* already bound — which is owner
+     * [ExecutionState.AwaitingConsent] with the *resolved package* already bound — which is
      * condition 2 seen from the engine's side: what the consent card can name is exactly what is in the
      * pending step, and the step carries both the package that will be removed and the word the user
-     * typed. (Task 11 holds the rendering of those two values; this holds that both are there to
+     * typed. (The rendering of those two values is held elsewhere; this holds that both are there to
      * render, after a round trip through Room.)
      *
      * `app` is asserted against [TARGET_PACKAGE], which appears nowhere in [GOAL_UNINSTALL] and shares
@@ -366,9 +365,8 @@ class AgentActingSeamTest {
             assertNotNull("resolving consent must return the finished session", finished)
             checkNotNull(finished)
             assertEquals(ExecutionState.Completed, finished.state)
-            // Task 5 (A4′ phase 0): uninstall_app no longer claims Effected for a raised dialog whose
-            // outcome it cannot see (A1″ acceptance finding (a)) — it reports HandedOff instead. This
-            // assertion changed from `ToolResult.Effected()`.
+            // uninstall_app does not claim Effected for a raised dialog whose
+            // outcome it cannot see — it reports HandedOff instead.
             assertEquals(ToolResult.HandedOff(), finished.observations[0])
 
             val intent = launched.single()
@@ -417,8 +415,8 @@ class AgentActingSeamTest {
      *
      * Asserted on the session and the trace rather than on `requiresConsent(step.risk)`, which is
      * true-by-definition for `SAFE` and cannot see `checkpointFor`'s three other triggers — the
-     * `DURABLE` branch among them, which is exactly what the phase's first Critical finding was
-     * (`launcher_memory` marked `DURABLE`, silently raising a card over an alias rename).
+     * `DURABLE` branch among them, which is what goes wrong if `launcher_memory` is marked `DURABLE`: a
+     * card silently raised over an alias rename.
      *
      * Non-vacuity: the alias really reached the store, and it points at [TARGET_PACKAGE] — a value the
      * goal text does not contain — so this is the whole chain, not a session that quietly did nothing.
@@ -438,7 +436,7 @@ class AgentActingSeamTest {
         )
         assertEquals(MemoryToolIds.SET_APP_ALIAS, session.plan.steps.single().invocation.id)
         assertEquals(
-            // A4′ phase 2 (F2-3.3): the alias tool reports the key it wrote and what it replaced.
+            // F2-3.3: the alias tool reports the key it wrote and what it replaced.
             ToolResult.Effected(ToolOutput(mapOf(MemoryToolKeys.STORED_PHRASE to ALIAS_PHRASE, MemoryToolKeys.PREVIOUS_APP to ""))),
             session.observations[0],
         )
@@ -450,9 +448,8 @@ class AgentActingSeamTest {
 
     /**
      * The third acting family, and the one that proves `app` resolution is applied only where a tool
-     * declares it — an app row in `CatalogArgumentSorts` since A4′ phase 0 (before that, an argument
-     * NAMED `app`) — rather than to every tool: `set_alarm` has neither (its row since phase 3b is a
-     * clock-time sort, which step 2b does not resolve yet), so its literal survives untouched all the
+     * declares it — an app row in `CatalogArgumentSorts` — rather than to every tool: `set_alarm` has
+     * none (its row is a clock-time sort, not an app row), so its literal survives untouched all the
      * way into the clock intent.
      */
     @Test
@@ -473,11 +470,11 @@ class AgentActingSeamTest {
     }
 
     // ---------------------------------------------------------------------------------------------
-    // Owner condition 1 — uninstall_app runs only from an explicit command.
+    // Condition 1 — uninstall_app runs only from an explicit command.
     // ---------------------------------------------------------------------------------------------
 
     /**
-     * **Owner condition 1, held mechanically** (spec §7.6): `uninstall_app` runs only from an explicit
+     * **Condition 1, held mechanically** (spec §7.6): `uninstall_app` runs only from an explicit
      * user command — never from a suggestion, never as an unasked second step. There is no suggestion
      * path into this planner at all, and the part that can be asserted is that a recognised tool yields
      * exactly **one** step, so nothing can be appended beside what the user asked for. The day
@@ -495,11 +492,11 @@ class AgentActingSeamTest {
     }
 
     // ---------------------------------------------------------------------------------------------
-    // Owner condition 4 — our own package is refused (and R14-38: where the refusal sits).
+    // Condition 4 — our own package is refused (and R14-38: where the refusal sits).
     // ---------------------------------------------------------------------------------------------
 
     /**
-     * **Owner condition 4, and the ordering it currently has — documented, not repaired (R14-38).**
+     * **Condition 4, and the ordering it currently has — documented, not repaired (R14-38).**
      *
      * Our own package is refused: the worker returns [ToolResult.Failed] and no intent is ever issued.
      * But the refusal lives in the **worker**, below the consent checkpoint, and [AppTargetResolver]
@@ -510,7 +507,7 @@ class AgentActingSeamTest {
      * That placement is what spec §7.6/§7.7 and `Tier0IntentToolWorker.uninstallApp`'s KDoc describe,
      * so this test states the current ordering rather than asserting a better one. Moving the refusal
      * above the gate would change what the user sees and is an **owner decision**, not an
-     * implementer's — it is recorded as R14-38 and addressed out of this task.
+     * implementer's — it is recorded as R14-38.
      */
     @Test
     fun `our own package is refused by the worker - after a consent card has already named it`() = runTest {
@@ -531,11 +528,11 @@ class AgentActingSeamTest {
     }
 
     // ---------------------------------------------------------------------------------------------
-    // Parity, and the fall-through that was not parity (R14-39, closed in A4′ phase 3b).
+    // Parity, and the fall-through that was not parity (R14-39).
     // ---------------------------------------------------------------------------------------------
 
     /**
-     * **Parity** (plan review finding I8): the five acting tools are reachable through routing step 2b,
+     * **Parity**: the five acting tools are reachable through routing step 2b,
      * which sits *above* the `localOnlyMode` check — so they run with the flag on and the network down.
      * Parity means exactly two things, and this asserts both: the model planner is **not consulted**
      * and **nothing leaves the device**.
@@ -566,7 +563,7 @@ class AgentActingSeamTest {
 
         assertEquals(ExecutionState.Completed, checkNotNull(session).state)
         assertEquals(
-            // A4′ phase 2 (F2-3.3): the alias tool reports the key it wrote and what it replaced.
+            // F2-3.3: the alias tool reports the key it wrote and what it replaced.
             ToolResult.Effected(ToolOutput(mapOf(MemoryToolKeys.STORED_PHRASE to ALIAS_PHRASE, MemoryToolKeys.PREVIOUS_APP to ""))),
             session.observations[0],
         )
@@ -589,17 +586,15 @@ class AgentActingSeamTest {
     }
 
     /**
-     * **R14-39, closed** (A4′ phase 3b, fork 3b-E; `DOC-ADL-3`). Pinned here since A1″ Task 12 as the
-     * fall-through it was: from Task 6b until this phase, `NoPlan` at step 2b had a second meaning — not
-     * only "nothing matched" but "a registered tool matched and its target could not be resolved" — and
-     * `RouteCommandUseCase` could not tell the two apart, so a command a tool had claimed
-     * **deterministically** fell through to steps (5)–(7) and its raw text went to the cloud model.
+     * **R14-39** (fork 3b-E; `DOC-ADL-3`). `NoPlan` at step 2b must not carry a second meaning — not
+     * only "nothing matched" but "a registered tool matched and its target could not be resolved" —
+     * or `RouteCommandUseCase` cannot tell the two apart, and a command a tool had claimed
+     * **deterministically** falls through to steps (5)–(7) and its raw text goes to the cloud model.
      *
-     * Now the planner answers `Unresolved` and step 2b answers it on the device, so this test pins the
-     * opposite: «нет такого приложения» in the user's own word, no session, and the model never asked.
+     * The planner answers `Unresolved` and step 2b answers it on the device, so this test pins:
+     * «нет такого приложения» in the user's own word, no session, and the model never asked.
      *
-     * **Since controller ruling K2 (A4′ acceptance tail, task 2) this holds in local-only mode** — where it ran
-     * with a provider configured and the network up until then. K2 partly reverses fork 3b-E for exactly that
+     * **This holds in local-only mode** (K2). K2 partly reverses fork 3b-E for the online
      * state: online, with a provider, an EMPTY app target is asked of the model, which may correct the name —
      * `online since K2 an unresolvable app target of a matched tool asks the model once, and its refusal is
      * answered on the device`, below. Local-only, nothing changed, and the name of this test is still true.
@@ -626,10 +621,10 @@ class AgentActingSeamTest {
         }
 
     /**
-     * Controller rulings K2 and K11 at the seam, through the real planner and the real route: online, with a
+     * K2 and K11 at the seam, through the real planner and the real route: online, with a
      * provider, the same claimed text whose app target nothing on the phone answers is asked of the model ONCE —
-     * the command, as typed — and the model's refusal (the fake declines) is answered on the device exactly as
-     * before K2: «нет такого приложения» in the user's word, nothing at rest.
+     * the command, as typed — and the model's refusal (the fake declines) is answered on the device:
+     * «нет такого приложения» in the user's word, nothing at rest.
      */
     @Test
     fun `online since K2 an unresolvable app target of a matched tool asks the model once, and its refusal is answered on the device`() =
@@ -643,9 +638,9 @@ class AgentActingSeamTest {
         }
 
     /**
-     * Phase 3b close, final review (deferred E6-F8): a VALUE a registered tool claimed and its sort cannot
+     * A VALUE a registered tool claimed and its sort cannot
      * read falls through step 2b to the later steps — held here through the real planner and the real route,
-     * not only by the planner's own tests (controller ruling E6-R1: «полчасика» is the model's to read, like
+     * not only by the planner's own tests (E6-R1: «полчасика» is the model's to read, like
      * any unclaimed text — the vocabulary is no filter on understanding). The first assertion is the premise:
      * the vocabulary claims the text for `set_timer`. The control is the same tool with a value the device
      * reads — a session starts on the device and the model is not asked again — so the one ask is the value's,
@@ -691,7 +686,7 @@ class AgentActingSeamTest {
         assertTrue("the same text must plan when the permission is held: $available", available is PlanningResult.Planned)
     }
 
-    // --- A4′ phase 2, spec §6.2 / §10 criterion 5: compensation on launcher_memory, end to end ---
+    // --- spec §6.2 / §10 criterion 5: compensation on launcher_memory, end to end ---
 
     private fun undoUseCase(federation: ToolFederation) =
         UndoAgentSessionUseCase(startUseCase(federation), ToolInverseCatalog(), federation.registry)
@@ -748,7 +743,7 @@ class AgentActingSeamTest {
         const val GOAL_ALIAS = "называй $TARGET_LABEL как $ALIAS_PHRASE"
         const val GOAL_ALARM = "поставь будильник на 7:30"
 
-        /** A duration `DurationSort` cannot read (number + unit only) and one it can — phase 3b close. */
+        /** A duration `DurationSort` cannot read (number + unit only) and one it can. */
         const val GOAL_TIMER_UNREADABLE = "поставь таймер на полчасика"
         const val GOAL_TIMER_READABLE = "поставь таймер на 10 минут"
 
