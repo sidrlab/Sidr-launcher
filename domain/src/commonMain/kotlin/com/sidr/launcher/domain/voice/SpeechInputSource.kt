@@ -3,13 +3,13 @@ package com.sidr.launcher.domain.voice
 import kotlinx.coroutines.flow.Flow
 
 /**
- * Port: speech-to-text **input modality** (Phase 7, Block S).
+ * Port: speech-to-text **input modality**.
  *
  * Voice is **not** a fourth pipeline — it produces the same normalized text the keyboard produces,
  * which then feeds the existing command-input → `IntentMatcher` path (and may pre-fill the assistant
  * prompt). It is therefore neither an `IntentMatcher` nor a `GenerativeAiEngine` (the three-port
  * invariant holds). The Android implementation over `android.speech.SpeechRecognizer` lives in
- * `:core:android` (Block T); a JVM `FakeSpeechInputSource` in `:core:testing` proves this contract.
+ * `:core:android`; a JVM `FakeSpeechInputSource` in `:core:testing` proves this contract.
  *
  * [listen] is a **cold** flow: collecting it starts recognition and emits
  * `Ready → Partial(text)* → Final(text) → Ended`, or terminates with `Error(...)`. Terminal events are
@@ -25,7 +25,7 @@ interface SpeechInputSource {
     fun isAvailable(): Boolean
 
     /**
-     * Start recognition. On-device recognition is preferred by the impl (Block T). [languageTag] is an
+     * Start recognition. On-device recognition is preferred by the impl. [languageTag] is an
      * optional BCP-47 tag (e.g. "en-US"); null lets the recognizer choose its default.
      */
     fun listen(languageTag: String? = null): Flow<SpeechRecognitionState>

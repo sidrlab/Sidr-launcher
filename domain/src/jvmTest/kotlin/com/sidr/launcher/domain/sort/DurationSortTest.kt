@@ -6,9 +6,9 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 /**
- * The duration sort (A4′ phase 3b, fork 3b-C, B-5). [DurationSort.secondsOf] is the worker's former
- * private `parseSeconds`, moved verbatim — `Tier0IntentToolWorkerTest` still drives the worker
- * through it, so the two suites together prove the move did not change a reading. The resolver
+ * The duration sort (fork 3b-C, B-5). [DurationSort.secondsOf] is the reader the worker shares —
+ * `Tier0IntentToolWorkerTest` drives the worker
+ * through it, so the two suites together prove the worker and the sort read alike. The resolver
  * validates and does not rewrite: a readable duration resolves to the words as written.
  */
 class DurationSortTest {
@@ -24,7 +24,7 @@ class DurationSortTest {
         assertEquals(SortResolution.Resolved("10 dakika"), DurationSort.resolver.resolve("10 dakika"))
     }
 
-    /** Fix round 1 of A1′ (R11): a prefix match read «1 min 30 sec» as 60 s and «10 minecraft» as 600 s. */
+    /** A prefix match would read «1 min 30 sec» as 60 s and «10 minecraft» as 600 s. */
     @Test
     fun `a unit is matched whole, never by prefix`() = runTest {
         assertNull(DurationSort.secondsOf("10 minecraft"))
@@ -34,9 +34,8 @@ class DurationSortTest {
     }
 
     /**
-     * Owner decision 2026-11-17 («полчаса — (a)»; phase 3b measurement: llama wrote «полчаса» and the device
-     * said «не понял»). A half hour and an hour and a half, as whole phrases, in `ru` / `en` / `tr` (the list is
-     * controller ruling P4-R1); the resolver still validates without rewriting.
+     * A half hour and an hour and a half, as whole phrases, in `ru` / `en` / `tr` (a model writes «полчаса»
+     * and the device must not say «не понял»); the resolver still validates without rewriting.
      */
     @Test
     fun `half an hour and an hour and a half read in en ru tr`() = runTest {

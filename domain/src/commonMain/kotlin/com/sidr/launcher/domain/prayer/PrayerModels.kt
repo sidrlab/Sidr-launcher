@@ -4,11 +4,11 @@ import java.time.LocalDate
 import kotlin.math.round
 
 /**
- * Names for the daily schedule entries (DS-6B Task 3).
+ * Names for the daily schedule entries.
  *
  * Only the five daily prayers ([FAJR], [DHUHR], [ASR], [MAGHRIB], [ISHA]) are prayers.
  * [SUNRISE] is **not** one of the five daily prayers — it is an astronomical marker that may appear
- * in a detail surface only (spec §3); [PrayerDaySchedule] keeps it structurally outside the five
+ * in a detail surface only; [PrayerDaySchedule] keeps it structurally outside the five
  * mandatory instants so Home can never present it as a prayer.
  */
 enum class PrayerName {
@@ -33,7 +33,7 @@ enum class PrayerName {
  * Opaque key of a parameterized calculation method (e.g. `"MWL"`, `"ISNA"`, `"TURKEY"`).
  *
  * The method catalog lives with the calculation adapter (`:data:prayer`); domain never defaults or
- * guesses a method (spec §0.1/§0.2 — method is an explicit first-run user choice).
+ * guesses a method (method is an explicit first-run user choice).
  */
 @JvmInline
 value class CalculationMethodId(val key: String) {
@@ -42,7 +42,7 @@ value class CalculationMethodId(val key: String) {
     }
 }
 
-/** Asr juristic basis. An explicit mandatory user choice — never defaulted (spec §0.2). */
+/** Asr juristic basis. An explicit mandatory user choice — never defaulted. */
 enum class Madhab {
     STANDARD,
     HANAFI,
@@ -50,14 +50,14 @@ enum class Madhab {
 
 /**
  * Where a schedule's times come from. v1 has exactly one source: local offline calculation
- * (spec §0.3). This enum is the deliberate seam for future official-source adapters
- * (e.g. a national authority) added as separate values in a later block.
+ * This enum is the deliberate seam for future official-source adapters
+ * (e.g. a national authority) added as separate values.
  */
 enum class PrayerAuthority {
     LOCAL_CALC,
 }
 
-/** How the user's prayer location was obtained (spec §0.4). */
+/** How the user's prayer location was obtained. */
 enum class PrayerLocationSource {
     /** Picked from the bundled offline city index. */
     CITY,
@@ -68,9 +68,9 @@ enum class PrayerLocationSource {
 
 /**
  * The user's prayer location. Coordinates are ALWAYS rounded to 2 decimal places (~1.1 km,
- * ≤ ~1 min schedule error — spec §0.5); precise coordinates are structurally unrepresentable here.
+ * ≤ ~1 min schedule error); precise coordinates are structurally unrepresentable here.
  * [tzId] is an IANA zone id (e.g. `"Europe/Istanbul"`) — day boundaries use THIS zone, never
- * blindly the device zone (spec §6).
+ * blindly the device zone.
  */
 data class PrayerLocation(
     val label: String,
@@ -101,10 +101,10 @@ data class PrayerInstant(
 )
 
 /**
- * One day's schedule, dated in the **location** timezone (spec §6).
+ * One day's schedule, dated in the **location** timezone.
  *
  * [instants] must be exactly the five daily prayers. [sunrise] is optional and kept structurally
- * apart so it can never be rendered as a sixth prayer (spec §3).
+ * apart so it can never be rendered as a sixth prayer.
  */
 data class PrayerDaySchedule(
     val dateInLocationTz: LocalDate,
@@ -123,7 +123,7 @@ data class PrayerDaySchedule(
 
 /**
  * Where, how, and when a schedule was computed. Every visible schedule carries one — "no schedule
- * without provenance" (spec §2) is enforced by [PrayerContext.Available] requiring this by type.
+ * without provenance" is enforced by [PrayerContext.Available] requiring this by type.
  *
  * [locationSource] (I18N-2) is the discriminator a renderer needs to localize [locationLabel]:
  * [PrayerLocationSource.DEVICE]'s label is the fixed English identity
@@ -145,7 +145,7 @@ data class PrayerScheduleProvenance(
     }
 }
 
-/** Freshness of a visible schedule (spec §6). Stale data is always labelled stale (spec §2). */
+/** Freshness of a visible schedule. Stale data is always labelled stale. */
 enum class Freshness {
     /** Just recomputed locally for the current day/setup. */
     VERIFIED_CURRENT,
@@ -157,15 +157,15 @@ enum class Freshness {
     CACHED_STALE,
 }
 
-/** Whether the device timezone agrees with the prayer-location timezone (spec §6: conflict visible). */
+/** Whether the device timezone agrees with the prayer-location timezone (a conflict is visible). */
 enum class TimeZoneState {
     MATCHES_DEVICE,
     CONFLICT,
 }
 
-/** Why no prayer context can be truthfully shown (spec §2: failure visible, never faked). */
+/** Why no prayer context can be truthfully shown (failure is visible, never faked). */
 enum class UnavailableReason {
-    /** First-run: method/madhab never chosen. A real state — nothing is guessed (spec §0.1). */
+    /** First-run: method/madhab never chosen. A real state — nothing is guessed. */
     NOT_CONFIGURED,
 
     /** Method/madhab chosen but no location picked yet. */

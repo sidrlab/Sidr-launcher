@@ -248,13 +248,13 @@ class AgentSessionUseCasesTest {
         assertNull(store.activeOrNull)
     }
 
-    // --- One decision, one event, through the real use case (review finding F4, 2026-08-23) -------
+    // --- One decision, one event, through the real use case ------------------------------------
 
     /**
-     * The user said no **once**. `ResolveConsentUseCase` used to record `ConsentResolved` itself and
-     * `AgentExecutor.prepare` recorded it again on its way to `Cancelled`, so the persisted trace
-     * carried the same refusal twice — on the one path the design calls the one a user actually feels.
-     * The engine is now the single writer; this drives the whole use case to prove it end to end.
+     * The user said no **once**. Were `ResolveConsentUseCase` to record `ConsentResolved` as well,
+     * `AgentExecutor.prepare` would record it again on its way to `Cancelled`, and the persisted trace
+     * would carry the same refusal twice — on the one path a user actually feels.
+     * The engine is the single writer; this drives the whole use case to prove it end to end.
      */
     @Test
     fun `a refused consent is traced exactly once through the use case`() = runTest {
@@ -297,12 +297,12 @@ class AgentSessionUseCasesTest {
         )
     }
 
-    // --- The plan is validated before it is persisted (review finding F10, 2026-08-23) ------------
+    // --- The plan is validated before it is persisted ------------------------------------------
 
     /**
-     * Spec §4.2/§6.2 say the shape check runs at plan time **and** before every step; only the second
-     * half existed, so `start` persisted whatever a `Planner` returned. A0's planner cannot emit a bad
-     * plan — these drive the port directly, which is exactly the seam A4' binds a model planner to.
+     * The shape check runs at plan time **and** before every step; without the first, `start` would
+     * persist whatever a `Planner` returned. The template planner cannot emit a bad
+     * plan — these drive the port directly, which is the seam a model planner binds to.
      */
     @Test
     fun `a plan whose step names an unregistered tool is not persisted`() = runTest {
@@ -327,8 +327,8 @@ class AgentSessionUseCasesTest {
     }
 
     /**
-     * A 0-step plan stays constructible — ADR 4/4 makes it a real future shape ("a 0-step plan *is* a
-     * spoken reply") — but A0 has no surface for that reply, and running one to `Completed` would
+     * A 0-step plan stays constructible — ADR 4/4 makes it a real shape ("a 0-step plan *is* a
+     * spoken reply") — but the engine has no surface for that reply, and running one to `Completed` would
      * report success for a goal on which nothing happened and nothing was traced.
      */
     @Test
@@ -358,9 +358,9 @@ class AgentSessionUseCasesTest {
     }
 
     /**
-     * A4′ phase 3b, B-6: `planning` is what step 2b reads, so it must keep the three answers apart.
+     * B-6: `planning` is what step 2b reads, so it must keep the three answers apart.
      * `Planned` only when the plan is runnable against the registry NOW — an unrunnable one is `NoPlan`,
-     * the same fail-open `start` has always given it. `Unresolved` passes through untouched: the target
+     * the same fail-open `start` gives it. `Unresolved` passes through untouched: the target
      * is the user's to pick, so nothing is persisted; and the session-less [StartAgentSessionUseCase.plan]
      * (resume's reader) and [StartAgentSessionUseCase.start] read it as "no plan".
      */
@@ -404,8 +404,8 @@ class AgentSessionUseCasesTest {
     }
 
     /**
-     * A4′ phase 2: `startPlanned` is how a plan built outside the planner — an undo — reaches the
-     * store, and it validates exactly as `start` does (F10), so no caller can persist an unchecked
+     * `startPlanned` is how a plan built outside the planner — an undo — reaches the
+     * store, and it validates exactly as `start` does, so no caller can persist an unchecked
      * plan.
      */
     @Test

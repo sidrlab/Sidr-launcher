@@ -24,7 +24,7 @@ class ToolFederationTest {
     }
 
     /**
-     * A source whose tool set moves after construction — what every source was not until A1″.
+     * A source whose tool set moves after construction — unlike a static source.
      * [FixedRegistry] cannot express this, which is why it is a second fake rather than a parameter.
      */
     private class MutableRegistry(var tools: List<ToolDescriptor>) : ToolRegistry {

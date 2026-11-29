@@ -1,7 +1,7 @@
 package com.sidr.launcher.domain.suggestions
 
 /**
- * A single ranked, **display-safe** launcher suggestion (Phase 7, Block S).
+ * A single ranked, **display-safe** launcher suggestion.
  *
  * This is the third concern's value type — distinct from `IntentMatchResult` (matching) and
  * `AiChunk` (generation). A [Suggestion] is what the suggestion row renders and what a tap routes
@@ -30,8 +30,8 @@ data class Suggestion(
  * Coarse provenance of a [Suggestion]. Drives per-source weighting in [HeuristicSuggestionRanker].
  *
  * `RECENT_USAGE`/`FREQUENT_USAGE`/`TIME_OF_DAY` are the always-on, zero-permission sources;
- * `CALENDAR`/`LOCATION` are opt-in, permission-gated (their providers emit empty when not granted —
- * Block U); `SEMANTIC` is the optional ONNX re-rank source (Block V). Adding a source is a
+ * `CALENDAR`/`LOCATION` are opt-in, permission-gated (their providers emit empty when not granted);
+ * `SEMANTIC` is the optional ONNX re-rank source. Adding a source is a
  * deliberate, reviewed change (the ranker's weight table must stay total).
  */
 enum class SuggestionSource {

@@ -26,14 +26,14 @@ data class ToolAdapter(
  *
  * Two independent combinators each taking a `List<ToolAdapter>` would receive their list by wiring
  * convention; a graph that ever provided them separately could hand them different lists, and the
- * registry would advertise a tool the dispatcher cannot route. That is the shape of A0 review finding
- * `F2`, where the consent gate read `risk` from the persisted plan and `permissionGate` from the live
+ * registry would advertise a tool the dispatcher cannot route. That is the shape of the consent
+ * gate reading `risk` from the persisted plan and `permissionGate` from the live
  * registry — two sources for one decision. Deriving both faces from [adapters] here makes "the same
  * list" a property of construction rather than of discipline: `all()` and `find()` on [registry] both
  * read the same derived list, so they cannot disagree about what exists.
  *
- * **Since A1″ that derivation runs per call rather than once in the constructor.** That strengthens
- * the argument above rather than replacing it: both faces still read one derivation, and now that
+ * **That derivation runs per call rather than once in the constructor.** That strengthens
+ * the argument above: both faces read one derivation, and that
  * derivation also cannot be stale. See [snapshot].
  *
  * **Collision policy: first adapter wins.** A duplicate [ToolId] is dropped from the later adapter, in
@@ -63,22 +63,21 @@ class ToolFederation(private val adapters: List<ToolAdapter>) {
     /**
      * Derived on every call, by both faces.
      *
-     * This was computed once in the constructor until A1″. That was correct while every source was
-     * static and wrong the moment one was not: the composition root provides this class as a
+     * Computing it once in the constructor would be correct only while every source was
+     * static: the composition root provides this class as a
      * `@Singleton`, so a source whose tool set moves — an app installed, a shortcut removed — would
-     * have been read once per process and never again.
+     * be read once per process and never again.
      *
      * **Each adapter is read exactly once here, and both maps are built from that one read.** Calling
      * `all()` twice — once to build [Snapshot.byId], once to filter the descriptor list — would reopen
      * the gap this class exists to close, because a moving source may answer the two reads
      * differently: a tool dropped between them lands in `byId` but not in `descriptors`, and the two
-     * faces of a single snapshot then disagree about what exists. Static sources cannot show this,
-     * which is why it was invisible before A1″.
+     * faces of a single snapshot then disagree about what exists. Static sources cannot show this.
      *
      * Cost: one `all()` per adapter plus two maps, per call. The registry is **not** small: measured
      * on the SM-A325F, `LauncherApps` alone offers **205 shortcuts from 65 packages** before the
      * `in_app` and `system_intent` adapters are counted, and that figure moves with what the user has
-     * installed. A1″ Task 12 measures this path against that number rather than assuming one — see
+     * installed. This path is measured against that number rather than assumed — see
      * `docs/superpowers/plans/2026-09-12-a1-device-measurements.md`, which is the only admissible
      * source for it.
      */
@@ -104,13 +103,13 @@ class ToolFederation(private val adapters: List<ToolAdapter>) {
 
     val executor: ToolExecutor = object : ToolExecutor {
         override suspend fun invoke(invocation: ResolvedInvocation): ToolResult {
-            // Reachable since A1″, and it was not before: a dynamic source may lose a tool between the
+            // Reachable because a dynamic source may lose a tool between the
             // moment a plan was made and the moment this step runs. `InvocationValidator.validate`
             // still rejects an unregistered tool at plan time and on resume; this is the narrower
             // window it cannot cover, and it fails closed rather than routing to a stale adapter.
             // Still not named in `CommandFailure` — the user-facing story is "that is no longer
             // available", which `Generic` already carries, and a variant per unreachable-ish branch is
-            // the F2/D10 disease (spec §4.4).
+            // a recognised anti-pattern (an assertion that cannot fail).
             val adapter = snapshot().byId[invocation.id]
                 ?: return ToolResult.Failed(CommandFailure.Generic)
             return adapter.worker.invoke(invocation)

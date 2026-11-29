@@ -21,7 +21,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * A4′ phase 2, spec §6.2 — "what to undo", derived from what a finished session actually recorded.
+ * "What to undo", derived from what a finished session actually recorded.
  * Pure: the engine is not involved, and `CompensationOutsideTheEngineGuardTest` (`:app`) holds that
  * it never will be.
  */
@@ -84,7 +84,7 @@ class CompensationTest {
         )
     }
 
-    /** Review Focus 5. A cancelled uninstall is exactly this: the act left the launcher, unseen. */
+    /** A cancelled uninstall is exactly this: the act left the launcher, unseen. */
     @Test
     fun `a handed-off step is never undone, because its outcome was never seen`() {
         val session = finished(listOf(step(0, note, "вельтрикс")), mapOf(0 to ToolResult.HandedOff()))

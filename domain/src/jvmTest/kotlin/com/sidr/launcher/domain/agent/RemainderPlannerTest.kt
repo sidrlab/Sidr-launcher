@@ -14,7 +14,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /**
- * A4′ phase 3b, Task 11 (fork 3b-A, plan §0.2 B-10): the remainder of a model plan that acted — the steps
+ * Fork 3b-A, B-10: the remainder of a model plan that acted — the steps
  * after the last step whose result is `Effected` or `HandedOff`, re-indexed from 0, a reference into a
  * finished step replaced by the value that step recorded. Nothing is asked of a model, and nothing is
  * read from a registry: every case plans against an EMPTY one. Fixtures are invented (R14-43) and every
@@ -42,7 +42,7 @@ class RemainderPlannerTest {
     /**
      * Step 0 acted; step 1 only LOOKED (the app was not there), so the cursor stands at 2, one past the cut:
      * the remainder starts at step 1, the first step after the last act — not at the cursor. Step 2's
-     * reference into step 1, a step inside the remainder, moves with it (controller ruling E11-P2).
+     * reference into step 1, a step inside the remainder, moves with it.
      */
     @Test
     fun `the remainder starts after the last step that acted`() = runTest {
@@ -93,7 +93,7 @@ class RemainderPlannerTest {
     /**
      * The finished step recorded no value under the key: the remainder cannot be written honestly — a
      * guessed or blank value would be worse than none — so there is none (`NoPlan`; on resume the stale
-     * session then ends `Failed`, owner decision M1(b)).
+     * session then ends `Failed`).
      */
     @Test
     fun `a reference into a finished step with no value leaves no remainder`() = runTest {

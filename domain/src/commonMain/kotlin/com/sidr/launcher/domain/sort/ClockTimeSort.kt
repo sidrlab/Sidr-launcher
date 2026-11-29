@@ -1,16 +1,16 @@
 package com.sidr.launcher.domain.sort
 
 /**
- * The clock-time sort (A4′ phase 3b, B-5): «7:30», «19:45».
+ * The clock-time sort (B-5): «7:30», «19:45».
  *
  * **It validates; it does not rewrite** — [DurationSort]'s rule: [resolver] answers the words as written
  * or [SortResolution.Unreadable], and the worker reads them with the same [timeOf] after «Выполнить».
- * [timeOf] is the worker's former private `parseClockTime`, moved verbatim.
+ * [timeOf] is the one reader shared by the sort and the worker.
  */
 object ClockTimeSort {
 
     /**
-     * `H:MM` or `HH:MM` only — a bounded token (spec §7.1), never a guess, never a default. The
+     * `H:MM` or `HH:MM` only — a bounded token, never a guess, never a default. The
      * vocabulary hands this string over unparsed, exactly like [DurationSort.secondsOf]'s duration; there
      * is no free-text reading to normalize away here, only a fixed clock-time shape to accept or decline.
      */

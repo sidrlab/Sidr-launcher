@@ -15,9 +15,8 @@ interface IntentMatcher {
 /**
  * Source of a match result. AI generation is NOT a valid source here —
  * [MatcherSource.AI] is intentionally absent to prevent the two-port invariant from
- * being silently violated. The local ONNX NLU classifier (formerly `NLU`) was removed in the
- * agentic-restart Этап 0.3 (ADR 2/4 — OQ#1/#2 closed); understanding past FastPath now routes to
- * the bridge's model planner (`ModelPlanner`, A4′ phase 3a), a different port, not a matcher source.
+ * being silently violated. Understanding past FastPath routes to
+ * the bridge's model planner (`ModelPlanner`), a different port, not a matcher source (ADR 2/4).
  */
 enum class MatcherSource { RULE_BASED }
 

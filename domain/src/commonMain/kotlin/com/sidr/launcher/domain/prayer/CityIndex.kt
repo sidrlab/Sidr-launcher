@@ -1,9 +1,9 @@
 package com.sidr.launcher.domain.prayer
 
 /**
- * Port: offline search over the bundled city index (DS-6B Task 3; impl in `:data:prayer`, Task 5).
+ * Port: offline search over the bundled city index (implemented in `:data:prayer`).
  *
- * The primary, zero-permission location path (spec §0.4): every hit is a complete
+ * The primary, zero-permission location path: every hit is a complete
  * [PrayerLocation] (label, 2dp-rounded coordinates, tzId, `source = CITY`). Works fully offline;
  * an empty list is a valid "no match" result, never an error.
  */

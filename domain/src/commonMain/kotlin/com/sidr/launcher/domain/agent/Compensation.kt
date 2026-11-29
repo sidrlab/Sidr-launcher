@@ -12,11 +12,11 @@ import com.sidr.launcher.domain.tool.Undo
 data class StepUndo(val stepIndex: Int, val undo: Undo)
 
 /**
- * "What to undo", derived from what a finished session recorded (A4′ phase 2, spec §6.2, `B14`).
- * Pure: no store, no clock, and no engine — the engine never sees any of this (spec §6.3).
+ * "What to undo", derived from what a finished session recorded (`B14`).
+ * Pure: no store, no clock, and no engine — the engine never sees any of this.
  *
- * **Coverage is small, and said so** (spec §6.2): on Android only `launcher_memory`'s two alias tools
- * have an inverse, and every Android plan that reaches them is one step (plan §0.3 P8).
+ * **Coverage is small, and said so:** on Android only `launcher_memory`'s two alias tools
+ * have an inverse, and every Android plan that reaches them is one step.
  */
 object Compensation {
 
@@ -44,9 +44,9 @@ object Compensation {
      * The plan that runs [review]'s inverses in the review's order — newest first — or `null` when
      * nothing in it can be undone.
      *
-     * **Risk is the registry's, never lower** (spec §6.3): an undo step asks exactly what the same tool
-     * asks anywhere else. The engine takes the higher of this and the registry anyway (A0 finding F2),
-     * so a plan-level mistake here cannot lower a gate — M3e shows that.
+     * **Risk is the registry's, never lower:** an undo step asks exactly what the same tool
+     * asks anywhere else. The engine takes the higher of this and the registry anyway (`AgentExecutor`'s `effectiveRisk`),
+     * so a plan-level mistake here cannot lower a gate.
      */
     fun plan(review: List<StepUndo>, registry: ToolRegistry): ExecutionPlan? {
         val inverses = review.mapNotNull { (it.undo as? Undo.By)?.invocation }
@@ -66,7 +66,7 @@ object Compensation {
 
     /**
      * Whether [plan] undoes another. Such a plan never offers an undo of its own, and is never planned
-     * again from its goal on resume (§6.4): its goal is the ORIGINAL goal, and re-planning it would
+     * again from its goal on resume: its goal is the ORIGINAL goal, and re-planning it would
      * redo what it undoes.
      */
     fun isUndo(plan: ExecutionPlan): Boolean = plan.steps.any { it.rationale == StepRationale.COMPENSATION }

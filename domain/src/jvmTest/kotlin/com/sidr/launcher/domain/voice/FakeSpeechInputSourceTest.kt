@@ -9,7 +9,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Proves the [SpeechInputSource] port form via [FakeSpeechInputSource] (Block S, S4/S6): the
+ * Proves the [SpeechInputSource] port form via [FakeSpeechInputSource]: the
  * `Ready → Partial* → Final → Ended` success run, the `Error` terminal-as-value (the stream completes
  * normally, no exception), and the unavailable degrade.
  */

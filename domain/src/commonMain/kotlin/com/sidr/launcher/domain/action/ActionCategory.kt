@@ -1,8 +1,8 @@
 package com.sidr.launcher.domain.action
 
 /**
- * Coarse grouping for a registered action, used for catalog presentation/grouping and to give the
- * AIL-4 router a hint about the kind of target. Kept small and total; extend deliberately.
+ * Coarse grouping for a registered action, used for catalog presentation/grouping. Kept small and
+ * total; extend deliberately.
  */
 enum class ActionCategory {
     /** Launch or act on an installed app. */

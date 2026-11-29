@@ -8,9 +8,9 @@ import com.sidr.launcher.domain.result.OperationResult
  *
  * **It does not write the trace event.** The decision is persisted by the conditional write, and
  * `AgentExecutor.prepare` — which reads `consents` on its way past the checkpoint — is the single
- * writer of `TraceEvent.ConsentResolved`. Until 2026-08-23 both wrote, and on a refusal the trace
- * carried the same `ConsentResolved(i, false)` twice: `prepare` records it before ending the session
- * `Cancelled`, and this class had already recorded it (review finding F4). One decision is one event;
+ * writer of `TraceEvent.ConsentResolved`. Were both to write, a refusal would put the same
+ * `ConsentResolved(i, false)` in the trace twice: `prepare` records it before ending the session
+ * `Cancelled`. One decision is one event;
  * a trace that is 1:1 with reality (`DOC-ILM-3`) cannot double-count the one thing the user actually
  * did.
  */

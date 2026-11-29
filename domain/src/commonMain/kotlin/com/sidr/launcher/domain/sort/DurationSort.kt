@@ -1,18 +1,18 @@
 package com.sidr.launcher.domain.sort
 
 /**
- * The duration sort (A4′ phase 3b, B-5): «10 minutes», «10 минут», «10 dakika», «2 saat» — and, since the
- * owner's decision of 2026-11-17, «полчаса», «полтора часа» and their `en`/`tr` neighbours ([PHRASES]).
+ * The duration sort (B-5): «10 minutes», «10 минут», «10 dakika», «2 saat» — and «полчаса», «полтора
+ * часа» and their `en`/`tr` neighbours ([PHRASES]).
  *
  * **It validates; it does not rewrite.** [resolver] answers [SortResolution.Resolved] with the words
  * as written, or [SortResolution.Unreadable]; the worker (`Tier0IntentToolWorker`) reads the same
  * words with the same [secondsOf] after «Выполнить», so a persisted plan and its step line are unchanged
  * by this sort's existence.
  *
- * [secondsOf] is the worker's former private `parseSeconds`, **moved verbatim** — its unit sets, the
+ * [secondsOf] is the one reader the sort and the worker share — its unit sets, the
  * exact-token rule and the four-digit cap included — so that a duration the device accepts before the
- * card is exactly the duration the worker can run. `Tier0IntentToolWorkerTest` still drives the worker
- * through it and [DurationSortTest] reads it directly; together they prove the move.
+ * card is exactly the duration the worker can run. `Tier0IntentToolWorkerTest` drives the worker
+ * through it and [DurationSortTest] reads it directly.
  */
 object DurationSort {
 
@@ -22,10 +22,10 @@ object DurationSort {
      * that declines and says so. Same reasoning as `InvocationValidator.resolve`'s refusal to bind a
      * blank.
      *
-     * **The unit token is matched exactly, never by prefix** (A1′ fix round 1, controller ruling R11). A
-     * `startsWith` match let `"1 min 30 sec"` silently read as 60 seconds instead of 90, and let
+     * **The unit token is matched exactly, never by prefix.** A
+     * `startsWith` match would let `"1 min 30 sec"` silently read as 60 seconds instead of 90, and let
      * `"10 minecraft"` silently start a real 600-second timer from nonsense — the worse of the two
-     * failures this KDoc already names, because it does not decline, it lies. The token left after the
+     * failures this KDoc names, because it does not decline, it lies. The token left after the
      * digits must therefore be a single word — any whitespace or digit in it fails closed rather than
      * being read as "the first word matched" — and that word is compared with `==` against an explicit,
      * intentionally narrow list per unit. An unlisted-but-valid inflection is declined, not guessed.
@@ -63,9 +63,9 @@ object DurationSort {
     private const val MINUTE = 60
 
     /**
-     * Owner decision 2026-11-17: a half hour and an hour and a half, said without a number — WHOLE phrases,
+     * A half hour and an hour and a half, said without a number — WHOLE phrases,
      * compared exactly like the unit words (no prefix, no trailing words: B-15 for value slots rests on that).
-     * The list is controller ruling P4-R1; «yarim saat» is there only because the invariant `lowercase()` turns
+     * «yarim saat» is there only because the invariant `lowercase()` turns
      * a typed «YARIM» into it. A diminutive («полчасика») is not a phrase here — the model reads it online.
      */
     private val PHRASES: Map<String, Int> = mapOf(

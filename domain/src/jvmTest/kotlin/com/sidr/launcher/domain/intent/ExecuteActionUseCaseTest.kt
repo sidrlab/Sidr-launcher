@@ -11,7 +11,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * AIL-5: executing a confirmed router-proposed [LauncherAction]. The use case maps each family to a
+ * Executing a [LauncherAction]. The use case maps each family to a
  * [LauncherIntent], resolves it through the **unchanged** [IntentActionResolver], and executes the
  * side-effecting result through the [ActionExecutor] — the same proven path the rule pipeline uses.
  * Navigation/UI-only families never touch the executor. It never throws.

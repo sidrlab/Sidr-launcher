@@ -1,8 +1,7 @@
 package com.sidr.launcher.domain.preferences
 
 /**
- * How the user's three edits of Home's favourites change [UserPreferences] (A4′ acceptance tail, task 12; owner
- * ruling 15). Pure: the ViewModel reads the preferences, applies one of these and writes the result back through
+ * How the user's three edits of Home's favourites change [UserPreferences]. Pure: the ViewModel reads the preferences, applies one of these and writes the result back through
  * the repository — the UI holds no rule.
  */
 object FavoriteEdits {

@@ -9,9 +9,9 @@ import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flow
 
 /**
- * Pure orchestration of the truthful prayer context (DS-6B Task 3).
+ * Pure orchestration of the truthful prayer context.
  *
- * Contract (plan + spec §0.6/§6):
+ * Contract:
  * - no setup → `Unavailable(NOT_CONFIGURED)`; setup without location → `Unavailable(LOCATION_MISSING)`
  * - cache same-day (location tz) + same-setup → emit `CACHED_FRESH` immediately, then recompute →
  *   `VERIFIED_CURRENT`
@@ -25,7 +25,7 @@ import kotlinx.coroutines.flow.flow
  * shown, stale-labelled or otherwise. An unreadable cache is treated as absent, and a cache-write
  * failure never affects the emitted context — persistence is best-effort, truth is not.
  *
- * [get] is a **cold** flow (the `DefaultGenerativeRouter` precedent): each collection snapshots
+ * [get] is a **cold** flow: each collection snapshots
  * the setup and emits one or two [PrayerContext] values, then completes. Expected failures are
  * values ([PrayerContext.Unavailable]), never exceptions.
  *
@@ -50,7 +50,7 @@ class GetPrayerContextUseCase(
             return@flow
         }
         // An unresolvable zone id means no day boundary can be derived truthfully — fail visibly
-        // (spec §2) rather than fall back to the device zone.
+        // rather than fall back to the device zone.
         val locationZone = runCatching { ZoneId.of(location.tzId) }.getOrNull()
         if (locationZone == null) {
             emit(PrayerContext.Unavailable(UnavailableReason.CALCULATION_FAILED))

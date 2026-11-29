@@ -10,7 +10,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /**
- * Task 12 / A0. The two restart transitions on [AgentSession].
+ * The two restart transitions on [AgentSession].
  *
  * They exist so the trace keeps its 1:1 property (`DOC-ILM-3`) across a process restart: a state
  * change with no event would leave a persisted trace reading as if the plan had simply run on. These

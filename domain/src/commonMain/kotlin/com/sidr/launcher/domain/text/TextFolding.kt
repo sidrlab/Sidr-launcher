@@ -1,7 +1,7 @@
 package com.sidr.launcher.domain.text
 
 /**
- * One text-folding contract on every platform (A4′ phase 3b, B-1): what the device compares when it asks
+ * One text-folding contract on every platform (B-1): what the device compares when it asks
  * "is this the same word?". Its first reader is the bridge's derivability check.
  *
  * [fold] is [ScriptFolding.foldChars], identical everywhere. [words] is the platform's own segments of the

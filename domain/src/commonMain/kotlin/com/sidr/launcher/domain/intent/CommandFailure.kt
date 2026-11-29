@@ -1,18 +1,18 @@
 package com.sidr.launcher.domain.intent
 
 /**
- * A technical failure named, not worded (I18N-1 spec §3.5). Display-safe by construction: a failure
+ * A technical failure named, not worded (I18N-1). Display-safe by construction: a failure
  * carries no message, so no stack trace or PII can ride along in one.
  */
 sealed interface CommandFailure {
-    /** Was `SAFE_FAILURE_MESSAGE` - "Something went wrong. Please try again." */
+    /** "Something went wrong. Please try again." */
     data object Generic : CommandFailure
-    /** Was `AndroidActionExecutor.CANT_OPEN_APP`. */
+    /** The app could not be opened. */
     data object CantOpenApp : CommandFailure
-    /** Was `NO_SEARCH_APP`. */
+    /** No app to handle the search. */
     data object NoSearchApp : CommandFailure
-    /** Was `CANT_OPEN_URL`. */
+    /** The URL could not be opened. */
     data object CantOpenUrl : CommandFailure
-    /** Was `NO_STORE_APP`. */
+    /** No app store to handle the request. */
     data object NoStoreApp : CommandFailure
 }

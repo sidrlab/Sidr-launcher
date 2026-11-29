@@ -6,12 +6,11 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 /**
- * The clock-time sort (A4′ phase 3b, fork 3b-C, B-5). [ClockTimeSort.timeOf] is the worker's former
- * private `parseClockTime`, moved verbatim: `H:MM` or `HH:MM`, hours 0–23, minutes 0–59, nothing else.
+ * The clock-time sort (fork 3b-C, B-5). [ClockTimeSort.timeOf] is the worker's shared reader:
+ * `H:MM` or `HH:MM`, hours 0–23, minutes 0–59, nothing else.
  * The resolver validates and does not rewrite.
  *
- * The plan names the first test «H:MM and HH:MM resolve»; a JVM method name cannot hold `:`, so the
- * colon is spelled out (the precedent of Task 1's `… as reasoning max_tokens`).
+ * A JVM method name cannot hold `:`, so the colon is spelled out in the first test's name.
  */
 class ClockTimeSortTest {
 

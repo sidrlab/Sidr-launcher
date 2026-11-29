@@ -9,9 +9,9 @@ import org.junit.Assert.assertThrows
 import org.junit.Test
 
 /**
- * Model invariants (DS-6B Task 3): unlabelled or partial schedules are unrepresentable, sunrise is
+ * Model invariants: unlabelled or partial schedules are unrepresentable, sunrise is
  * structurally not a prayer, coordinates are structurally 2dp, and nothing prayer-flavoured accepts
- * blank identity fields. These invariants are what makes "no schedule without provenance" (spec §2)
+ * blank identity fields. These invariants are what makes "no schedule without provenance"
  * enforceable by type rather than by discipline.
  */
 class PrayerModelsTest {

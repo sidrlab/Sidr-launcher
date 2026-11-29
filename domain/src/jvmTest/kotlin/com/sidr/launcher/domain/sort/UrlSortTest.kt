@@ -6,7 +6,7 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 /**
- * The URL sort (A4′ phase 3b, fork 3b-C, B-5; Review Focus 5). Unlike duration and clock time it
+ * The URL sort (fork 3b-C, B-5). Unlike duration and clock time it
  * NORMALISES: Android's intent-filter matching compares the scheme case-sensitively, so `HTTPS://…`
  * would reach no browser, and a space is not part of an address. Everything after the scheme is kept
  * byte for byte — the host's case included — because only the scheme is case-insensitive by RFC 3986.

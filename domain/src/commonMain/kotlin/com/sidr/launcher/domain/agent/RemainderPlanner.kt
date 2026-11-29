@@ -8,21 +8,20 @@ import com.sidr.launcher.domain.tool.ToolRegistry
 import com.sidr.launcher.domain.tool.ToolResult
 
 /**
- * The remainder of a plan that acted (A4′ phase 3b, Task 11; fork 3b-A «nothing leaves», plan §0.2 B-10)
- * — the first consumer of [PlanningRequest.priorObservations] and of [PlanningRequest.previous]. It reads
+ * The remainder of a plan that acted (fork 3b-A «nothing leaves», B-10)
+ * — the consumer of [PlanningRequest.priorObservations] and of [PlanningRequest.previous]. It reads
  * [PlanningRequest.previous] over what that attempt recorded and answers:
  *  - [PlanningResult.Planned] with the steps AFTER the last step whose result is [ToolResult.Effected] or
  *    [ToolResult.HandedOff] (all of them when none acted), re-indexed from 0 — `ExecutionPlan`'s
  *    invariant — with their tool, risk, precondition and rationale (`MODEL_PROPOSED`) kept. A step that
  *    only LOOKED after the last act is in the remainder: looking again cannot do anything twice. The plan
- *    is EMPTY when the last step itself acted — nothing is left, which is not "no plan" (controller
- *    ruling E11-P6);
+ *    is EMPTY when the last step itself acted — nothing is left, which is not "no plan";
  *  - a reference ([ArgSource.FromStep]) into a step at or before the cut — a finished step, not run
  *    again — becomes the value that step recorded, as an [ArgSource.Literal], resolved by
  *    [InvocationValidator.resolve], the engine's own binding; a reference into a step inside the
- *    remainder moves with it, by the cut (controller ruling E11-P2);
+ *    remainder moves with it, by the cut;
  *  - [PlanningResult.NoPlan] when there is no previous plan, when it is an undo ([Compensation.isUndo]:
- *    its goal is the ORIGINAL goal, §6.4), or when a reference into a finished step has no value — the
+ *    its goal is the ORIGINAL goal), or when a reference into a finished step has no value — the
  *    remainder cannot be written honestly, and a guessed or blank value would be worse than none.
  *
  * **It asks no model and reads no registry** (`DOC-ADL-3`; [plan]'s `registry` is the port's, unread): a

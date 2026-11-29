@@ -4,18 +4,17 @@ import com.sidr.launcher.domain.action.LauncherAction
 import com.sidr.launcher.domain.result.OperationResult
 
 /**
- * Use case (AIL-5): executes a [LauncherAction], returning a [CommandOutcome].
+ * Use case: executes a [LauncherAction], returning a [CommandOutcome].
  *
- * It was born as the execution half of the AIL-4 router's confirm card; the router was deleted in A4′
- * phase 3a (D3). Two callers remain, neither of them the model's path: the `in_app` tool worker
+ * It has two callers, neither of them the model's path (D3): the `in_app` tool worker
  * (`SystemIntentToolWorker`), which the engine reaches only below the consent checkpoint, and the web
  * route chip, which the USER points at a destination (`OneModelPathGuardTest`).
  *
  * It maps each [LauncherAction] family to a [LauncherIntent] and resolves + executes it through the
  * same [IntentActionResolver] + [ActionExecutor] the rule pipeline uses ([HandleUserCommandUseCase]);
- * the routing/execution semantics are intentionally identical (ambiguity — since A4′ phase 3b Task 7
- * also a word form only offered — → [CommandOutcome.NeedsConfirmation], not-found →
- * [CommandOutcome.Message], nav families never touch the executor). No new executor surface is introduced. Never throws to the UI: a
+ * the routing/execution semantics are intentionally identical (ambiguity — also a word form only
+ * offered — → [CommandOutcome.NeedsConfirmation], not-found →
+ * [CommandOutcome.Message], nav families never touch the executor). Never throws to the UI: a
  * resolver/executor technical failure becomes [CommandOutcome.Failed] with a safe message.
  */
 class ExecuteActionUseCase(

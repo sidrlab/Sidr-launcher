@@ -24,8 +24,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * A4′ phase 2 — «Отменить» is a NEW session that runs through the unchanged engine. Spec §6.3 (owner,
- * 2026-09-21): compensation is built as a pure addition, and no step asks less than it does today.
+ * «Отменить» is a NEW session that runs through the unchanged engine: compensation is a pure
+ * addition, and no step asks less than it does anywhere else.
  */
 class UndoAgentSessionUseCaseTest {
 
@@ -117,7 +117,7 @@ class UndoAgentSessionUseCaseTest {
     }
 
     /**
-     * Owner fork F2-1b, applied to undo: a plan the clock stopped may still have its cut call acting,
+     * Fork F2-1b, applied to undo: a plan the clock stopped may still have its cut call acting,
      * and an undo is a world call too. The last step here was cut (`HandedOff` at the cursor's last
      * step of a `Blocked` session), so nothing is offered — not even the undoable step before it.
      */
@@ -137,9 +137,8 @@ class UndoAgentSessionUseCaseTest {
     }
 
     /**
-     * A4′ phase 3b, Task 12 — T3 m3 (phase 2's final review, deferred to the first multi-step plan). The
-     * cut rule withholds undo only for a plan the CLOCK stopped (`Blocked` with `HandedOff` at the step
-     * before the cursor, owner fork F2-1b). A plan that FINISHED with its last step handed off — the act
+     * The cut rule withholds undo only for a plan the CLOCK stopped (`Blocked` with `HandedOff` at the step
+     * before the cursor, fork F2-1b). A plan that FINISHED with its last step handed off — the act
      * left the launcher, nothing was cut — still offers the undoable step before it, and names the
      * handed-off one as not undoable. Without the `Blocked` conjunct both would be withheld.
      */
@@ -169,8 +168,7 @@ class UndoAgentSessionUseCaseTest {
     }
 
     /**
-     * A4′ phase 3b, Task 12 — N2, answered «partial» (plan §0.2 B-11, `DOC-ILM-4`; the owner may overturn).
-     * The user refused step 1 at its consent card AFTER step 0 had acted: the plan ends `Cancelled`, and
+     * B-11, «partial» in `DOC-ILM-4`'s sense. The user refused step 1 at its consent card AFTER step 0 had acted: the plan ends `Cancelled`, and
      * what step 0 did is real. It is offered for undo exactly as a part-way failure's is — and the
      * refused step, which never ran, is not in the review. The undo is the inverse alone, in a new session.
      */
@@ -197,8 +195,8 @@ class UndoAgentSessionUseCaseTest {
     }
 
     /**
-     * Rewritten at constant count by A4′ phase 3b, Task 12 (N2): `Cancelled` left the state loop — a
-     * cancelled plan in which a step acted now offers undo (above). What stays empty is a cancelled plan in
+     * `Cancelled` is not in the state loop — a
+     * cancelled plan in which a step acted offers undo (above). What stays empty is a cancelled plan in
      * which NOTHING acted: its one step was refused at consent, so there is nothing to undo, and nothing
      * may be persisted for it.
      */

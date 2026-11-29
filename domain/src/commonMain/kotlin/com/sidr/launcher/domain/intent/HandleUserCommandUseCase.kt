@@ -26,11 +26,11 @@ import kotlinx.coroutines.launch
  *   [CommandOutcome.OpenSettings]), input clearing ([CommandOutcome.ClearInput]), grid display
  *   ([CommandOutcome.ShowApps]), ambiguity and "not found" never reach the [ActionExecutor].
  * - Low/medium confidence never auto-executes.
- * - A claimed launch's confidence is EARNED, not assumed (A4′ phase 1, spec §5; owner forks F1-2,
- *   F1-3). A launch whose app name does not resolve keeps its claim when that is a fact about the
+ * - A claimed launch's confidence is EARNED, not assumed (forks F1-2, F1-3). A launch whose app name
+ *   does not resolve keeps its claim when that is a fact about the
  *   world — "открой wattsupp", or an installed brand's variant that is not installed ("открой youtube
- *   music"): `NoAppFound`, and `RouteCommandUseCase` step (2) offers the store, byte for byte as A0
- *   shipped it — or, with the model reachable (owner decision 14), the fact is yielded
+ *   music"): `NoAppFound`, and `RouteCommandUseCase` step (2) offers the store — or, with the model
+ *   reachable, the fact is yielded
  *   ([FastPathYield.MissingApp]) and the model is asked first. When the name carries a second goal
  *   ([SecondGoal]: "открой gmail и проверь почту"),
  *   the parse folded two goals into one name and the claim is withdrawn:
@@ -41,7 +41,7 @@ class HandleUserCommandUseCase(
     private val resolver: IntentActionResolver,
     private val executor: ActionExecutor,
     private val confidencePolicy: IntentConfidencePolicy,
-    // Optional best-effort sink for intent-match history (Block F). Default-null keeps every
+    // Optional best-effort sink for intent-match history. Default-null keeps every
     // existing construction/test valid and makes recording strictly opt-in.
     private val intentMatchHistory: IntentMatchHistoryRepository? = null,
     // Injectable clock for deterministic tests; defaults to wall-clock.
@@ -56,12 +56,12 @@ class HandleUserCommandUseCase(
     private val recordingScope: CoroutineScope,
 ) {
 
-    /** FastPath with no model to yield to — byte for byte what it was before decision 13: Б. */
+    /** FastPath with no model to yield to: nothing is yielded. */
     suspend fun handle(rawInput: String): CommandOutcome = answer(rawInput, yieldToModel = false).outcome
 
     /**
-     * Runs a search [answer] yielded and the model then could not take (`Declined`, `Unavailable` — controller
-     * ruling K1), or answered with a reading the device could not bind (batch 1 review M-5): resolve → execute, exactly
+     * Runs a search [answer] yielded and the model then could not take (`Declined`, `Unavailable`), or
+     * answered with a reading the device could not bind: resolve → execute, exactly
      * what [answer] would have done without the yield. **Records nothing**:
      * [answer] already wrote this command's `intent_match` row, and a second one would count it twice.
      */
@@ -72,13 +72,13 @@ class HandleUserCommandUseCase(
         }
 
     /**
-     * FastPath's answer, with the router's «the model is reachable» as [yieldToModel] (owner decision 13: Б, A4′
-     * acceptance tail plan §0.2). When it is true, a **confident search read from a search verb** — a `SearchIntent`
+     * FastPath's answer, with the router's «the model is reachable» as [yieldToModel]. When it is true, a
+     * **confident search read from a search verb** — a `SearchIntent`
      * past the auto-execute gate — is not resolved or run: it comes back as [FastPathYield.Search] with
-     * [CommandOutcome.LowConfidence], so the router asks the model. **Owner decision 14** (task 2 of the tail plan):
-     * so does a **confident launch whose whole name resolved to nothing** — FastPath's `NoAppFound` — as
+     * [CommandOutcome.LowConfidence], so the router asks the model. So does a
+     * **confident launch whose whole name resolved to nothing** — FastPath's `NoAppFound` — as
      * [FastPathYield.MissingApp], so the model may correct the name before the store is offered; a name carrying a
-     * second goal is withdrawn at the gate as before (phase 1) and yields nothing. Nothing else yields, and answers
+     * second goal is withdrawn at the gate and yields nothing. Nothing else yields, and answers
      * exactly as with [yieldToModel] false: a search or a missing app whose words carry an unsafe address
      * (`UrlDetector`'s `SearchFallback` — a defence, not a reading; [carriesUnsafeAddress]: a whitespace-separated word
      * of the remainder, trimmed of [ADDRESS_WRAPPING] at both ends — not an address glued inside a word, nor a
@@ -93,7 +93,7 @@ class HandleUserCommandUseCase(
         val match = matcher.match(normalized)
         val intent = match.best.intent
 
-        // A4′ phase 1 (spec §5; owner forks F1-2, F1-3): a launch the matcher claimed is RESOLVED
+        // Forks F1-2, F1-3: a launch the matcher claimed is RESOLVED
         // before its confidence is believed. "открой gmail и проверь новые письма" is claimed at 0.90
         // exactly like "открой gmail"; whether that 0.90 was earned depends on what the name resolved
         // to. This is a read — nothing executes before the gate below — and its result is reused after
@@ -110,7 +110,7 @@ class HandleUserCommandUseCase(
 
         // Fire-and-forget: record on the injected scope so the I/O never delays the outcome.
         // Placed BEFORE the confidence gate so suggest, low-confidence and unknown matches are
-        // all captured. Never affects the outcome below. Since A4′ phase 1 the confidence recorded
+        // all captured. Never affects the outcome below. The confidence recorded
         // is the one the gate acts on, not the one the matcher claimed.
         recordingScope.launch { recordMatch(normalized, intent, confidence) }
 
@@ -135,23 +135,23 @@ class HandleUserCommandUseCase(
             return FastPathAnswer(routeSimpleCommand(intent.command))
         }
 
-        // (1′) Decision 13: Б — a reachable model gets a confident search before the browser does. Past the gate,
+        // (1′) A reachable model gets a confident search before the browser does. Past the gate,
         // before the resolver: nothing is resolved or run here, and the router runs it (`runYielded`) if the model
         // cannot answer. Only a search, and only one that is a reading of a search: a search whose words carry an unsafe
-        // address (`carriesUnsafeAddress`, batch 1 review I-1, re-review B1-I1b) and every other confident intent go on
-        // below exactly as before.
+        // address (`carriesUnsafeAddress`) and every other confident intent go on
+        // below.
         if (yieldToModel && intent is LauncherIntent.SearchIntent && !carriesUnsafeAddress(intent.query)) {
             return FastPathAnswer(CommandOutcome.LowConfidence, FastPathYield.Search(intent))
         }
 
-        // (1″) Decision 14: a reachable model gets «нет такого приложения» before the store — it may correct the name
+        // (1″) A reachable model gets «нет такого приложения» before the store — it may correct the name
         // («открой клод» → «Claude»). Only a confident launch whose WHOLE name resolved to nothing: a name carrying a
         // second goal never gets here (its claim was withdrawn at the gate above, `overreaches`), and the read is
         // the one already made (`launchResolution`), so nothing is read twice and nothing runs. The router starts the
-        // store plan itself if the model cannot take it (K1) or names an app that is not here (K3). Not a name that
+        // store plan itself if the model cannot take it or names an app that is not here. Not a name that
         // carries an unsafe address («открой https://аpple.com», «открой сайт https://аpple.com» — the matcher opens only a
-        // safe one; `carriesUnsafeAddress`, batch 1 review I-1, re-review B1-I1b): that stays FastPath's «нет такого
-        // приложения», and step (2) offers the store, as before.
+        // safe one; `carriesUnsafeAddress`): that stays FastPath's «нет такого
+        // приложения», and step (2) offers the store.
         val missing = missingApp(launchResolution)
         if (yieldToModel && missing != null && !carriesUnsafeAddress(missing.query)) {
             return FastPathAnswer(CommandOutcome.LowConfidence, FastPathYield.MissingApp(missing))
@@ -166,36 +166,32 @@ class HandleUserCommandUseCase(
     }
 
     /**
-     * Whether the words FastPath would hand over **carry an address it must not open** (task 1 review round 1,
-     * controller ruling (a); batch 1 review I-1, ruling B1-I1; its re-review, ruling B1-I1b): some word of [remainder],
+     * Whether the words FastPath would hand over **carry an address it must not open**: some word of [remainder],
      * stripped of the punctuation and quotes around it ([ADDRESS_WRAPPING]), is what [UrlDetector] judges a
      * domain-shaped but unsafe address — [UrlClassification.SearchFallback]: a non-ASCII host (a homograph's Cyrillic
      * «а»), punycode, an unknown TLD, an address carrying a query. Such words are searched (or, after «открой», answered
      * «нет такого приложения») precisely so that nothing opens them. Handed to the model they could come back as
-     * `open_url` in the user's own words — a reading that owes no card and starts at once (D3, second amendment), the
+     * `open_url` in the user's own words — a reading that owes no card and starts at once (D3), the
      * engine's consent card the only thing left before a look-alike host opens — so they are never yielded, in any
-     * state: FastPath answers exactly as without the model, as it did before the batch.
+     * state: FastPath answers exactly as without the model.
      *
      * Judged on the **remainder** — a search's `query`, a missing app's name — **word by word**, because [UrlDetector]
      * classifies one bare token and answers [UrlClassification.None] for anything else: text with whitespace in it (so
-     * the round-1 predicate, which read the whole command, let «найди https://аpple.com» through — the batch review's
-     * I-1 — and the fix wave's, which read the whole remainder, let «открой сайт https://аpple.com» and «найди
-     * https://аpple.com отзывы» through), and an address touched by punctuation the normalizer keeps («…com.» is an empty
-     * last label, «…com,» / «…com!» a TLD that is not letters, ««https://…»» a scheme that is not `https` — the
-     * re-review's shape (b)). The bare address is covered too: the matcher's bare-address rule searches exactly the term
-     * [UrlDetector] returned, and that term classifies as `SearchFallback` again.
+     * a predicate reading the whole command or the whole remainder would let «найди https://аpple.com» or «открой сайт
+     * https://аpple.com» through), and an address touched by punctuation the normalizer keeps («…com.» is an empty
+     * last label, «…com,» / «…com!» a TLD that is not letters, ««https://…»» a scheme that is not `https`). The bare address is covered too: the matcher's bare-address rule
+     * searches exactly the term [UrlDetector] returned, and that term classifies as `SearchFallback` again.
      *
-     * **The cost, named** (ruling B1-I1b): any domain-shaped word [UrlDetector] would not open keeps the whole command
+     * **The cost, named:** any domain-shaped word [UrlDetector] would not open keeps the whole command
      * from the model — «найди node.js туториал» («js» is no curated TLD) is FastPath's search, «открой config.yaml» its
-     * «нет такого приложения», as they were before decision 13 and decision 14. A SAFE address does not: «найди отзывы о
+     * «нет такого приложения», as they are with no model reachable. A SAFE address does not: «найди отзывы о
      * lumora.com» still yields. **Not covered here** (no FastPath verb, or nothing [UrlDetector] calls unsafe): an
-     * undecided command carrying an address («зайди на https://аpple.com») reaches the model as it has since phase 3a;
+     * undecided command carrying an address («зайди на https://аpple.com») reaches the model;
      * after a verb, an address glued to other characters inside a word («[apple](https://аpple.com)»,
      * «сайт:https://аpple.com» — the split is on whitespace only) and a homograph in the TLD («https://apple.cоm», a
      * Cyrillic «о» — no address to [UrlDetector] at all) are yielded, and their command text goes to the model. Nothing
      * downstream checks the host: whatever the model proposes opens after the consent card, which shows the host as
-     * written; homograph detection is left to the browser (owner decision, batch-1 ADR «Пачка 1 хвоста A4′…»,
-     * subsection «Проверка хоста снята решением владельца (2026-11-27)»).
+     * written; homograph detection is left to the browser.
      */
     private fun carriesUnsafeAddress(remainder: String): Boolean =
         remainder.split(WHITESPACE).any { word ->
@@ -205,12 +201,12 @@ class HandleUserCommandUseCase(
 
     /**
      * A claimed launch whose app name did not resolve: is that a fact about the WORLD (no such app —
-     * keep `NoAppFound`, and A0's store plan) or about the PARSE (FastPath folded a second goal into
-     * the app name)? Only a second goal says "the parse" (owner fork F1-3, 2026-09-26). An installed
+     * keep `NoAppFound`, and the store plan) or about the PARSE (FastPath folded a second goal into
+     * the app name)? Only a second goal says "the parse" (fork F1-3). An installed
      * brand followed by more words — "открой youtube music", or "google maps" on a phone that labels
-     * Maps «Карты» — is the world: the user named a variant that is not installed, and A0's store offer
+     * Maps «Карты» — is the world: the user named a variant that is not installed, and the store offer
      * is the right answer. Consulted only after the whole name failed to resolve, so an installed app
-     * whose own label reads like a second goal ("Pack and Send") still launches (owner fork F1-2).
+     * whose own label reads like a second goal ("Pack and Send") still launches (fork F1-2).
      */
     private fun overreaches(
         intent: LauncherIntent.LaunchAppIntent,
@@ -298,7 +294,7 @@ class HandleUserCommandUseCase(
         val WHITESPACE = Regex("\\s+")
 
         /**
-         * What may touch an address in typed text and is not part of it (ruling B1-I1b): quotes and guillemets of the
+         * What may touch an address in typed text and is not part of it: quotes and guillemets of the
          * three locales, brackets, and sentence punctuation. Stripped from both ends of a word. Not one-way: it can turn
          * a word [UrlDetector] searches into one it opens («https://apple.com?» → «https://apple.com») and so yield the
          * command — but it never yields an unsafe host: a word that yields is, stripped, a [UrlClassification.Url],

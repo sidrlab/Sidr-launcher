@@ -11,7 +11,7 @@ value class SecretKey(val value: String)
  * Generic, app-wide secret store. Not AI-specific — any secret is keyed by a [SecretKey].
  *
  * Returns [OperationResult] and **never throws** to the caller (I/O / crypto / key-invalidation
- * failures become [OperationResult.Failure]). The implementation (Block J) is Keystore-backed and
+ * failures become [OperationResult.Failure]). The implementation is Keystore-backed and
  * keeps ciphertext out of `:domain`; the port stays reversible (a backend-proxy impl can replace it
  * behind this same interface with no domain/UI change).
  */

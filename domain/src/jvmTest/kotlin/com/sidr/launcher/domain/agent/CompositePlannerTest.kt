@@ -15,8 +15,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * A1' Task 8. The composite is the seam that lets a second planner exist at all: A0 bound
- * [TemplatePlanner] alone, and A4' adds the model planner to the same list.
+ * The composite is the seam that lets a second planner exist at all: it composes
+ * [TemplatePlanner] with the tool matcher in one list.
  *
  * Both tests read the *order of questions asked*, not the returned plan alone — "returns a plan" would
  * stay green if the composite asked every planner and kept the last answer, which is a different
@@ -66,7 +66,7 @@ class CompositePlannerTest {
     }
 
     /**
-     * A4′ phase 3b, B-6 (R14-39 closed): a planner that CLAIMED the goal and could not bind its target
+     * B-6 (R14-39): a planner that CLAIMED the goal and could not bind its target
      * has answered, and the answer is final. Asking on would let a later planner replace it — with a
      * plan for a goal the first planner had already read differently, or, at the end of the list, with
      * the loop's closing `NoPlan`, which is exactly the fall-through to the cloud model `Unresolved`
@@ -101,13 +101,11 @@ class CompositePlannerTest {
     }
 
     /**
-     * The property the new shape exists for, and the only one a test can hold today: **every planner
-     * is asked the same question**. Phase 2 puts re-planning state in `PlanningRequest`
-     * (spec §6.4 — "второе поле получает здесь своего потребителя"), so a composite that rebuilt
+     * The property the shape exists for: **every planner
+     * is asked the same question**. `PlanningRequest` carries re-planning state, so a composite that rebuilt
      * the request per planner, or passed `PlanningRequest(goal)` while holding a richer one, would
-     * silently drop that state for every planner after the first. Today that reads as a pedantic
-     * assertion; on the day re-planning lands it is the difference between a second attempt that
-     * knows what the first observed and one that does not.
+     * silently drop that state for every planner after the first — the difference between a second
+     * attempt that knows what the first observed and one that does not.
      */
     @Test
     fun `every planner is asked with the same request instance`() = runTest {

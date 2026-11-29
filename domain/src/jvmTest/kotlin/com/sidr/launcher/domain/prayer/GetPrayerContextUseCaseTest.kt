@@ -25,7 +25,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The full DS-6B Task 3 orchestration contract for [GetPrayerContextUseCase]: unavailable
+ * The orchestration contract for [GetPrayerContextUseCase]: unavailable
  * branches, cache-first emission, recompute outcomes, next-prayer + day-boundary derivation in
  * the location timezone, and timezone-conflict surfacing. The device timezone comes from the
  * injected [Clock] — every test pins it explicitly.
@@ -204,7 +204,7 @@ class GetPrayerContextUseCaseTest {
             listOf(Freshness.CACHED_FRESH, Freshness.CACHED_STALE),
             contexts.map { (it as PrayerContext.Available).freshness },
         )
-        // Stale still shows the labelled cached schedule — never silently hidden (spec §2).
+        // Stale still shows the labelled cached schedule — never silently hidden.
         assertEquals(cachedSchedule, (contexts[1] as PrayerContext.Available).schedule)
     }
 
@@ -322,7 +322,7 @@ class GetPrayerContextUseCaseTest {
         assertEquals(TimeZoneState.MATCHES_DEVICE, available.timeZoneState)
     }
 
-    // ── locationTzId (Task 9 Step 0 correctness fix) ───────────────────────────
+    // ── locationTzId ───────────────────────────────────────────────────────────
 
     @Test
     fun `freshly computed Available carries the location tzId, not the device tzId`() = runTest {

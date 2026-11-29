@@ -18,8 +18,7 @@ enum class ArgType {
  * schema reaches it through the `in_app` projection, `SystemIntentToolSource`), and `InvocationValidator`
  * checks every step's arguments against it, an undeclared or a missing [required] argument failing
  * closed. The model never reads it — it reads our authored descriptions, kept in step with it by
- * `AuthoredToolDescriptionsTest`. The AIL-4 router that first rendered and strict-validated it was
- * deleted in A4′ phase 3a.
+ * `AuthoredToolDescriptionsTest`.
  *
  * @property name the argument key a tool invocation carries.
  * @property type the value type ([ArgType.STRING] for the MVP).

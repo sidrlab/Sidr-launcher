@@ -1,16 +1,16 @@
 package com.sidr.launcher.domain.prayer
 
 /**
- * What Home may truthfully render about prayer times (DS-6B Task 3).
+ * What Home may truthfully render about prayer times.
  *
- * "No schedule without provenance" (spec §2) is structural: [Available] carries a non-null
+ * "No schedule without provenance" is structural: [Available] carries a non-null
  * [PrayerScheduleProvenance] by type, its schedule can never have empty or unlabelled instants
  * ([PrayerDaySchedule] enforces exactly the five named prayers), and there is no third variant —
  * either a fully labelled schedule exists or the reason it doesn't is explicit.
  */
 sealed interface PrayerContext {
 
-    /** No truthful schedule can be shown; [reason] is explicit — never silently hidden (spec §2). */
+    /** No truthful schedule can be shown; [reason] is explicit — never silently hidden. */
     data class Unavailable(val reason: UnavailableReason) : PrayerContext
 
     /**
@@ -20,7 +20,7 @@ sealed interface PrayerContext {
      * timezone, or `null` when all of today's prayers have passed (the schedule holds no
      * tomorrow-instant, and highlighting FAJR against a past time would be untruthful).
      *
-     * [locationTzId] is the IANA zone id the schedule was computed in (spec §6). The five
+     * [locationTzId] is the IANA zone id the schedule was computed in. The five
      * [PrayerInstant.epochMillis] values are absolute instants — formatting them as a wall-clock
      * time requires THIS zone, never the device zone, or a TZ CONFLICT would render wrong times.
      */
@@ -33,7 +33,7 @@ sealed interface PrayerContext {
         val locationTzId: String,
     ) : PrayerContext {
         init {
-            // Defensive restatement of the plan's hard rule: an Available context can never carry
+            // Defensive restatement of the hard rule: an Available context can never carry
             // an empty schedule. [PrayerDaySchedule] already makes this unrepresentable (it requires
             // exactly the five labelled prayers), so this guard is unreachable today — it exists so
             // the invariant survives any future loosening of the schedule model.

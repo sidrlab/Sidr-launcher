@@ -4,12 +4,12 @@ import com.sidr.launcher.domain.result.OperationResult
 import java.time.LocalDate
 
 /**
- * Port: computes one day's schedule fully offline (DS-6B Task 3).
+ * Port: computes one day's schedule fully offline.
  *
- * The implementation (Task 4, `:data:prayer`) wraps a maintained calculation library — domain never
- * sees it (spec §10). [dateInLocationTz] is the civil date in the **location** timezone (spec §6);
+ * The implementation (`:data:prayer`) wraps a maintained calculation library — domain never
+ * sees it. [dateInLocationTz] is the civil date in the **location** timezone;
  * the caller (not the calculator) owns the day-boundary decision. Method and madhab are always
- * passed explicitly — there is no default anywhere (spec §0.2). Never throws expected failures:
+ * passed explicitly — there is no default anywhere. Never throws expected failures:
  * an unsupported method key, an unresolvable timezone, or any calculation error surfaces as
  * [OperationResult.Failure].
  */

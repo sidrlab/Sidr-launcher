@@ -37,8 +37,8 @@ class HandleUserCommandUseCaseTest {
 
     // Fire-and-forget recording (HandleUserCommandUseCase.handle → recordingScope.launch) is driven
     // deterministically: the scope shares this StandardTestDispatcher's scheduler with runTest, so a
-    // queued recordMatch runs only when the test calls advanceUntilIdle() — replacing the former
-    // Dispatchers.Unconfined "runs in-place" reliance (Block H, step H-c).
+    // queued recordMatch runs only when the test calls advanceUntilIdle(), so no test relies on
+    // Dispatchers.Unconfined running in place.
     private val testDispatcher = StandardTestDispatcher()
     private val recordingScope = CoroutineScope(testDispatcher + SupervisorJob())
 
@@ -68,7 +68,7 @@ class HandleUserCommandUseCaseTest {
         val action = fakeExecutor.executedActions.single()
         assertTrue(action is ExecutableAction.LaunchAppAction)
         assertEquals("org.telegram.messenger", (action as ExecutableAction.LaunchAppAction).packageName)
-        // A4′ phase 1 resolves a claimed launch before the gate and reuses that read after it: the
+        // A claimed launch is resolved before the gate and that read is reused after it: the
         // installed apps are read exactly once, not once per side of the gate.
         assertEquals(1, fakeRepo.callCount)
     }
@@ -254,7 +254,7 @@ class HandleUserCommandUseCaseTest {
         assertEquals(0, fakeExecutor.callCount)
     }
 
-    // ── Intent-match history recording (Block F, F5) — best-effort side effect ─
+    // ── Intent-match history recording — best-effort side effect ─
 
     // Recording is fire-and-forget on the shared testDispatcher scheduler: handle() returns before
     // the record is written, so the recording assertions run advanceUntilIdle() first to flush the
@@ -321,7 +321,7 @@ class HandleUserCommandUseCaseTest {
         assertEquals(CommandOutcome.Executed, useCase.handle("open telegram"))
     }
 
-    // ── Feature-flag gate (Block F remediation) ──────────────────────────────
+    // ── Feature-flag gate ────────────────────────────────────────────────────
 
     @Test fun `flag disabled — match is NOT recorded even when history repo is wired`() = runTest(testDispatcher) {
         val history = RecordingIntentMatchHistory()
@@ -370,7 +370,7 @@ class HandleUserCommandUseCaseTest {
         assertTrue("Record must be skipped when getFlags() throws", history.recorded.isEmpty())
     }
 
-    // ── A4′ phase 1 (spec §5; owner forks F1-2, F1-3): a launch's confidence is earned ───────────
+    // ── Forks F1-2, F1-3: a launch's confidence is earned ─────────────────────────────────────────
     // Fixtures (R14-43): the installed label "Lumora" (net.fixture.alpha), the uninstalled "corvane",
     // and the installed "Pack and Send" (net.fixture.parcel). "lumora studio" extends the installed
     // label ON PURPOSE — that is the case under test there. Every expected value is compared by
@@ -385,10 +385,10 @@ class HandleUserCommandUseCaseTest {
     }
 
     /**
-     * Owner fork F1-3 (2026-09-26): an installed brand followed by more words is a fact about the WORLD
+     * Fork F1-3: an installed brand followed by more words is a fact about the WORLD
      * — the user named a variant that is not installed ("открой youtube music", "google maps" on a
      * phone that labels Maps «Карты») — so `NoAppFound` is still claimed and step (2) of
-     * `RouteCommandUseCase` still offers the store. Spec §5.1's prefix rule would withdraw this; it is
+     * `RouteCommandUseCase` still offers the store. A prefix rule would withdraw this; it is
      * deferred until offline understanding exists (Master Plan row `B16`). Re-adding it must delete
      * this test on purpose.
      */
@@ -403,7 +403,7 @@ class HandleUserCommandUseCaseTest {
     }
 
     /**
-     * The second goal is asked only AFTER the whole name failed to resolve (owner fork F1-2). An
+     * The second goal is asked only AFTER the whole name failed to resolve (fork F1-2). An
      * installed app whose own label reads like a second goal must still launch.
      */
     @Test fun `an installed app whose own name carries a conjunction and a verb still launches`() = runTest(testDispatcher) {
@@ -432,9 +432,9 @@ class HandleUserCommandUseCaseTest {
         assertEquals(0.30, history.recorded.single().confidence, 0.0001)
     }
 
-    // ── A4′ acceptance tail, owner decision 13: Б — a confident search yields to a reachable model ─────
-    // `yieldToModel` is the router's «the model is reachable» (not local-only, a provider, the network —
-    // controller ruling K14). FastPath then does not run a confident search: it hands the search over
+    // ── A confident search yields to a reachable model ──────────────────────────────────────────────
+    // `yieldToModel` is the router's «the model is reachable» (not local-only, a provider, the network).
+    // FastPath then does not run a confident search: it hands the search over
     // (`FastPathYield.Search`) and answers `LowConfidence`, so the router asks the model. Without the model it
     // searches exactly as before. Every query word is invented or ordinary; equality, never `contains`.
 
@@ -465,8 +465,8 @@ class HandleUserCommandUseCaseTest {
     }
 
     /**
-     * A plan decision: the yield is a ROUTE, not a confidence. The row says what the matcher claimed and the gate
-     * acted on (0.90, `SEARCH`), so it stays comparable with the rows written before decision 13.
+     * The yield is a ROUTE, not a confidence. The row says what the matcher claimed and the gate
+     * acted on (0.90, `SEARCH`), so it stays comparable with the rows of a search that did not yield.
      */
     @Test fun `a yielded search records the matcher's confidence`() = runTest(testDispatcher) {
         val history = RecordingIntentMatchHistory()
@@ -519,7 +519,7 @@ class HandleUserCommandUseCaseTest {
         val helpYielding = useCase.answer("помощь", yieldToModel = true)
         val helpNot = useCase.answer("помощь", yieldToModel = false)
 
-        // Review round 1, Minor 3: the two other confident web intents the KDoc names — an address and a store search.
+        // The two other confident web intents the KDoc names — an address and a store search.
         matcherReturns(LauncherIntent.OpenUrlIntent("https://lumora.com"), 0.90f)
         val urlYielding = useCase.answer("lumora.com", yieldToModel = true)
         val urlNot = useCase.answer("lumora.com", yieldToModel = false)
@@ -553,7 +553,7 @@ class HandleUserCommandUseCaseTest {
     }
 
     /**
-     * Review round 1, Important 1 (controller ruling (a)): a search the matcher made out of a domain-shaped but UNSAFE
+     * A search the matcher made out of a domain-shaped but UNSAFE
      * address — `UrlDetector`'s `SearchFallback`: a non-ASCII host (the Cyrillic «а» of a homograph), punycode, an
      * unknown TLD, an address with a query — is FastPath's defence («never open, search»), not a reading of a search.
      * It is never handed to the model, which could read it back as `open_url`: FastPath searches it as before. The
@@ -575,11 +575,11 @@ class HandleUserCommandUseCaseTest {
     }
 
     /**
-     * Batch 1 review, I-1 (controller ruling B1-I1): the same defence when the address follows a VERB. «найди <адрес>»
+     * The same defence when the address follows a VERB. «найди <адрес>»
      * is a search whose REMAINDER `UrlDetector` refuses to open; «открой <адрес>» is a launch whose name — the same
      * remainder — is no app (`RuleBasedIntentMatcher` opens only a safe address after a launch verb). Neither is handed
      * to the model, which could read the address back as `open_url` in the user's own words — a reading that owes no
-     * card (D3, second amendment) — so FastPath answers both exactly as with the model unreachable: the search runs, and
+     * card (D3) — so FastPath answers both exactly as with the model unreachable: the search runs, and
      * «нет такого приложения» is decided (the router's step (2) offers the store). The precondition pins that each
      * remainder really is `SearchFallback` for the real `UrlDetector` while the WHOLE command is not: a predicate that
      * judged the whole command could not see it.
@@ -605,11 +605,11 @@ class HandleUserCommandUseCaseTest {
     }
 
     /**
-     * Batch 1 fix-wave re-review (controller ruling B1-I1b): the defence holds for an unsafe address that is not the
+     * The defence holds for an unsafe address that is not the
      * whole remainder — (a) among other words («найди <адрес> отзывы», «открой сайт <адрес>») and (b) touched by
      * punctuation or quotes («<адрес>.», «<адрес>,», «<адрес>!», ««<адрес>»», «"<адрес>"»), which `CommandNormalizer`
-     * keeps. The precondition pins that `UrlDetector` alone answers no unsafe address for each remainder — the
-     * one-token predicate of the fix wave let every one of them through — and FastPath answers each exactly as with
+     * keeps. The precondition pins that `UrlDetector` alone answers no unsafe address for each remainder — a one-token predicate would let every one of them
+     * through — and FastPath answers each exactly as with
      * the model unreachable: the search runs, «нет такого приложения» is decided.
      */
     @Test fun `an unsafe address among other words or touched by punctuation is never yielded`() = runTest(testDispatcher) {
@@ -637,7 +637,7 @@ class HandleUserCommandUseCaseTest {
     }
 
     /**
-     * The control of B1-I1b, pinned as it is, not changed: a verb command naming a SAFE, ASCII, domain-shaped address —
+     * The control: a verb command naming a SAFE, ASCII, domain-shaped address —
      * among other words, bare, or touched by a full stop — still yields to the model, a search as a search and a
      * launch as a missing app. The token-wise reading takes nothing from a search or a launch whose address is safe.
      */
@@ -665,8 +665,8 @@ class HandleUserCommandUseCaseTest {
         assertEquals("nothing is executed before the model is asked", 0, fakeExecutor.callCount)
     }
 
-    // ── A4′ acceptance tail, owner decision 14 — «no such app» yields to a reachable model ──────────
-    // With the model reachable (`yieldToModel`, controller ruling K14) a confident launch whose name resolves to
+    // ── «No such app» yields to a reachable model ────────────────────────────────────────────────────
+    // With the model reachable (`yieldToModel`) a confident launch whose name resolves to
     // nothing is not answered «нет такого приложения» by FastPath: it hands the fact over
     // (`FastPathYield.MissingApp`) and answers `LowConfidence`, so the router asks the model, which may correct
     // the name. Without the model it is `NoAppFound` exactly as before, and step (2) offers the store.
@@ -692,7 +692,7 @@ class HandleUserCommandUseCaseTest {
     }
 
     /**
-     * Phase 1 is not changed by decision 14: a name that carries a second goal is the PARSE's failure, not the
+     * A name that carries a second goal is the PARSE's failure, not the
      * world's — its claim is withdrawn (`LowConfidence`, undecided) and nothing is yielded, with or without the
      * model, so the router hands the whole command on as undecided text and never offers the store for it.
      */

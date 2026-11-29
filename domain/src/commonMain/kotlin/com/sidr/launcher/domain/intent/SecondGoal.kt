@@ -2,7 +2,7 @@ package com.sidr.launcher.domain.intent
 
 /**
  * Does a FastPath remainder carry a SECOND goal — one the arm would silently fold into its own
- * argument? A4′ phase 1, spec §5.2, owner fork F1-1 (2026-09-26): «союз + закрытый список».
+ * argument? Fork F1-1: «союз + закрытый список».
  *
  * **What it detects is discarded content, not query quality.** "найди билеты в казань и закажи
  * такси" handed to a web search searches for the taxi order too; "найди рецепт хлеба и соли" does
@@ -28,8 +28,7 @@ package com.sidr.launcher.domain.intent
  * acts a phone is asked to do. FastPath's infinitives («открыть», «запустить», «установить»,
  * «найти») and "google" are left out on purpose, and `FastPathLocaleGuardTest` names each exemption:
  * as a noun or an infinitive inside a query ("apple and google", «как скачать и установить») they
- * would withdraw correct searches. **The list was written after the owner's `B15` corpus had been
- * read**, so the corpus rows it catches are its calibration, not evidence of its generality; the
+ * would withdraw correct searches. **The list was calibrated on the `B15` corpus**, so the corpus rows it catches are its calibration, not evidence of its generality; the
  * `intent_match` history cannot validate it, because SEARCH text is redacted there (`IntentMatchMapper`).
  *
  * **Named limits, not oversights.** One conjunction per locale (no "then" / "потом" / "sonra").
@@ -39,7 +38,7 @@ package com.sidr.launcher.domain.intent
  * app named without a verb ("open veltrix and gmail") is not a second goal here. And a word spelled
  * like a listed verb reads as a verb: `en` "order", "pay", "book", "play", "call", "check", "show"
  * are also nouns ("law and order", "tap and pay"); `tr` "et" is also "meat", "yaz" "summer", "al"
- * "red", "aç" "hungry", "ara" "interval". Each miss costs, on one more command, what the phase set
+ * "red", "aç" "hungry", "ara" "interval". Each miss costs, on one more command, what the rule sets
  * out to remove — a confident, slightly wrong answer; each false hit costs an honest "not understood"
  * or a round-trip to the model, never a wrong act.
  */

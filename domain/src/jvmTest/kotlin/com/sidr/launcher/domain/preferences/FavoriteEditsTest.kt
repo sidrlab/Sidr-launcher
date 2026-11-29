@@ -5,7 +5,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 
 /**
- * A4′ acceptance tail, task 12 (owner ruling 15): how pin / unpin / hide edit the two favourites lists. Pure — the
+ * How pin / unpin / hide edit the two favourites lists. Pure — the
  * ViewModel reads the preferences, applies one of these and writes the result back.
  */
 class FavoriteEditsTest {

@@ -3,10 +3,10 @@ package com.sidr.launcher.domain.text
 import com.sidr.launcher.domain.model.InstalledApp
 
 /**
- * How a typed name answers to installed labels (A4′ phase 3b, B-2). [Exact] — every word is the label's
+ * How a typed name answers to installed labels (B-2). [Exact] — every word is the label's
  * word; [Edge] — at least one word is a FORM of the label's word (a case ending, a suffix, a prefix), the
  * rest exact. An edge match against a LABEL is only ever offered for the user's confirmation, never bound. The one
- * exception is an alias's phrase in FastPath's launch (A4′ acceptance tail, task 3; owner 2026-11-21 «алиасы не
+ * exception is an alias's phrase in FastPath's launch («алиасы не
  * спрашивать»): there an edge of the user's own alias launches its app (`IntentActionResolver`); step 2b and the
  * bridge still only offer a form of an alias (`AppTargetResolver`).
  */
@@ -20,7 +20,7 @@ sealed interface NameMatch {
 data class WindowMatch(val match: NameMatch, val whole: Boolean)
 
 /**
- * The one name matcher (A4′ phase 3b, forks 3b-G and 3b-E; plan §0.2 B-2) — no language tables: a word
+ * The one name matcher (forks 3b-G and 3b-E, B-2) — no language tables: a word
  * form is recognised by its shape at the two ends of the word, in any script the folding keeps letters
  * in. Both sides pass the same [TextFolding]; words are compared folded.
  *
@@ -32,22 +32,22 @@ data class WindowMatch(val match: NameMatch, val whole: Boolean)
  *    at most [MAX_ENDING] letters after it («بالسنداف» / «سنداف»).
  *
  * The constants are **chosen, not measured** (B-2). Against a label a wrong value costs one question, never a bind,
- * because an edge match of a label is only ever offered. Against an alias's phrase in FastPath's launch (task 3 of the
- * A4′ acceptance tail) a wrong value CAN launch: a word the constants wrongly take for a form of the user's alias opens
+ * because an edge match of a label is only ever offered. Against an alias's phrase in FastPath's launch
+ * a wrong value CAN launch: a word the constants wrongly take for a form of the user's alias opens
  * that alias's app — a `SAFE` launch of an app the user named, not an irreversible act; 2b and the bridge still offer it.
  *
- * **A third reader** is `LearnedForms` (A4′ tail, task 13): it finds a model-written value in the user's command by
+ * **A third reader** is `LearnedForms`: it finds a model-written value in the user's command by
  * word forms. The cost argument above is different for it: a wrong edge is not a question but a silent swap — the
  * model's text goes out of the learned template and the user's own words take its place in a slot, for every tool
  * except `web_search` and `open_url` (their model-written value stays a constant).
  *
- * **Two uses** (§0.1 refinement), of the app-name readers:
+ * **Two uses** of the app-name readers:
  *  - [matchWhole] — wherever a whole name is matched: the bridge's mention, step 2b's first look at the
- *    whole slot (`AppTargetResolver.windows`, wired in Task 5), FastPath's launch
- *    (`IntentActionResolver`, Task 7) and `RouteCommandUseCase` step 1a, where a bare command equal to an
+ *    whole slot (`AppTargetResolver.windows`), FastPath's launch
+ *    (`IntentActionResolver`) and `RouteCommandUseCase` step 1a, where a bare command equal to an
  *    installed label opens that app;
- *  - [matchWindows] — windows of the user's words, for step 2b only (Task 5). A window short of the words
- *    is a confirmation, never a bind (phase 1's F1-2: the extra words may name another app).
+ *  - [matchWindows] — windows of the user's words, for step 2b only. A window short of the words
+ *    is a confirmation, never a bind (F1-2: the extra words may name another app).
  *
  * **Named limits, not tested:**
  *  - **CJK.** Lengths count UTF-16 code units, and an ICU-segmented CJK label may come apart into single

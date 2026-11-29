@@ -4,7 +4,7 @@ package com.sidr.launcher.domain.sort
 data class SortCandidate(val value: String, val label: String)
 
 /**
- * What the device made of the user's words for one sort (A4′ phase 3b, fork 3b-C). Five answers a resolver
+ * What the device made of the user's words for one sort (fork 3b-C). Five answers a resolver
  * may give, each a different thing to tell the user — so a RESOLVER folds none into another. Its CALLERS may,
  * where the user would be told the same thing: for a value sort (duration, clock time, address) step 2b
  * (`ToolMatchPlanner`) and the bridge's binder (`DeviceMentionBinder`) read [NotFound] as [Unreadable] and
@@ -33,8 +33,7 @@ fun interface SortResolver {
     /**
      * The same reading for a tool whose act cannot be undone ([irreversible]; `ToolDurability.DURABLE`): a
      * resolver that knows when its one match is exact only after the text folding answers that match as a
-     * one-candidate [SortResolution.Choice] with `confirm = true` — offered, never bound alone (owner
-     * decisions 2026-11-17: «2: a» for `uninstall_app`, «1: a» for `:consumer:jvm`'s `delete_file`). The
+     * one-candidate [SortResolution.Choice] with `confirm = true` — offered, never bound alone (`uninstall_app`, and `delete_file` on `:consumer:jvm`). The
      * default knows nothing finer than [resolve].
      */
     suspend fun resolve(words: String, irreversible: Boolean): SortResolution = resolve(words)

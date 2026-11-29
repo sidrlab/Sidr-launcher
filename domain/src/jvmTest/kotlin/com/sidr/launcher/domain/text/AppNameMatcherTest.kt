@@ -5,7 +5,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /**
- * One name matcher (A4′ phase 3b, forks 3b-G and 3b-E; plan §0.2 B-2): a whole name is exact or a word
+ * One name matcher (forks 3b-G and 3b-E, B-2): a whole name is exact or a word
  * form, a form is only ever offered, and windows of the user's words go longest first. Fixtures are
  * invented (R14-43). «Плинта»/«Плинт» and «Velmo»/«Velmo Pad» share a stem ON PURPOSE — the edge rule and
  * the window order are what is under test — so assertions over them compare whole values by equality.
@@ -24,7 +24,7 @@ class AppNameMatcherTest {
     private val velmoPad = InstalledApp(packageName = "net.fixture.quarnet", label = "Velmo Pad")
     private val ju = InstalledApp(packageName = "net.fixture.ju", label = "Ju")
 
-    /** The kind of answer and its packages, in order — the pair's labels share a stem, so packages are compared (E4-P1). */
+    /** The kind of answer and its packages, in order — the pair's labels share a stem, so packages are compared. */
     private fun packagesOf(match: NameMatch): Pair<String, List<String>> = when (match) {
         is NameMatch.Exact -> "exact" to match.apps.map { it.packageName }
         is NameMatch.Edge -> "edge" to match.apps.map { it.packageName }
@@ -81,7 +81,7 @@ class AppNameMatcherTest {
         assertEquals(NameMatch.None, AppNameMatcher.matchWhole("lum", listOf(lumora), folding))
     }
 
-    /** Review Focus 1: «плинту» is a form of both labels; binding either would be a guess. */
+    /** «плинту» is a form of both labels; binding either would be a guess. */
     @Test
     fun `edge matches on two apps are both offered, never one picked`() {
         val match = AppNameMatcher.matchWhole("плинту", listOf(plinta, plint), folding)
@@ -89,7 +89,7 @@ class AppNameMatcherTest {
         assertEquals("edge" to listOf("net.fixture.plinta", "net.fixture.wexdor"), packagesOf(match))
     }
 
-    /** Phase 1's F1-2: extra words may name a different app, so a label shorter than the text is no whole match. */
+    /** F1-2: extra words may name a different app, so a label shorter than the text is no whole match. */
     @Test
     fun `a whole name with extra words is no whole match`() {
         assertEquals(NameMatch.None, AppNameMatcher.matchWhole("lumora studio", listOf(lumora), folding))

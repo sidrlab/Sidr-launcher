@@ -1,19 +1,18 @@
 package com.sidr.launcher.domain.sort
 
 /**
- * The web-address sort (A4′ phase 3b, B-5; closes phase 3a's named debt (4) in code). Unlike
+ * The web-address sort (B-5). Unlike
  * [DurationSort] and [ClockTimeSort] it **normalises**, because the raw form would fail somewhere the
  * user cannot see: Android's intent-filter matching compares the scheme case-sensitively, so
  * `HTTPS://…` reaches no browser and comes back `Failed`; and an address with a space in it is not an
  * address.
  *
  * `open_url`'s worker (`SystemIntentToolWorker`) reads its argument through [normalized], so the
- * web-only rule (final review A3 of phase 3a: the address is the MODEL's, and `ACTION_VIEW` opens
+ * web-only rule (the address is the MODEL's, and `ACTION_VIEW` opens
  * whatever app claims a scheme — `quillpay://…` is a payment or a deep link, not a page) holds in the
  * execution layer below the consent card, whoever wrote the address. The host is not checked: a
  * look-alike («https://аpple.com», a Cyrillic «а») opens after the consent card, which shows it as
- * written; homograph detection is left to the browser (owner decision, batch-1 ADR, subsection
- * «Проверка хоста снята решением владельца (2026-11-27)»).
+ * written; homograph detection is left to the browser.
  */
 object UrlSort {
 

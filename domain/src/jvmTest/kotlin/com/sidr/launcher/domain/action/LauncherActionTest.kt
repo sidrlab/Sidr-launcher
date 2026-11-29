@@ -5,8 +5,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Contract tests for the action-family vocabulary (AIL-1). These pin the wire identity that the AIL-4
- * router depends on: every [LauncherAction] variant must report its canonical [ActionId], and those
+ * Contract tests for the action-family vocabulary. These pin the wire identity: every [LauncherAction] variant must report its canonical [ActionId], and those
  * ids must be stable, unique lowercase snake_case strings.
  */
 class LauncherActionTest {

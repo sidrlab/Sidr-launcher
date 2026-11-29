@@ -4,7 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /**
- * The text-folding contract (A4′ phase 3b, B-1) on the platform with no segmenter of its own: the
+ * The text-folding contract (B-1) on the platform with no segmenter of its own: the
  * whole text is one segment, then cut wherever neither a letter, a mark nor a digit stands. The same
  * six contract rows are asserted, by equality, by `IcuTextFoldingTest` (`:data:repository`) and
  * `JdkTextFoldingTest` (`:consumer:jvm`) — one contract, three platforms.
@@ -18,8 +18,8 @@ class PlainTextFoldingTest {
     }
 
     /**
-     * The second row (phase 3b close, final review; deferred R2-m3) is U+0670, the superscript alef — dropped
-     * by its own clause outside the harakat range, and asserted by no test until now: «هٰذا» folds to «هذا».
+     * The second row is U+0670, the superscript alef — dropped
+     * by its own clause outside the harakat range: «هٰذا» folds to «هذا».
      * Written as escapes so the mark cannot vanish from the source unnoticed.
      */
     @Test

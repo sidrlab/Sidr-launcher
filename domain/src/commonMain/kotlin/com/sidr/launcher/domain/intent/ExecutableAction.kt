@@ -16,10 +16,10 @@ sealed interface ExecutableAction {
 
     data object OpenLauncherSettingsAction : ExecutableAction
 
-    /** Open a safe, high-confidence [url] in the browser (AIL-2). Normalization/safety is enforced upstream. */
+    /** Open a safe, high-confidence [url] in the browser. Normalization/safety is enforced upstream. */
     data class OpenUrlAction(val url: String) : ExecutableAction
 
-    /** Search the Play Store for [query] (AIL-2); the executor tries market:// then a web fallback. */
+    /** Search the Play Store for [query]; the executor tries market:// then a web fallback. */
     data class PlayStoreSearchAction(val query: String) : ExecutableAction
 
     data class ShowMessageAction(val message: CommandMessage) : ExecutableAction
@@ -27,9 +27,9 @@ sealed interface ExecutableAction {
     data object NoOpAction : ExecutableAction
 
     /**
-     * Returned when a query matches 2+ apps, or — [confirm] (A4′ phase 3b, Task 7; B-2) — when it is only a
+     * Returned when a query matches 2+ apps, or — [confirm] (B-2) — when it is only a
      * word FORM of one or more labels («миравину» for «Миравин»): those apps are offered, never launched.
-     * Block D renders [candidates] as tappable suggestions; [query] is the name as the user wrote it.
+     * The UI renders [candidates] as tappable suggestions; [query] is the name as the user wrote it.
      */
     data class AmbiguousAppAction(
         val query: String,

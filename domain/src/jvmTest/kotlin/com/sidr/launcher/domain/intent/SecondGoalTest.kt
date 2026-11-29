@@ -5,8 +5,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * A4′ phase 1, spec §5.2. [SecondGoal] answers one question — does this remainder discard a second
- * goal? — and each test below pins one half of that answer. The phrases are invented, not the owner's
+ * [SecondGoal] answers one question — does this remainder discard a second
+ * goal? — and each test below pins one half of that answer. The phrases are invented, not the
  * `B15` corpus: the corpus is the measurement, and a test written from it would measure the author.
  */
 class SecondGoalTest {
@@ -21,7 +21,7 @@ class SecondGoalTest {
         assertTrue(SecondGoal.carriedBy("haberleri oku ve pilav tarifi"))
     }
 
-    /** The case spec §5.2 exists to keep: a conjunction inside ONE query discards nothing. */
+    /** The case the rule exists to keep: a conjunction inside ONE query discards nothing. */
     @Test fun `a conjunction joining two nouns is one query, not two goals`() {
         assertFalse(SecondGoal.carriedBy("рецепт хлеба и соли"))
         assertFalse(SecondGoal.carriedBy("salt and pepper"))

@@ -2,8 +2,7 @@ package com.sidr.launcher.domain.sort
 
 /**
  * What a tool argument's words MEAN — an app, a duration, a clock time, an address, a file — beside
- * what they are on the wire (A4′ phase 3b, fork 3b-C; ADR «2026-11-07 — A4′ ф3b: сорт — отдельная ось;
- * F6 закрыт»).
+ * what they are on the wire (fork 3b-C).
  *
  * **Two axes, never one.** The type (`ArgType`) is the wire form and stays `STRING` for good; the sort
  * is meaning plus a [SortResolver] that turns the user's words into a value on the device. A sort is
@@ -27,7 +26,7 @@ object ArgSorts {
 
     /**
      * The sorts whose words the DEVICE reads into a number, the number — not the words — being what reaches the world
-     * (A4′ tail fix round, task 10; owner decision 5: а, «D3, третья поправка»): a duration becomes seconds, a clock
+     * (D3): a duration becomes seconds, a clock
      * time an hour and a minute. A value of these sorts the model wrote and the device read is not «model text going
      * out» (`Interpretation.Act.readOnDevice`, `modelTextGoingOut`). [URL] is NOT one of them: the address is read
      * (its scheme normalised) but goes out as an address, so a model-written one still needs the card.

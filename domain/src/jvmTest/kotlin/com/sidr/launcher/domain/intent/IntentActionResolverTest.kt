@@ -140,7 +140,7 @@ class IntentActionResolverTest {
         assertTrue(action is ExecutableAction.ShowMessageAction)
     }
 
-    // --- OpenUrlIntent / PlayStoreSearchIntent (AIL-2) ---
+    // --- OpenUrlIntent / PlayStoreSearchIntent ---
 
     @Test fun `OpenUrlIntent returns OpenUrlAction carrying the url`() = runTest {
         val action = resolveSuccess(LauncherIntent.OpenUrlIntent("https://github.com"))
@@ -161,7 +161,7 @@ class IntentActionResolverTest {
         assertTrue(action is ExecutableAction.NoOpAction)
     }
 
-    // --- LaunchAppIntent: a pinned package (A4′ phase 3a, plan §0.2 B-3) ---
+    // --- LaunchAppIntent: a pinned package (B-3) ---
 
     @Test fun `a pinned package launches that package even when two apps share the label`() = runTest {
         fakeRepo.appsToReturn = listOf(
@@ -177,7 +177,7 @@ class IntentActionResolverTest {
     /**
      * The typed name still matches an installed app — a DIFFERENT package than the pinned one. So an
      * ignored pin launches `tessar.one` and this test sees it; a fixture where the name matched nothing
-     * would read `NoAppFound` with the pin or without it and prove nothing (plan review, M2a).
+     * would read `NoAppFound` with the pin or without it and prove nothing.
      */
     @Test fun `a pinned package that is no longer installed is not found under the typed name`() = runTest {
         fakeRepo.appsToReturn = listOf(InstalledApp("net.fixture.tessar.one", "Tessar"))
@@ -187,13 +187,12 @@ class IntentActionResolverTest {
         assertEquals(ExecutableAction.ShowMessageAction(CommandMessage.NoAppFound("tessar")), action)
     }
 
-    // --- LaunchAppIntent: the whole-name matcher (A4′ phase 3b, Task 7; forks 3b-D/3b-G, B-2) ---
+    // --- LaunchAppIntent: the whole-name matcher (forks 3b-D/3b-G, B-2) ---
 
     /**
      * «миравину» is a FORM of the installed label «Миравин» (a case ending, `AppNameMatcher`'s clause (i)).
-     * FastPath offers that one app for the user's confirmation and launches nothing; before Task 7 it
-     * compared whole lower-cased labels, and the form read «no such app». Compared by equality of the
-     * whole action.
+     * FastPath offers that one app for the user's confirmation and launches nothing (comparing whole lower-cased labels would read the form as «no such app»).
+     * Compared by equality of the whole action.
      */
     @Test fun `a word form of an installed label asks for confirmation`() = runTest {
         val miravin = InstalledApp("net.fixture.miravin", "Миравин")
@@ -208,7 +207,7 @@ class IntentActionResolverTest {
     }
 
     /**
-     * The edge pair «Плинта» / «Плинт» (phase 3b fixtures): «плинт» is the label of one app and a form of
+     * The edge pair «Плинта» / «Плинт» (fixtures): «плинт» is the label of one app and a form of
      * the other's. An exact label wins over every edge match (`AppNameMatcher.matchWhole`), so it still
      * launches without asking — a word form elsewhere on the device never turns an exact name into a
      * question. The two labels share a substring on purpose; the assertion is an equality of the action.
@@ -224,11 +223,10 @@ class IntentActionResolverTest {
         assertEquals(ExecutableAction.LaunchAppAction("net.fixture.wexdor", ".Main"), action)
     }
 
-    // --- LaunchAppIntent: aliases (A4′ acceptance tail, task 3; owner decision 3, K10) ---
-    // The phone, 2026-11-21: «открой tg», «открой телега», «открой телегу» with the aliases `tg` and `телега` →
-    // `org.telegram.plus` claimed `LAUNCH_APP` 0.90 and went to the store — FastPath never read an alias. An alias
-    // is the user's explicit naming of an app («алиасы не спрашивать — лишний слой»): read FIRST, before a label,
-    // and a form of it launches.
+    // --- LaunchAppIntent: aliases ---
+    // «открой tg», «открой телега», «открой телегу» with the aliases `tg` and `телега` must launch the aliased app,
+    // not go to the store. An alias is the user's explicit naming of an app («алиасы не спрашивать — лишний слой»):
+    // read FIRST, before a label, and a form of it launches.
 
     private val telegramPlus = InstalledApp("org.telegram.plus", "Plus Messenger", activityName = ".Main")
 
@@ -258,7 +256,7 @@ class IntentActionResolverTest {
     }
 
     /**
-     * K10: the same side as `AppTargetResolver` (`an alias wins over a label and is matched on its normalized phrase`).
+     * The same side as `AppTargetResolver` (`an alias wins over a label and is matched on its normalized phrase`).
      * «камера» is the alias of one app and the label of another; the alias's app launches, not the label's.
      */
     @Test fun `an alias beats an installed label of the same words`() = runTest {
@@ -272,7 +270,7 @@ class IntentActionResolverTest {
     }
 
     /**
-     * Owner, 2026-11-21: «алиасы не спрашивать — лишний слой». «телегу» is a FORM of the alias «телега» (an edge pair:
+     * «алиасы не спрашивать — лишний слой». «телегу» is a FORM of the alias «телега» (an edge pair:
      * `wordsMatch` is `false`), and no label answers it: the alias's app launches — no «Вы имели в виду».
      */
     @Test fun `a word form of an alias launches it`() = runTest {
@@ -308,9 +306,8 @@ class IntentActionResolverTest {
     }
 
     /**
-     * An alias store that cannot be read leaves FastPath's launch to the labels — what FastPath answered before it read
-     * aliases at all (task 3's ruling, named in the resolver's KDoc; `AppTargetResolver`, which feeds an irreversible
-     * tool, answers `Unavailable` instead).
+     * An alias store that cannot be read leaves FastPath's launch to the labels (named in the resolver's KDoc; `AppTargetResolver`,
+     * which feeds an irreversible tool, answers `Unavailable` instead).
      */
     @Test fun `an unreadable alias store leaves the launch to the labels`() = runTest {
         fakeRepo.appsToReturn = listOf(InstalledApp("org.telegram.messenger", "Telegram", activityName = ".Main"))

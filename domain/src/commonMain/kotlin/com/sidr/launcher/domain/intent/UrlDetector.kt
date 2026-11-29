@@ -1,8 +1,7 @@
 package com.sidr.launcher.domain.intent
 
 /**
- * The outcome of classifying a single already-normalized token for web routing (AIL-2, forks R6 +
- * AIL-Q3). Pure, Android-free, so the rule matcher can decide *whether* an input is a URL without
+ * The outcome of classifying a single already-normalized token for web routing. Pure, Android-free, so the rule matcher can decide *whether* an input is a URL without
  * ever opening anything — recognition is not execution.
  */
 sealed interface UrlClassification {
@@ -17,7 +16,7 @@ sealed interface UrlClassification {
     /**
      * Domain-shaped input that is NOT safe to open blindly — an unknown TLD, an IDN/punycode or
      * non-ASCII host (homograph guard), or a URL carrying a case-sensitive query string that
-     * lowercasing would corrupt (Q4). Never opened; routed to a web search for [term] instead
+     * lowercasing would corrupt. Never opened; routed to a web search for [term] instead
      * ("ambiguous → browser search", never open a guessed/malformed URL silently).
      */
     data class SearchFallback(val term: String) : UrlClassification
@@ -27,17 +26,17 @@ sealed interface UrlClassification {
 }
 
 /**
- * Detects and safely classifies URL-like input (AIL-2 / AIL-Q3). Operates on a single normalized
+ * Detects and safely classifies URL-like input. Operates on a single normalized
  * (lowercased, whitespace-collapsed) token — anything containing a space is [UrlClassification.None].
  *
- * Safety rules (AIL-Q3, finalized 2026-07-05):
+ * Safety rules:
  * - **Scheme allow-list:** only `http`/`https` are ever opened. Any other scheme (`intent://`,
  *   `javascript:`, `market://`, `tel:`, `file://`, …) → [UrlClassification.None] — never opened
  *   silently. `market://` is produced only by the Play-Store executor, never from user-typed input.
  * - **TLD:** scheme-less hosts must end in a curated known TLD to auto-open; a domain-shaped token
  *   with an unknown (but TLD-looking) suffix → [UrlClassification.SearchFallback].
  * - **Homograph/punycode guard:** an `xn--` label or any non-ASCII host → [UrlClassification.SearchFallback].
- * - **Case guard (Q4):** a URL with a query string is routed to search rather than opened, because
+ * - **Case guard:** a URL with a query string is routed to search rather than opened, because
  *   the token has already been lowercased and a case-sensitive query would be corrupted.
  */
 object UrlDetector {

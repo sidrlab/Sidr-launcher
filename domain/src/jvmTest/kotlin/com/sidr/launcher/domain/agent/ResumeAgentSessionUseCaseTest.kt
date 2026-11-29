@@ -23,12 +23,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * A4′ phase 2 — staleness, layer 1 (spec §3 0.3, §6.4 as amended by owner fork F2-3.1).
+ * Staleness, layer 1 (fork F2-3.1).
  *
- * The A0 acceptance found (§12.8) that a paused plan acts on what it saw before the pause: it had
- * observed "not installed", the user installed the app meanwhile, and «Продолжить» opened the store
- * anyway. A plan in which nothing has ACTED is now planned afresh — a new session, which replaces the
- * stale one in the store (plan §0.3 P5). Anything that may already have acted continues as before.
+ * A paused plan would otherwise act on what it saw before the pause: it had
+ * observed "not installed", the user installed the app meanwhile, and «Продолжить» would open the store
+ * anyway. A plan in which nothing has ACTED is planned afresh — a new session, which replaces the
+ * stale one in the store. Anything that may already have acted continues from its cursor.
  */
 class ResumeAgentSessionUseCaseTest {
 
@@ -156,8 +156,7 @@ class ResumeAgentSessionUseCaseTest {
     }
 
     /**
-     * A4′ phase 3b, Task 12 — T4 M2 (phase 2's final review, deferred to the first multi-step plan). A
-     * handed-off step is an act whose outcome left the launcher: it may have happened. So a paused plan
+     * A handed-off step is an act whose outcome left the launcher: it may have happened. So a paused plan
      * holding one — with nothing `Effected`, and no call in flight — is NOT planned afresh: that would hand
      * the same act off a second time. It continues from its cursor, on the deterministic path. Without
      * `HandedOff` in `replansOnResume` the planner would be asked and a new session started.
@@ -195,7 +194,7 @@ class ResumeAgentSessionUseCaseTest {
         assertEquals("only the step after the hand-off runs", listOf(mapOf("query" to "вельтрикс")), tools.invocations.map { it.args })
     }
 
-    /** Review Focus 3: the act may already have happened, so planning it again would perform it twice. */
+    /** The act may already have happened, so planning it again would perform it twice. */
     @Test
     fun `a call in flight at the pause is resumed, never planned again`() = runTest {
         StartAgentSessionUseCase(TemplatePlanner(), store, ids, registry).start(goal)
@@ -209,7 +208,7 @@ class ResumeAgentSessionUseCaseTest {
         assertEquals(1, after.trace.events.count { it is TraceEvent.ToolInvoked && it.index == 0 })
     }
 
-    /** Review Focus 4: an undo's goal is the ORIGINAL goal — planning it again would redo what it undoes. */
+    /** An undo's goal is the ORIGINAL goal — planning it again would redo what it undoes. */
     @Test
     fun `an undo plan is never planned again from its goal, which would redo what it undoes`() = runTest {
         var asked = 0
@@ -242,8 +241,8 @@ class ResumeAgentSessionUseCaseTest {
     }
 
     /**
-     * Owner decision 2026-10-03, M1(b): the card promised a fresh look, so when the look finds no plan
-     * the stale session ends Failed. Continuing a plan whose re-check just failed is §12.8's staleness.
+     * The card promised a fresh look, so when the look finds no plan the stale session ends Failed.
+     * Continuing a plan whose re-check just failed is exactly the staleness this rule avoids.
      */
     @Test
     fun `a goal that no longer plans ends the stale plan honestly instead of continuing it`() = runTest {
@@ -282,7 +281,7 @@ class ResumeAgentSessionUseCaseTest {
     }
 
     /**
-     * The phase-2 rule stands for a model plan too: a call in flight at the pause may have acted, so it is
+     * The same rule holds for a model plan: a call in flight at the pause may have acted, so it is
      * resumed once, never re-routed. A `SAFE` step (`web_search`), so no consent question confounds it.
      */
     @Test
@@ -321,7 +320,7 @@ class ResumeAgentSessionUseCaseTest {
     }
 
     /**
-     * A4′ phase 3b, controller ruling E5-R1 (review I1). A session that started from a 2b pick — two
+     * A session that started from a 2b pick — two
      * «Tessar», the user tapped the second — stopped at its consent card and outlived its process.
      * Nothing acted, so «Продолжить» looks again. The goal, as typed, still needs the pick: the fresh look
      * answers `Unresolved`. Ending it `Failed` would throw the user's choice away and trace a failure
@@ -364,7 +363,7 @@ class ResumeAgentSessionUseCaseTest {
         assertEquals("the stale session is the route layer's to close", paused, store.active)
     }
 
-    // --- A4′ phase 3b, Task 11 (fork 3b-A, B-10): the remainder of a model plan that acted --------------
+    // --- Fork 3b-A, B-10: the remainder of a model plan that acted -------------------------------------
 
     private val readingGoal = AgentGoal("давай lumora и tessar", GoalShape.Free("давай lumora и tessar"))
 
@@ -417,7 +416,7 @@ class ResumeAgentSessionUseCaseTest {
     }
 
     /**
-     * Fix round 1, controller ruling E11-R1 (owner fork F2-1b): the clock stopped the plan on its first
+     * Fork F2-1b: the clock stopped the plan on its first
      * launch, so that call may still be acting — `Blocked` with `HandedOff` at the step before the cursor.
      * «Повторить остаток» would start a world call beside it, so it is withheld on exactly the evidence that
      * withholds «Отменить» (`UndoAgentSessionUseCase.review`). The control: the same plan and observations,
@@ -475,7 +474,7 @@ class ResumeAgentSessionUseCaseTest {
     }
 
     /**
-     * Fix round 1, controller ruling E11-R3 (owner decision M1(b), B-10): the first launch acted but recorded
+     * B-10: the first launch acted but recorded
      * no `resolved_query`, and the store search after it takes exactly that value. Its remainder cannot be
      * written honestly, so the stale session ends `Failed` — it is NOT continued from the cursor, where the
      * `CONFIRM` step would put up a consent card for a step that cannot run. Nothing is performed, the trace

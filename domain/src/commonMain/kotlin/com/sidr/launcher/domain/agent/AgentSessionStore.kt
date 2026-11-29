@@ -4,8 +4,8 @@ import com.sidr.launcher.domain.result.OperationResult
 
 /**
  * Port: persistence for the **one** active session. There is no history here — a terminal state
- * deletes the record, so at rest the store is empty. A durable trace journal is A5's decision, not
- * something A0 quietly introduces.
+ * deletes the record, so at rest the store is empty. A durable trace journal is a separate decision
+ * (A5), not something this port quietly introduces.
  */
 interface AgentSessionStore {
 
@@ -22,8 +22,8 @@ interface AgentSessionStore {
      *
      * This is where "a double confirmation must not execute a step twice" is actually solved. Not a
      * flag the UI checks and not a debounce — a conditional `UPDATE`, so two taps that race cannot
-     * both win. Whole-object writes were avoided deliberately: that pattern already cost this project
-     * the `autoHideNavBar` bug (DS-11), which only surfaced on device.
+     * both win. Whole-object writes are avoided deliberately: that pattern is behind the
+     * `autoHideNavBar` bug (DS-11).
      */
     suspend fun recordConsentIfPending(
         id: AgentSessionId,

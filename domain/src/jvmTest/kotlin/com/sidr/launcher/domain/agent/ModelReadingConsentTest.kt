@@ -45,20 +45,18 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * **The D3 second amendment's floor, held by the ENGINE, not the router** (A4′ acceptance tail, task 4; plan review
- * I4; Review Focus 2). A fresh model reading that owes no pick and sends no model text out ([com.sidr.launcher.domain.memory.plan.needsCard]
+ * **The D3 floor, held by the ENGINE, not the router.** A fresh model reading that owes no pick and sends no model text out ([com.sidr.launcher.domain.memory.plan.needsCard]
  * false) starts its session with no interpretation card — so the one thing standing between a risky step the model
  * proposed and the world is the engine's consent checkpoint (`requiresConsent(risk)`, `DOC-ADL-1`). Each case here
  * walks the whole way the launcher walks: the route → the session it saved → [RunAgentSessionUseCase] over the real
  * [AgentExecutor] and a [FakeToolExecutor] that would answer `Effected` — and ends `AwaitingConsent` with the tool
  * never invoked. A route test alone could not show this: «started» is not «ran».
  *
- * Two risky shapes: a removal shaped like `uninstall_app` (`CONFIRM`, `DURABLE`) — the review focus — and `open_url`
+ * Two risky shapes: a removal shaped like `uninstall_app` (`CONFIRM`, `DURABLE`) and `open_url`
  * (`CONFIRM`) carrying a homograph host — an undecided command with an address reaches the model, and its `open_url`
- * must stop at the consent card that names the host (since batch 1 review I-1 «найди https://аpple.com» itself is
- * FastPath's again, not the model's). The card names the host as written, so a look-alike is not visible there; no
- * layer checks the host — homograph detection is left to the browser (batch-1 ADR, subsection «Проверка хоста снята
- * решением владельца (2026-11-27)»). Same build as `AgentEgressSentinelGuardTest`.
+ * must stop at the consent card that names the host («найди https://аpple.com» itself is
+ * FastPath's, not the model's). The card names the host as written, so a look-alike is not visible there; no
+ * layer checks the host — homograph detection is left to the browser. Same build as `AgentEgressSentinelGuardTest`.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ModelReadingConsentTest {
@@ -161,9 +159,8 @@ class ModelReadingConsentTest {
      * engine stops it at the consent card; the step it stops on carries the host exactly, for that card to name it.
      *
      * The matcher here is driven to `Unknown` for every command, so the text is undecided whatever it says. With the
-     * real matcher «найди <омограф>» no longer gets here — since batch 1 review I-1 FastPath searches it and the model
-     * is not asked (`FastPathOverflowSeamTest`); a command FastPath has no verb for («зайди на https://аpple.com») does,
-     * as it has since phase 3a.
+     * real matcher «найди <омограф>» does not get here — FastPath searches it and the model
+     * is not asked (`FastPathOverflowSeamTest`); a command FastPath has no verb for («зайди на https://аpple.com») does.
      */
     @Test
     fun `a model reading that opens an address starts and stops at the engine's consent, the host on the step`() = runTest {
