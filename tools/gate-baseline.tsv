@@ -1,0 +1,14 @@
+module	tests
+app	99
+consumer/jvm	102
+core/android	12
+core/ui	131
+data/ai-cloud	49
+data/prayer	38
+data/repository	527
+domain	705
+feature/assistant	40
+feature/launcher	331
+feature/permission_education	15
+feature/prayer	19
+feature/settings	42

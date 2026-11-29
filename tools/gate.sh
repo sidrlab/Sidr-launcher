@@ -15,15 +15,23 @@
 # TWO MODES, AND THEIR LABELS DIFFER ON PURPOSE.
 #   boundary (default) — the run that closes a task, and takes NO task list of its own (it is the
 #                        full gate by definition — see the two refusals below). Clears every module's
-#                        results, passes `--rerun-tasks`, and REQUIRES the total to reach the
-#                        baseline floor (`BASELINE_TESTS` below — 2110 after the A4′-tail fix round (2026-11-29), 2078 after batch 3 of the A4′ acceptance tail (2026-11-27), 2073 after batch 2 of the A4′ acceptance tail (2026-11-27), 2014 after batch 1 of the A4′ acceptance tail, its fix wave and the re-review fix B1-I1b (2026-11-23), 2008 after the fix wave (2026-11-22), 1918 after the context-hygiene session (2026-11-21, +4 `:app`), 1914 after the A4′ device acceptance's two in-round fixes (2026-11-21), 1912 after the owner's answers to A4′ phase 4 (T8 forget gate, 2026-11-20), 1910 after phase 4, 1841 after the answers to A4′ phase 3b's close, 1821 after phase 3b, 1673 after
-#                        phase 3a, 1560 after phase 2, 1485 after phase 1, 1463 after phase 0, 1440 before) before it will
-#                        say `GATE GREEN`; short of the floor, or any failure/error, it says `GATE RED`.
+#                        results, passes `--rerun-tasks --continue`, and REQUIRES the total to reach the
+#                        baseline floor before it will say `GATE GREEN`; short of the floor, or any
+#                        failure/error, it says `GATE RED`. The floor is the sum of `tools/gate-baseline.tsv`
+#                        (one row per module, the counts of the last green boundary run; the history of
+#                        floor values lives in git and the ADRs). A missing or unparseable baseline file is
+#                        `FATAL`, exit 2, before Gradle starts — never green. It prints every module as
+#                        `DELTA :: <module> now=… baseline=… delta=…`, a per-module drop marked `<<< DROP`
+#                        (a marker only: the verdict is still the total against the floor), and writes its
+#                        own counts, in the same format, to `build/gate-last-boundary.tsv` — whatever the
+#                        verdict. Raising the floor after a GREEN boundary run that added tests is
+#                        `cp build/gate-last-boundary.tsv tools/gate-baseline.tsv`, committed with the tests.
 #   --scoped           — a run inside a task: a TDD step or a mutation. Keeps its OWN task list
 #                        untouched (boundary's default list is assigned only in boundary mode — fix
 #                        round 2 below). Clears, COUNTS and reports the named modules only, passes
-#                        `--no-build-cache --no-watch-fs` instead of `--rerun-tasks`, prints NO
-#                        baseline comparison, and says `SCOPED GREEN … — NOT a boundary gate`.
+#                        `--no-build-cache --no-watch-fs --continue` instead of `--rerun-tasks`, prints NO
+#                        baseline comparison (and needs no baseline file), and says `SCOPED GREEN … — NOT
+#                        a boundary gate`.
 #
 # TWO REFUSALS ADDED BY THE TASK 1 REVIEW (fix round 1, controller ruling R9 — diverges from the
 # plan's "run verbatim" instruction because the finding is Important and the plan's own §9.2 already
@@ -32,7 +40,8 @@
 #     running that subset under the boundary label. Reproduced with a fake gradlew: a forgotten
 #     `--scoped` — `tools/gate.sh :app:testDebugUnitTest` — printed `TOTAL tests=60`, the
 #     `BASELINE … tests=1440` line, and `GATE GREEN`, exit 0.
-#   * a boundary run whose total falls below the baseline floor (`BASELINE_TESTS`) is `GATE RED`
+#   * a boundary run whose total falls below the baseline floor (then `BASELINE_TESTS`; since fix
+#     round 3 the sum of `tools/gate-baseline.tsv`) is `GATE RED`
 #     (`BELOW BASELINE :: …`), never `GATE GREEN` — the same reproduction shows this: failures=0 and
 #     errors=0 on a 60-test partial run used to read as green regardless of the baseline line sitting
 #     right above it.
@@ -62,6 +71,21 @@
 #     zero count (`TaskExecutionStatisticsReporter.formatDetail`, read with `javap`).
 #   * leave "RED on <named test>" unverifiable. A mutation is proved by WHICH test went red, so every
 #     failing testcase is printed as a `FAILED ::` line.
+#
+# FIX ROUND 3 (2026-11-29, context-cleanup task 5; seen in mutation P6). A red multi-module scoped run
+# hid a module that never ran: the RED verdict exited before the NOT_RUN check, and without
+# `--continue` Gradle stopped at the first failing module, so `--scoped :a:test :b:test` with `:a` red
+# read as a plain `SCOPED RED` — that `:b` never executed showed only as an `ABSENT from the log` line
+# higher up. Now:
+#   * both modes pass `--continue`, so one red module does not stop the other named (or, in a boundary
+#     run, all the other) test tasks. It cannot turn a red run green — any failed task still makes
+#     Gradle exit non-zero, which is RED in both modes — and a green run executes every task with or
+#     without it, so what counts as green is unchanged; it only makes a red run report every red module.
+#   * every named test task that did not execute is printed as `SCOPED NOT RUN :: <task> — did not
+#     execute`, on a red run as well (beside `SCOPED RED`, still exit 1) as on a green one (where the
+#     verdict stays `SCOPED NOT RUN (…)`, exit 1).
+#   * the floor moved from the `BASELINE_TESTS` constant to `tools/gate-baseline.tsv` (above).
+# `tools/gate-test.sh` checks every verdict of this file against a fake gradlew, without Gradle.
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -114,85 +138,57 @@ if [ "$MODE" = scoped ]; then
   done
 fi
 
-# :data:repository:testDebugUnitTest -> data/repository ; :consumer:jvm:test -> consumer/jvm
-module_of() { local m="${1#:}"; m="${m%:*}"; printf '%s' "${m//://}"; }
-
-MODULES=()
-if [ "$MODE" = boundary ]; then
-  echo "== boundary: clearing build/test-results EVERYWHERE (R14-44) =="
-  find . -path ./build -prune -o -type d -name test-results -print0 2>/dev/null \
-    | xargs -0 -r rm -rf
-else
-  echo "== scoped: clearing build/test-results for the named modules only =="
-  for t in "${TASKS[@]}"; do
-    m="$(module_of "$t")"
-    [ -d "$m" ] || { echo "FATAL: no module directory '$m' for task '$t'" >&2; exit 2; }
-    rm -rf "$m/build/test-results"
-    MODULES+=("$m")
-  done
-fi
-
-# The daemon is ON in both modes (owner decision, 2026-09-25: the former --no-daemon rule is no
-# longer current). Gradle uses it by default and `gradle.properties` sets no `org.gradle.daemon`
-# line, so nothing is passed and the first invocation's JVM startup is amortised over the rest.
-#
-# Why that is safe in each mode, said rather than assumed. A boundary run passes `--rerun-tasks`, so
-# every task executes and nothing is taken from a remembered up-to-date verdict or from the cache. A
-# scoped run keeps up-to-date checks for compilation (that is its whole saving) but passes
-# `--no-watch-fs`, so no file-system state survives from the previous build and every input is
-# re-read, and `--no-build-cache`, so a test task whose results were just cleared has to EXECUTE —
-# it cannot be restored from the cache. The named-task check below then says so from Gradle's own
-# log, per task, and a named test task that did not execute fails the run as `SCOPED NOT RUN`.
-GRADLE_ARGS=("-Porg.gradle.java.installations.paths=$JDK17" --console=plain)
-if [ "$MODE" = boundary ]; then
-  GRADLE_ARGS+=(--rerun-tasks)
-else
-  GRADLE_ARGS+=(--no-build-cache --no-watch-fs)
-fi
-
-LOG="$(mktemp -t sidr-gate-XXXXXX.log)"
-echo "== log: $LOG =="
-echo "== $MODE: ${TASKS[*]} ${GRADLE_ARGS[*]} =="
-# `set +e` around BOTH long-running steps. Without it `set -e` aborts the script the moment the
-# counter exits non-zero — which is exactly the run this script exists to report — and the RED
-# summary, the census line and the log path are never printed.
-set +e
-./gradlew "${GRADLE_ARGS[@]}" "${TASKS[@]}" > "$LOG" 2>&1
-GRADLE_EXIT=$?
-set -e
-# Never piped through `tail`: the whole log is kept and the exit code is the exit code.
-ACTIONABLE="$(grep -E "actionable tasks?:" "$LOG" || true)"
-echo "${ACTIONABLE:-WARNING: no 'actionable tasks' line — was anything executed?}"
-
-NOT_RUN=0
-if [ "$MODE" = scoped ]; then
-  echo "== named tasks, as Gradle's plain console reported them =="
-  for t in "${TASKS[@]}"; do
-    line="$(grep -E "^> Task ${t}( |$)" "$LOG" | tail -n 1 || true)"
-    case "$line" in
-      "> Task $t")        status="executed" ;;
-      "> Task $t FAILED") status="executed, FAILED" ;;
-      "")                 status="ABSENT from the log" ;;
-      *)                  status="${line#"> Task $t "}" ;;
-    esac
-    echo "  $t: $status"
-    # A test task in a scoped run must EXECUTE: its results were cleared and the cache is off, so
-    # UP-TO-DATE, FROM-CACHE, NO-SOURCE or absence means this run proved nothing about it.
-    case "$t" in
-      *[Tt]est) case "$status" in executed*) ;; *) NOT_RUN=1 ;; esac ;;
-    esac
-  done
-fi
-
-echo "== counts, from the JUnit XML =="
-set +e
-python3 - "$REPO_ROOT" "$MODE" "${MODULES[@]}" <<'PY'
-import sys, glob, os
+# The counter: one Python program, run twice. `check-baseline` (boundary only, BEFORE Gradle starts)
+# proves `tools/gate-baseline.tsv` is readable, so a missing floor costs no build and can never fall
+# through to a verdict; the second run counts the JUnit XML. Both read the file through the same
+# `read_baseline`, so there is one parser and one source of truth for the floor.
+IFS= read -r -d '' COUNTER_PY <<'PY' || true
+import sys, glob, os, re
 from xml.etree import ElementTree as ET
 
 root, mode = sys.argv[1], sys.argv[2]
 named = list(dict.fromkeys(sys.argv[3:]))
-BASELINE_TESTS = 2110  # after the A4′-tail fix round, 2026-11-29 (2078 after batch 3 of the A4′ acceptance tail, 2026-11-27, 2073 after batch 2, 2014 after batch 1, its fix wave and the re-review fix B1-I1b, 2026-11-23, 2008 after the fix wave, 2026-11-22, 1918 after the context-hygiene session's DecisionsOrientationGuardTest, 2026-11-21, 1914 after the A4′ device acceptance's in-round fixes, 1912 after the owner's answers to A4′ phase 4 (T8 forget gate), 1910 after A4′ phase 4, the learned-plan cache, 1841 after the owner's answers to A4′ phase 3b's close, 1839 after the five, 1821 after phase 3b, 1673 after phase 3a, 1560 after phase 2, 1485 after phase 1, 1463 after phase 0, 1440 before it); a boundary total below this is RED
+BASELINE_REL = os.path.join("tools", "gate-baseline.tsv")
+LAST_REL = os.path.join("build", "gate-last-boundary.tsv")
+HEADER = "module\ttests"
+
+
+def read_baseline():
+    """The floor's one source of truth: a header, then `module<TAB>count` rows; the floor is their sum.
+    Every doubt is FATAL (exit 2) — never a guessed floor, and never a floor of 0, which would make any
+    run green."""
+    def fatal(why):
+        print(f"FATAL: {BASELINE_REL} {why} — a boundary run has no floor without it", file=sys.stderr)
+        sys.exit(2)
+    try:
+        with open(os.path.join(root, BASELINE_REL), encoding="utf-8") as f:
+            text = f.read()
+    except (OSError, UnicodeDecodeError) as e:
+        fatal(f"cannot be read ({e})")
+    lines = text.split("\n")
+    if lines and lines[-1] == "":
+        lines.pop()
+    if not lines or lines[0] != HEADER:
+        fatal("must start with the header line 'module<TAB>tests'")
+    rows = {}
+    for no, line in enumerate(lines[1:], start=2):
+        parts = line.split("\t")
+        if len(parts) != 2 or not parts[0] or parts[0] != parts[0].strip() \
+                or not re.fullmatch(r"[0-9]+", parts[1]):
+            fatal(f"line {no} is not 'module<TAB>count': {line!r}")
+        if parts[0] in rows:
+            fatal(f"line {no} repeats module {parts[0]!r}")
+        rows[parts[0]] = int(parts[1])
+    if not rows:
+        fatal("has no module rows (a floor of 0 would make any run green)")
+    return rows
+
+
+if mode == "check-baseline":
+    rows = read_baseline()
+    print(f"== baseline: {BASELINE_REL}, {len(rows)} modules, floor tests={sum(rows.values())} ==")
+    sys.exit(0)
+
 per_module, failed = {}, []
 for path in glob.glob(os.path.join(root, "**", "build", "test-results", "**", "*.xml"),
                       recursive=True):
@@ -233,23 +229,141 @@ for line in failed:
 # one module's count with a whole-tree number — a table describing five absent modules.
 below_baseline = False
 if mode == "boundary":
-    print(f"BASELINE after the A4′-tail fix round: tests={BASELINE_TESTS} failures=0 errors=0")
+    # This run's own counts, in the baseline's format, whatever the verdict: raising the floor after a
+    # GREEN run is `cp build/gate-last-boundary.tsv tools/gate-baseline.tsv`. Written before the
+    # baseline is re-read, so the counts survive even a baseline that vanished mid-run.
+    os.makedirs(os.path.join(root, "build"), exist_ok=True)
+    with open(os.path.join(root, LAST_REL), "w", encoding="utf-8") as out:
+        out.write(HEADER + "\n")
+        for module in sorted(per_module):
+            out.write(f"{module}\t{per_module[module][0]}\n")
+    baseline = read_baseline()
+    floor = sum(baseline.values())
+    # Per module, so a sum cannot hide «two added and two lost». A drop is MARKED, not judged: the
+    # verdict below is still the total against the floor (owner rules unchanged by fix round 3).
+    print("== per module: now / baseline / delta ==")
+    for module in sorted(set(per_module) | set(baseline)):
+        base = baseline.get(module)
+        if module in per_module and base is not None:
+            now = per_module[module][0]
+            mark = "  <<< DROP" if now < base else ""
+            print(f"DELTA :: {module} now={now} baseline={base} delta={now - base:+d}{mark}")
+        elif base is None:
+            now = per_module[module][0]
+            print(f"DELTA :: {module} now={now} baseline=- delta={now:+d}  (new — not in the baseline)")
+        else:
+            print(f"DELTA :: {module} now=- baseline={base} delta={-base:+d}  <<< DROP "
+                  f"(in the baseline, no XML in this run)")
+    print(f"DELTA :: TOTAL now={total[0]} baseline={floor} delta={total[0] - floor:+d}")
+    print(f"BASELINE (sum of {BASELINE_REL}, {len(baseline)} modules): tests={floor} failures=0 errors=0")
+    print(f"== this run's counts written to {LAST_REL} (to raise the floor, copy it to {BASELINE_REL} — only from a green boundary run) ==")
     # Task 1 review finding (Important): a partial run — a module whose test task silently stopped
     # producing XML, as well as the forgotten-`--scoped` case fix 1 above refuses outright — must not
     # read as GATE GREEN just because failures=0 and errors=0. Reproduced: with only :app's 60 tests
     # counted, the old script printed `GATE GREEN`. A total below the baseline floor is exactly the
     # false green the header already claimed this script removes; now it actually does.
-    if total[0] < BASELINE_TESTS:
+    if total[0] < floor:
         below_baseline = True
-        print(f"BELOW BASELINE :: tests={total[0]} < {BASELINE_TESTS} — a boundary run that counts "
+        print(f"BELOW BASELINE :: tests={total[0]} < {floor} — a boundary run that counts "
               f"fewer tests than the baseline is not green")
 else:
-    print(f"SCOPED: this table counts the named modules only — NOT comparable with {BASELINE_TESTS}")
+    print(f"SCOPED: this table counts the named modules only — NOT comparable with the boundary floor "
+          f"({BASELINE_REL})")
 sys.exit(1 if (total[1] or total[2] or below_baseline) else 0)
 PY
+
+# Boundary only, before anything is cleared or built: no readable floor, no run (exit 2, never green).
+if [ "$MODE" = boundary ]; then
+  set +e
+  python3 -c "$COUNTER_PY" "$REPO_ROOT" check-baseline
+  BASELINE_CHECK=$?
+  set -e
+  if [ "$BASELINE_CHECK" -ne 0 ]; then
+    [ "$BASELINE_CHECK" -eq 2 ] || echo "FATAL: the baseline check itself failed (exit $BASELINE_CHECK)" >&2
+    exit 2
+  fi
+fi
+
+# :data:repository:testDebugUnitTest -> data/repository ; :consumer:jvm:test -> consumer/jvm
+module_of() { local m="${1#:}"; m="${m%:*}"; printf '%s' "${m//://}"; }
+
+MODULES=()
+if [ "$MODE" = boundary ]; then
+  echo "== boundary: clearing build/test-results EVERYWHERE (R14-44) =="
+  find . -path ./build -prune -o -type d -name test-results -print0 2>/dev/null \
+    | xargs -0 -r rm -rf
+else
+  echo "== scoped: clearing build/test-results for the named modules only =="
+  for t in "${TASKS[@]}"; do
+    m="$(module_of "$t")"
+    [ -d "$m" ] || { echo "FATAL: no module directory '$m' for task '$t'" >&2; exit 2; }
+    rm -rf "$m/build/test-results"
+    MODULES+=("$m")
+  done
+fi
+
+# The daemon is ON in both modes (owner decision, 2026-09-25: the former --no-daemon rule is no
+# longer current). Gradle uses it by default and `gradle.properties` sets no `org.gradle.daemon`
+# line, so nothing is passed and the first invocation's JVM startup is amortised over the rest.
+#
+# Why that is safe in each mode, said rather than assumed. A boundary run passes `--rerun-tasks`, so
+# every task executes and nothing is taken from a remembered up-to-date verdict or from the cache. A
+# scoped run keeps up-to-date checks for compilation (that is its whole saving) but passes
+# `--no-watch-fs`, so no file-system state survives from the previous build and every input is
+# re-read, and `--no-build-cache`, so a test task whose results were just cleared has to EXECUTE —
+# it cannot be restored from the cache. The named-task check below then says so from Gradle's own
+# log, per task, and a named test task that did not execute fails the run as `SCOPED NOT RUN`.
+#
+# `--continue` in both modes (fix round 3): a red task no longer stops the rest of the run, so a red
+# run names every red module and every named test task that never executed. It does not change what
+# is green — a failed task still makes Gradle exit non-zero.
+GRADLE_ARGS=("-Porg.gradle.java.installations.paths=$JDK17" --console=plain --continue)
+if [ "$MODE" = boundary ]; then
+  GRADLE_ARGS+=(--rerun-tasks)
+else
+  GRADLE_ARGS+=(--no-build-cache --no-watch-fs)
+fi
+
+LOG="$(mktemp -t sidr-gate-XXXXXX.log)"
+echo "== log: $LOG =="
+echo "== $MODE: ${TASKS[*]} ${GRADLE_ARGS[*]} =="
+# `set +e` around BOTH long-running steps. Without it `set -e` aborts the script the moment the
+# counter exits non-zero — which is exactly the run this script exists to report — and the RED
+# summary, the census line and the log path are never printed.
+set +e
+./gradlew "${GRADLE_ARGS[@]}" "${TASKS[@]}" > "$LOG" 2>&1
+GRADLE_EXIT=$?
+set -e
+# Never piped through `tail`: the whole log is kept and the exit code is the exit code.
+ACTIONABLE="$(grep -E "actionable tasks?:" "$LOG" || true)"
+echo "${ACTIONABLE:-WARNING: no 'actionable tasks' line — was anything executed?}"
+
+NOT_RUN=0
+NOT_RUN_TASKS=()
+if [ "$MODE" = scoped ]; then
+  echo "== named tasks, as Gradle's plain console reported them =="
+  for t in "${TASKS[@]}"; do
+    line="$(grep -E "^> Task ${t}( |$)" "$LOG" | tail -n 1 || true)"
+    case "$line" in
+      "> Task $t")        status="executed" ;;
+      "> Task $t FAILED") status="executed, FAILED" ;;
+      "")                 status="ABSENT from the log" ;;
+      *)                  status="${line#"> Task $t "}" ;;
+    esac
+    echo "  $t: $status"
+    # A test task in a scoped run must EXECUTE: its results were cleared and the cache is off, so
+    # UP-TO-DATE, FROM-CACHE, NO-SOURCE or absence means this run proved nothing about it.
+    case "$t" in
+      *[Tt]est) case "$status" in executed*) ;; *) NOT_RUN=1; NOT_RUN_TASKS+=("$t") ;; esac ;;
+    esac
+  done
+fi
+
+echo "== counts, from the JUnit XML =="
+set +e
+python3 -c "$COUNTER_PY" "$REPO_ROOT" "$MODE" ${MODULES[@]+"${MODULES[@]}"}
 COUNT_EXIT=$?
 set -e
-
 echo "== registry census, from the federation =="
 CENSUS_IN_RUN=no
 if [ "$MODE" = boundary ]; then
@@ -269,6 +383,16 @@ else
 fi
 
 echo "== log kept at: $LOG =="
+# The counter exits 2 only when the baseline file went bad between the pre-flight check and now.
+if [ "$MODE" = boundary ] && [ "$COUNT_EXIT" -eq 2 ]; then
+  echo "FATAL: no readable floor at the end of the run — no verdict (gradle=$GRADLE_EXIT)" >&2
+  exit 2
+fi
+# Fix round 3: every named test task that did not execute is named HERE, before either verdict — a red
+# run used to exit on `SCOPED RED` before this check, hiding a module Gradle never reached.
+for t in ${NOT_RUN_TASKS[@]+"${NOT_RUN_TASKS[@]}"}; do
+  echo "SCOPED NOT RUN :: $t — did not execute"
+done
 if [ "$GRADLE_EXIT" -ne 0 ] || [ "$COUNT_EXIT" -ne 0 ]; then
   if [ "$MODE" = boundary ]; then
     echo "GATE RED (gradle=$GRADLE_EXIT counts=$COUNT_EXIT)"
