@@ -18,7 +18,7 @@ data class BridgeOffering(val tools: List<OfferedTool>) {
     fun find(id: ToolId): OfferedTool? = tools.firstOrNull { it.descriptor.id == id }
 
     /**
-     * Every output name the offered tools describe, distinct and sorted (A4′ phase 3b, Task 8) — what a
+     * Every output name the offered tools describe, distinct and sorted — what a
      * reference's `key` may say. Empty means references do not exist for this offering: the prompt never
      * mentions them and the schema has no reference form (B-8; empty on Android).
      */
@@ -28,7 +28,7 @@ data class BridgeOffering(val tools: List<OfferedTool>) {
 object BridgeFilter {
 
     /**
-     * **Android's** allow-list (owner fork F3a-A, allow; since phase 3b, B-12, one consumer's set among
+     * **Android's** allow-list (fork F3a-A, allow; B-12: one consumer's set among
      * others — `:consumer:jvm` passes its sandbox level). A predicate on the level every tool declares
      * about itself — not a list of ids (spec §7.6, criterion 8) — and an ALLOW-list, so a level nobody
      * decided about (AppFunctions, MCP — third-party names, like `app_shortcut`) is not offered by default.
@@ -43,7 +43,7 @@ object BridgeFilter {
 
     /**
      * The tools of [registry] at one of [levels] that [descriptions] describe. [levels] are the CONSUMER's
-     * allow-list (phase 3b, B-12) — Android passes [ANDROID_OFFERED_LEVELS], `:consumer:jvm` its sandbox
+     * allow-list (B-12) — Android passes [ANDROID_OFFERED_LEVELS], `:consumer:jvm` its sandbox
      * level — with no default, so no consumer is offered another's tools by forgetting to choose.
      */
     fun offeringOf(registry: ToolRegistry, levels: Set<ToolLevel>, descriptions: ToolDescriptions): BridgeOffering =

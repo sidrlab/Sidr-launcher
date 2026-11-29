@@ -15,17 +15,16 @@ sealed interface Verdict {
  * The bridge's first line (spec §7.12.2). Its checks, all before `startPlanned`:
  *  - **shape** — a known kind with what it needs; a plan has from one to
  *    [BridgeRendering.MAX_STEPS_OFFERED] steps — the engine's own cap, `RuntimeBudget.Default.maxSteps`,
- *    which the instruction and the schema also say (phase 3b Task 9) — and EVERY step names a tool and
+ *    which the instruction and the schema also say — and EVERY step names a tool and
  *    gives every argument it requires, and no argument it does not take;
  *  - **membership in the offering** — not in the federation: `set_app_alias` and `shortcut:…` are
  *    registered and `SAFE`, the engine would not stop them, and `B13` would rest on one render filter;
  *  - **derivability** — an argument the description marks as a mention, given as words, holds the user's
- *    own words, compared after the platform's [TextFolding] (exact after folding, phase 3b B-17) — **except a
- *    mention of the app sort** ([ModelArg.sort] = `ArgSorts.APP`; amendment D1, ADR «2026-11-22 — D1, поправка:
- *    имя приложения, исправленное моделью»): an app the user did not name in those words is admitted, labelled
+ *    own words, compared after the platform's [TextFolding] (exact after folding, B-17) — **except a
+ *    mention of the app sort** ([ModelArg.sort] = `ArgSorts.APP`; amendment D1): an app the user did not name in those words is admitted, labelled
  *    [ValueOrigin.ModelGenerated], and the device binds it only to an exact label, an alias or the package's own name; every other mention
  *    the user did not type is still `BridgeError.UNDERIVABLE_MENTION`. Every value's origin is recorded either way;
- *  - **references** (phase 3b, B-18) — judged after every step, over the plan as the model wrote it: a
+ *  - **references** (B-18) — judged after every step, over the plan as the model wrote it: a
  *    reference stands only on an argument whose tool's description accepts one, names an EARLIER step,
  *    and names an output that step's tool describes. Any other is `BridgeError.SHAPE` (B-9: no fifth code).
  * The verdict tells `UNKNOWN_TOOL` from `NOT_OFFERED` for the device's own use; the retry text that goes
@@ -70,7 +69,7 @@ object BridgeValidator {
         // never finish, and the card never shows one.
         if (steps.size > BridgeRendering.MAX_STEPS_OFFERED) return Verdict.Rejected(BridgeError.SHAPE)
 
-        // Every step as in 3a — shape, membership, derivability — in order; the first refusal is the plan's.
+        // Every step — shape, membership, derivability — in order; the first refusal is the plan's.
         val proposed = mutableListOf<ProposedStep>()
         for (step in steps) {
             when (val judged = judgeStep(step, offering, registry, command, folding)) {

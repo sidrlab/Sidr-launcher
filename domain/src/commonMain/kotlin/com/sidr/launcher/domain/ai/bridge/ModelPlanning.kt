@@ -32,7 +32,7 @@ sealed interface ValueOrigin {
 }
 
 /**
- * A validated reference (A4′ phase 3b, B-18): the value of an argument is the output [key] of the plan's
+ * A validated reference (B-18): the value of an argument is the output [key] of the plan's
  * step at 0-based position [step], which is always an EARLIER step whose tool describes [key].
  */
 data class StepRef(val step: Int, val key: String)
@@ -60,8 +60,7 @@ data class ProposedStep(
 sealed interface ModelPlanning {
     /**
      * The plan's steps, in order, every one validated (fork 3b-B). Never empty; at most
-     * `BridgeRendering.MAX_STEPS_OFFERED` — the engine's `RuntimeBudget.Default.maxSteps` since phase 3b
-     * Task 9 — and `RouteCommandUseCase` step 7 hands all of them to the binder, for one card.
+     * `BridgeRendering.MAX_STEPS_OFFERED` — the engine's `RuntimeBudget.Default.maxSteps` — and `RouteCommandUseCase` step 7 hands all of them to the binder, for one card.
      */
     data class Proposed(val steps: List<ProposedStep>) : ModelPlanning
     data class ToAssistant(val question: String) : ModelPlanning

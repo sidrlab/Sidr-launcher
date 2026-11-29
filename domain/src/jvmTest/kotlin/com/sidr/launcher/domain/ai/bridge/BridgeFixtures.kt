@@ -71,7 +71,7 @@ internal object BridgeFixtures {
 
     val offering: BridgeOffering get() = BridgeFilter.offeringOf(registry, BridgeFilter.ANDROID_OFFERED_LEVELS, descriptions)
 
-    /** A one-step plan whose arguments are words (or null) — the 3a form, read as the transport reads it. */
+    /** A one-step plan whose arguments are words (or null) — the plain form, read as the transport reads it. */
     fun plan(tool: String?, vararg args: Pair<String, String?>) =
         steps(step(tool, *args.map { (name, value) -> name to value?.let(RawArg::Text) }.toTypedArray()))
 
@@ -86,9 +86,9 @@ internal object BridgeFixtures {
         RawAnswer(kind = kind, steps = null, question = question, destination = destination)
 
     /**
-     * A second, separate offering for references (A4′ phase 3b, Task 8; B-18): two tools that each describe
-     * an output, so a step can name an earlier one. Kept apart from [offering] so the 3a tests above read
-     * the same offering they always did. `label` is taken by both tools and accepts a reference in
+     * A second, separate offering for references (B-18): two tools that each describe
+     * an output, so a step can name an earlier one. Kept apart from [offering] so the tests above read
+     * the plain offering. `label` is taken by both tools and accepts a reference in
      * `fixture_sieve` ONLY — the validator must judge `acceptsRef` on the chosen tool, not on the name.
      * Every word is invented (R14-43); the output names share no word with any argument name.
      */
@@ -127,11 +127,11 @@ internal object BridgeFixtures {
         BridgeFilter.offeringOf(chainRegistry, BridgeFilter.ANDROID_OFFERED_LEVELS, chainDescriptions)
 
     /**
-     * A third, separate registry for the learned-plan cache (A4′ phase 4, Task 3): the tools its fixtures
+     * A third, separate registry for the learned-plan cache: the tools its fixtures
      * replay, each at the level it holds on Android — `uninstall_app` (`system_intent`, `CONFIRM`, one app
-     * mention), `web_search` (`in_app`), `set_alarm` (`system_intent`) and, since the A4′ tail fix round's task 11,
+     * mention), `web_search` (`in_app`), `set_alarm` (`system_intent`) and
      * `open_url` (`in_app`, `CONFIRM`: a learned address replayed without the card still stops at the engine's
-     * consent) — described as `AuthoredToolDescriptions` describes them. Kept apart from [registry] so the tests above read the offering they always did. The
+     * consent) — described as `AuthoredToolDescriptions` describes them. Kept apart from [registry] so the tests above read the plain offering. The
      * learned-plan tests pass their own levels: the offering is what a replay is judged against.
      */
     val learnedRegistry = FakeToolRegistry(

@@ -21,10 +21,10 @@ import com.sidr.launcher.domain.tool.ToolLevel
 import com.sidr.launcher.domain.tool.ToolRegistry
 
 /**
- * What the learned-plan cache made of a command (A4′ phase 4, plan §0.2 B-4, B-5): a reading bound on this
+ * What the learned-plan cache made of a command (B-4, B-5): a reading bound on this
  * device, from the one pinned [CommandForm] the command fits — or nothing. There is no third answer: the cache
  * never says «нет такого приложения» or «не понял»; whatever it cannot bind is a [Miss], and the command goes
- * on down the chain exactly as if nothing were learned (E6-R1: a deterministic miss is not a filter on
+ * on down the chain exactly as if nothing were learned (a deterministic miss is not a filter on
  * understanding).
  */
 sealed interface Replay {
@@ -114,15 +114,13 @@ class DefaultLearnedPlans(
  * too (`feature/launcher`, `InterpretationSurface`, `DOC-MZN-2`), so «the card shows model text» and «the card is
  * needed for model text» are the same reading by construction: per step, keyed on its index, an
  * [ToolEffect.EXTERNAL] effect and a [ValueOrigin.ModelGenerated] origin whose argument is an [ArgSource.Literal] —
- * except the words that name the step's app ([Interpretation.Act.appWords], controller ruling T2-R2): the package the
+ * except the words that name the step's app ([Interpretation.Act.appWords], D1): the package the
  * device bound reaches the world, not the model's name for it — and except a duration or a clock time the device read
- * ([Interpretation.Act.readOnDevice]; A4′ tail fix round task 10, «D3, третья поправка»): the number reaches the world,
+ * ([Interpretation.Act.readOnDevice], D3): the number reaches the world,
  * not the model's words. The user's own words going out need no card; they are theirs.
  *
- * **Two rules, two callers.** A FRESH model reading at step 7 starts at once exactly when this is `false` (A4′
- * acceptance tail, task 4 — D3, second amendment). A learned command replayed at step 2c does not consult this: it
- * starts at once unless a pick is owed (D3, third amendment; A4′ tail fix round task 11, owner decision «Без
- * карточки») — the model's text in a learned command is a constant of its template, exactly the text the user
+ * **Two rules, two callers.** A FRESH model reading at step 7 starts at once exactly when this is `false` (D3). A learned command replayed at step 2c does not consult this: it
+ * starts at once unless a pick is owed (D3) — the model's text in a learned command is a constant of its template, exactly the text the user
  * confirmed on the card three times, and a slot is filled with the user's words, so a replay carries no new model
  * text. Either way the engine's consent card for a risky step is unchanged (`requiresConsent(risk)`, `DOC-ADL-1`).
  */

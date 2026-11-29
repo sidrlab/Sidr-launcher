@@ -9,10 +9,10 @@ import com.sidr.launcher.domain.sort.ArgSorts
  * schema, and the four retry notes. What leaves the device is exactly the
  * user's command, this text, and the generation limits (`OutboundContextPolicy.AllowedContext`
  * `USER_COMMAND`, `STATIC_SYSTEM_PROMPT`, `AUTHORED_TOOL_SCHEMA`, `GENERATION_LIMITS` — the last two
- * since Task 11). Its production callers are `BridgeModelPlanner` (the request and the retry note) and
+ * for the offering and the schema). Its production callers are `BridgeModelPlanner` (the request and the retry note) and
  * `BridgeValidator` (the answer kinds and the step cap).
  *
- * **b′ (owner decision D2):** the answer form is strict-compatible — every field required, `null`
+ * **b′ (D2):** the answer form is strict-compatible — every field required, `null`
  * instead of "optional", nothing extra — whether or not the transport sends the schema. The schema is
  * written here as text because `:domain` carries no serialization library; its shape is fixed and
  * ASCII-only (kinds, destinations, tool ids, argument and output names), and `BridgeRenderingTest` parses it.
@@ -28,24 +28,20 @@ object BridgeRendering {
 
     /**
      * How many steps a plan may have, as the instruction and the schema say it and the validator holds it
-     * (fork 3b-B): the ENGINE's own cap, [RuntimeBudget.Default]'s `maxSteps`, since phase 3b Task 9 (one in
-     * Task 8's interim). Not `const`, since it reads the engine's value; [INSTRUCTION] is not `const`
+     * (fork 3b-B): the ENGINE's own cap, [RuntimeBudget.Default]'s `maxSteps`. Not `const`, since it reads the engine's value; [INSTRUCTION] is not `const`
      * either, for that reason alone.
      */
     val MAX_STEPS_OFFERED: Int = RuntimeBudget.Default.maxSteps
 
     /**
      * Static and context-free; scanned against `FORBIDDEN_CONTEXT_TERMS` with [REFERENCE_SENTENCE] and the
-     * retry notes. The answer form is `steps` since phase 3b Task 8 (fork 3b-B), from one to
-     * [MAX_STEPS_OFFERED], each step `{"tool", "args"}` in an array (`steps = [{…}]`, controller ruling
-     * E8-I1: under `PROMPT_ONLY` the model sees no schema); it never mentions references (B-8 — those are
-     * the offering's). 1 426 characters since the tail's fix round, task 7 — `ToolSchemaWeightTest` (the cap's
-     * «1» → «8» in Task 9 is one character for one; since Task 9's fix round 1 the plan line defines a plan as one or more actions,
-     * in order, one step per action — it no longer contradicts the cap sentence, finding I2). Since the A4′
-     * acceptance tail, task 2 (amendment D1, controller ruling T2-R1; 1 187 → 1 292), the app sentence let the
-     * model write the usual name of an app the user misspelt or transliterated. Since the tail's fix round, task 7
-     * (owner ruling 4: а, part ii; 1 292 → 1 426 characters) it is two sentences, one per marker ([markersOf]): an
-     * argument marked [MARK_APP] is the app's usual name as published, correcting the user's spelling,
+     * retry notes. The answer form is `steps` (fork 3b-B), from one to
+     * [MAX_STEPS_OFFERED], each step `{"tool", "args"}` in an array (`steps = [{…}]`; under `PROMPT_ONLY`
+     * the model sees no schema); it never mentions references (B-8 — those are the offering's). 1 426
+     * characters — `ToolSchemaWeightTest`. The plan line defines a plan as one or more actions, in order, one
+     * step per action, so it does not contradict the cap sentence. Under amendment D1 the app wording lets the
+     * model write the usual name of an app the user misspelt or transliterated; it is two sentences, one per
+     * marker ([markersOf]): an argument marked [MARK_APP] is the app's usual name as published, correcting the user's spelling,
      * transliteration or translation (the user's words only when the model knows no such app) — the validator admits
      * it as the model's (`ArgSorts.APP` mentions only) and the device binds it to an exact label, an alias or the
      * package's own name only; the model never writes a package; an argument marked [MARK_WORDS] repeats the user's own words. A line after the `clarify` line asks
@@ -84,7 +80,7 @@ object BridgeRendering {
     const val MARK_WORDS = "words"
 
     /**
-     * What a reference looks like (phase 3b, B-8, B-18). It lives in the OFFERING text, right after the
+     * What a reference looks like (B-8, B-18). It lives in the OFFERING text, right after the
      * argument names, and only when the offering describes an output ([BridgeOffering.outputNames]) — so the
      * Android prompt, which describes none, never mentions references. Static, and scanned with the
      * instruction (`BridgeRenderingTest`).
@@ -152,9 +148,8 @@ object BridgeRendering {
      * The JSON schema of the answer, from the same offering and in the same order as [offeringText].
      * `steps` is an array of one to [MAX_STEPS_OFFERED] steps. An argument takes the reference form — words,
      * `null`, or `{"from_step": integer, "key": one of the offering's output names}` — when some offered
-     * tool's argument of that name accepts a reference AND the offering describes an output (controller
-     * ruling E8-P3); otherwise it is `string | null`, so an offering without outputs renders its `args`
-     * exactly as in 3a. Which tool's argument accepts a reference is the validator's to judge, per tool.
+     * tool's argument of that name accepts a reference AND the offering describes an output; otherwise it is
+     * `string | null`, so an offering without outputs renders its `args` without the reference form. Which tool's argument accepts a reference is the validator's to judge, per tool.
      */
     fun schemaJson(offering: BridgeOffering): String {
         val names = argNamesOf(offering)
@@ -248,7 +243,7 @@ object BridgeRendering {
 
     /**
      * `ref` only where references exist for this offering (B-8): with no output, an `acceptsRef` is silent. A mention
-     * is marked by its sort (the tail's fix round, task 7): [MARK_APP] for `ArgSorts.APP`, [MARK_WORDS] for any other.
+     * is marked by its sort: [MARK_APP] for `ArgSorts.APP`, [MARK_WORDS] for any other.
      */
     private fun markersOf(arg: ModelArg, references: Boolean): String =
         listOfNotNull(

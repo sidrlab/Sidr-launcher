@@ -8,7 +8,7 @@ import org.junit.Test
 /**
  * D1's first mechanism (spec §7.12.1): the model writes the user's words, and the device checks they
  * ARE the user's words — whole words, in order, any case. The base case only: word forms and
- * references to an earlier turn are 3b's (sorts) or `B16`'s, and they fail here as named limits.
+ * references to an earlier turn are the sorts' or `B16`'s, and they fail here as named limits.
  */
 class DerivabilityTest {
 
@@ -23,15 +23,15 @@ class DerivabilityTest {
         assertFalse(Derivability.isDerivable("lum", "открой lumora"))
     }
 
-    /** The limit spec §7.12.1 names for 3a: «телегу» is not «телега». An honest refusal, never a guess. */
+    /** The limit spec §7.12.1 names: «телегу» is not «телега». An honest refusal, never a guess. */
     @Test
     fun `another form of the word is not derivable`() {
         assertFalse(Derivability.isDerivable("телега", "открой телегу"))
     }
 
     /**
-     * On the JVM «İ».lowercase() is «i» + U+0307 (a combining dot, not a letter), which the word split
-     * used to cut at: «İmvoral» became [i, mvoral]. A Turkish user's auto-capitalised word then failed
+     * On the JVM «İ».lowercase() is «i» + U+0307 (a combining dot, not a letter), which a split on the combining dot
+     * would cut at: «İmvoral» became [i, mvoral]. A Turkish user's auto-capitalised word then failed
      * to match the model's plain «imvoral», and the fragment «mvoral» counted as the user's word.
      */
     @Test
@@ -41,7 +41,7 @@ class DerivabilityTest {
     }
 
     /**
-     * The Arabic mark defect (B-1): a harakah is a combining mark, not a letter, so the old split cut
+     * The Arabic mark defect (B-1): a harakah is a combining mark, not a letter, so a split on marks would cut
      * «سِنْدَاف» into [س, ن, د, اف] and a model that wrote the vowelled form — or a user who typed it —
      * never matched the plain word. Folding drops the harakat before words are split.
      */

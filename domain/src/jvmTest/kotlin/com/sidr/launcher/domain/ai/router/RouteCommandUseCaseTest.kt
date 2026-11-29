@@ -104,29 +104,25 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The deterministic gate in front of the planner (AIL-4 forks R1/R2/R4, re-anchored by Этап 4.0 /
- * ADR 1/4 onto `localOnlyMode`).
+ * The deterministic gate in front of the planner (AIL-4 forks R1/R2/R4, anchored on `localOnlyMode`).
  *
  * Two properties are load-bearing and are what this class exists to hold down.
  *
- * **`DOC-ADL-3` - parity, re-anchored to the wording amended 2026-08-22** (A0 Task 14; spec §8.1
- * required this re-anchoring and the docs-only commit `ccf7426` missed it — the A0 Task 14 review
- * caught it). The rule is now exactly two claims: local-only / no provider / offline ⇒ the **model**
- * planner is never consulted, and nothing leaves the device. The former trailing clause — "every
- * outcome FastPath *decided* is returned byte-for-byte" — no longer holds unqualified, because A0
- * replaces `NoAppFound` with a deterministic two-step plan. What survives, and what
+ * **`DOC-ADL-3` - parity** (spec §8.1). The rule is exactly two claims: local-only / no provider /
+ * offline ⇒ the **model** planner is never consulted, and nothing leaves the device. It does not claim
+ * "every outcome FastPath *decided* is returned byte-for-byte" unqualified, because A0 replaces
+ * `NoAppFound` with a deterministic two-step plan. What survives, and what
  * `local-only and FastPath decided…` and `an outcome FastPath decided **and achieved** is untouched by
  * the agent` hold below, is that a decided *and achieved* outcome is byte-identical. The agent side of
  * the same rule is held by `AgentEgressSentinelGuardTest`, not here.
- * Note what Этап 4.0 changed and what it did not: parity is a property of FastPath's decisions and of
- * the absence of any outbound call. It was never a promise to keep answering "Unknown command" when
- * FastPath decided nothing - that answer was a claim about the *command* while the truth was about
+ * Note: parity is a property of FastPath's decisions and of the absence of any outbound call. It is no
+ * promise to answer "Unknown command" when FastPath decided nothing - that answer was a claim about the *command* while the truth was about
  * the *system*, and the three [CommandMessage] states replace it. A test asserting the old string
  * would be testing the lie.
  *
  * **`DOC-NYH-1` - nothing auto-executes.** A model reading surfaces only as a non-executing
- * [CommandOutcome.Interpreted] (Fork R4; A4′ phase 3a, spec §7.12.3 condition 1) — **since D3's second amendment
- * (A4′ acceptance tail, task 4) only when it owes a pick or sends the model's own text out**; any other fresh reading
+ * [CommandOutcome.Interpreted] (Fork R4; spec §7.12.3 condition 1) — **only when it owes a pick or sends the model's own
+ * text out** (D3); any other fresh reading
  * starts its session at once, marked as the model's, and runs nothing here: the engine runs it behind its consent gate
  * (`ModelReadingConsentTest`).
  */
@@ -140,7 +136,7 @@ class RouteCommandUseCaseTest {
     private val binder = FakeMentionBinder()
     private val connectivity = FakeConnectivityChecker(initiallyOnline = true)
 
-    // The agent side of the cut (Task 11). The real `TemplatePlanner` over the real A0 tool set, not a
+    // The agent side of the cut. The real `TemplatePlanner` over the real A0 tool set, not a
     // stub that always says yes: the branch is only worth testing if the plan it produces is the one
     // the slice actually ships.
     private val agentStore = FakeAgentSessionStore()
@@ -153,7 +149,7 @@ class RouteCommandUseCaseTest {
     private val provider = configuredProvider()
 
     /**
-     * [localOnly] `false` + a configured provider + online is the **new default posture** (ADR 1/4):
+     * [localOnly] `false` + a configured provider + online is the **default posture**:
      * understanding is available unless something concrete prevents it. Each test that exercises a
      * prevented state turns exactly one of those three off.
      */
@@ -162,14 +158,12 @@ class RouteCommandUseCaseTest {
         agentPlanner: Planner = TemplatePlanner(),
         agentRegistry: ToolRegistry = toolRegistry,
         modelPlanner: ModelPlanner = planner,
-        // A4′ acceptance tail, task 3: the one alias store FastPath's resolver and step 1a read — as the graph hands it
-        // to both. `AliasStore.NONE` by default, so every earlier test builds the route exactly as it did.
+        // The one alias store FastPath's resolver and step 1a read — as the graph hands it to both.
+        // `AliasStore.NONE` by default.
         aliases: AliasStore = AliasStore.NONE,
-        // A4′ acceptance tail, task 4 (I5): what step 7 asks the cache to teach, for the tests that count it. `NONE` by
-        // default, so every earlier test builds the route exactly as it did.
+        // What step 7 asks the cache to teach, for the tests that count it. `NONE` by default.
         learnedPlans: LearnedPlans = LearnedPlans.NONE,
-        // A4′ acceptance tail, task 6 (K9): what the route tells the launcher when it asks the model. `NONE` by default,
-        // so every earlier test builds the route exactly as it did.
+        // What the route tells the launcher when it asks the model. `NONE` by default.
         modelAsked: ModelAskedSignal = ModelAskedSignal.NONE,
     ): RouteCommandUseCase = RouteCommandUseCase(
         handleUserCommand = HandleUserCommandUseCase(
@@ -259,12 +253,10 @@ class RouteCommandUseCaseTest {
     }
 
     /**
-     * Fork F4 made this a property of the GATE rather than of any one planner's implementation (the
-     * router's `LlmCommandPlanner` then; the bridge's `BridgeModelPlanner` since A4′ phase 3a).
-     * Before Этап 4.0 nothing left the device without a provider only because that one adapter
-     * happened to return `NoPlan` first; a second planner implementation, or a reordering inside this
-     * one, would have silently ended the guarantee. `planCallCount == 0` is the guarantee: the gate
-     * refuses to ask before there is anyone to ask.
+     * Fork F4: this is a property of the GATE rather than of any one planner's implementation (here the
+     * bridge's `BridgeModelPlanner`). Were it left to an adapter returning `NoPlan` first, a second planner
+     * implementation, or a reordering inside this one, would silently end the guarantee. `planCallCount == 0`
+     * is the guarantee: the gate refuses to ask before there is anyone to ask.
      */
     @Test
     fun `no provider configured - honest needs-provider, planner never consulted (F4)`() = runTest {
@@ -309,9 +301,9 @@ class RouteCommandUseCaseTest {
     }
 
     /**
-     * A4′ acceptance tail, task 5 (owner decision 2: б): the model read the command and found no tool for it — the
-     * user is told so («Понял команду, но Sidr так пока не умеет»), not that the command is «unknown», which blames
-     * the command for what is a limit of the tool set. Before the tail this kept FastPath's `Unknown`.
+     * The model read the command and found no tool for it — the user is told so («Понял команду, но Sidr так
+     * пока не умеет»), not that the command is «unknown», which blames the command for what is a limit of the
+     * tool set.
      */
     @Test
     fun `the model declines - says it understood and Sidr cannot do it yet`() = runTest {
@@ -325,9 +317,9 @@ class RouteCommandUseCaseTest {
     }
 
     /**
-     * K1 outranks the line: what FastPath yielded to the model (a search, a «нет такого приложения») and the model
+     * What FastPath yielded to the model (a search, a «нет такого приложения») and the model
      * declined is answered as FastPath would have answered it — a search run, a store plan — never «понял, но не
-     * умею» in place of a working search.
+     * умею» in place of a working search; that outranks this line.
      */
     @Test
     fun `a yielded command the model declines is not this line`() = runTest {
@@ -352,8 +344,8 @@ class RouteCommandUseCaseTest {
     }
 
     /**
-     * K11 outranks the line: a 2b app target the model was handed (K2) and declined is answered on the device —
-     * «нет такого приложения» in the user's word — not «понял, но не умею».
+     * A 2b app target the model was handed and declined is answered on the device — «нет такого приложения»
+     * in the user's word — not «понял, но не умею»; that outranks this line.
      */
     @Test
     fun `a 2b target the model declines answers on the device, not this line`() = runTest {
@@ -387,11 +379,11 @@ class RouteCommandUseCaseTest {
 
         // handle() → matcher.match() exactly once: the router wraps, never double-runs the rule path.
         assertEquals(1, matcher.callCount)
-        // The premise the name states (Task 11): the planner WAS consulted on this path.
+        // The premise the name states: the planner WAS consulted on this path.
         assertEquals(1, planner.planCallCount)
     }
 
-    // --- Task 11: the cut into the command pipeline ---------------------------------------------
+    // --- the cut into the command pipeline ---------------------------------------------
 
     /**
      * The one outcome A0 hands to the agent: a goal FastPath **decided** (it understood "open X") but
@@ -486,9 +478,9 @@ class RouteCommandUseCaseTest {
      * The shape's argument is the app name FastPath extracted (`NoAppFound.query`), never the whole
      * command: with `AppNotInstalled("открой убер")` step 0 tries to launch that literal phrase and
      * step 1 searches the store for it. `text` carries the raw command trimmed, because it is what
-     * A4''s model planner will read and what the surface shows. The padded input pins the trim.
+     * a model planner reads and what the surface shows. The padded input pins the trim.
      *
-     * Found by mutation: substituting `rawInput.trim()` for `message.query` was green everywhere.
+     * Substituting `rawInput.trim()` for `message.query` would stay green in every other test.
      */
     @Test
     fun `the goal handed to the agent carries the extracted app name, not the whole command`() = runTest {
@@ -504,13 +496,13 @@ class RouteCommandUseCaseTest {
         )
     }
 
-    // --- Task 9: routing step 2b — a FastPath miss may reach a registered tool ------------------
+    // --- routing step 2b — a FastPath miss may reach a registered tool ------------------
 
     /**
      * A planner that plans one SAFE step, standing in for a matched Tier-0 tool.
      *
-     * **Its arguments are derived from the descriptor, not typed in.** The brief wrote
-     * `mapOf("query" to ArgSource.Literal("x"))`, which happens to validate against
+     * **Its arguments are derived from the descriptor, not typed in.** A literal
+     * `mapOf("query" to ArgSource.Literal("x"))` would validate against
      * [FakeToolRegistry.withA0Tools]'s first tool (`launch_app` declares a required `query`) — but only
      * by coincidence of that fixture's contents. `StartAgentSessionUseCase.start` runs
      * `InvocationValidator.validate` over the plan before persisting anything, so a stand-in naming an
@@ -544,8 +536,7 @@ class RouteCommandUseCaseTest {
     /**
      * The three local states are the acceptance-sensitive surface. A planner that plans nothing must
      * leave every one of them byte-for-byte identical, or step 2b is a behaviour change wearing a
-     * capability's clothes. All three were green **before** step 2b existed and must still be green
-     * after — that is the whole point of pinning them here.
+     * capability's clothes. That is the whole point of pinning them here.
      */
     @Test
     fun `local-only with no matching tool behaves exactly as before`() = runTest {
@@ -584,7 +575,7 @@ class RouteCommandUseCaseTest {
     }
 
     /**
-     * `DOC-ADL-3` as amended 2026-08-22: deterministic plan replay is part of the local path and MAY
+     * `DOC-ADL-3`: deterministic plan replay is part of the local path and MAY
      * change an outcome FastPath decided. What stays invariant is that no model is consulted and
      * nothing leaves the device — `AgentEgressSentinelGuardTest` holds that half, and this test's
      * planner is [plansOneStep], which is not a model.
@@ -626,9 +617,7 @@ class RouteCommandUseCaseTest {
      * Step 2b is keyed on `isUndecided()`, so a confident FastPath hit keeps its byte-for-byte return
      * and never becomes an agent session.
      *
-     * This one is green **before** step 2b exists as well as after — it is a mutation guard, not a
-     * failing-first test. Its non-vacuity was checked by planting the mutation it exists to catch:
-     * dropping the `ruleOutcome.isUndecided()` condition from step 2b turns it RED.
+     * This is a mutation guard: dropping the `ruleOutcome.isUndecided()` condition from step 2b turns it RED.
      */
     @Test
     fun `a decided FastPath outcome is never handed to the tool planner`() = runTest {
@@ -640,17 +629,15 @@ class RouteCommandUseCaseTest {
         assertTrue("only an undecided command may open step 2b", agentStore.saved.isEmpty())
     }
 
-    // --- A4′ phase 3a: the one model path (spec §7.12.3) ----------------------------------------
+    // --- the one model path (spec §7.12.3) ----------------------------------------
 
     /**
-     * D3, second amendment (A4′ acceptance tail, task 4; owner answer «13 / D3: да»): a FRESH model reading that owes
-     * no pick and sends none of the model's own text off the phone ([needsCard] false) starts its session at once,
-     * through `startPlanned` and the engine, and the outcome carries the model's mark (`proposedByModel`, controller
-     * ruling K4). Replaces criterion 15's route half («the reading becomes a card; NO session is started») for exactly
-     * these readings. The step is `CONFIRM`: starting is not running — the engine's consent card stops it
+     * D3: a FRESH model reading that owes no pick and sends none of the model's own text off the phone
+     * ([needsCard] false) starts its session at once, through `startPlanned` and the engine, and the outcome
+     * carries the model's mark (`proposedByModel`). The step is `CONFIRM`: starting is not running — the engine's consent card stops it
      * (`ModelReadingConsentTest`), and nothing is executed here.
      *
-     * The padded input still pins step 7's trim twice over (Task 11 ruling on hole H1): what the MODEL is asked, and
+     * The padded input still pins step 7's trim twice over: what the MODEL is asked, and
      * the goal the session starts with — the trimmed command under [GoalShape.Free], never `AppNotInstalled`, which
      * is block (2)'s shape and which `TemplatePlanner` would claim.
      */
@@ -702,7 +689,7 @@ class RouteCommandUseCaseTest {
         choices = listOf(PendingChoice(0, AppChoice("app", "tessar", listOf(tessarOne, tessarTwo), learning = null))),
     )
 
-    /** D3, second amendment: a reading that owes the user a pick is the card, as before — nothing starts. */
+    /** D3: a reading that owes the user a pick is the card — nothing starts. */
     @Test
     fun `a fresh reading that owes a pick gets the card`() = runTest {
         driveUnknown()
@@ -726,7 +713,7 @@ class RouteCommandUseCaseTest {
     }
 
     /**
-     * D3, second amendment, `DOC-MZN-2`: a search whose text the MODEL wrote would leave the phone with that text — the
+     * D3, `DOC-MZN-2`: a search whose text the MODEL wrote would leave the phone with that text — the
      * card shows it first and nothing starts. The same search in the USER's words is theirs going out: it starts at
      * once, marked as the model's. The two readings differ in the origin of the one value and in nothing else.
      */
@@ -780,7 +767,7 @@ class RouteCommandUseCaseTest {
     }
 
     /**
-     * A4′ tail fix round, task 10 — owner decision 5: а (D3, third amendment): a duration the DEVICE read from the
+     * D3: a duration the DEVICE read from the
      * model's words is not model text going out — the device turns «5 minutes» into seconds, and the number reaches the
      * clock, not the words — so the reading the binder returns ([Interpretation.Act.readOnDevice] on the timer step,
      * the model's «Claude» as the launch step's app words) owes no card and starts at once, marked as the model's
@@ -837,7 +824,7 @@ class RouteCommandUseCaseTest {
     }
 
     /**
-     * Owner answer I5 «не засчитывать»: a session that started without the interpretation card teaches NOTHING — step
+     * A session that started without the interpretation card teaches NOTHING — step
      * 7 does not even ask what it would teach, and `AgentSessionStarted` has no lesson to carry. Only a reading the
      * user confirmed on the card may teach (B-8). The control: the same cache, asked for a reading that needs the card
      * (model text going out), is asked once and its lesson rides on the card.
@@ -869,15 +856,14 @@ class RouteCommandUseCaseTest {
     }
 
     /**
-     * D3, second amendment: a reading that would start at once but whose start FAILS — the store refused the save, or
-     * the registry refuses the plan — is not lost: it comes back as the card, as before the amendment. Nothing is
-     * started.
+     * D3: a reading that would start at once but whose start FAILS — the store refused the save, or
+     * the registry refuses the plan — is not lost: it comes back as the card. Nothing is started.
      *
-     * **It teaches nothing** (batch 1 review M-6, controller ruling B1-M6; was «with what it would teach»): a reading
-     * teaches only when it NEEDED the card — `needsCard()` true, a pick owed or the model's text going out (owner answer
-     * I5 «не засчитывать»). This one needed none; it is on the card only because its start failed, and its lesson —
-     * «поищи <slot>» → `web_search(slot)` in the user's words — is exactly the form I5 keeps out of the cache (three of
-     * them would pin a learned «поищи …» that cancels decision 13: Б). The cache is not even asked. The control — a
+     * **It teaches nothing**: a reading teaches only when it NEEDED the card — `needsCard()` true, a pick owed or
+     * the model's text going out. This one needed none; it is on the card only because its start failed, and its
+     * lesson — «поищи <slot>» → `web_search(slot)` in the user's words — is exactly the form kept out of the
+     * cache (three of them would pin a learned «поищи …» that answers any search without the model). The cache
+     * is not even asked. The control — a
      * reading that needs the card is asked and its lesson rides on it — is `a session started without a card teaches
      * nothing`'s second half.
      */
@@ -916,14 +902,14 @@ class RouteCommandUseCaseTest {
     }
 
     /**
-     * Fork 3b-B, A4′ phase 3b Task 9: a reading of two steps is handed to the binder WHOLE, once, and comes
+     * Fork 3b-B: a reading of two steps is handed to the binder WHOLE, once, and comes
      * back as ONE card carrying both steps in order — and still nothing is started (condition 1). The
      * binder is the fake's default (every step bound as the model wrote it), so the card is what the route
      * made of the whole reading; the expected card is spelled out, by equality. The plan is RUNNABLE in
      * [toolRegistry] — every step gives its required `query`, no reference — so a start, had step 7 tried
-     * one, would pass `startPlanned`'s check and be saved: the empty store is evidence (finding E9-M1).
+     * one, would pass `startPlanned`'s check and be saved: the empty store is evidence.
      *
-     * **Since the D3 second amendment (task 4) the first step's text is the MODEL's** — a reading of two steps the user
+     * **The first step's text is the MODEL's** (D3) — a reading of two steps the user
      * said entirely would start at once — so the card is owed for that one value, and the whole reading still comes
      * back as one card: the property under test (one card for N steps) is unchanged.
      */
@@ -1005,7 +991,7 @@ class RouteCommandUseCaseTest {
         )
     }
 
-    /** Total over the reasons (Task 11 ruling on hole H3): each one is passed through, none is collapsed. */
+    /** Total over the reasons: each one is passed through, none is collapsed. */
     @Test
     fun `an unavailable model is said so, with its reason`() = runTest {
         driveUnknown()
@@ -1023,13 +1009,12 @@ class RouteCommandUseCaseTest {
     }
 
     /**
-     * Criterion 15, the other half (plan review): the deterministic paths get NO card. The model here
+     * Criterion 15, the other half: the deterministic paths get NO card. The model here
      * WOULD answer with a step, so "it was not asked" is not vacuous — FastPath's decision, A0's plan and
      * step 2b's tool match each return before step 7, and none of them waits on «Выполнить».
      *
-     * **A0's plan is taken in local-only mode since owner decision 14** (A4′ acceptance tail, task 2; review I1):
-     * online, with a provider, «нет такого приложения» goes to the model first, so it is no longer a
-     * deterministic path there; without the model it is, byte for byte.
+     * **A0's plan is taken in local-only mode**: online, with a provider, «нет такого приложения» goes to the
+     * model first, so it is not a deterministic path there; without the model it is, byte for byte.
      */
     @Test
     fun `the deterministic paths never get an interpretation card`() = runTest {
@@ -1061,7 +1046,7 @@ class RouteCommandUseCaseTest {
         assertEquals(0, planner.planCallCount)
     }
 
-    /** Review Focus 5, D1: what binding found goes to the user — the model is asked exactly once. */
+    /** D1: what binding found goes to the user — the model is asked exactly once. */
     @Test
     fun `a mention that matches no app says so and asks the model nothing more`() = runTest {
         driveUnknown()
@@ -1085,7 +1070,7 @@ class RouteCommandUseCaseTest {
     }
 
     /**
-     * Task 11 ruling on hole H2: the device could not read its own app list. That is said as a failure —
+     * The device could not read its own app list. That is said as a failure —
      * never hidden behind FastPath's own answer (`Unknown`), which would blame the command for the state
      * of the phone — and the model is not asked again.
      */
@@ -1111,7 +1096,7 @@ class RouteCommandUseCaseTest {
         assertEquals(1, planner.planCallCount)
     }
 
-    // --- A4′ phase 3b, Task 5: R14-39 closed — a target step 2b claimed is answered on the device ----
+    // --- R14-39: a target step 2b claimed is answered on the device ----
 
     /**
      * A tool shaped like `uninstall_app` — a required app argument, an optional label, `CONFIRM` — but
@@ -1158,17 +1143,15 @@ class RouteCommandUseCaseTest {
     }
 
     /**
-     * Phase 3b close, final review B-M8 (and deferred E5-F8): in local-only mode the target a registered tool
+     * In local-only mode the target a registered tool
      * claimed is still the DEVICE's to answer — «нет такого приложения» in the user's own words, not the
      * local-only line, which would blame the mode for a name that is simply not installed — and the model is
-     * not asked. The control is the same mode with a text no planner claims: the local-only line, as before — so
+     * not asked. The control is the same mode with a text no planner claims: the local-only line — so
      * the answer above is step 2b's, not the mode's.
      *
-     * **Since controller ruling K2 (A4′ acceptance tail, task 2) this is THE test of «answered on the device»**:
-     * its online sibling, `an unresolved 2b target is answered on the device and the model is never asked`, was
-     * deleted — online, with a provider, an empty readable app target now goes to the model, which may correct
-     * the name (`online an unresolved 2b app with no candidates goes to the model`), and its refusal is still
-     * answered here, on the device (K11). No provider and offline are held below
+     * **This is THE test of «answered on the device»**: online, with a provider, an empty readable app target
+     * goes to the model, which may correct the name (`online an unresolved 2b app with no candidates goes to the
+     * model`), and its refusal is still answered here, on the device. No provider and offline are held below
      * (`with no provider or offline an unresolved 2b app is still answered on the device`).
      */
     @Test
@@ -1188,7 +1171,7 @@ class RouteCommandUseCaseTest {
     }
 
     /**
-     * Controller ruling E5-P1. The app list (or the alias store) could not be read, so the device does
+     * The app list (or the alias store) could not be read, so the device does
      * not know whether the app is there: «нет такого приложения» would be a lie, and falling through
      * would let a disk error decide what leaves the device. It is answered exactly as step 7 answers
      * `Binding.Unavailable` — a generic failure — with no new message (`CommandFailure` is frozen).
@@ -1206,9 +1189,9 @@ class RouteCommandUseCaseTest {
     }
 
     /**
-     * Plan §0.2 B-7, spec criterion 15 (second half): a pick at 2b is the device's own question, not a
+     * B-7, spec criterion 15 (second half): a pick at 2b is the device's own question, not a
      * reading of the model — so it is [CommandOutcome.ChooseTarget], never an interpretation card, and
-     * nothing starts before the tap. The tap is [bind] (controller ruling E5-P2 — the one function that
+     * nothing starts before the tap. The tap is [bind] (the one function that
      * writes the package and the user's words into the pending step) and then `startPlanned`, exactly
      * what the launcher's command session does; the engine still gates the `CONFIRM` step by its risk.
      */
@@ -1238,7 +1221,7 @@ class RouteCommandUseCaseTest {
         )
     }
 
-    // --- A4′ phase 3b, Task 6: a value its sort cannot read is said in the user's words, on the device ---
+    // --- a value its sort cannot read is said in the user's words, on the device ---
 
     /**
      * A tool shaped like `set_timer` — one required duration-sorted argument, `SAFE` — but test-local, as
@@ -1255,7 +1238,7 @@ class RouteCommandUseCaseTest {
     )
 
     /**
-     * Plan Task 6, controller ruling E6-P2 (E5-F3) — **a fail-safe since controller ruling E6-R1.** An
+     * **A fail-safe.** An
      * [UnresolvedTarget] of a non-app sort with nobody to pick, as a planner could hand it to 2b. No
      * production planner does any more: `ToolMatchPlanner` answers a value its sort cannot read with
      * `NoPlan` (`ToolMatchPlannerTest > an unreadable duration at 2b is left to the model`), so the test-local
@@ -1288,10 +1271,10 @@ class RouteCommandUseCaseTest {
     }
 
     /**
-     * Plan Task 6, controller ruling E6-P2: the bridge's half. The model answered with a step, and the
+     * The bridge's half. The model answered with a step, and the
      * device's binding could not read the value it wrote ([Binding.NotUnderstood]). The user is told in
-     * the words written for that argument — which at the bridge may be the MODEL's words (controller
-     * ruling E6-R2) — and that is the end of it: a value the device cannot read is not a reason to ask the
+     * the words written for that argument — which at the bridge may be the MODEL's words
+     * — and that is the end of it: a value the device cannot read is not a reason to ask the
      * model again, and nothing the binding found goes back (D1). The model is asked exactly once.
      */
     @Test
@@ -1318,7 +1301,7 @@ class RouteCommandUseCaseTest {
         assertTrue("nothing starts before «Выполнить», and there is nothing to run", agentStore.saved.isEmpty())
     }
 
-    // --- A4′ phase 4, Task 4: step 2c — a learned command replays on the device (plan §0.2 B-5…B-8) ----------
+    // --- step 2c — a learned command replays on the device (B-5…B-8) ----------
 
     /**
      * The learned-plan store and what the replay's binder can bind — a mention exactly as typed to the apps it
@@ -1331,17 +1314,16 @@ class RouteCommandUseCaseTest {
     private val installedByName = mutableMapOf("Vemblic" to listOf(vemblic))
 
     /**
-     * The route with the learned-plan cache, as Task 6 will compose it: ONE [binder] in the graph, asked by the
+     * The route with the learned-plan cache, as the graph composes it: ONE [binder] in the graph, asked by the
      * replay and by step 7 alike (scripted here with the fixtures' rule), and the bridge fixtures' learned registry
      * — the offering a replay is judged against, and the registry `startPlanned` validates the started plan in.
-     * [useCase] above is untouched (B-12): every earlier test still builds the route without this parameter.
+     * [useCase] above takes no learned plans (B-12): a test that needs none builds the route without this parameter.
      */
     private fun learnedRoute(
         localOnly: Boolean = false,
         agentPlanner: Planner = TemplatePlanner(),
         agentRegistry: ToolRegistry = BridgeFixtures.learnedRegistry,
-        // A4′ acceptance tail, task 6 (K9): the model and the signal, for the test that logs both. Defaulted to the
-        // shared planner and `NONE`, so every earlier caller builds the route exactly as it did.
+        // The model and the signal, for the test that logs both. Defaulted to the shared planner and `NONE`.
         modelPlanner: ModelPlanner = planner,
         modelAsked: ModelAskedSignal = ModelAskedSignal.NONE,
     ): RouteCommandUseCase {
@@ -1425,7 +1407,7 @@ class RouteCommandUseCaseTest {
     }
 
     /**
-     * B-7, as D3's third amendment leaves it (A4′ tail fix round, task 11 — owner decision «Без карточки»): a replay
+     * B-7, with D3: a replay
      * that owes a pick is shown on the card first — carrying its mark (`learned`) and teaching nothing new
      * (`learnable` null: it is not a fresh reading). Nothing starts, and the model is not asked. The pick is the one
      * thing a replay still needs the card for: two «Vemblic» apps answer the user's word, and the device does not
@@ -1464,7 +1446,7 @@ class RouteCommandUseCaseTest {
     }
 
     /**
-     * D3, third amendment (A4′ tail fix round, task 11 — owner decision «Без карточки»): the model's text in a learned
+     * D3: the model's text in a learned
      * command is a constant of its template — exactly the text the user confirmed on the card three times; a slot is
      * filled with the user's words. A replay carries no new model text, so a learned search whose query the MODEL
      * wrote («погода в казани» for the user's «погоду в казани» — not the user's words, so a constant, and the form is
@@ -1495,8 +1477,8 @@ class RouteCommandUseCaseTest {
     }
 
     /**
-     * Plan review focus 2 of the fix round: a learned `open_url` whose address the MODEL wrote replays without the
-     * interpretation card (D3, third amendment) — and the engine's consent for a risky step is unchanged
+     * A learned `open_url` whose address the MODEL wrote replays without the
+     * interpretation card (D3) — and the engine's consent for a risky step is unchanged
      * (`requiresConsent(risk)`, `DOC-ADL-1`): the session the replay started, run through the real [AgentExecutor],
      * stops at `AwaitingConsent` with the tool never invoked, the address on the step for the consent card to name.
      * «started» is not «ran».
@@ -1528,10 +1510,10 @@ class RouteCommandUseCaseTest {
     }
 
     /**
-     * Step 7 is not changed by D3's third amendment: a FRESH model reading whose step sends the model's own text off
+     * Step 7 differs from step 2c (D3): a FRESH model reading whose step sends the model's own text off
      * the phone still needs the card ([needsCard] true) — the same command and query as `a learned search replays
      * without the card`, but read by the model for the first time, with the learned-plan cache in the graph and
-     * nothing pinned. It is the card, it carries its lesson (it needed the card, so it teaches — B-8, M-6), it
+     * nothing pinned. It is the card, it carries its lesson (it needed the card, so it teaches — B-8), it
      * carries no learned mark, and nothing starts.
      */
     @Test
@@ -1557,7 +1539,7 @@ class RouteCommandUseCaseTest {
     }
 
     /**
-     * Review Focus 1, B-5: the words fit «сотри …» but name nothing the device can bind. The cache does not answer
+     * B-5: the words fit «сотри …» but name nothing the device can bind. The cache does not answer
      * «нет такого приложения» on understanding's behalf: it misses, and the command goes on down the chain exactly
      * as if nothing were learned — online the model is asked, local-only the honest local-only line. The replay
      * WAS tried both times (the store read, the binder asked) — the miss is the binding's, not a form that did not fit.
@@ -1588,10 +1570,9 @@ class RouteCommandUseCaseTest {
      * slot) — and no mark (`learned`: it was not replayed). A reading with no word of its own (the command is all
      * slot) teaches nothing.
      *
-     * **Only a reading with a card carries a lesson since the D3 second amendment** (task 4 of the tail plan; owner
-     * answer I5): a reading that needs no card starts at once and teaches nothing (`a session started without a card
-     * teaches nothing`). So both readings here owe the user a pick — two «Vemblic» apps — and the lesson rides on the
-     * card; the property under test is unchanged.
+     * **Only a reading with a card carries a lesson** (D3): a reading that needs no card starts at once and
+     * teaches nothing (`a session started without a card teaches nothing`). So both readings here owe the user a
+     * pick — two «Vemblic» apps — and the lesson rides on the card.
      */
     @Test
     fun `a fresh model reading carries what it teaches, and one that cannot be learned carries nothing`() = runTest {
@@ -1642,13 +1623,13 @@ class RouteCommandUseCaseTest {
         assertEquals(CommandOutcome.AgentSessionStarted(AgentSessionId("s1")), planned)
         assertEquals(CommandOutcome.Message(CommandMessage.NoAppFound("Vemblic")), claimed)
         assertEquals("the learned plans were never read", 0, learnedStore.reads)
-        // Controller ruling K2 (A4′ acceptance tail, task 2): online, 2b's empty app target goes to the model — once —
-        // which declined here, so the device answered it (K11). The learned plans are still not read on that way.
+        // Online, 2b's empty app target goes to the model — once — which declined here, so the device answered
+        // it. The learned plans are still not read on that way.
         assertEquals("only 2b's empty app target is asked of the model (K2)", 1, planner.planCallCount)
         assertEquals("удали приложение Vemblic", planner.lastCommand)
     }
 
-    // --- A4′ acceptance tail, owner decision 13: Б — a FastPath search yields to a reachable model (K1, K14) -------
+    // --- a FastPath search yields to a reachable model -------
 
     /** FastPath decides «найди лучший рецепт шашлыка» confidently: a web search, exactly what the real matcher claims. */
     private fun driveConfidentSearch() {
@@ -1683,9 +1664,9 @@ class RouteCommandUseCaseTest {
     }
 
     /**
-     * Decision 13: Б: online, with a provider, local-only off — the model is reachable, so FastPath's confident search
+     * Online, with a provider, local-only off — the model is reachable, so FastPath's confident search
      * is not run in the browser: the model is asked, and its reading — the search in the user's words, no card owed —
-     * starts at once through the engine (task 4 of the tail plan, the D3 second amendment), marked as the model's.
+     * starts at once through the engine (D3), marked as the model's.
      * Nothing is executed by the route.
      */
     @Test
@@ -1760,7 +1741,7 @@ class RouteCommandUseCaseTest {
     }
 
     /**
-     * K1: the model was reachable at the gate and could not answer — a broken key, a timeout, an unreadable reply.
+     * The model was reachable at the gate and could not answer — a broken key, a timeout, an unreadable reply.
      * The user gets the search FastPath would have run, not «model unavailable» in place of a working search. Every
      * reason, none collapsed; each time FastPath ran once (the search is `runYielded`, not a second `handle`).
      */
@@ -1779,7 +1760,7 @@ class RouteCommandUseCaseTest {
         assertEquals("every reason was asked of the model", ModelUnavailableReason.entries.size, planner.planCallCount)
     }
 
-    /** K1: the model declines — the search FastPath would have run, run once. */
+    /** The model declines — the search FastPath would have run, run once. */
     @Test
     fun `a yielded search the model declines runs the FastPath search`() = runTest {
         driveConfidentSearch()
@@ -1794,8 +1775,7 @@ class RouteCommandUseCaseTest {
     }
 
     /**
-     * Batch 1 review M-5 (controller ruling B1-M5; review focus 1, «пользователь получает то, что сделал бы FastPath»):
-     * the model answered a yielded search with a step the device could not bind — «найди погоду» read as
+     * The user gets what FastPath would have done: the model answered a yielded search with a step the device could not bind — «найди погоду» read as
      * `launch_app("Погода")`, and no such app (`NotFound`), its words not understood (`NotUnderstood`), the app list
      * unreadable (`Unavailable`). Every one of them is the search FastPath would have run, run once — not «нет такого
      * приложения «Погода»» in the model's word, not a failure in place of a working search.
@@ -1820,7 +1800,7 @@ class RouteCommandUseCaseTest {
     }
 
     /**
-     * Review round 1, Important 1 (controller ruling (a)): online, with a provider — the model reachable — a search
+     * Online, with a provider — the model reachable — a search
      * FastPath made out of an unsafe address (`UrlDetector`'s `SearchFallback`; here the Cyrillic «а» of a homograph)
      * is not yielded: FastPath searches it, and the model — scripted to send it to the assistant, so asking it would
      * change the outcome — is never asked.
@@ -1839,10 +1819,9 @@ class RouteCommandUseCaseTest {
     }
 
     /**
-     * Batch 1 review, I-1 (controller ruling B1-I1): the same unsafe address after a VERB stays FastPath's online —
-     * «найди <омограф>» is searched (decision 13 does not take it), «открой <омограф>» is A0's store plan in the user's
-     * words (decision 14 does not take it either), exactly as before the batch. The model is scripted to open the
-     * address in the USER's words: a reading that owes no card and would start at once (D3, second amendment), leaving
+     * The same unsafe address after a VERB stays FastPath's online — «найди <омограф>» is searched, «открой <омограф>»
+     * is A0's store plan in the user's words (neither yields). The model is scripted to open the
+     * address in the USER's words: a reading that owes no card and would start at once (D3), leaving
      * only the engine's consent card between the user and a look-alike host. It is never asked.
      */
     @Test
@@ -1878,7 +1857,7 @@ class RouteCommandUseCaseTest {
     }
 
     /**
-     * Batch 1 fix-wave re-review (controller ruling B1-I1b): the same holds for an unsafe address that is not the whole
+     * The same holds for an unsafe address that is not the whole
      * remainder — (a) among other words, (b) touched by punctuation or quotes. Online, each search is FastPath's and
      * each launch is A0's store plan in the user's words; the model — scripted to open the look-alike address in the
      * user's own words, a reading with no card owed — is never asked.
@@ -1913,9 +1892,9 @@ class RouteCommandUseCaseTest {
     }
 
     /**
-     * The control of B1-I1b, pinned as it is: a verb command naming a SAFE, ASCII, domain-shaped address — among other
-     * words, or touched by a full stop — still goes to the model online (decision 13: Б, 14); here the model declines,
-     * and the device answers as FastPath would (K1): the search, the store plan.
+     * The control, pinned as it is: a verb command naming a SAFE, ASCII, domain-shaped address — among other
+     * words, or touched by a full stop — still goes to the model online; here the model declines,
+     * and the device answers as FastPath would: the search, the store plan.
      */
     @Test
     fun `online a verb command naming a safe address still goes to the model`() = runTest {
@@ -1964,7 +1943,7 @@ class RouteCommandUseCaseTest {
         assertEquals(1, planner.planCallCount)
     }
 
-    // --- A4′ acceptance tail, task 2 — owner decision 14 + amendment D1 (K1, K2, K3, K11) ---------------------
+    // --- a yielded «нет такого приложения» + amendment D1 ---------------------
     // Online, with a provider, local-only off, «нет такого приложения» is asked of the model first, which may
     // correct the name («открой клод» → «Claude»); the store — only if the model did not find it either. «клод» is
     // installed nowhere here, and every model word is compared by equality.
@@ -2015,17 +1994,16 @@ class RouteCommandUseCaseTest {
         origins = mapOf(0 to mapOf("query" to ValueOrigin.ModelGenerated, "app" to ValueOrigin.Ours)),
         effects = mapOf(0 to ToolEffect.EXTERNAL),
         choices = emptyList(),
-        // Controller ruling T2-R2 (task 4): the binder marks the model's «Claude» as the words naming the step's app.
+        // The binder marks the model's «Claude» as the words naming the step's app.
         appWords = mapOf(0 to "query"),
     )
 
     /**
-     * Decision 14: online, FastPath's «нет такого приложения» is handed to the model (`FastPathYield.MissingApp`),
+     * Online, FastPath's «нет такого приложения» is handed to the model (`FastPathYield.MissingApp`),
      * the model writes the name it believes is meant, and the DEVICE binds it — here to the one app labelled
      * exactly so. A0's store plan does not start.
      *
-     * **Controller ruling T2-R2 (task 4), the owner's C1 «исправление — сразу запуск»:** the reading starts at once,
-     * marked as the model's. `launch_app` is `EXTERNAL` and its words («Claude») are the MODEL's, but they are the
+     * **The reading starts at once, marked as the model's.** `launch_app` is `EXTERNAL` and its words («Claude») are the MODEL's, but they are the
      * words naming the step's app ([Interpretation.Act.appWords]) — what reaches the world is the package the device
      * bound, never the words — so `needsCard()` does not count them. Nothing is executed by the route.
      */
@@ -2051,7 +2029,7 @@ class RouteCommandUseCaseTest {
     }
 
     /**
-     * Controller ruling K3: the model named an app that is not on this phone (`Binding.NotFound`). The user gets
+     * The model named an app that is not on this phone (`Binding.NotFound`). The user gets
      * A0's store plan — in THEIR words («клод»), never the model's («Claudex»): the model's word does not go to
      * the store (D1, egress). Compared whole: the goal and every saved invocation.
      */
@@ -2071,8 +2049,8 @@ class RouteCommandUseCaseTest {
     }
 
     /**
-     * Batch 1 review M-5 (controller ruling B1-M5): every way the device can fail to bind the model's reading of a
-     * yielded «нет такого приложения» — the app it named is not here (`NotFound`, K3 above), its words not understood
+     * Every way the device can fail to bind the model's reading of a
+     * yielded «нет такого приложения» — the app it named is not here (`NotFound`, above), its words not understood
      * (`NotUnderstood`), the app list unreadable (`Unavailable`) — is A0's store plan in the USER's words, as FastPath
      * would have answered without the model. The model's word («Claude») goes neither to the store nor to the screen.
      */
@@ -2095,10 +2073,9 @@ class RouteCommandUseCaseTest {
     }
 
     /**
-     * The control of M-5: the fallback is for what FastPath YIELDED. A 2b target K2 handed over keeps K11 as it is —
+     * The control: the fallback is for what FastPath YIELDED. A remembered 2b target keeps its answer —
      * «нет такого приложения» in the user's words for `NotFound` (held above); a binding that failed short of that is
-     * the binding's own answer, as before the fix wave (before batch 1 such a target never reached the model at all —
-     * R14-39, partly reversed by K2): «не понял» in the words written for it, or a failure.
+     * the binding's own answer (R14-39, partly reversed for an empty app target): «не понял» in the words written for it, or a failure.
      */
     @Test
     fun `a 2b target whose reading fails short of not found keeps the binding's own answer`() = runTest {
@@ -2118,7 +2095,7 @@ class RouteCommandUseCaseTest {
         assertTrue("nothing is persisted", agentStore.saved.isEmpty())
     }
 
-    /** K1: the model declines — the store plan FastPath's «нет такого приложения» would have started, as before. */
+    /** The model declines — the store plan FastPath's «нет такого приложения» would have started. */
     @Test
     fun `online a missing app the model declines - the store plan`() = runTest {
         driveAppLaunch("клод")
@@ -2135,7 +2112,7 @@ class RouteCommandUseCaseTest {
     }
 
     /**
-     * K1: the model was reachable at the gate and could not answer — a broken key, a timeout, an unreadable reply.
+     * The model was reachable at the gate and could not answer — a broken key, a timeout, an unreadable reply.
      * The user gets the store plan, not «model unavailable» in place of it. Every reason, none collapsed.
      */
     @Test
@@ -2178,8 +2155,8 @@ class RouteCommandUseCaseTest {
     }
 
     /**
-     * Controller ruling K2: step 2b claimed «удали приложение клод» for a tool, and its APP target — readable — has
-     * no candidate at all. Online, with a provider, that is the same class as decision 14's «нет такого
+     * Step 2b claimed «удали приложение клод» for a tool, and its APP target — readable — has
+     * no candidate at all. Online, with a provider, that is the same class as a yielded «нет такого
      * приложения»: the command goes on to the model, which may correct the name. It partly reverses fork 3b-E
      * (R14-39 «never step 7») — online only, and for an empty app target only; local-only is held by `in
      * local-only mode an unresolved 2b target is still answered on the device`.
@@ -2218,7 +2195,7 @@ class RouteCommandUseCaseTest {
     }
 
     /**
-     * A4′ tail fix round, task 9 (owner ruling 2: а), the route half: «удали приложение клод» goes to the model (K2),
+     * The route half: «удали приложение клод» goes to the model,
      * the model writes «Claude», and the device binds it ONCE to the one installed «Claude» — no «Вы имели в виду
      * Claude?» (the binder's half: `DeviceMentionBinderTest > uninstall by a name the model corrected binds once and
      * leaves the asking to consent`). The bound reading owes no pick and sends no model text out (the model's word is
@@ -2269,9 +2246,8 @@ class RouteCommandUseCaseTest {
     }
 
     /**
-     * Controller ruling K11: the 2b target K2 handed to the model, and the model declined, could not answer (every
-     * reason), or named an app that is not here — the device answers as it did before K2: «нет такого приложения»
-     * in the USER's word («клод»), never the model's («Claudex»), and nothing is persisted.
+     * The 2b target handed to the model, which declined, could not answer (every reason), or named an app that
+     * is not here — the device answers it: «нет такого приложения» in the USER's word («клод»), never the model's («Claudex»), and nothing is persisted.
      */
     @Test
     fun `online an unresolved 2b app the model declines, cannot answer or names something absent - no such app in the user's words`() = runTest {
@@ -2294,7 +2270,7 @@ class RouteCommandUseCaseTest {
     }
 
     /**
-     * K2 is for an EMPTY app target only. A target with candidates is the user's pick on the device, as before —
+     * Only an EMPTY app target goes to the model. A target with candidates is the user's pick on the device —
      * the model, scripted to answer with a step so that asking it would change the outcome, is never asked.
      */
     @Test
@@ -2311,8 +2287,8 @@ class RouteCommandUseCaseTest {
     }
 
     /**
-     * Review round 1, I1 (controller ruling (a)): a reading the model gave for 2b's empty app target (K2) teaches
-     * nothing — step 2c, where a lesson is replayed, is not on that target's way: online K2 passes 2c by (2c is 2b's
+     * A reading the model gave for 2b's empty app target teaches
+     * nothing — step 2c, where a lesson is replayed, is not on that target's way: online it passes 2c by (2c is 2b's
      * `NoPlan` arm), and without the model 2b answers the target on the device. Three confirmations would pin a
      * «learned command» that never runs. The control: the same reading for a text nothing claimed DOES carry a lesson,
      * so the `null` is the route's refusal, not a reading that could teach nothing anyway.
@@ -2322,7 +2298,7 @@ class RouteCommandUseCaseTest {
         driveUnknown()
         val target = removeTarget("удали приложение клод", words = "клод", candidates = emptyList())
         planner.answer = ModelPlanning.Proposed(listOf(modelText(LEARNED_UNINSTALL, "app" to "Vemblic")))
-        // Task 4 (D3, second amendment): a reading with no card owed starts at once and teaches nothing anyway (I5), so
+        // (D3) A reading with no card owed starts at once and teaches nothing anyway, so
         // the readings here owe a pick — two «Vemblic» apps — to keep them on the card, where a lesson could ride.
         installedByName["Vemblic"] = listOf(vemblic, vemblicTwo)
 
@@ -2336,7 +2312,7 @@ class RouteCommandUseCaseTest {
     }
 
     /**
-     * Review round 1, I1 (controller ruling (a)): a reading the model gave after FastPath YIELDED «нет такого
+     * A reading the model gave after FastPath YIELDED «нет такого
      * приложения» teaches nothing — without the model the same command is FastPath's decided `NoAppFound`, which
      * step (2) answers with the store plan before 2c is reached. The control, as above: the same reading for a text
      * FastPath did not decide carries a lesson.
@@ -2345,7 +2321,7 @@ class RouteCommandUseCaseTest {
     fun `a reading after a missing-app yield teaches nothing`() = runTest {
         driveAppLaunch("клод")
         appsRepo.appsToReturn = emptyList()
-        // Task 4 (D3, second amendment): two «Claude» apps owe a pick, so the readings stay on the card (see above).
+        // (D3) Two «Claude» apps owe a pick, so the readings stay on the card (see above).
         installedByName["Claude"] = listOf(InstalledApp("net.fixture.qandril", "Claude"), InstalledApp("net.fixture.qandril.two", "Claude"))
         planner.answer = ModelPlanning.Proposed(listOf(modelLaunch("Claude")))
 
@@ -2359,7 +2335,7 @@ class RouteCommandUseCaseTest {
         assertEquals(2, planner.planCallCount)
     }
 
-    /** K2 is online-with-a-provider only: with no provider, and offline, the empty 2b target is answered on the device. */
+    /** The model detour is online-with-a-provider only: with no provider, and offline, the empty 2b target is answered on the device. */
     @Test
     fun `with no provider or offline an unresolved 2b app is still answered on the device`() = runTest {
         driveUnknown()
@@ -2378,10 +2354,10 @@ class RouteCommandUseCaseTest {
         assertTrue(agentStore.saved.isEmpty())
     }
 
-    // --- A4′ acceptance tail, task 3 — owner decision 3, K10: an alias before the model, before a label -----------
-    // The phone, 2026-11-21: the bare «tg» / «телега» — the aliases themselves — were `UNKNOWN` and went on to the
-    // model; the alias decorator (`ResolveCommandWithAliasUseCase`) answers only an `Unknown` the route no longer
-    // returns. Step 1a reads the alias on the device, only for a command FastPath did not decide, above 2b.
+    // --- an alias before the model, before a label -----------
+    // A bare «tg» / «телега» — the aliases themselves — is `UNKNOWN` to FastPath; the alias decorator
+    // (`ResolveCommandWithAliasUseCase`) answers only an `Unknown` the route no longer returns. Step 1a reads the
+    // alias on the device, only for a command FastPath did not decide, above 2b.
 
     private val telegramPlus = InstalledApp("org.telegram.plus", "Plus Messenger", activityName = ".Main")
 
@@ -2406,7 +2382,7 @@ class RouteCommandUseCaseTest {
     )
 
     /**
-     * Decision 3 (the owner accepted aliases in local-only): the bare alias «tg» starts its launch through the engine
+     * Aliases work in local-only: the bare alias «tg» starts its launch through the engine
      * — online, where step 7 WOULD ask the model (scripted to answer, so asking it would change the outcome), and in
      * local-only. The model is never asked; the plan is the one launch of the alias's package.
      */
@@ -2429,7 +2405,7 @@ class RouteCommandUseCaseTest {
     }
 
     /**
-     * The alias row outlives its app (review round 1, Important 1): «tg» still names `org.telegram.plus`, which is no
+     * The alias row outlives its app: «tg» still names `org.telegram.plus`, which is no
      * longer installed — only `org.telegram.messenger` is. Step 1a answers `null`, so the chain runs exactly as if there
      * were no alias: online the model is asked (scripted to answer, and its reading is what comes back), no plan of
      * step 1a is started; in local-only the honest local-only line. Never a launch of a package that is not here.
@@ -2467,7 +2443,7 @@ class RouteCommandUseCaseTest {
     }
 
     /**
-     * K10: the alias is the user's explicit memory, so it is read ABOVE step 2b — «камера» as an alias opens its app,
+     * The alias is the user's explicit memory, so it is read ABOVE step 2b — «камера» as an alias opens its app,
      * and the tool 2b would have planned for the same word (`open_camera`) is never planned: the 2b planner is never
      * consulted.
      */
@@ -2551,11 +2527,11 @@ class RouteCommandUseCaseTest {
     }
 
     /**
-     * A command FastPath decided and YIELDED (decision 13: Б) is not undecided for step 1a: without the model the same
+     * A command FastPath decided and YIELDED is not undecided for step 1a: without the model the same
      * command is FastPath's decided search, which 1a never reads, so online it is not read either. Here the user's
      * alias table holds the whole command «найди tg» as a phrase — the one way 1a could ever match a yielded command,
      * since it compares the WHOLE command with a phrase — and still the model gets the search, and on its refusal
-     * FastPath searches (K1). No session starts.
+     * FastPath searches. No session starts.
      */
     @Test
     fun `a yielded search never becomes a bare alias`() = runTest {
@@ -2572,10 +2548,10 @@ class RouteCommandUseCaseTest {
         assertEquals(listOf(ExecutableAction.OpenSearchAction("tg", SearchTarget.WEB)), executor.executedActions)
     }
 
-    // --- A4′ tail fix round, task 6 — owner ruling 4: а (i): a bare installed label opens its app on the device ---------
-    // The phone: the bare «карты» (Google Maps, labelled «Карты» on a Russian phone) was `UNKNOWN`, went to the model,
-    // came back renamed «Maps», and the device could not find it. Step 1a, after the alias: the WHOLE command is the
-    // exact label of ONE installed app ⇒ the same pinned launch the alias starts; anything else ⇒ the chain goes on.
+    // --- a bare installed label opens its app on the device ---------
+    // The bare «карты» (Google Maps, labelled «Карты» on a Russian phone) must not go to the model, which could
+    // rename it «Maps». Step 1a, after the alias: the WHOLE command is the exact label of ONE installed app ⇒ the
+    // same pinned launch the alias starts; anything else ⇒ the chain goes on.
 
     private val maps = InstalledApp("com.google.android.apps.maps", "Карты")
 
@@ -2657,7 +2633,7 @@ class RouteCommandUseCaseTest {
         assertEquals(CommandOutcome.Message(CommandMessage.Help), outcome)
     }
 
-    /** As an alias does (decision 3): the label step reads only the on-device app list, so it runs in local-only too. */
+    /** As an alias does: the label step reads only the on-device app list, so it runs in local-only too. */
     @Test
     fun `in local-only mode a bare label still opens`() = runTest {
         driveUnknown()
@@ -2671,7 +2647,7 @@ class RouteCommandUseCaseTest {
     }
 
     /**
-     * Owner ruling 4 (i): a bare command exactly equal to an installed label opens that app, ahead of step 2b — «камера»
+     * A bare command exactly equal to an installed label opens that app, ahead of step 2b — «камера»
      * with an app labelled «Камера» is `launch_app` of that app, not the `open_camera` tool whose trigger the same word
      * is. The 2b planner is never consulted. (The alias twin is `a bare alias shadows a 2b tool trigger`.)
      */
@@ -2740,15 +2716,15 @@ class RouteCommandUseCaseTest {
         assertTrue("control: a body is transmitted", control.transport.requests.isNotEmpty())
     }
 
-    // --- A4′ acceptance tail, task 6 (K9): «Разбираю команду…» — only while the model is asked -------------------------
+    // --- «Разбираю команду…» — only while the model is asked -------------------------
 
     /**
-     * Controller ruling K9 (owner decision 6): the launcher shows its wait the moment the model is asked, and only then —
+     * The launcher shows its wait the moment the model is asked, and only then —
      * the route says so through [ModelAskedSignal], ONCE per command, immediately before step 7's one
      * `modelPlanner.plan`. Every path that answers on the device says nothing: FastPath's decision, a bare alias (1a), a
      * 2b plan, a learned command (2c), and the three states in which the model is not reachable — local-only, no
      * provider, offline. Every path that hands the command to the model says it once, first: an undecided command, a
-     * search FastPath yielded (1′, task 1 of the tail plan), and 2b's empty app target (K2, task 2). The signal and the
+     * search FastPath yielded (1′), and 2b's empty app target. The signal and the
      * model write to ONE log, so «right before» is an order and «once» a count, read together. The model declines (the
      * shared planner's default), so every route ends on the device and the log is the whole of what it asked.
      */
@@ -2825,7 +2801,7 @@ class RouteCommandUseCaseTest {
         /** «apple.com» with a Cyrillic «а» (U+0430): a non-ASCII host, which `UrlDetector` routes to a search. */
         const val HOMOGRAPH_ADDRESS = "https://\u0430pple.com"
 
-        /** [HOMOGRAPH_ADDRESS] touched by what a command carries and the normalizer keeps (B1-I1b): `UrlDetector` alone says none. */
+        /** [HOMOGRAPH_ADDRESS] touched by what a command carries and the normalizer keeps : `UrlDetector` alone says none. */
         val UNSAFE_TOUCHED = listOf("$HOMOGRAPH_ADDRESS.", "$HOMOGRAPH_ADDRESS,", "$HOMOGRAPH_ADDRESS!", "«$HOMOGRAPH_ADDRESS»", "\"$HOMOGRAPH_ADDRESS\"")
     }
 }

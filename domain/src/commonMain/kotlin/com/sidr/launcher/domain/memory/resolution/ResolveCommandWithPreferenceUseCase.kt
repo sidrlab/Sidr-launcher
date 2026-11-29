@@ -20,8 +20,8 @@ sealed interface ResolvedCommand {
 }
 
 /**
- * FastPath's learned launch choices (S2-1). It reads and arms only a [CommandOutcome.NeedsConfirmation] —
- * several apps for one name, or (A4′ phase 3b, Task 7) one or more apps offered for a word FORM of their
+ * FastPath's learned launch choices. It reads and arms only a [CommandOutcome.NeedsConfirmation] —
+ * several apps for one name, or one or more apps offered for a word FORM of their
  * labels, `confirm`; both are learned alike (B-3): the same store, the same policy, streak ≥ 3
  * auto-resolves, so a form confirmed three times launches without asking. A [ResolvedCommand.AutoLaunch]'s
  * fallback, and every reordered list, keep the outcome's `query` and `confirm`.
@@ -41,11 +41,11 @@ class ResolveCommandWithPreferenceUseCase(
         if (outcome !is CommandOutcome.NeedsConfirmation) return ResolvedCommand.Outcome(outcome, null)
 
         val candidates = CandidateSet(outcome.candidates.map { ResolvedTarget.App(it.packageName) })
-        // A4′ phase 3b, Task 7 (B-4): keyed on the app NAME this outcome carries (FastPath's
+        // (B-4) keyed on the app NAME this outcome carries (FastPath's
         // `displayNameQuery`), not on the command it came in — «открой tessar» keys `tessar`, the key the
         // bridge reads for the mention «tessar». `launch` normalises the name, strips English launch
         // fillers from it (`LaunchSlotExtractor`, so «my bank app» still keys `bank`) and folds it. Rows
-        // learned under a `ru`/`tr` whole phrase no longer match: the user is asked again — no migration.
+        // learned under a `ru`/`tr` whole phrase do not match: the user is asked again.
         val key = LearnedChoiceKeys.launch(outcome.query, folding)
         val token = ResolutionLearningToken(
             capabilityKey = key, context = ResolutionContext.None, candidateSet = candidates,

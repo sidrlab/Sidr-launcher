@@ -6,13 +6,13 @@ import org.junit.Assert.assertFalse
 import org.junit.Test
 
 /**
- * Block U5 — proves the suggestion engine (Block U) added no outbound surface. [AiRequestGuardTest]
+ * Proves the suggestion engine added no outbound surface. [AiRequestGuardTest]
  * pins [OutboundContextPolicy.ALLOWED] to exactly the vetted categories and proves
- * [PromptContextBuilder] assembles nothing else; this test is the Block-U-scoped regression on top of
+ * [PromptContextBuilder] assembles nothing else; this test is the suggestion-scoped regression on top of
  * that — it fails closed if a suggestion/calendar/location field is ever folded into the outbound
  * surface instead of staying inside [com.sidr.launcher.domain.suggestions.Suggestion]/`CachedSuggestion`.
  *
- * A4′ phase 3a replaced the router's schema category with AUTHORED_TOOL_SCHEMA (ADR 1 of the phase):
+ * The schema category is AUTHORED_TOOL_SCHEMA:
  * [AllowedContext.AUTHORED_TOOL_SCHEMA] — our descriptions of the offered authored tools, read off the
  * payload by `BridgePayloadGuardTest` (`:app`). This test still fails closed if a
  * *suggestion/calendar/location* category were ever added.
@@ -42,8 +42,8 @@ class SuggestionOutboundIsolationTest {
 
     @Test
     fun `outbound field inventories are unchanged by Block U and carry no suggestion-context term`() {
-        // Pinned to the exact pre-Block-U literal sets (Block L) — growth here would mean Block U wired
-        // a new field into AiRequest/AiError, which it must never do (suggestions ride their own port).
+        // Pinned to the exact literal sets — growth here would mean the suggestion engine wired a new field
+        // into AiRequest/AiError, which it must never do (suggestions ride their own port).
         assertEquals(
             setOf("messages", "system", "maxOutputTokens", "model", "stopSequences"),
             OutboundContextPolicy.OUTBOUND_FIELD_NAMES,

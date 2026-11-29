@@ -3,8 +3,8 @@ package com.sidr.launcher.domain.ai
 import kotlinx.coroutines.flow.Flow
 
 /**
- * Entry point for the assistant feature (Block M, Fork P5-4). Builds the outbound request via the
- * Block-L [PromptContextBuilder] and delegates streaming to the [GenerativeAiEngine] — the router
+ * Entry point for the assistant feature (Fork P5-4). Builds the outbound request via the
+ * [PromptContextBuilder] and delegates streaming to the [GenerativeAiEngine] — the router
  * at runtime, which is the single unqualified binding in `:app`.
  *
  * Pure `:domain`: no Android, no Ktor. The dependency on [engine] is the port only; the router

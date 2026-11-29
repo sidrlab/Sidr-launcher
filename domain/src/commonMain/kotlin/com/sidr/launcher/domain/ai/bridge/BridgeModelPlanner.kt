@@ -17,10 +17,10 @@ import kotlinx.coroutines.withTimeoutOrNull
  * It binds nothing and knows nothing of the device: binding runs after it returns
  * (`RouteCommandUseCase` step 7, `MentionBinder`), so nothing binding finds can reach a retry.
  *
- * [folding] is what derivability compares the model's mention and the command by (phase 3b, B-1): the
+ * [folding] is what derivability compares the model's mention and the command by (B-1): the
  * platform's own — Android passes `IcuTextFolding`; the default segments nothing.
  *
- * [levels] are the CONSUMER's allow-list of tool levels (phase 3b, B-12), required with no default so that
+ * [levels] are the CONSUMER's allow-list of tool levels (B-12), required with no default so that
  * no consumer inherits another's: Android passes [BridgeFilter.ANDROID_OFFERED_LEVELS], `:consumer:jvm`
  * its sandbox level.
  */
@@ -34,8 +34,8 @@ class BridgeModelPlanner(
 ) : ModelPlanner {
 
     override suspend fun plan(command: String): ModelPlanning =
-        // The ceiling is the host's (owner decision 2026-11-17): the transport says whether the cap reaches it.
-        // The read itself is inside the longest ceiling, so a stalled config read is bounded too (review m2).
+        // The ceiling is the host's: the transport says whether the cap reaches it.
+        // The read itself is inside the longest ceiling, so a stalled config read is bounded too.
         withTimeoutOrNull(budget.longestCeilingMs) {
             val ceilingMs = budget.ceilingFor(capReachesHost = transport.sendsReasoningCap())
             withTimeoutOrNull(ceilingMs) { attempt(command) }

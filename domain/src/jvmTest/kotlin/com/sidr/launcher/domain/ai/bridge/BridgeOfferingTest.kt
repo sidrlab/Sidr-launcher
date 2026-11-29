@@ -12,7 +12,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /**
- * What the model is offered (spec §7.5, §7.6, §7.12.1; owner fork F3a-A). The filter is a predicate on
+ * What the model is offered (spec §7.5, §7.6, §7.12.1; fork F3a-A). The filter is a predicate on
  * a property every tool declares about itself — its level — never a list of ids; and it is an
  * ALLOW-list, so a level nobody has decided about is not offered.
  */
@@ -74,7 +74,7 @@ class BridgeOfferingTest {
     }
 
     /**
-     * Owner fork F3a-A (allow). `ToolLevel` is open; AppFunctions or MCP would arrive as a new level
+     * Fork F3a-A (allow). `ToolLevel` is open; AppFunctions or MCP would arrive as a new level
      * carrying third-party names. Under the allow-list such a level is offered only by decision.
      * Under (deny) this test inverts to `…is offered`.
      */
@@ -84,7 +84,7 @@ class BridgeOfferingTest {
     }
 
     /**
-     * A4′ phase 3b, B-12: the levels are the consumer's, not the filter's. One registry holding a sandbox
+     * B-12: the levels are the consumer's, not the filter's. One registry holding a sandbox
      * tool and an Android one answers with the sandbox tool alone for the JVM's set and with the Android
      * tool alone for Android's — so neither consumer is offered the other's tools by default.
      */

@@ -1,7 +1,7 @@
 package com.sidr.launcher.domain.ai
 
 /**
- * Assembles the **minimal** outbound generation request (the Block-I [AiRequest] contract) from the
+ * Assembles the **minimal** outbound generation request (the [AiRequest] contract) from the
  * only context allowed to leave the device (Fork P5-3, fail-closed).
  *
  * Today the assistant input is essentially the user's typed command, and this builder keeps it that
@@ -23,7 +23,7 @@ class PromptContextBuilder(
      * Assembles the minimal outbound request: one [AiRole.USER] message whose content is
      * [userCommand] **unmodified**, plus the static [systemPrompt] and [maxOutputTokens]. [model] is
      * left `null` so the engine/router uses its configured default (the free-text model is provider
-     * config — Block K, never pinned here). [userCommand] is the ONLY user-controlled content that
+     * config, never pinned here). [userCommand] is the ONLY user-controlled content that
      * leaves the device.
      */
     fun build(userCommand: String): AiRequest =
@@ -36,8 +36,7 @@ class PromptContextBuilder(
     companion object {
         /**
          * Short, static, context-free assistant instruction. It carries **no** denylist term and
-         * **no** device/user context, and pins **no** model name (the model is free-text config —
-         * Block K). [OutboundContextPolicy.FORBIDDEN_CONTEXT_TERMS] is guard-scanned over this text.
+         * **no** device/user context, and pins **no** model name (the model is free-text config). [OutboundContextPolicy.FORBIDDEN_CONTEXT_TERMS] is guard-scanned over this text.
          */
         const val DEFAULT_SYSTEM_PROMPT: String =
             "You are the Sidr launcher assistant. Answer the user clearly and concisely."

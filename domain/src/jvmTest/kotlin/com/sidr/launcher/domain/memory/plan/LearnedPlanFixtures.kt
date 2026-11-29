@@ -19,9 +19,8 @@ import com.sidr.launcher.domain.tool.ToolId
 import org.junit.Assert.assertNotNull
 
 /**
- * The learned-plan tests' shared fixtures (A4′ phase 4, Tasks 3 and 4), so the replay's own tests
- * (`LearnedPlanReplayTest`) and the route's (`RouteCommandUseCaseTest`, step 2c) learn, pin and bind by one rule —
- * extracted from Task 3's test, not forked. The registry and descriptions are [BridgeFixtures.learnedRegistry] and
+ * The learned-plan tests' shared fixtures so the replay's own tests
+ * (`LearnedPlanReplayTest`) and the route's (`RouteCommandUseCaseTest`, step 2c) learn, pin and bind by one rule. The registry and descriptions are [BridgeFixtures.learnedRegistry] and
  * [BridgeFixtures.learnedDescriptions]. Every app is invented (R14-43).
  */
 internal object LearnedPlanFixtures {

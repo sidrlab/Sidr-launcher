@@ -21,7 +21,7 @@ class ResolveCommandWithPreferenceUseCaseTest {
     private val catalog = FakeActionCatalog(listOf(
         ActionDescriptor(ActionIds.LAUNCH_APP, "Open app", "", ActionCategory.APP, ActionRiskLevel.SAFE)))
     private fun installed(p: String, l: String = p) = InstalledApp(p, l)
-    // `query` is the app name FastPath extracted from "open bank" (A4′ phase 3b, Task 7: the key is built from it).
+    // `query` is the app name FastPath extracted from "open bank" (the key is built from it).
     private val ambiguous = CommandOutcome.NeedsConfirmation(listOf(installed("com.a", "A"), installed("com.b", "B")), query = "bank")
     private fun target(p: String) = ResolvedTarget.App(p)
     private val key = CapabilityKey(ActionIds.LAUNCH_APP, "bank")   // LearnedChoiceKeys.launch("bank", …) == "bank"
@@ -82,7 +82,7 @@ class ResolveCommandWithPreferenceUseCaseTest {
         assertNull(stored()) // pruned
     }
 
-    // --- A4′ phase 3b, Task 7: one key for a learned launch choice (B-4); a confirmation is learned (B-3) ---
+    // --- one key for a learned launch choice (B-4); a confirmation is learned (B-3) ---
 
     private val tessarOne = installed("net.fixture.tessar.one", "Tessar")
     private val tessarTwo = installed("net.fixture.tessar.two", "Tessar")
@@ -90,8 +90,8 @@ class ResolveCommandWithPreferenceUseCaseTest {
 
     /**
      * B-4: the key is the app NAME FastPath extracted ([CommandOutcome.NeedsConfirmation.query]), folded —
-     * not the command. Before Task 7 it was the command's English-verb-stripped slot, so «открой tessar»
-     * keyed «открой tessar», and a choice learned there was never the one the bridge reads for «tessar».
+     * not the command: keyed on the whole command, «открой tessar» would key «открой tessar», and a choice
+     * learned there would never be the one the bridge reads for «tessar».
      * Both halves are checked: the token the VM will record, and the key the store is READ by (a weak
      * choice stored under «tessar» ranks its app first).
      */

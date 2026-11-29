@@ -13,10 +13,10 @@ interface AliasStore {
 
     companion object {
         /**
-         * No aliases (A4′ acceptance tail, task 3): [find] finds nothing, [observeAll] is empty, and a write is
-         * refused rather than silently dropped. The default of the two readers that consult aliases since task 3 —
-         * FastPath's `IntentActionResolver` and the route's step 1a — so every construction site that predates them
-         * stays as it was (precedent: `LearnedPlans.NONE`, B-12). The production providers pass the device's store.
+         * No aliases: [find] finds nothing, [observeAll] is empty, and a write is
+         * refused rather than silently dropped. The default of the two readers that consult aliases —
+         * FastPath's `IntentActionResolver` and the route's step 1a — so a construction site that has no store
+         * needs none (precedent: `LearnedPlans.NONE`, B-12). The production providers pass the device's store.
          */
         val NONE: AliasStore = object : AliasStore {
             override suspend fun find(phrase: String): OperationResult<Alias?> = OperationResult.Success(null)

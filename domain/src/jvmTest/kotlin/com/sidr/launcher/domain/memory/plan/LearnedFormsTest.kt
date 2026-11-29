@@ -18,11 +18,11 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 /**
- * A4′ phase 4, Task 1 (plan §0.2 B-1, B-2, B-3): what a confirmed reading teaches — a command's form with
+ * B-1, B-2, B-3: what a confirmed reading teaches — a command's form with
  * slots and the plan's template — and how a form takes a later command back. Pure: [PlainTextFolding], and
  * [ProposedStep]s built directly, as `ModelPlanning.Proposed` hands them over before binding.
  *
- * Fixtures (R14-43): the apps «Lumora» and «Vemblic» are the phase's fixtures, never real apps; every
+ * Fixtures (R14-43): the apps «Lumora» and «Vemblic» are fixtures, never real apps; every
  * assertion compares by equality. A step's `effect` is the one the real descriptor carries: `EXTERNAL` for
  * every Android tool (the helper's default), `LOCAL` for the sandbox's file tools of `:consumer:jvm`.
  */
@@ -232,7 +232,7 @@ class LearnedFormsTest {
         )
     }
 
-    /** Review M1, B-2's last clause: «найди … в …» fits its own command two ways, so it could never replay. */
+    /** B-2's last clause: «найди … в …» fits its own command two ways, so it could never replay. */
     @Test
     fun `a form that cannot match its own command is not learned`() {
         assertNull(
@@ -245,7 +245,7 @@ class LearnedFormsTest {
     }
 
     /**
-     * Fix round 1 (review, Important 1): slots are numbered in the order the command says them, not in the
+     * Slots are numbered in the order the command says them, not in the
      * order the arguments come — `near` is given first and said second, so it is slot 1. Numbered the other way,
      * a card-less replay would put each value into the other argument.
      */
@@ -262,7 +262,7 @@ class LearnedFormsTest {
     }
 
     /**
-     * Fix round 1 (review, Important 2): `match`'s own whole-token rule, apart from `learn`'s boundary check —
+     * `match`'s own whole-token rule, apart from `learn`'s boundary check —
      * a slot neither starts (`сотри-Vemblic`) nor ends (`книгу-в`) inside a space-separated word.
      */
     @Test
@@ -272,7 +272,7 @@ class LearnedFormsTest {
     }
 
     /**
-     * Task 13 (decision 8): the model wrote «лумора» for the user's «лумору» — a form of the word, not the same
+     * The model wrote «лумора» for the user's «лумору» — a form of the word, not the same
      * word — in a launch (`EXTERNAL`, like every Android tool),
      * and still the user's words are what the form takes next time.
      * The command has no verbatim copy of the value (that would be `SaidBy`), as `BridgeValidator` hands it over.
@@ -297,9 +297,8 @@ class LearnedFormsTest {
     }
 
     /**
-     * Owner 2026-11-27 (the two tools named): `web_search` and `open_url` keep the model's text as a constant, as
-     * before task 13, whatever the form search would find — a slot would let three confirmed searches answer any
-     * «поищи …» without the model (I5).
+     * `web_search` and `open_url` keep the model's text as a constant, whatever the form search would find — a
+     * slot would let three confirmed searches answer any «поищи …» without the model.
      */
     @Test
     fun `a model value for a search or an address stays a constant`() {

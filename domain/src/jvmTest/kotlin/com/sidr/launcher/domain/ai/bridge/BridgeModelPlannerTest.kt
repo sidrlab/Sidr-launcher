@@ -104,7 +104,7 @@ class BridgeModelPlannerTest {
         assertEquals(BridgeRendering.retryNote(BridgeError.SHAPE), transport.requests[1].retryNote)
     }
 
-    /** Finding (c) of the A1″ acceptance: a broken key, a dead endpoint, a refused model each say so. */
+    /** A broken key, a dead endpoint, a refused model each say so. */
     @Test
     fun `a transport failure is reported by its reason and never asked again`() = runTest {
         val table = listOf(
@@ -159,10 +159,9 @@ class BridgeModelPlannerTest {
     }
 
     /**
-     * The shipped numbers are phase 3b's in-phase measurement's (plan Task 14; ADR addendum «Замер фазы 3b»),
-     * per host by the owner's decision of 2026-11-17: R4 over the reasoning-OFF half — **50 s** — for a host the
-     * cap does not reach, R4 over the ON half — **40 s** — where it does (OpenRouter, B-16); the 2026-11-07b
-     * output limit; the reasoning cap ON at 4 096 / 2 by R3 (fork 3b-H). Both ceilings are pinned, and so is
+     * The shipped numbers are the measured ones (`BridgeBudget`), per host: R4 over the reasoning-OFF half —
+     * **50 s** — for a host the cap does not reach, R4 over the ON half — **40 s** — where it does (OpenRouter,
+     * B-16); the 4 096 output limit; the reasoning cap ON at 4 096 / 2 by R3 (fork 3b-H). Both ceilings are pinned, and so is
      * the socket bound both consumers read. A legitimate re-measure edits these lines; a silent revert of a
      * constant does not pass the gate.
      */
@@ -175,7 +174,7 @@ class BridgeModelPlannerTest {
     }
 
     /**
-     * Owner decision 2026-11-17 (F3): the ceiling is the host's — the capped one only where the transport says the
+     * The ceiling is the host's — the capped one only where the transport says the
      * cap reaches the provider. A reply at 45 s completes for a host without the cap and is cut for OpenRouter.
      */
     @Test

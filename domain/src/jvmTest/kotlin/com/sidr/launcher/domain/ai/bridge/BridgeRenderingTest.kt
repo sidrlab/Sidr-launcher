@@ -25,7 +25,7 @@ import org.junit.Test
 
 /**
  * The text that leaves the device for the model (spec §7.12.2–§7.12.3). Two halves, held apart:
- *  - the STATIC text — the instruction, the reference sentence (phase 3b, B-8) and the four retry
+ *  - the STATIC text — the instruction, the reference sentence (B-8) and the four retry
  *    notes — is the only text scanned against the denylist: the ids of our own tools legitimately
  *    contain `usage` and `location`, and narrowing the denylist for them is forbidden (spec §7.12.3 (3));
  *  - the OFFERING-derived text and the JSON schema must name one set — read off the schema's TEXT, so a
@@ -115,7 +115,7 @@ class BridgeRenderingTest {
     }
 
     /**
-     * Fork 3b-B (A4′ phase 3b Task 9; carries R8-m3): an answer holds from one step to the ENGINE's cap,
+     * Fork 3b-B: an answer holds from one step to the ENGINE's cap,
      * [RuntimeBudget.Default]'s `maxSteps` — the schema's `steps` says it, and so does the instruction's
      * sentence, so what the model is told and what `BridgeValidator` holds are one number. The sentence is
      * matched whole, with its digits between fixed words, so no other count can contain it.
@@ -135,12 +135,11 @@ class BridgeRenderingTest {
     }
 
     /**
-     * Amendment D1, controller ruling T2-R1 (A4′ acceptance tail, task 2), and owner ruling 4: а, part ii (the fix
-     * round's task 7): the validator admits an app name the model corrected, so the instruction asks for one — the
+     * Amendment D1: the validator admits an app name the model corrected, so the instruction asks for one — the
      * app's usual name as it is published, whatever the user's spelling, transliteration or translation («плюс»,
      * «cloude», «клод») — and the user's words only when the model knows no such app. Any other mention (a file on
      * `:consumer:jvm`, marked «words») must still repeat the user's own words, and never a package. Compared whole, as
-     * the two sentences they are; the old «repeat the user's own words for the app» demand is gone.
+     * the two sentences they are; the instruction does not ask to repeat the user's own words for an app.
      */
     @Test
     fun `the instruction asks for an app's usual name and the user's own words for any other mention, never a package`() {
@@ -157,7 +156,7 @@ class BridgeRenderingTest {
     }
 
     /**
-     * Owner ruling 4: а, part ii: the model asked the owner a question in English about a Russian request. The
+     * A model asked a question in English about a Russian request. The
      * sentence stands on its own line right after the `clarify` line, so it governs every question the answer
      * carries.
      */
@@ -194,7 +193,7 @@ class BridgeRenderingTest {
     /**
      * The one retry note the validator's mention refusal sends (`BridgeValidator` refuses only a mention NOT of the app
      * sort) names the marker such a mention is rendered with — read off the rendering, so the note and the offering
-     * cannot drift apart again (in task 2 the note said «marked "app"» for what the fix round marks «words»).
+     * cannot drift apart.
      */
     @Test
     fun `the underivable-mention note names the marker a non-app mention is rendered with`() {
@@ -285,7 +284,7 @@ class BridgeRenderingTest {
     }
 
     /**
-     * B-8 and controller ruling E8-P3: references reach the model only when the offering describes an
+     * B-8: references reach the model only when the offering describes an
      * output — the outputs on each tool's line, the `ref` marker, the reference sentence, and the reference
      * form in the schema all arrive together. An argument that accepts a reference with NO output in the
      * offering changes nothing, byte for byte: a reference could name nothing. The key's enum is every
@@ -324,7 +323,7 @@ class BridgeRenderingTest {
             ),
         )
 
-        // Without an output: exactly the 3a text and schema of the same tools, though `duration` accepts a reference.
+        // Without an output: exactly the plain text and schema of the same tools, though `duration` accepts a reference.
         assertEquals(BridgeRendering.offeringText(fixtureOffering()), BridgeRendering.offeringText(offering(withOutputs = false)))
         assertEquals(BridgeRendering.schemaJson(fixtureOffering()), BridgeRendering.schemaJson(offering(withOutputs = false)))
         assertFalse(BridgeRendering.systemText(offering(withOutputs = false)).contains("from_step"))

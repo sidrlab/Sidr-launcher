@@ -12,8 +12,8 @@ import com.sidr.launcher.domain.text.TextFolding
 import com.sidr.launcher.domain.tool.ToolId
 
 /**
- * What a confirmed reading teaches, and how a later command is read back against it (A4′ phase 4, plan §0.2
- * B-1, B-2, B-3; spec §8.1–8.2). Pure: the device's [TextFolding] is passed in, nothing is stored here.
+ * What a confirmed reading teaches, and how a later command is read back against it (B-1, B-2, B-3;
+ * spec §8.1–8.2). Pure: the device's [TextFolding] is passed in, nothing is stored here.
  *
  * **A command is read as its space-separated tokens** (B-1) — `\S+` over the trimmed command, each with its
  * range — and a token's words are `folding.words(token)`; the command's words `W` are those, in order. A
@@ -21,11 +21,11 @@ import com.sidr.launcher.domain.tool.ToolId
  *
  * **A form never holds a package** (spec §8.2): a value the user said becomes a slot, re-bound on every
  * replay; a value the model wrote stays the model's text — unless it is the user's own words in another form
- * (A4′ tail, task 13: the model wrote «лумора» for the user's «лумору») standing in **exactly one** place of
+ * (the model wrote «лумора» for the user's «лумору») standing in **exactly one** place of
  * the command, which becomes a slot of the user's words too; two such places make the **whole reading**
  * unlearnable (which of them is the slot is a guess); for a step of `web_search` or `open_url` the model's
- * value is always a constant (owner 2026-11-27: a slot there would let three confirmed searches answer any
- * «поищи …» with no model and no card, undoing 13: Б); a reference stays a reference.
+ * value is always a constant (a slot there would let three confirmed searches answer any
+ * «поищи …» with no model and no card); a reference stays a reference.
  */
 object LearnedForms {
 
@@ -46,9 +46,9 @@ object LearnedForms {
      *    slot, two over overlapping different words are not learned;
      *  - an argument of a `web_search` or an `open_url` step ([MODEL_TEXT_OUT]) that is not `SaidBy`:
      *    always [TemplateArg.Constant] of its value, at most [MAX_CONSTANT_LENGTH] characters, and the
-     *    word-form search below is not run at all (owner 2026-11-27, «не для шагов наружу»): a slot there would
+     *    word-form search below is not run at all (nothing is learned as a slot for a step that sends text out): a slot there would
      *    let three confirmed searches pin «поищи <слот>», and step 2c would then answer every «поищи X» with no
-     *    model and no card, in any network state — the pin owner answer I5 exists to prevent;
+     *    model and no card, in any network state — the pin this rule exists to prevent;
      *  - an argument the model wrote ([ValueOrigin.ModelGenerated] or any origin but `SaidBy`) of any other
      *    step (a launch, an alias, an app's details, an uninstall, a shortcut, a settings screen…): its words are looked for in `W` as consecutive words, each pair [AppNameMatcher.wordsMatch] exact
      *    or edge (a form of the word), starting at a token's first word and ending at a token's last word. No
@@ -66,7 +66,7 @@ object LearnedForms {
      *
      * Slots are numbered in the order their words occur in the command. Not learned either: a form with no
      * word of its own, two slots side by side, a key past [MAX_FORM_LENGTH] — or a form that does not give
-     * back, through [match], exactly the values just learned (review M1: a form that pins but never replays).
+     * back, through [match], exactly the values just learned (a form that pins but never replays).
      */
     fun learn(command: String, steps: List<ProposedStep>, folding: TextFolding): LearnedPlanShape? {
         val reading = CommandReading.of(command, folding)

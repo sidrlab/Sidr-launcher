@@ -9,8 +9,8 @@ package com.sidr.launcher.domain.ai
  * type, distinct from [com.sidr.launcher.domain.result.OperationError] (just as `CommandOutcome` is
  * distinct from `OperationResult`).
  *
- * Intended later mapping to UI (Block H-style `UiState.Error(retryable)`), documented here, not yet
- * implemented: [Offline] / [Network] / [Timeout] / [RateLimited] / [ServerError] / [Unknown] are
+ * Intended mapping to UI (`UiState.Error(retryable)`-style), documented here, not implemented in `:domain`:
+ * [Offline] / [Network] / [Timeout] / [RateLimited] / [ServerError] / [Unknown] are
  * retryable; [MissingCredentials] / [Unauthorized] are not button-retryable (resolved by entering or
  * fixing a key); [InvalidRequest] is not retryable.
  */

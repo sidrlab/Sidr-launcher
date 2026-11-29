@@ -33,14 +33,14 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * A4′ phase 4, Task 3 (plan §0.2 B-4, B-5, B-7): a learned command is replayed as step 7 without the model —
+ * B-4, B-5, B-7: a learned command is replayed as step 7 without the model —
  * its pinned form takes the command's words, the template is filled, and the filled answer goes through
  * **the same** `BridgeValidator` (against today's offering) and `MentionBinder` as the model's reading. Anything
  * but a bound reading is a miss, and a miss writes nothing.
  *
  * The registry and descriptions are the bridge fixtures' learned-plan set ([BridgeFixtures.learnedRegistry]);
  * the binder is the shared [FakeMentionBinder], scripted with [LearnedPlanFixtures.bindApps] (the rule the route's
- * step-2c tests share, Task 4) to bind «Lumora» and «Vemblic» to their fixture packages and nothing else — and to
+ * step-2c tests share) to bind «Lumora» and «Vemblic» to their fixture packages and nothing else — and to
  * forget one, as a phone forgets an app it removed. Fixtures (R14-43): every app is invented; assertions compare by
  * equality.
  */
@@ -105,7 +105,7 @@ class LearnedPlanReplayTest {
         // Review Focus 1: the words fit the form, but they name nothing the device can bind.
         assertEquals(Replay.Miss, plans.replay("сотри все фотографии"))
 
-        // Review Focus 3: the app is gone — the same words, bound again, now find nothing.
+        // The app is gone — the same words, bound again, now find nothing.
         bound(plans.replay("сотри Vemblic"))
         installed.remove("Vemblic")
         assertEquals(Replay.Miss, plans.replay("сотри Vemblic"))
@@ -148,12 +148,11 @@ class LearnedPlanReplayTest {
     }
 
     /**
-     * Controller ruling T2-R2 (A4′ acceptance tail, task 4; the owner's C1 «исправление — сразу запуск»): the words the
-     * MODEL wrote to name an app — «Claude» for the user's «клод», `launch_app`'s `query` beside the package the device
-     * bound — are not model text going out: `launch_app` is `EXTERNAL`, but what reaches the world is the package. The
-     * binder marks those words ([Interpretation.Act.appWords]); the same words NOT so marked still need the card, and
-     * the mark on one step does not excuse the model's text on another. Step 7's rule: since D3's third amendment (A4′
-     * tail fix round, task 11) a replay at step 2c does not consult `needsCard()` — only an owed pick puts it on the card.
+     * The words the MODEL wrote to name an app — «Claude» for the user's «клод», `launch_app`'s `query` beside the
+     * package the device bound — are not model text going out: `launch_app` is `EXTERNAL`, but what reaches the
+     * world is the package. The binder marks those words ([Interpretation.Act.appWords]); the same words NOT so
+     * marked still need the card, and the mark on one step does not excuse the model's text on another. Step 7's
+     * rule; a replay at step 2c (D3) does not consult `needsCard()` — only an owed pick puts it on the card.
      */
     @Test
     fun `the words the model wrote for an app the device bound are not model text going out`() {

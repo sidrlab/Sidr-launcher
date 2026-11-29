@@ -3,7 +3,7 @@ package com.sidr.launcher.domain.ai.bridge
 import com.sidr.launcher.domain.ai.AiError
 
 /**
- * One argument's value as the transport read it (A4′ phase 3b, Task 8). [Text] is words — a JSON string,
+ * One argument's value as the transport read it. [Text] is words — a JSON string,
  * number or boolean, as text. [Ref] names an output of an earlier step: the step's 0-based position in
  * `steps` and the output's name — read, not judged; `BridgeValidator` decides whether it may stand (B-18).
  */
@@ -64,7 +64,7 @@ fun interface BridgeTransport {
     /**
      * Whether a request's reasoning cap would reach the provider this transport talks to now (B-16) — the
      * same reading of the host its [ask] applies to the body, so the planner's ceiling and the body cannot
-     * disagree (owner decision 2026-11-17: the ceiling is per host, `BridgeBudget.ceilingFor`). Never throws;
+     * disagree (the ceiling is per host, `BridgeBudget.ceilingFor`). Never throws;
      * anything it cannot read is `false` — the longer ceiling. A transport that never sends the cap keeps
      * the default.
      */

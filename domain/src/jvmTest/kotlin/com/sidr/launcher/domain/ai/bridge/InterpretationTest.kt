@@ -18,9 +18,9 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 /**
- * The pick binds (spec §7.12.3 condition 2) — and a card with a pick still owed starts nothing. Since
- * phase 3b Task 9 a reading carries several steps (fork 3b-B): picks are owed in step order, and the plan
- * is built from the model's steps by one conversion, references included (controller ruling E9-P3).
+ * The pick binds (spec §7.12.3 condition 2) — and a card with a pick still owed starts nothing. A reading
+ * carries several steps (fork 3b-B): picks are owed in step order, and the plan is built from the model's
+ * steps by one conversion, references included.
  */
 class InterpretationTest {
 
@@ -73,7 +73,7 @@ class InterpretationTest {
         assertEquals(ExecutionPlan(pending.choose("net.fixture.pellix.one")!!.steps), pending.choose("net.fixture.pellix.one")!!.plan())
     }
 
-    // --- A4′ phase 3b, Task 9: a reading of several steps ---------------------------------------
+    // --- a reading of several steps ---------------------------------------
 
     private val tessarOne = InstalledApp(packageName = "net.fixture.tessar.one", label = "Tessar")
     private val tessarTwo = InstalledApp(packageName = "net.fixture.tessar.two", label = "Tessar")
@@ -110,7 +110,7 @@ class InterpretationTest {
     )
 
     /**
-     * Ruling «choose answers the HEAD»: while step 0's pick is owed, a candidate of step 1's is no answer;
+     * «choose answers the HEAD»: while step 0's pick is owed, a candidate of step 1's is no answer;
      * each pick writes into ITS step, marks that step's origin ours, and leaves the next pick at the head.
      */
     @Test
@@ -172,7 +172,7 @@ class InterpretationTest {
     }
 
     /**
-     * Controller ruling E9-P3, B-18: the one conversion of a model step into the plan's step. Its index is
+     * B-18: the one conversion of a model step into the plan's step. Its index is
      * its position; the device's bound words — not the model's own (step 0's differ on purpose) — become
      * literals; a reference becomes [ArgSource.FromStep] on the earlier step's output, which the engine
      * resolves at run time; the rest is the step's own risk, no precondition, `MODEL_PROPOSED`.
@@ -228,10 +228,10 @@ class InterpretationTest {
         )
     }
 
-    // --- A4′ tail fix round, task 10 (owner decision 5: а — D3, third amendment) ---------------------
+    // --- an argument the device read (D3) ---------------------
 
     /**
-     * The domain's half of the third amendment: an argument the device READ on its own step
+     * The domain's half of D3: an argument the device READ on its own step
      * ([Interpretation.Act.readOnDevice] — a duration or a clock time, turned into a number on this phone) is not
      * model text going out, though the model wrote it on an `EXTERNAL` step. The mark answers for its own step and
      * argument only: the same name on another step, and another model-written argument on the same step, still count.

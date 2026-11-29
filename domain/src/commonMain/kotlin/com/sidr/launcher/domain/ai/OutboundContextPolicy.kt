@@ -4,7 +4,7 @@ package com.sidr.launcher.domain.ai
  * The explicit **positive allow-list** + denylists that make Sidr's outbound privacy posture
  * **fail-closed** (Fork P5-3). Pure data — stdlib only, no reflection. The guard tests
  * (`AiRequestGuardTest`, `OutboundSecretLeakGuardTest`) are hand-synced to these inventories,
- * mirroring the Phase-4 `PreferencesKeys.ALL_KEY_NAMES` / `RoomColumnNames.TABLE_NAMES` precedent.
+ * mirroring the `PreferencesKeys.ALL_KEY_NAMES` / `RoomColumnNames.TABLE_NAMES` inventories.
  */
 object OutboundContextPolicy {
 
@@ -20,9 +20,8 @@ object OutboundContextPolicy {
 
         /**
          * Our descriptions of the AUTHORED tools the bridge offers, and the JSON schema of the answer
-         * made from the same offering (A4′ phase 3a, ADR 2026-10 «ACTION_CATALOG_SCHEMA → AUTHORED_TOOL_SCHEMA»;
-         * change-control §5). Our literals only — tool ids, our sentences, argument names — never a
-         * third party's text: the dynamic tier and the launcher's memory are not offered
+         * made from the same offering (change-control §5). Our literals only — tool ids, our sentences,
+         * argument names — never a third party's text: the dynamic tier and the launcher's memory are not offered
          * (`BridgeFilter`), and nothing the device knows (apps, aliases, learned choices, prayer,
          * calendar, usage) has a path here (`BridgePayloadGuardTest`, which reads the PAYLOAD). It
          * REPLACES the router's `ACTION_CATALOG_SCHEMA`, whose producer is gone — the set stays four.
@@ -38,14 +37,14 @@ object OutboundContextPolicy {
     )
 
     /**
-     * Forbidden CONTEXT-source terms (Phase-4 family + context-leak family). Scanned over
+     * Forbidden CONTEXT-source terms (context-leak family). Scanned over
      * **non-user-controlled text only** — the static system prompt and the field/category-name
      * inventories — **never over the user's typed command**, which is legitimate free text and may
      * contain any of these words (e.g. "open my calendar"). Scanning user content would
      * false-positive and corrupt legitimate commands.
      *
      * DELIBERATELY EXCLUDED (would false-match a legitimate identifier, so they are dropped to keep
-     * the guard meaningful rather than vacuous — same reasoning as the Phase-4 `key`-excluded note):
+     * the guard meaningful rather than vacuous — same reasoning as the `key`-excluded note below):
      *  - `query` / `search` — a generation request legitimately concerns the user's query; the
      *    category is `USER_COMMAND`, and these would collide with ordinary wording.
      *  - `message` — collides with the legitimate [AiMessage] / `messages` outbound field.
@@ -62,11 +61,11 @@ object OutboundContextPolicy {
      * credential-named field (e.g. `apiKey` / `bearerToken` / `authorization`) were ever added.
      *
      * DELIBERATELY EXCLUDED — `token`:
-     * the Phase-4 credential family includes `token`, but the legitimate outbound field
+     * the usual credential family includes `token`, but the legitimate outbound field
      * `maxOutputTokens` CONTAINS the substring `token` (lower-cased `maxoutputtokens`), so a
      * substring scan with `token` present would vacuously fail on a non-credential field. We drop
-     * `token` and keep the meaningful credential family below — exactly the Phase-4 `key`-excluded
-     * precedent (a term dropped because it collides with a legitimate identifier).
+     * `token` and keep the meaningful credential family below — exactly the `key`-excluded
+     * precedent in those inventories (a term dropped because it collides with a legitimate identifier).
      *
      * NOTE on `credential`: it is retained here because it does not collide with any outbound
      * *field* name. It DOES appear inside the safe diagnostic *variant* name
@@ -80,7 +79,7 @@ object OutboundContextPolicy {
     )
 
     /**
-     * Hand-synced inventory of [AiRequest]'s outbound field names (Phase-4 `TABLE_NAMES` precedent).
+     * Hand-synced inventory of [AiRequest]'s outbound field names (the `TABLE_NAMES` pattern).
      * RULE: adding a field to [AiRequest] requires updating this set — the guard enforces it stays
      * credential-free and allow-list-bounded.
      */

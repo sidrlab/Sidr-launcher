@@ -27,8 +27,7 @@ class BridgeValidatorTest {
         BridgeValidator.validate(answer, offering, registry, command)
 
     /**
-     * Over the reference offering, at the production cap (the engine's `maxSteps` since Task 9, controller
-     * ruling E9-P2): a two-step plan is within it, so each check below is judged on its own.
+     * Over the reference offering, at the production cap (the engine's `maxSteps`): a two-step plan is within it, so each check below is judged on its own.
      */
     private fun validateChain(answer: RawAnswer) =
         BridgeValidator.validate(answer, chainOffering, chainRegistry, "открой lumora")
@@ -79,10 +78,9 @@ class BridgeValidatorTest {
     }
 
     /**
-     * Criterion 16, first half, **as amended by D1** (A4′ acceptance tail, task 2; ADR «2026-11-22 — D1, поправка:
-     * имя приложения, исправленное моделью»). Until the amendment an app argument the user did not type was
-     * refused as `UNDERIVABLE_MENTION`; there is no transliterating fold, so «открой клод» could never bind
-     * «Claude» whatever the model answered. Now an APP mention the user did not type is admitted — and labelled
+     * Criterion 16, first half, **as amended by D1**. An app argument the user did not type is not refused as
+     * `UNDERIVABLE_MENTION`: there is no transliterating fold, so «открой клод» could never bind
+     * «Claude» whatever the model answered. An APP mention the user did not type is admitted — and labelled
      * the MODEL's ([ValueOrigin.ModelGenerated]), which is what the binder reads to bind it only to an exact
      * label or alias. The user's own words stay the user's (`a plan over an offered tool is valid…`, above).
      */
@@ -107,9 +105,9 @@ class BridgeValidatorTest {
     }
 
     /**
-     * The amendment is for APPS only. A mention of another sort — a file the sandbox resolves by its name, whether
+     * D1 is for APPS only. A mention of another sort — a file the sandbox resolves by its name, whether
      * its description declares the sort or (as `SandboxToolDescriptions` does) none — that the user did not type is
-     * refused exactly as before: the device would resolve it by word forms, as it resolves the user's words. The
+     * refused: the device would resolve it by word forms, as it resolves the user's words. The
      * control: the same argument with the user's own words is valid.
      */
     @Test
@@ -296,11 +294,10 @@ class BridgeValidatorTest {
     }
 
     /**
-     * Fork 3b-B, controller ruling E9-P1: the cap is the engine's own — [RuntimeBudget.Default]'s
+     * Fork 3b-B: the cap is the engine's own — [RuntimeBudget.Default]'s
      * `maxSteps`, which the instruction and the schema also say ([BridgeRendering.MAX_STEPS_OFFERED]) —
      * and it is judged on both sides of the bound at the production default. Every step is [sieve], valid
-     * on its own, so the size and nothing else decides. Rewritten at constant count from Task 8's interim
-     * `> a plan with more steps than offered is rejected` (two steps refused while the cap was one).
+     * on its own, so the size and nothing else decides.
      */
     @Test
     fun `more steps than the engine allows is rejected`() {
