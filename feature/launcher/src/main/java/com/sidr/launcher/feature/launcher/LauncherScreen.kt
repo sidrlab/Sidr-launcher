@@ -181,8 +181,8 @@ fun LauncherScreen(
                     if (scrollDefaultHome) Modifier.verticalScroll(homeScrollState) else Modifier,
                 ),
         ) {
-            // Shahada is the topmost element, then the date line (Hijri · Gregorian) directly beneath it
-            // . Both static — no prayer data — and hidden while typing so results overtake.
+            // Shahada is the topmost element, then the date line (Hijri · Gregorian) directly beneath it.
+            // Both static — no prayer data — and hidden while typing so results overtake.
             HomeAnchorSlot(visible = !inputResults.active && !devConsoleOn)
             HomeDateLine(visible = !inputResults.active && !devConsoleOn)
 

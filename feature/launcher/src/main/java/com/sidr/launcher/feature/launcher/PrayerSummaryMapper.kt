@@ -24,8 +24,8 @@ private val FIVE_PRAYERS_ORDER =
     listOf(PrayerName.FAJR, PrayerName.DHUHR, PrayerName.ASR, PrayerName.MAGHRIB, PrayerName.ISHA)
 
 /**
- * What Home's [com.sidr.launcher.core.ui.component.SidrPrayerSummary] strip may truthfully render
- * . Kept feature-local so `core/ui` stays domain-free.
+ * What Home's [com.sidr.launcher.core.ui.component.SidrPrayerSummary] strip may truthfully render.
+ * Kept feature-local so `core/ui` stays domain-free.
  *
  * [provenance] and each [prayers] entry's name carry typed identifiers
  * rather than a baked English sentence (the `feedbackText`/`FeedbackText` pattern from

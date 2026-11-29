@@ -242,8 +242,8 @@ fun interface DynamicToolLabels {
  * rather than `first`: with one value there is no choice to get wrong, and with two there is no
  * principled way to pick, so the line falls back to the goal — saying less rather than guessing.
  *
- * **A bound argument ([ArgSource.FromStep]) is shown only where the caller passes [observations]**
- * . Then it is one of the step's shown values like a
+ * **A bound argument ([ArgSource.FromStep]) is shown only where the caller passes [observations].**
+ * Then it is one of the step's shown values like a
  * literal — so it is the line's SUBJECT when it is the step's only argument, and it fills its named slot
  * in the branches below — and its value is:
  *  - the earlier step's output, read through `InvocationValidator.resolve(invocation, observations)` —

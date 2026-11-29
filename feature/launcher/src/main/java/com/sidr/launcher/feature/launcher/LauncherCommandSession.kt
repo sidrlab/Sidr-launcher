@@ -604,8 +604,8 @@ internal class LauncherCommandSession(
     /**
      * The remainder of a model plan that acted — «Продолжить» on it (`Resumption.NeedsCard`) or «Повторить
      * остаток» on its finished card (fork 3b-A, B-10). Its apps are bound AGAIN on the
-     * device ([MentionBinder.rebind]) and what that finds reaches the screen through step 7's own mapping
-     * : the interpretation card — the same card, so its picks,
+     * device ([MentionBinder.rebind]) and what that finds reaches the screen through step 7's own mapping:
+     * the interpretation card — the same card, so its picks,
      * their tokens and «Выполнить» work exactly as for a fresh reading (B-19) — or «нет такого приложения»,
      * «не понял», a failure. No model is asked; nothing runs before «Выполнить», which starts a NEW session.
      * A command still waiting on the model is abandoned first ([supersedeWaitingCommand]); the binding rides
