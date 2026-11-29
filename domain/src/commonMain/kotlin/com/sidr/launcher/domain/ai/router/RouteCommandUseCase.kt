@@ -76,7 +76,7 @@ import kotlinx.coroutines.flow.first
  *    search FastPath would have run ([HandleUserCommandUseCase.runYielded], controller ruling K1), so a broken key, a
  *    timeout or an unreadable app list never costs the user a working search. **Owner decision 14** (task 2 of the tail plan): FastPath
  *    yields its «нет такого приложения» the same way ([FastPathYield.MissingApp]) — the model is asked first and may
- *    correct the name (amendment D1: «открой клод» → «Claude», bound on the device to an exact label or alias
+ *    correct the name (amendment D1: «открой клод» → «Claude», bound on the device to an exact label, an alias or the package's own name
  *    only); the store plan is step 7's answer when the model cannot take the command (K1), names an app that is
  *    not here (K3) or gives a reading the device cannot bind (M-5), in the user's words. When the model is not reachable there is no yield, and FastPath answers
  *    byte for byte as before.
@@ -93,7 +93,10 @@ import kotlinx.coroutines.flow.first
  *    ONE installed app ([AppNameMatcher.matchWhole] by the device's folding) — «карты» opens the app labelled «Карты»,
  *    «plus» the app labelled «Plus» — by the same pinned launch ([labelLaunch]); a word form of a label («карт»), two
  *    apps of that label, no label — the chain goes on unchanged. Same place, same states, as the alias: it reads only
- *    the on-device app list, so it runs in local-only too.
+ *    the on-device app list, so it runs in local-only too. **Why above 2b** (owner ruling 4: а, part i): a bare
+ *    command exactly equal to an installed label is the user naming that app, so it opens the app — «камера» with
+ *    an app labelled «Камера» is `launch_app` of it, not the tool whose trigger the same word also is
+ *    (`open_camera`); the tool answers only when no label is equal.
  * 2. **A goal FastPath DECIDED but did not ACHIEVE ⇒ the agent** ([StartAgentSessionUseCase], A0
  *    Task 11). Exactly one outcome qualifies: [CommandMessage.NoAppFound] — FastPath understood
  *    "open X" and found no such app. Not "any Message", not "anything that did not execute";

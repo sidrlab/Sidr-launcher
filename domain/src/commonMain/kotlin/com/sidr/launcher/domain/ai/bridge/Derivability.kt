@@ -13,7 +13,7 @@ import com.sidr.launcher.domain.text.TextFolding
  * makes of a value that is not derivable depends on the mention since amendment D1 (ADR «2026-11-22 — D1,
  * поправка: имя приложения, исправленное моделью»): an APP mention is admitted as the model's
  * ([ValueOrigin.ModelGenerated]) — «Claude» for the user's «клод», which no fold relates — and bound by the
- * device to an exact label or alias only; any other mention is an honest refusal, as before.
+ * device to an exact label, an alias or the package's own name only; any other mention is an honest refusal, as before.
  *
  * The default [PlainTextFolding] segments nothing; the bridge passes the platform's folding.
  */

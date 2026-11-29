@@ -671,7 +671,7 @@ private fun FavoritesGrid(
                 rowApps.forEach { app ->
                     Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
                         // A long press offers the one thing a tap cannot: take the app off Home (usage history stays).
-                        var menuOpen by remember { mutableStateOf(false) }
+                        var menuOpen by remember(app.packageName) { mutableStateOf(false) }
                         val hideLabel = sidrString(R.string.launcher_favorites_hide)
                         AppTile(
                             label = app.label,

@@ -202,12 +202,16 @@ class LauncherScreenFavoritesTest {
     /** The one app Home places by use in the long-press tests below: Alpha, used a moment ago. */
     private val usedAlpha = listOf(AppUsageRecord("com.alpha", lastUsedEpochMs = NOW - 1, launchCount = 3))
 
+    /** Two favourites placed by use: Alpha first (used last, more often), Beta after it. */
+    private val usedAlphaThenBeta = usedAlpha +
+        AppUsageRecord("com.beta", lastUsedEpochMs = NOW - 2, launchCount = 2)
+
     @Test
     fun `a long press on a favourite offers to remove it from Home`() {
         val prefsRepo = FakeUserPreferencesRepository()
-        val vm = buildViewModel(apps, usedAlpha, prefsRepo)
+        val vm = buildViewModel(apps, usedAlphaThenBeta, prefsRepo)
         show(vm)
-        assertEquals(listOf("com.alpha"), favoritesOf(vm))
+        assertEquals(listOf("com.alpha", "com.beta"), favoritesOf(vm))
 
         // Nothing is offered until the press.
         compose.onAllNodesWithText("Remove from Home").assertCountEquals(0)
@@ -218,10 +222,35 @@ class LauncherScreenFavoritesTest {
         compose.waitForIdle()
 
         assertEquals(setOf("com.alpha"), runBlocking { prefsRepo.getPreferences().first().hiddenFavorites })
-        assertEquals(emptyList<String>(), favoritesOf(vm))
+        assertEquals(listOf("com.beta"), favoritesOf(vm))
+        // The other favourite is still on Home, and the menu is gone.
+        compose.onNodeWithContentDescription("Beta").performScrollTo().assertIsDisplayed()
         compose.onAllNodesWithText("Remove from Home").assertCountEquals(0)
         // The long press never launched the app.
         assertEquals(0, lastExecutor.callCount)
+    }
+
+    /**
+     * The menu's open state belongs to its app, not to its place in the row: the menu of Alpha is open when Alpha
+     * leaves Home by another route (here the view model's own hide), and Beta, taking its place, does not open one.
+     * The menu's own item closes it, so only a list that changes under an open menu can tell the two apart.
+     */
+    @Test
+    fun `a favourite taking the place of a removed one does not inherit its open menu`() {
+        val vm = buildViewModel(apps, usedAlphaThenBeta, FakeUserPreferencesRepository())
+        show(vm)
+        assertEquals(listOf("com.alpha", "com.beta"), favoritesOf(vm))
+
+        compose.onNodeWithContentDescription("Alpha").performScrollTo().performTouchInput { longClick() }
+        compose.waitForIdle()
+        compose.onAllNodesWithText("Remove from Home").assertCountEquals(1)
+
+        vm.hideFavorite("com.alpha")
+        compose.waitForIdle()
+
+        assertEquals(listOf("com.beta"), favoritesOf(vm))
+        compose.onNodeWithContentDescription("Beta").performScrollTo().assertIsDisplayed()
+        compose.onAllNodesWithText("Remove from Home").assertCountEquals(0)
     }
 
     @Test

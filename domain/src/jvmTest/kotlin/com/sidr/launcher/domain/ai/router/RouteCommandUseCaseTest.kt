@@ -2223,8 +2223,8 @@ class RouteCommandUseCaseTest {
      * Claude?» (the binder's half: `DeviceMentionBinderTest > uninstall by a name the model corrected binds once and
      * leaves the asking to consent`). The bound reading owes no pick and sends no model text out (the model's word is
      * the step's app words), so ONE session starts at once, marked as the model's — and the engine stops it at its
-     * consent card (`requiresConsent(risk)`, `DOC-ADL-1`) with the tool never invoked: that card, naming label and
-     * package, is the one card the user sees.
+     * consent card (`requiresConsent(risk)`, `DOC-ADL-1`) with the tool never invoked: that card, showing the model's
+     * word and the package, is the one card the user sees.
      */
     @Test
     fun `online «удали приложение клод» read as Claude starts one session that stops at consent`() = runTest {
@@ -2261,7 +2261,7 @@ class RouteCommandUseCaseTest {
             session.trace.events.filterIsInstance<TraceEvent.ConsentRequested>(),
         )
         assertEquals(
-            "the consent card's step names the label and the package",
+            "the consent card's step carries the model's word and the package",
             mapOf("app" to ArgSource.Literal("net.fixture.qandril"), "app_label" to ArgSource.Literal("Claude")),
             session.plan.steps.single().invocation.args,
         )
@@ -2668,6 +2668,52 @@ class RouteCommandUseCaseTest {
         assertEquals(CommandOutcome.AgentSessionStarted(AgentSessionId("s1")), outcome)
         assertEquals(listOf(aliasLaunch("карты", maps.packageName)), agentStore.saved.map { it.plan })
         assertEquals("the model is never asked", 0, planner.planCallCount)
+    }
+
+    /**
+     * Owner ruling 4 (i): a bare command exactly equal to an installed label opens that app, ahead of step 2b — «камера»
+     * with an app labelled «Камера» is `launch_app` of that app, not the `open_camera` tool whose trigger the same word
+     * is. The 2b planner is never consulted. (The alias twin is `a bare alias shadows a 2b tool trigger`.)
+     */
+    @Test
+    fun `a bare label beats a 2b trigger`() = runTest {
+        driveUnknown()
+        val kamera = InstalledApp("net.fixture.kamera", "Камера")
+        appsRepo.appsToReturn = listOf(kamera)
+        val openCamera = ToolDescriptor(
+            id = ToolId("open_camera"),
+            level = ToolLevels.SYSTEM_INTENT,
+            effect = ToolEffect.EXTERNAL,
+            risk = ActionRiskLevel.SAFE,
+            durability = ToolDurability.TRANSIENT,
+        )
+        var consulted = 0
+        val camera2b = object : Planner {
+            override suspend fun plan(request: PlanningRequest, registry: ToolRegistry): PlanningResult {
+                consulted++
+                return PlanningResult.Planned(
+                    ExecutionPlan(
+                        listOf(
+                            PlanStep(
+                                index = 0,
+                                invocation = ToolInvocation(openCamera.id, emptyMap()),
+                                risk = ActionRiskLevel.SAFE,
+                                precondition = StepPrecondition.None,
+                                rationale = StepRationale.GOAL_DIRECT,
+                            ),
+                        ),
+                    ),
+                )
+            }
+        }
+        val registry = FakeToolRegistry(FakeToolRegistry.withA0Tools().all() + openCamera)
+
+        val outcome = useCase(agentPlanner = camera2b, agentRegistry = registry).route("камера")
+
+        assertEquals(CommandOutcome.AgentSessionStarted(AgentSessionId("s1")), outcome)
+        assertEquals(listOf(aliasLaunch("камера", kamera.packageName)), agentStore.saved.map { it.plan })
+        assertEquals("the 2b planner is never consulted", 0, consulted)
+        assertEquals(0, planner.planCallCount)
     }
 
     /**

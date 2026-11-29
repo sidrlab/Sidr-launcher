@@ -31,6 +31,8 @@ object ArgSorts {
      * time an hour and a minute. A value of these sorts the model wrote and the device read is not «model text going
      * out» (`Interpretation.Act.readOnDevice`, `modelTextGoingOut`). [URL] is NOT one of them: the address is read
      * (its scheme normalised) but goes out as an address, so a model-written one still needs the card.
+     * A new argument of one of these sorts is therefore also an exemption from the interpretation card: whoever
+     * adds one must check that its worker sends only the number.
      */
     val READ_ON_DEVICE: Set<ArgSort> = setOf(DURATION, CLOCK_TIME)
 }

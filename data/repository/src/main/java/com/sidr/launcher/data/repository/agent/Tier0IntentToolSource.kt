@@ -206,7 +206,8 @@ class Tier0IntentToolSource @Inject constructor(
         //
         // **What the six owner conditions (2026-09-18) rest on, per condition:** (1) explicit user
         // command only — there is no suggestion path into the planner; (2) the card names label AND
-        // package — **held, closed by Task 11**: the two arguments above are bound by `ToolMatchPlanner`
+        // package — for the user's words; for a model-written exact name see (d) below, where the card
+        // shows the model's word and the package — **held, closed by Task 11**: the two arguments above are bound by `ToolMatchPlanner`
         // above the checkpoint, and `AgentSessionPresentation.line()` now reads `app` and `app_label` BY
         // NAME for this tool id (a dedicated branch, not the `singleOrNull()` single-literal path, which
         // cannot render two values), so the consent card reads e.g. "Remove telegram

@@ -17,6 +17,9 @@ import org.junit.Test
  * literal if the rows are total over the tools the literal used to catch — otherwise a tool that
  * used to be resolved silently stops being, which is the same class of failure as R14-37 with the
  * sign flipped.
+ *
+ * A row of a sort in `ArgSorts.READ_ON_DEVICE` (duration, clock time) is also an exemption from the
+ * interpretation card, so whoever adds one must check that its worker sends only the number the device read.
  */
 class ToolArgumentSortGuardTest {
 

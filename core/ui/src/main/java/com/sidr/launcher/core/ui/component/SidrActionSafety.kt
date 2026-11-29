@@ -12,7 +12,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.dp
 import com.sidr.launcher.core.ui.R
 import com.sidr.launcher.core.ui.i18n.sidrString
 import com.sidr.launcher.core.ui.primitive.SidrStatus
@@ -355,11 +354,7 @@ internal fun SidrSurfaceActions(
                     onClick = it.onClick,
                     enabled = enabled,
                     loading = primaryLoading,
-                    modifier = if (shareWidth) {
-                        Modifier.weight(1f)
-                    } else {
-                        Modifier.padding(start = if (secondary != null) Spacing.md else 0.dp)
-                    },
+                    modifier = if (shareWidth) Modifier.weight(1f) else Modifier,
                 )
             }
         }

@@ -4,15 +4,9 @@ import com.sidr.launcher.core.common.UiError
 import com.sidr.launcher.core.common.UiState
 import com.sidr.launcher.core.common.navigation.NavigationEvent
 import com.sidr.launcher.core.testing.FakeActionExecutor
-import com.sidr.launcher.core.testing.FakeFeatureFlagRepository
 import com.sidr.launcher.core.testing.FakeInstalledAppsRepository
-import com.sidr.launcher.core.testing.FakeUsageHistoryRepository
-import com.sidr.launcher.domain.intent.ActionExecutionResult
-import com.sidr.launcher.domain.intent.CommandFailure
 import com.sidr.launcher.domain.intent.ExecutableAction
 import com.sidr.launcher.domain.model.InstalledApp
-import com.sidr.launcher.domain.preferences.FeatureFlagRepository
-import com.sidr.launcher.domain.preferences.FeatureFlags
 import com.sidr.launcher.domain.result.OperationError
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi

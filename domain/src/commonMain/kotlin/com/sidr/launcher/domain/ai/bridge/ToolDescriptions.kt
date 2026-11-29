@@ -28,9 +28,9 @@ enum class ToolNamespace { LAUNCHER, DEVICE, CONTENT }
  *
  * [sort] (A4′ acceptance tail, task 2 — amendment D1, ADR «2026-11-22 — D1, поправка: имя приложения,
  * исправленное моделью»): what a mention names, as our description declares it. Read by `BridgeValidator`
- * only: a mention of [ArgSorts.APP] the user did not type is admitted as the model's
- * ([ValueOrigin.ModelGenerated]) — the device binds such a name only to an exact label or alias — while a
- * mention of any other sort, or of none declared (`:consumer:jvm`'s file names), is refused as before. Since the
+ * (admission) and by `BridgeRendering.markersOf` (the marker): a mention of [ArgSorts.APP] the user did not type is
+ * admitted as the model's ([ValueOrigin.ModelGenerated]) — the device binds such a name only to an exact label, an
+ * alias or the package's own name — while a mention of any other sort, or of none declared (`:consumer:jvm`'s file names), is refused as before. Since the
  * A4′ tail's fix round, task 7 (owner ruling 4: а, part ii), it is also rendered, through the marker: an app mention
  * is marked «app» and the instruction asks for the app's usual name there, any other mention «words».
  */

@@ -667,7 +667,7 @@ class DeviceMentionBinderTest {
     /**
      * A4′ tail fix round, task 9 (owner ruling 2: а): «удали приложение клод», the model writes «Claude», and one
      * installed label is exactly «Claude» — the uninstall binds ONCE, with no «Вы имели в виду Claude?» before it:
-     * the engine's consent card, which names the label and the package (`launcher_agent_step_uninstall`), is the one
+     * the engine's consent card, which shows the model's word and the package (`launcher_agent_step_uninstall`), is the one
      * card, and it is asked every time (`requiresConsent(risk)`, `DOC-ADL-1`). The same holds for an exact alias. The
      * model's word stays marked the model's, as the step's app words, so the reading owes no interpretation card.
      * The owner decision 2026-11-17 for the USER's typed fold-only name is untouched (`uninstall by a name the user
@@ -718,6 +718,27 @@ class DeviceMentionBinderTest {
             uninstall.choices,
         )
         assertNull(uninstall.steps.single().invocation.args["app"])
+    }
+
+    /**
+     * Task 9, the other half of the owner decision above: the same fold-only relation, but the name is the MODEL's
+     * — «Lumora» against the installed label «Lumora+». The model's word is not the user's typed one, so it is not a
+     * pick: the uninstall binds ONCE, to the package, with the model's word kept as the step's app words (the consent
+     * card shows that word and the package; only Android's own dialog shows the real label «Lumora+»).
+     */
+    @Test
+    fun `a model name equal to a label only after folding binds once for uninstall`() = runTest {
+        val lumoraPlus = InstalledApp(packageName = "net.fixture.qelvarn", label = "Lumora+")
+
+        val uninstall = binder(listOf(lumoraPlus))
+            .bind(goal, listOf(modelWritten(Tier0ToolIds.UNINSTALL_APP, "Lumora", risk = ActionRiskLevel.CONFIRM))).act()
+
+        assertEquals(
+            mapOf("app" to ArgSource.Literal("net.fixture.qelvarn"), "app_label" to ArgSource.Literal("Lumora")),
+            uninstall.steps.single().invocation.args,
+        )
+        assertEquals("no pick: the engine's consent card is the one card", emptyList<PendingChoice>(), uninstall.choices)
+        assertEquals(mapOf(0 to "app_label"), uninstall.appWords)
     }
 
     /**
@@ -1018,6 +1039,20 @@ class DeviceMentionBinderTest {
         )
         assertEquals(mapOf("query" to ValueOrigin.SaidBy(PrincipalId.USER), "app" to ValueOrigin.Ours), act.origins.getValue(0))
         assertEquals(emptyList<PendingChoice>(), act.choices)
+    }
+
+    /**
+     * Task 8 fix round: the kept package is installed but the words no longer answer it — the package step answers
+     * ANOTHER installed package («Maps» → `net.fixture.maps`, not `net.fixture.lumora`, which the step kept). The
+     * remainder is not bound again to the other package, nor to the kept one: it is «нет такого приложения», the
+     * words the step kept, and nothing is launched.
+     */
+    @Test
+    fun `a remainder whose kept package is installed but the words answer another package is not bound`() = runTest {
+        val otherMaps = InstalledApp(packageName = "net.fixture.maps", label = "Карты")
+        val remainder = ExecutionPlan(listOf(remainderStep(0, ToolIds.LAUNCH_APP, "app" to lumora.packageName, "query" to "Maps")))
+
+        assertEquals(Binding.NotFound("Maps"), binder(listOf(lumora, otherMaps)).rebind(goal, remainder))
     }
 
     /** The pin beside it: the package the remainder kept is gone — still «not found», never launched stale. */

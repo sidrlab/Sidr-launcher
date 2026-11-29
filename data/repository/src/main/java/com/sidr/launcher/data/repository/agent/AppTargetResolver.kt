@@ -118,9 +118,10 @@ class AppTargetResolver @Inject constructor(
      * exactly, or a whole label exactly after the folding; a form of either ([AppCandidates.Confirm]) is never
      * offered — it falls through to the package step below, as no answer does — since the forms exist to meet the
      * USER's words («миравину» for «Миравин»), never the model's. One answer is never typed as the user typed it — the user did not type it at all — so it is
-     * [AppCandidates.One.foldedOnly]; a label or alias answer is not [AppCandidates.One.byPackage]. `DeviceMentionBinder`
-     * binds such an answer once even for an irreversible tool — the engine's consent card shows the model's word and the package (A4′
-     * tail fix round, task 9, owner ruling 2: а; until then it was a pick, owner decision 2026-11-17).
+     * [AppCandidates.One.foldedOnly]; a label or alias answer is not [AppCandidates.One.byPackage].
+     * `DeviceMentionBinder` binds such an answer once even for an irreversible tool — the engine's consent card shows
+     * the model's word and the package (A4′ tail fix round, task 9, owner ruling 2: а; until then it was a pick,
+     * owner decision 2026-11-17).
      *
      * **When no alias and no label answers, the package does** (A4′ tail fix round, task 8, owner ruling 4: а, iii):
      * the cloud model cannot see the phone — it writes «Maps» where the Russian label is «Карты» — and the package

@@ -20,7 +20,7 @@ import javax.inject.Inject
  * before it "the app, in the user's own words", which made the model echo «плюс», «cloude», «клод»). The mention is
  * of `ArgSorts.APP`, so it is marked «app» and the instruction asks for the app's usual name as published;
  * `BridgeValidator` takes the user's words as theirs and (amendment D1) admits a name the model corrected as the
- * model's, and `DeviceMentionBinder` turns either into a package, a corrected name only by an exact label or alias.
+ * model's, and `DeviceMentionBinder` turns either into a package, a corrected name only by an exact label, an alias or the package's own name.
  * Nothing about the phone is in this text. Every other argument keeps the tool's own name and requiredness
  * (`AuthoredToolDescriptionsTest`).
  *
@@ -46,7 +46,7 @@ class AuthoredToolDescriptions internal constructor(
         private const val THE_APP = "the app's usual name"
 
         // Of the app sort (amendment D1): `BridgeValidator` admits a name the model corrected only for such a mention,
-        // and `DeviceMentionBinder` binds that name to an exact label or alias only.
+        // and `DeviceMentionBinder` binds that name to an exact label, an alias or the package's own name only.
         private fun mention() = ModelArg(MENTION_ARG, THE_APP, required = true, mention = true, sort = ArgSorts.APP)
 
         private fun text(name: String, description: String) =

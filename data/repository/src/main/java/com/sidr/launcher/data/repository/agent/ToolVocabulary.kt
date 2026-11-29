@@ -317,10 +317,12 @@ class ToolVocabulary internal constructor(val entries: List<Entry>) {
             ),
             // `camera app` / `приложение камеры` / `kamera uygulaması` carry a distinguishing token on
             // purpose (see the task report): a bare `camera`/`камера`/`kamera` is what a user types
-            // when an installed app IS labelled exactly that, and FastPath's own app-name resolution
-            // answering first for that case is correct behaviour, not a defect this tool needs to
-            // pre-empt. The bare nouns are included for ru/tr, where the installed label is unlikely
-            // to match exactly.
+            // when an installed app IS labelled exactly that, and `RouteCommandUseCase` step 1a (a bare
+            // command equal to an installed label opens that app) answers it ahead of this tool's step
+            // 2b, so the bare noun opens the app via `launch_app`, not `open_camera`, whenever FastPath
+            // has not decided it — correct behaviour, not a defect this tool needs to pre-empt. The bare
+            // nouns are included for ru/tr, where no installed label is likely to equal them, so the
+            // trigger is what answers.
             Entry(
                 id = Tier0ToolIds.OPEN_CAMERA,
                 prefixByLocale = mapOf(

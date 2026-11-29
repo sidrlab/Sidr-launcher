@@ -31,7 +31,7 @@ sealed interface Interpretation {
      * [appWords] (A4′ acceptance tail, task 4; controller ruling T2-R2), keyed on the step's position too: the
      * argument that holds the WORDS naming the step's app — the label beside an app-sorted argument
      * (`launch_app`'s `query`, `uninstall_app`'s `app_label`) — when the MODEL wrote them (amendment D1: «Claude»
-     * for the user's «клод»). The device binds those words to a package (an exact label or alias) or asks the
+     * for the user's «клод»). The device binds those words to a package (an exact label, an alias or the package's own name) or asks the
      * user to pick; what reaches the world is the package, never the words, so they are not model text going out
      * ([modelTextGoingOut]). Empty for the user's own words (theirs, never counted) and wherever no binder sets it.
      *

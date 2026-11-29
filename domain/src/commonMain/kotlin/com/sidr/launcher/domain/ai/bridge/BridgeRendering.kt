@@ -47,8 +47,8 @@ object BridgeRendering {
      * (owner ruling 4: а, part ii; 1 292 → 1 426 characters) it is two sentences, one per marker ([markersOf]): an
      * argument marked [MARK_APP] is the app's usual name as published, correcting the user's spelling,
      * transliteration or translation (the user's words only when the model knows no such app) — the validator admits
-     * it as the model's (`ArgSorts.APP` mentions only) and the device binds it to an exact label or alias only, never
-     * a package; an argument marked [MARK_WORDS] repeats the user's own words. A line after the `clarify` line asks
+     * it as the model's (`ArgSorts.APP` mentions only) and the device binds it to an exact label, an alias or the
+     * package's own name only; the model never writes a package; an argument marked [MARK_WORDS] repeats the user's own words. A line after the `clarify` line asks
      * for any question in the language of the request (the model asked a Russian request's question in English).
      * Nothing about the phone is in it. `:consumer:jvm` sends this text too: its file mentions carry no app sort, so
      * they are marked [MARK_WORDS], a «corrected» file name is still refused (`UNDERIVABLE_MENTION`) and retried

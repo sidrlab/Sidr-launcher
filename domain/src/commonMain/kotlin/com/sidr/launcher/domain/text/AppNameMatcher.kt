@@ -43,8 +43,9 @@ data class WindowMatch(val match: NameMatch, val whole: Boolean)
  *
  * **Two uses** (§0.1 refinement), of the app-name readers:
  *  - [matchWhole] — wherever a whole name is matched: the bridge's mention, step 2b's first look at the
- *    whole slot (`AppTargetResolver.windows`, wired in Task 5), and FastPath's launch
- *    (`IntentActionResolver`, Task 7);
+ *    whole slot (`AppTargetResolver.windows`, wired in Task 5), FastPath's launch
+ *    (`IntentActionResolver`, Task 7) and `RouteCommandUseCase` step 1a, where a bare command equal to an
+ *    installed label opens that app;
  *  - [matchWindows] — windows of the user's words, for step 2b only (Task 5). A window short of the words
  *    is a confirmation, never a bind (phase 1's F1-2: the extra words may name another app).
  *

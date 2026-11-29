@@ -23,7 +23,7 @@ sealed interface Verdict {
  *    own words, compared after the platform's [TextFolding] (exact after folding, phase 3b B-17) — **except a
  *    mention of the app sort** ([ModelArg.sort] = `ArgSorts.APP`; amendment D1, ADR «2026-11-22 — D1, поправка:
  *    имя приложения, исправленное моделью»): an app the user did not name in those words is admitted, labelled
- *    [ValueOrigin.ModelGenerated], and the device binds it only to an exact label or alias; every other mention
+ *    [ValueOrigin.ModelGenerated], and the device binds it only to an exact label, an alias or the package's own name; every other mention
  *    the user did not type is still `BridgeError.UNDERIVABLE_MENTION`. Every value's origin is recorded either way;
  *  - **references** (phase 3b, B-18) — judged after every step, over the plan as the model wrote it: a
  *    reference stands only on an argument whose tool's description accepts one, names an EARLIER step,
@@ -121,7 +121,7 @@ object BridgeValidator {
             }
             // Amendment D1: an APP the user did not name in those words is admitted — the model may correct the name
             // («открой клод» → «Claude») — and its origin says it is the model's, which is what the device's binder
-            // reads to bind it to an exact label or alias only. Any other mention the user did not type is refused.
+            // reads to bind it to an exact label, an alias or the package's own name only. Any other mention the user did not type is refused.
             if (arg.mention && arg.sort != ArgSorts.APP && !Derivability.isDerivable(value, command, folding)) {
                 return Judged.Refused(BridgeError.UNDERIVABLE_MENTION)
             }
