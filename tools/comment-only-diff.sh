@@ -32,6 +32,9 @@
 # compared by content; an unstaged `mv` is a deletion plus an untracked addition, compared as such. A symlink, a
 # type change, an unmerged path, or a rename between a Kotlin and a non-Kotlin name is a code change.
 #
+# Not modelled: multi-dollar strings (`$$"…"`, Kotlin 2.2+) — a file holding one, on either side, is reported as a
+# code change.
+#
 # What it does not claim: that a comment-only change is behaviour-neutral. Some guard tests in this repo read Kotlin
 # source TEXT (comments included); the gate, not this script, says whether they still hold.
 #
@@ -240,6 +243,10 @@ def lex(s):
             mark(cmt=("\n" in body or "\r" in body))
             i = j
         elif c == '"':
+            if i > 0 and s[i - 1] == "$":
+                # A multi-dollar string (`$$"…"`, Kotlin 2.2+): its `${` is literal text and only `$$…{` opens a
+                # template. Not modelled — scanning it as a plain string misplaces its end, so fail safe.
+                raise LexError(f"multi-dollar string literal at offset {i - 1} (not modelled)")
             flush(i)
             j = scan_string(s, i)
             emit("q", s[i:j], i)

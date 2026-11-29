@@ -180,6 +180,15 @@ check "a comment standing where a space was" 0
 reset_tree; py_replace src/Foo.kt "x + 1" "x+1"
 check "spaces between tokens removed (conservative: whitespace runs collapse, never vanish)" 1
 
+# A multi-dollar string (Kotlin 2.2+) treats `${` as text; the lexer does not model it, so any file holding one is
+# a code change — the false pass found in review: a `//` inside a later string read as a comment.
+reset_tree; printf 'package demo\nfun f(): String {\n    val a = $$"""${"x"""\n    return a\n}\nval u = """http://a"""\n' > "$repo/src/Multi.kt"; g add src/Multi.kt; g commit -qm multi
+MULTI_BASE="$(g rev-parse HEAD)"
+py_replace src/Multi.kt "http://a" "http://EVIL"
+check "a string edited in a file with a multi-dollar string (not modelled: fail safe)" 1 "$MULTI_BASE"
+g reset -q --hard "$MULTI_BASE"; py_replace src/Multi.kt "package demo" $'// a comment\npackage demo'
+check "a comment edited in a file with a multi-dollar string (fail safe, documented)" 1 "$MULTI_BASE"
+
 reset_tree; check "a bad base" 2 "no-such-ref-anywhere"
 reset_tree; check "an option-looking base" 2 "--help"
 reset_tree
