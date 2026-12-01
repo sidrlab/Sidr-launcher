@@ -52,7 +52,7 @@ internal fun sendDescription(hasText: Boolean, sending: Boolean): String = when 
 }
 
 /**
- * The assistant composer (DS-10 Task 4): one mono field plus a send affordance inside a single
+ * The assistant composer (DS-10): one mono field plus a send affordance inside a single
  * [SidrSurface], matching the App Drawer's search-field idiom (no card-inside-card).
  *
  * Send is dispatched from **both** the IME `Send` action and the button, and only when
@@ -120,7 +120,7 @@ fun SidrAssistantComposer(
 }
 
 /**
- * Quiet streaming indicator (DS-10 Task 5, spec §5 "streaming state is quiet"): one thin progress
+ * Quiet streaming indicator (DS-10, spec §5 "streaming state is quiet"): one thin progress
  * line plus a short mono label.
  *
  * The label is the **only** live region on the surface and it carries a fixed string, so TalkBack

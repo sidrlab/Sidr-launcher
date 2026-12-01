@@ -28,7 +28,7 @@ import kotlinx.coroutines.withContext
 import java.util.Calendar
 
 /**
- * Aggregates [providers], ranks via [ranker], and persists the result (Phase 7, Block U3).
+ * Aggregates [providers], ranks via [ranker], and persists the result.
  *
  * Gated end-to-end by [FeatureFlagRepository.aiSuggestionsEnabled]: when disabled, [refresh] is a no-op
  * that returns an empty list without touching any provider or persistence target — suggestions are
@@ -40,11 +40,11 @@ import java.util.Calendar
  * both targets only ever receive the already-ranked, already display-safe [Suggestion]/[CachedSuggestion]
  * shape — never a raw provider signal:
  *  - [rankingRepository] — per-item history, feeds future ranking (learning).
- *  - [cacheRepository] — the bounded `label`/`actionId` projection, for cold-start repaint (Block W2).
+ *  - [cacheRepository] — the bounded `label`/`actionId` projection, for cold-start repaint.
  *
  * [suggestions] exposes the latest ranked result as a hot, observable stream; it does not itself read
  * [cacheRepository] for an initial value — seeding the first paint from the cache before a fresh
- * [refresh] completes is the host `LauncherViewModel`'s job (Fork F7-8, Block W2).
+ * [refresh] completes is the host `LauncherViewModel`'s job (Fork F7-8).
  *
  * [persist]'s writes are fire-and-forget by design (a failure there never turns [refresh] itself into
  * a [OperationResult.Failure]) — unlike this module's other repositories, which return

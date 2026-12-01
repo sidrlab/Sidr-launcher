@@ -16,11 +16,11 @@ import kotlinx.coroutines.CoroutineDispatcher
 import javax.inject.Singleton
 
 /**
- * Provides the cloud-AI Ktor [HttpClient] and the [OpenAiCompatibleGenerativeAiEngine] (Block K).
+ * Provides the cloud-AI Ktor [HttpClient] and the [OpenAiCompatibleGenerativeAiEngine].
  *
  * The engine module (`:data:ai-cloud`) is Hilt-free, so the engine is a plain class constructed here
  * via `@Provides`. Both bindings are lazy singletons: nothing on the launcher cold path injects them
- * (the `@CloudEngine` engine is only wired in by Block M's router / Block N's assistant), so no AI /
+ * (the `@CloudEngine` engine is only wired in by the generation router / the assistant), so no AI /
  * HTTP machinery is built at startup.
  *
  * Streaming-specific: the client sets **connect/socket timeouts only — no `requestTimeoutMillis`** —

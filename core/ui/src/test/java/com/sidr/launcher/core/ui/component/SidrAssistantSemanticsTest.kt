@@ -27,7 +27,7 @@ import org.robolectric.annotation.Config
 
 /**
  * DS-10 accessibility + behaviour proofs for the assistant controls. These are the guards behind
- * plan Task 4's acceptance ("send works by button and IME; no send when prompt blank; no send while
+ * the acceptance ("send works by button and IME; no send when prompt blank; no send while
  * streaming") and spec §8's disabled-state announcement rule.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -35,7 +35,7 @@ import org.robolectric.annotation.Config
 class SidrAssistantSemanticsTest {
     @get:Rule val compose = createComposeRule()
 
-    // The send descriptions moved from Kotlin constants into string resources (I18N-1 Task 2), so the
+    // The send descriptions are string resources (I18N-1), so the
     // test reads the same resources the composable does.
     private fun string(id: Int): String =
         ApplicationProvider.getApplicationContext<Context>().getString(id)

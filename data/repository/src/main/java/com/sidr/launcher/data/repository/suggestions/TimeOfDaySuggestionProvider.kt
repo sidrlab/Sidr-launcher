@@ -10,7 +10,7 @@ import com.sidr.launcher.domain.suggestions.TimeOfDay
 import javax.inject.Inject
 
 /**
- * Zero-permission provider: a thin per-[TimeOfDay] fallback (Phase 9 Y3).
+ * Zero-permission provider: a thin per-[TimeOfDay] fallback.
  *
  * It never hardcodes AOSP package names. Coarse anchors are resolved through
  * [SuggestionActionTargetResolver] to the current device's actual launchable package; if no handler can

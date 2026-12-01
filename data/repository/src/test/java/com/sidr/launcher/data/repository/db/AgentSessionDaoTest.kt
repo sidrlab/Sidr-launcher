@@ -19,7 +19,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * The SQL-level contract of the agent session tables (A0 Task 10).
+ * The SQL-level contract of the agent session tables.
  *
  * Two properties are load-bearing and are tested here rather than in the store, because they are
  * decided by the schema and not by Kotlin:
@@ -28,7 +28,7 @@ import org.robolectric.annotation.Config
  *  - **the cascade.** `delete` deletes the session row only; steps and trace must follow. The trace is
  *    seeded here on purpose — asserting an empty child table that was never populated proves nothing.
  *
- * `args_json` is seeded in its `ArgSource` form (F6), not with resolved values: the shape this test
+ * `args_json` is seeded in its `ArgSource` form, not with resolved values: the shape this test
  * pins is the shape a resumed plan re-binds from. The exact encoding is pinned against the mapper in
  * `AgentSessionMappersTest`, so the literals below and the mapper cannot drift apart silently.
  */

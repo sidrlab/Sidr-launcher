@@ -23,11 +23,11 @@ import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.EmptyCoroutineContext
 
 /**
- * The «file» sort's resolver (A4′ phase 3b, Task 13; `ArgSorts.FILE`): the user's words for a file → the
+ * The «file» sort's resolver (`ArgSorts.FILE`): the user's words for a file → the
  * sandbox files whose name answers to them, by the ONE name matcher every consumer uses
  * ([AppNameMatcher.matchWhole], word-form rule B-2) under this platform's [folding]. It never guesses:
  *  - one exact match → [SortResolution.Resolved] with its absolute path — for an irreversible tool only if it
- *    is exact as written; exact only after folding it is a one-file choice to confirm (owner 2026-11-17);
+ *    is exact as written; exact only after folding it is a one-file choice to confirm;
  *  - several exact matches → [SortResolution.Choice] — the user's, never the first found (where `find_file`
  *    takes the first match in walk order);
  *  - only word FORMS of a name → [SortResolution.Choice] with `confirm = true`, never a bind;
@@ -53,7 +53,7 @@ class SandboxFileSort(
     override suspend fun resolve(words: String): SortResolution = resolve(words, irreversible = false)
 
     /**
-     * Owner decision 2026-11-17 («1: a», the JVM half of `uninstall_app`'s rule): for an [irreversible] tool
+     * The JVM half of `uninstall_app`'s rule: for an [irreversible] tool
      * (`delete_file`) a single match exact only after folding — «orvelle txt» for «orvelle.txt»; «as written»
      * is the `CommandNormalizer` form of the name equal to that of the words — is a one-file confirmation,
      * never [SortResolution.Resolved]; `SandboxMentionBinder` fails that choice closed.
@@ -93,7 +93,7 @@ class SandboxFileSort(
 }
 
 /**
- * Which sandbox arguments carry a sort (phase 3b, fork 3b-C) — the JVM's [ArgumentSorts], declared beside
+ * Which sandbox arguments carry a sort (fork 3b-C) — the JVM's [ArgumentSorts], declared beside
  * `SandboxToolSource`'s descriptors and never in them, as `CatalogArgumentSorts` is on Android. Two rows:
  * the `path` of `delete_file` and of `rename_file` is a FILE. `find_file`'s `query` is not sorted — the tool
  * itself searches by it — and its `root` is the device's own value (`SandboxMentionBinder`). No row has a

@@ -27,12 +27,12 @@ import kotlinx.serialization.json.Json
 import javax.inject.Inject
 
 /**
- * Room-backed [LearnedPlanStore] (A4′ phase 4, spec §8; plan §0.2 B-9): one `learned_plans` row per form.
+ * Room-backed [LearnedPlanStore] (spec §8; B-9): one `learned_plans` row per form.
  *
  * **It never throws** (rethrows [CancellationException] only). Step 2c's replay catches nothing and sits above
  * the local-only gate, so a throw here would end the command path; every I/O, SQLite and decode error of a
  * suspend operation is an [OperationResult.Failure], which the replay reads as a miss (B-5). [observeAll] is the
- * exception: a stream's failure surfaces as the flow's exception, for the screen to say so (Task 8).
+ * exception: a stream's failure surfaces as the flow's exception, for the screen to say so.
  *
  * **The cap** — at most [MAX_LEARNED_PLANS] rows — is applied in [upsert], in the write's own transaction
  * ([LearnedPlanDao.upsertCapped]): unpinned rows go first, the lowest streak then the oldest confirmation; a pinned
@@ -40,7 +40,7 @@ import javax.inject.Inject
  * unpinned one is left, the oldest confirmation first; never the row just written.
  *
  * **A row whose template cannot be read is deleted when it is met** — by [find], [all] or [observeAll] — and left
- * out: it can never replay, and a row the screen cannot show would break `DOC-AML-5` (review M3; the precedent is
+ * out: it can never replay, and a row the screen cannot show would break `DOC-AML-5` (the precedent is
  * `PruneUnavailableLearnedChoicesUseCase`). "Cannot be read" is exactly the decoder's documented refusal (an
  * [IllegalArgumentException], `SerializationException` included) or a template with no step; any other error is a
  * Failure and deletes nothing, so a fault in this code cannot erase what the user taught.

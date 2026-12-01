@@ -5,7 +5,7 @@ import com.sidr.launcher.domain.preferences.DeviceProfileCacheEntry
 
 /**
  * Pure mapping between the rich [DeviceProfile] and the **intentionally lossy** persisted
- * [DeviceProfileCacheEntry] (Block Q, §5.B).
+ * [DeviceProfileCacheEntry].
  *
  * The cache entry stores a single boolean (`isLowEndDevice`), so the round-trip collapses
  * `MID_RANGE` and `HIGH_END` into one "not low-end" bucket and cannot distinguish them on read.

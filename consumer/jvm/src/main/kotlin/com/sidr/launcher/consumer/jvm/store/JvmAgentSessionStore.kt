@@ -144,7 +144,7 @@ class JvmAgentSessionStore(file: Path) : AgentSessionStore {
 
     /**
      * An undecodable file is **deleted before the failure is reported** — the same reasoning as the
-     * Room sibling's F10 fix (2026-08-23). An unreadable recovery record is not a recovery record:
+     * Room sibling's F10 rule. An unreadable recovery record is not a recovery record:
      * nothing can resume it and nothing can show it, so left alone it would sit on disk holding the
      * user's raw goal text until some later session happened to overwrite it. The failure is still
      * reported; a corrupt file never becomes a guessed session.

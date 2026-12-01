@@ -39,23 +39,23 @@ import kotlinx.coroutines.CoroutineDispatcher
 import javax.inject.Singleton
 
 /**
- * The bridge (A4′ phase 3a, D1–D3) — replaces `RouterProvidesModule`. One model path: the
+ * The bridge (D1–D3). One model path: the
  * [ModelPlanner] over the federation's offered tools and our descriptions, its own transport over its
  * own HTTP client (socket bound = the longest per-host ceiling, `BridgeBudget.longestCeilingMs`), the device-side [MentionBinder], and [RouteCommandUseCase] asking the
- * planner at step 7 only — and, since A4′ phase 4, replaying a command the user taught at step 2c over the same
+ * planner at step 7 only — and replaying a command the user taught at step 2c over the same
  * gates ([LearnedPlans]). Lazy singletons; nothing here is on the launcher's cold path.
  *
  * The model planner is NOT in `AgentProvidesModule`'s `CompositePlanner` list — that list is what step
  * 2b and resume ask, and `DoctrineGuardTest > the composition root's planner list matches the declared
- * planners` keeps it at the two deterministic planners (ADR 2).
+ * planners` keeps it at the two deterministic planners.
  */
 @Module
 @InstallIn(SingletonComponent::class)
 object BridgeProvidesModule {
 
     /**
-     * The transport form (D2, b′). The prompt form, chosen by the 2026-11-07 measurement: 222 of 224 usable
-     * answers against 159 and 138, and the only form no model rejected (ADR addendum «по замеру»).
+     * The transport form (D2, b′). The prompt form, chosen by measurement: 222 of 224 usable
+     * answers against 159 and 138 for the other forms, and the only form no model rejected.
      */
     val DEFAULT_TRANSPORT_MODE: BridgeTransportMode = BridgeTransportMode.PROMPT_ONLY
 
@@ -81,9 +81,9 @@ object BridgeProvidesModule {
     fun provideToolDescriptions(impl: AuthoredToolDescriptions): ToolDescriptions = impl
 
     /**
-     * The device's one text folding (phase 3b, B-1): ICU's word segments over the shared character
+     * The device's one text folding (B-1): ICU's word segments over the shared character
      * folding. The bridge's derivability compares by it; it is bound here, once, so that whatever else on
-     * the device asks "is this the same word?" injects the same answer — since Task 7 that includes
+     * the device asks "is this the same word?" injects the same answer — that includes
      * FastPath's resolver and learned-choice key, besides step 2b's target and the bridge's binder.
      * Pinned by `TextFoldingBindingGuardTest`.
      */
@@ -106,7 +106,7 @@ object BridgeProvidesModule {
     fun provideMentionBinder(impl: DeviceMentionBinder): MentionBinder = impl
 
     /**
-     * Step 2c's learned-plan cache (A4′ phase 4, spec §8; plan §0.2 B-4): **the same gates as step 7, by
+     * Step 2c's learned-plan cache (spec §8; B-4): **the same gates as step 7, by
      * construction** — the [registry], [descriptions] and [folding] [provideModelPlanner] receives, Android's
      * offered levels ([BridgeFilter.ANDROID_OFFERED_LEVELS], the planner's own), and the route's [binder]. So a
      * replay is judged against the offering step 7 would send, by the validator step 7's planner runs, and bound
@@ -126,7 +126,7 @@ object BridgeProvidesModule {
     ): LearnedPlans = DefaultLearnedPlans(store, registry, descriptions, BridgeFilter.ANDROID_OFFERED_LEVELS, binder, folding)
 
     /**
-     * «The model is being asked» (A4′ acceptance tail, task 6; controller ruling K9): the domain port the route raises
+     * «The model is being asked» (K9): the domain port the route raises
      * right before step 7 asks the model, bound to the launcher's own [ModelAskedEvents] — the `@Singleton` the
      * launcher's ViewModel injects and puts its wait up on. One instance, so what the route raises is what the launcher
      * sees (`ModelAskedSignalBindingGuardTest`). Unscoped: it hands out the one singleton every time.
@@ -137,12 +137,12 @@ object BridgeProvidesModule {
     /**
      * [learnedPlans] has no default here (B-12): the graph cannot build a route without step 2c's cache.
      *
-     * Step 1a's [aliases] and [installedApps] (A4′ acceptance tail, task 3) — the one [AliasStore] binding
+     * Step 1a's [aliases] and [installedApps] — the one [AliasStore] binding
      * (`MemoryBindsModule`) and the one app list — DO carry defaults, for the hand-built call in
      * `BridgePayloadGuardTest` only: Hilt passes every parameter and ignores a Kotlin default, so the graph always
-     * builds the route with the device's store and list. So does [modelAsked] (task 6, K9): the graph passes the
+     * builds the route with the device's store and list. So does [modelAsked]: the graph passes the
      * launcher's events ([provideModelAskedSignal]); `ModelAskedSignalBindingGuardTest` holds that this body hands them on.
-     * So does [folding] (A4′ tail fix round, task 6 — step 1a's exact installed label): the graph passes the one
+     * So does [folding] (step 1a's exact installed label): the graph passes the one
      * [provideTextFolding] binding; `TextFoldingBindingGuardTest` holds that this body hands it on.
      */
     @Provides

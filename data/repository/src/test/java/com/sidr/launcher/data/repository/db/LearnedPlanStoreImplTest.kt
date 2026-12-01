@@ -30,7 +30,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * The Room learned-plan store (A4′ phase 4, plan §0.2 B-9) over an in-memory database: a template round-trips,
+ * The Room learned-plan store (B-9) over an in-memory database: a template round-trips,
  * the cap evicts in B-9's order, an unreadable row is deleted when it is met, and the flow follows the table.
  * Forms and tools are invented fixtures (R14-43); assertions compare by equality.
  */
@@ -88,7 +88,7 @@ class LearnedPlanStoreImplTest {
     }
 
     /**
-     * B-9, review S1: unpinned rows go first — the lowest streak, then the oldest confirmation — so the oldest row
+     * B-9: unpinned rows go first — the lowest streak, then the oldest confirmation — so the oldest row
      * here (streak 2) outlives a younger streak-1 row, which a «least recently confirmed» cap would not do. Then,
      * with only pinned rows left, a pinned row goes — the oldest confirmation, whatever its streak — and never the
      * row just written.
@@ -129,7 +129,7 @@ class LearnedPlanStoreImplTest {
         assertEquals(true, present(pinnedYoungerAtThreshold))
     }
 
-    /** B-9, review S1: a command used every day keeps its third confirmation's time (a replay writes nothing). */
+    /** B-9: a command used every day keeps its third confirmation's time (a replay writes nothing). */
     @Test
     fun `a pinned command survives 200 one-off readings`() = runTest {
         val pinned = plan(CommandForm.parse("сотри …"), streak = DEFAULT_AUTO_RESOLVE_STREAK_THRESHOLD, confirmedAt = 0L)
@@ -142,7 +142,7 @@ class LearnedPlanStoreImplTest {
     }
 
     /**
-     * B-9, review M3: a row whose template cannot be read can never replay and the screen could not show it
+     * B-9: a row whose template cannot be read can never replay and the screen could not show it
      * (`DOC-AML-5`), so whichever read meets it — `find`, `all`, `observeAll` — deletes it and leaves it out.
      */
     @Test

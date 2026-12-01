@@ -27,18 +27,18 @@ import javax.inject.Singleton
  *
  * `fallbackToDestructiveMigration` is enabled only in debug builds, so a missing migration wipes
  * and rebuilds rather than crashing during development. The history/cache tables (`app_usage`,
- * `suggestion_ranking`, `intent_match`) are recreatable; `resolution_preferences` (Stage-2 S2-1)
+ * `suggestion_ranking`, `intent_match`) are recreatable; `resolution_preferences`
  * is user-learned state, so a real migration is provided (see [Migration1To2]) rather than relying
  * on the debug-only destructive path. The A0 `agent_*` tables (see [Migration3To4]) hold at most one
  * in-flight session and are empty at rest, but they get a real migration for the same reason: a
- * destructive fallback that only exists in debug is not a migration strategy. The A4′ phase 4
+ * destructive fallback that only exists in debug is not a migration strategy. The
  * `learned_plans` table (see [Migration4To5]) is user-taught state, so it too has a real migration.
  * Release builds get no destructive fallback: a missing
      * migration will crash loudly (expected — signals that a Migration object and schema bump are
      * required).
  *
  * @Binds for the three history repository interfaces lives in [HistoryBindsModule] (kept separate
- * because Hilt forbids mixing @Provides and @Binds in one module — see Block D ADR).
+ * because Hilt forbids mixing @Provides and @Binds in one module).
  */
 @Module
 @InstallIn(SingletonComponent::class)
@@ -78,7 +78,7 @@ object DatabaseModule {
     @Provides
     fun provideAgentSessionDao(db: SidrDatabase): AgentSessionDao = db.agentSessionDao()
 
-    /** A4′ phase 4: the learned-plan cache's table (schema v5), behind `LearnedPlanStoreImpl`. */
+    /** The learned-plan cache's table (schema v5), behind `LearnedPlanStoreImpl`. */
     @Provides
     fun provideLearnedPlanDao(db: SidrDatabase): LearnedPlanDao = db.learnedPlanDao()
 }

@@ -21,18 +21,18 @@ import kotlinx.coroutines.CoroutineDispatcher
 import javax.inject.Singleton
 
 /**
- * Wires the Block-U suggestion engine (Phase 7, Block U3).
+ * Wires the suggestion engine.
  *
  * Composes the offline-first providers ([TimeOfDaySuggestionProvider], [UsageSuggestionProvider]) and
  * the opt-in, permission-gated providers ([CalendarSuggestionProvider], [LocationSuggestionProvider])
  * into a single [SuggestionEngine]. [SuggestionEngineImpl] takes a composed `List<SuggestionProvider>`
- * rather than a constructor injection, so it is wired via `@Provides` here — mirroring the Block-M
- * precedent ([GenerationProvidesModule]) for objects composed from multiple ports rather than a single
+ * rather than a constructor injection, so it is wired via `@Provides` here — mirroring
+ * [GenerationProvidesModule] for objects composed from multiple ports rather than a single
  * `@Binds` target.
  *
  * Nothing here runs on the launcher cold path — [SuggestionEngine.refresh] is gated by
  * `FeatureFlags.aiSuggestionsEnabled` inside [SuggestionEngineImpl] and is only invoked by the host
- * `LauncherViewModel` (Block W2).
+ * `LauncherViewModel`.
  */
 @Module
 @InstallIn(SingletonComponent::class)

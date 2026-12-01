@@ -12,8 +12,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * Instrumented migration runway test (Block F, step F8.5 / Fork 2; v1->v2 case added Stage-2
- * S2-1 Task 9).
+ * Instrumented migration runway test (Fork 2).
  *
  * Validates that the v1 golden schema (schemas/1.json) matches what Room actually creates.
  * This is the baseline for all future migrations: any entity change must bump the version,
@@ -96,15 +95,15 @@ class MigrationTest {
         // Create the DB at v4 (schemas/4.json — everything up to the three agent_* tables).
         helper.createDatabase(TEST_DB, 4).close()
 
-        // Run Migration4To5 and validate the resulting schema against schemas/5.json (adds learned_plans,
-        // A4′ phase 4). The same hop runs inside the JVM gate as `Migration4To5Test` (Robolectric); this one
-        // is for the device, at the owner's acceptance.
+        // Run Migration4To5 and validate the resulting schema against schemas/5.json (adds learned_plans).
+        // The same hop runs inside the JVM gate as `Migration4To5Test` (Robolectric); this one
+        // is for the device.
         helper.runMigrationsAndValidate(TEST_DB, 5, true, Migration4To5).close()
     }
 
     /**
      * The whole runway, v1 → v5: the four migration objects in sequence, which is what a device upgrading from
-     * the first install does. Supersedes nothing — `v1_to_v4_migrationRunway_composes` above stays as the
+     * the first install does. `v1_to_v4_migrationRunway_composes` above is the
      * runway up to the A0 tables.
      */
     @Test

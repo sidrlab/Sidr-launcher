@@ -11,7 +11,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Anti-drift guard (DS-6B Task 8): [SupportedPrayerMethods.ALL] is the ONLY catalog the UI is allowed
+ * Anti-drift guard (DS-6B): [SupportedPrayerMethods.ALL] is the ONLY catalog the UI is allowed
  * to offer at setup — this test proves [AdhanPrayerCalculator] accepts EVERY entry in it, for a real
  * city/date, so the UI can never offer a method the calculation adapter silently rejects (which would
  * otherwise surface only as a runtime `CALCULATION_FAILED`, never caught by a type system).

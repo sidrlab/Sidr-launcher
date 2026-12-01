@@ -25,7 +25,7 @@ import java.nio.file.LinkOption
 import java.nio.file.Path
 
 /**
- * The JVM consumer's [MentionBinder] (A4′ phase 3b, Task 13) — the shape of Android's `DeviceMentionBinder`
+ * The JVM consumer's [MentionBinder] — the shape of Android's `DeviceMentionBinder`
  * (a reading bound whole, in plan order; the first step that does not bind answers for all of them; each
  * plan step built by the domain's one conversion, [toPlanStep]), over the sandbox instead of the app list.
  * Nothing it finds goes back to the model: the harness calls it after the model has answered.
@@ -43,16 +43,16 @@ import java.nio.file.Path
  *  - every other argument passes as the model's words, with the validator's origin.
  *
  * **A named limit: a file choice fails closed.** [SortResolution.Choice] — two files of one name, only a
- * word form of one, or (for `delete_file`, owner decision 2026-11-17) one named exactly only after folding —
+ * word form of one, or (for `delete_file`) one named exactly only after folding —
  * is [Binding.Unavailable] here, as a value sort's choice is on Android: the pick a card
  * owes ([com.sidr.launcher.domain.ai.bridge.AppChoice]) carries installed apps, and this binder does not
  * dress a file as one. Nothing runs; the user is told the reading could not be bound. A file pick is a
- * domain type this phase does not add.
+ * domain type.
  *
- * [rebind] (Task 11's port) re-binds a remainder against the CURRENT sandbox: `find_file`'s `root` again; a
+ * [rebind] (the port) re-binds a remainder against the CURRENT sandbox: `find_file`'s `root` again; a
  * literal FILE path kept only if it is still a regular file inside the sandbox, else [Binding.NotFound];
  * effects from the current [registry], an unregistered tool [Binding.Unavailable] for the whole remainder;
- * every literal not re-bound is [ValueOrigin.ModelGenerated] (controller ruling E11-P1). **Unreachable on
+ * every literal not re-bound is [ValueOrigin.ModelGenerated]. **Unreachable on
  * this consumer today and held by no test:** the harness has no remainder card — its restore continues a
  * persisted session through the engine — so nothing here calls [rebind].
  */
@@ -113,7 +113,7 @@ class SandboxMentionBinder(
                 origins[name] = proposed.origins[name] ?: ValueOrigin.ModelGenerated
                 continue
             }
-            // Owner decision 2026-11-17 («1: a»): an irreversible tool (`delete_file`) binds only a name exact as
+            // An irreversible tool (`delete_file`) binds only a name exact as
             // written; a fold-only match is a choice, which this binder fails closed (the class KDoc).
             val irreversible = registry.find(proposed.tool)?.durability != ToolDurability.TRANSIENT
             when (val resolution = files.resolve(value, irreversible)) {

@@ -11,7 +11,7 @@ import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
 /**
- * Binds the Block J secret-storage implementations to their interfaces: the domain
+ * Binds the secret-storage implementations to their interfaces: the domain
  * [SecureSecretStore] port → [SecureSecretStoreImpl], and the data-internal [SecretCipher] seam →
  * the Keystore-backed [KeystoreSecretCipher]. Concrete `sidr_secrets` DataStore provision lives in
  * [SecretsProvidesModule].

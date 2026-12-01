@@ -6,12 +6,12 @@ import com.sidr.launcher.domain.text.ScriptFolding
 import com.sidr.launcher.domain.text.TextFolding
 
 /**
- * Android's [TextFolding] (A4′ phase 3b, B-1): the shared [ScriptFolding], then ICU's word segments of the
+ * Android's [TextFolding] (B-1): the shared [ScriptFolding], then ICU's word segments of the
  * folded text — `BreakIterator.getWordInstance(ULocale.ROOT)`, which carries dictionaries for scripts
  * written without spaces — each cut again by [ScriptFolding.pieces]. So «打开设置» and «เปิดไลน์» come
  * apart into words, and `orvelle.txt` is two words here exactly as on every other platform.
  *
- * Named limit, measured under Robolectric (ICU 72.1, 2026-11-08; not seen on a phone): the segments are only
+ * Named limit, measured under Robolectric (ICU 72.1; not seen on a phone): the segments are only
  * as good as ICU's dictionary. «打开设置» comes apart as [打开, 设置], but a brand the CJK dictionary does
  * not hold comes apart into single ideographs — «打开微信» as [打开, 微, 信].
  *

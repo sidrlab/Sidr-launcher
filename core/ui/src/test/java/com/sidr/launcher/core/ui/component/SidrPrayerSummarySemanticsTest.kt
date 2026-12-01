@@ -20,7 +20,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * DS-6B Task 7 semantics tests (spec §8): the next prayer is distinguishable by label/marker text, not
+ * DS-6B semantics tests (spec §8): the next prayer is distinguishable by label/marker text, not
  * colour alone; [SidrPrayerSummary] is clickable with `Role.Button` only when `onOpenDetails` is
  * supplied; calm vs. degraded statuses map to the intended [SidrStatus] tokens.
  */

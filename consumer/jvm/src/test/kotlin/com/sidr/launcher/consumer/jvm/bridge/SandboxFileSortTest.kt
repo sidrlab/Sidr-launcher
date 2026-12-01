@@ -12,7 +12,7 @@ import java.io.File
 import java.nio.file.Paths
 
 /**
- * The «file» sort (A4′ phase 3b, Task 13; `ArgSorts.FILE`): the user's words for a file → one sandbox file,
+ * The «file» sort (`ArgSorts.FILE`): the user's words for a file → one sandbox file,
  * or the user's choice, never a guess. Fixture names are invented (R14-43); assertions compare by equality.
  */
 class SandboxFileSortTest {
@@ -30,7 +30,7 @@ class SandboxFileSortTest {
     }
 
     /**
-     * Owner decision 2026-11-17 («1: a» — the JVM half of the uninstall rule): for an irreversible tool a name
+     * The JVM half of the uninstall rule: for an irreversible tool a name
      * exact only after folding («orvelle txt» for «orvelle.txt») is a one-file confirmation, never a bind; a
      * name exact as written still binds, and a reversible tool keeps the folded bind. The premise: the two
      * spellings differ before folding.

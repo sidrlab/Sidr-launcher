@@ -19,7 +19,7 @@ import javax.inject.Singleton
 /**
  * Provides the single Preferences [DataStore] instance shared by all preference repositories.
  * Split from [PersistenceBindsModule] because Hilt forbids mixing @Provides (concrete) with
- * @Binds (abstract) in one module (see Block D ADR — IntentProvidesModule / IntentBindsModule).
+ * @Binds (abstract) in one module (as with IntentProvidesModule / IntentBindsModule).
  */
 @Module
 @InstallIn(SingletonComponent::class)

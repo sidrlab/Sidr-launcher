@@ -46,8 +46,7 @@ import org.junit.Assert.fail
 import org.junit.Test
 
 /**
- * The bridge's transport (spec §7.12.2). `LlmCommandPlanner`'s invariants are carried over by these
- * tests, because its own tests are deleted with it (Task 11): https only, no call without a config or a
+ * The bridge's transport (spec §7.12.2). These tests hold its invariants: https only, no call without a config or a
  * key, never a throw, cancellation propagates, the key only in the header. And the three forms of the
  * schema switch each send exactly what they say.
  */
@@ -117,7 +116,7 @@ class OpenAiCompatibleBridgeTransportTest {
     /**
      * Fork 3b-B: `steps` in order, and an argument that is a reference object read as a reference — never
      * as text. The reply is [GOLDEN_STEPS_WITH_REFERENCE], the golden JSON the JVM transport is held by too
-     * (B-13: Task 13 copies it byte for byte into `:consumer:jvm`).
+     * (B-13: `:consumer:jvm` holds a byte-for-byte copy).
      */
     @Test
     fun `steps and a reference object are read`() = runTest {
@@ -141,7 +140,7 @@ class OpenAiCompatibleBridgeTransportTest {
     }
 
     /**
-     * Controller ruling E8-P4: `from_step` is an integer JSON NUMBER. The string `"0"` is not one (a lenient
+     * `from_step` is an integer JSON NUMBER. The string `"0"` is not one (a lenient
      * read would turn the model's text into an index), nor is a fraction, a boolean or `null`. Each makes
      * the reply unreadable — the shape-error class, answered by the one retry — never a guess.
      */
@@ -158,8 +157,7 @@ class OpenAiCompatibleBridgeTransportTest {
     }
 
     /**
-     * Task 8's review m2 (R8-m2), pinned at phase 3b's close (final review F4): the rest of ruling E8-P4's
-     * strictness. A reference is EXACTLY two fields, its `key` is a JSON string, and a `steps` element is an
+     * The rest of the reply's strictness. A reference is EXACTLY two fields, its `key` is a JSON string, and a `steps` element is an
      * object — a third field, a numeric key or a bare string where a step belongs is unreadable, never a guess.
      */
     @Test
@@ -376,8 +374,8 @@ class OpenAiCompatibleBridgeTransportTest {
     }
 
     /**
-     * A request that carries no cap sends no reasoning object — even to OpenRouter, which then gets the 3a body
-     * unchanged. (Production's `BridgeBudget.Default` carries a cap of 2 048 since phase 3b's Task 14, so this is
+     * A request that carries no cap sends no reasoning object — even to OpenRouter, which then gets the plain body.
+     * (Production's `BridgeBudget.Default` carries a cap of 2 048, so this is
      * the shape of a budget with the switch off, not of the shipped one.)
      */
     @Test
@@ -411,7 +409,7 @@ class OpenAiCompatibleBridgeTransportTest {
     }
 
     /**
-     * Owner decision 2026-11-17 (F3): the planner picks the ceiling by [OpenAiCompatibleBridgeTransport.sendsReasoningCap],
+     * The planner picks the ceiling by [OpenAiCompatibleBridgeTransport.sendsReasoningCap],
      * so it must read the host exactly as the body does — for every host, whether it says «the cap reaches it» is
      * whether the sent body carried `reasoning`.
      */
@@ -470,9 +468,9 @@ class OpenAiCompatibleBridgeTransportTest {
         const val DECLINE = """{"kind":"decline","steps":null,"question":null,"destination":null}"""
 
         /**
-         * The golden reply of the answer form (A4′ phase 3b, Task 8; B-13, controller ruling E8-P5): two
+         * The golden reply of the answer form (B-13): two
          * steps, words, nulls and one reference. `:consumer:jvm`'s transport duplicates this module's parse,
-         * and Task 13 copies THIS text, byte for byte, into its test — one golden, two parsers.
+         * and its test holds THIS text, byte for byte — one golden, two parsers.
          */
         const val GOLDEN_STEPS_WITH_REFERENCE =
             """{"kind":"plan","steps":[{"tool":"fixture_sieve","args":{"name":"lumora","label":null}},""" +

@@ -12,7 +12,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * DS-6B Task 5 — [BundledCityIndex] against the REAL generated asset
+ * DS-6B [BundledCityIndex] against the REAL generated asset
  * (`data/prayer/src/main/assets/prayer/cities.gz`, built by `tools/prayer/build_city_index.py`).
  *
  * No Android, no network: [assetOpener] opens the file directly from disk via

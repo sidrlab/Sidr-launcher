@@ -12,7 +12,7 @@ import com.sidr.launcher.domain.tool.ToolLevel
 import com.sidr.launcher.domain.tool.ToolLevels
 
 /**
- * What the model sees of the sandbox's four tools (A4′ phase 3b, Task 13; the plan's finding S2) — our
+ * What the model sees of the sandbox's four tools — our
  * words only, beside `SandboxToolSource`'s descriptors, never in them (spec §7.1 barrier 1). Each argument
  * is the MODEL's view, which differs from the tool's where the tool asks for something the model cannot
  * know:
@@ -29,9 +29,9 @@ import com.sidr.launcher.domain.tool.ToolLevels
  * Every tool is in [ToolNamespace.DEVICE] — the sandbox is this computer's own folder, not the web.
  * **A named limit, not this file's to change:** `BridgeRendering.INSTRUCTION` is Android's text — it tells
  * the model the request was typed into «Sidr, an Android home screen», and that reaches the JVM's prompt
- * unchanged. The file mentions here declare no sort, so they are marked «words» (not «app»: the A4′ tail's fix
- * round, task 7) and the instruction tells the model to repeat the user's own words for them; a file name the model
- * rewrites is refused (`UNDERIVABLE_MENTION`) as before.
+ * unchanged. The file mentions here declare no sort, so they are marked «words» (not «app») and the instruction
+ * tells the model to repeat the user's own words for them; a file name the model
+ * rewrites is refused (`UNDERIVABLE_MENTION`).
  */
 class SandboxToolDescriptions : ToolDescriptions {
 

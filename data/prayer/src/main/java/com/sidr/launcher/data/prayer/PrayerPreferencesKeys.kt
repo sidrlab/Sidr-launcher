@@ -4,7 +4,7 @@ import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
 
 /**
- * DataStore key OBJECTS for prayer setup + last schedule cache (DS-6B Task 6).
+ * DataStore key OBJECTS for prayer setup + last schedule cache (DS-6B).
  *
  * These `Preferences.Key<>` objects live HERE, in `:data:prayer`, because the impls
  * ([PrayerPreferencesRepositoryImpl] / [PrayerScheduleCacheImpl]) must not create a
@@ -16,7 +16,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
  * this comment; if you add/rename/remove a key here, mirror the change there, and vice versa.
  *
  * All ten strings are read over the SAME shared `sidr_preferences` DataStore<Preferences> file the
- * rest of the app already writes to (Block E precedent) — no second DataStore file.
+ * rest of the app already writes to — no second DataStore file.
  */
 internal object PrayerPreferencesKeys {
 
@@ -45,7 +45,7 @@ internal object PrayerPreferencesKeys {
  * Removes all three schedule-cache keys within an ALREADY-OPEN `dataStore.edit { }` block.
  *
  * Shared by [PrayerScheduleCacheImpl] (its own `write`/`clear`) and
- * [PrayerPreferencesRepositoryImpl] (`saveSetup`/`clearSetup`) — the latter usage is the I1 fix:
+ * [PrayerPreferencesRepositoryImpl] (`saveSetup`/`clearSetup`) — the latter usage matters most:
  * saving or clearing the setup MUST atomically drop any previously cached schedule in the SAME
  * `edit` transaction, so a cache computed under a stale/replaced setup (e.g. a different location
  * that happens to share a label) can never be read back as usable. See GetPrayerContextUseCase's

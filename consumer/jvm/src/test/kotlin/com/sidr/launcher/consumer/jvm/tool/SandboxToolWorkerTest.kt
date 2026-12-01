@@ -20,7 +20,7 @@ class SandboxToolWorkerTest {
 
     private fun executor() = SandboxToolWorker(temp.root.toPath())
 
-    // F8: canonicalized, matching what the executor itself emits (canonicalRoot() = toRealPath()).
+    // Canonicalized, matching what the executor itself emits (canonicalRoot() = toRealPath()).
     // Green on a machine where the temp root is not itself a symlink coincides with green on one where
     // it is (e.g. macOS, where TemporaryFolder lands under /var -> /private/var) only if this call does
     // the same resolution the production code does, rather than relying on the coincidence.
@@ -121,10 +121,10 @@ class SandboxToolWorkerTest {
     }
 
     /**
-     * F1 regression. Before the fix, `contained()` only resolved symlinks when the candidate already
-     * existed on disk, so a non-existent leaf reached through a directory symlink normalised to a path
-     * that still *looked* like it was inside the sandbox textually, while any real filesystem call
-     * would in fact resolve it outside. `realPath()` now resolves the nearest existing ancestor — here,
+     * Regression. A `contained()` that resolved symlinks only when the candidate already
+     * existed on disk would let a non-existent leaf reached through a directory symlink normalise to a path
+     * that still *looks* like it is inside the sandbox textually, while any real filesystem call
+     * would in fact resolve it outside. `realPath()` resolves the nearest existing ancestor — here,
      * the symlink itself — before the comparison, regardless of whether the leaf exists.
      */
     @Test
@@ -144,7 +144,7 @@ class SandboxToolWorkerTest {
     }
 
     /**
-     * F2. `canonicalRoot()` used to throw `NoSuchFileException` straight through `invoke` when the
+     * `canonicalRoot()` must not throw `NoSuchFileException` straight through `invoke` when the
      * sandbox root itself was gone — a `/tmp` sweep, a reboot, or the user deleting the directory
      * mid-plan, all non-racy. `invoke`'s top-level catch converts it to a `Failed` result instead.
      */
@@ -157,7 +157,7 @@ class SandboxToolWorkerTest {
     }
 
     /**
-     * F4. `Paths.get(raw)` throws the unchecked `InvalidPathException` before `contained()`'s own
+     * `Paths.get(raw)` throws the unchecked `InvalidPathException` before `contained()`'s own
      * `takeIf` can refuse anything — a NUL byte is one reliable way to trigger it on Linux.
      */
     @Test
@@ -172,7 +172,7 @@ class SandboxToolWorkerTest {
     }
 
     /**
-     * F3. `Files.walk` throws `UncheckedIOException` at `findFirst()` over an unreadable subdirectory —
+     * `Files.walk` throws `UncheckedIOException` at `findFirst()` over an unreadable subdirectory —
      * `Files.isDirectory` at the top of `findFile` passes regardless, because `stat` succeeds where
      * traversal does not. Not racy, but not reproducible everywhere: a test process running as root, or
      * a filesystem that ignores POSIX permissions, cannot make a directory unreadable to itself. Rather
@@ -202,9 +202,9 @@ class SandboxToolWorkerTest {
     }
 
     /**
-     * F6. `find_file`'s own containment refusal, held by nothing before this test: deleting the
-     * `contained(...)` wrapper at the top of `findFile` left all 15 module tests green, because
-     * nothing exercised a `root` argument pointing outside the sandbox. Spec §5: "every tool resolves
+     * `find_file`'s own containment refusal: deleting the
+     * `contained(...)` wrapper at the top of `findFile` must turn this test red, because
+     * nothing else exercises a `root` argument pointing outside the sandbox. Spec §5: "every tool resolves
      * its paths against it and refuses any path that escapes it."
      */
     @Test
@@ -223,7 +223,7 @@ class SandboxToolWorkerTest {
         }
     }
 
-    /** F6, the sibling branch: a `root` argument inside the sandbox that names a file, not a directory. */
+    /** The sibling branch: a `root` argument inside the sandbox that names a file, not a directory. */
     @Test
     fun `find_file fails closed when the root argument is not a directory`() = runTest {
         val file = temp.newFile("not-a-dir")
@@ -237,12 +237,12 @@ class SandboxToolWorkerTest {
     }
 
     /**
-     * New-1 regression. `realPath()` used to recurse once per path component; the reviewer's reflection
-     * harness measured `StackOverflowError` escaping the compiled executor at depth 12,000/15,000/40,000,
-     * an `Error` that `invoke`'s `catch (e: Exception)` cannot catch — a throw straight out of the only
-     * path to the world, exactly what this class's KDoc promises cannot happen. `realPath()` is now an
+     * Regression. A `realPath()` that recursed once per path component would let `StackOverflowError`
+     * escape the compiled executor at depth 12,000/15,000/40,000 — an `Error` that `invoke`'s
+     * `catch (e: Exception)` cannot catch, a throw straight out of the only
+     * path to the world, exactly what this class's KDoc promises cannot happen. `realPath()` is an
      * iterative `while` loop bounded by heap, not stack. 20,000 components is comfortably past every
-     * depth the reviewer observed failing.
+     * depth observed failing.
      */
     @Test
     fun `find_file fails closed instead of overflowing the stack on a deeply nested path argument`() = runTest {
@@ -259,7 +259,7 @@ class SandboxToolWorkerTest {
         assertTrue(result is ToolResult.Failed)
     }
 
-    // --- rename_file (A4′ phase 2): the stand's one reversible tool --------------------------------
+    // --- rename_file: the stand's one reversible tool --------------------------------
 
     private fun rename(path: String, newName: String) = runBlocking {
         SandboxToolWorker(temp.root.toPath()).invoke(

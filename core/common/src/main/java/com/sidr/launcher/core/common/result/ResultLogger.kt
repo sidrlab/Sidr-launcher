@@ -6,7 +6,7 @@ package com.sidr.launcher.core.common.result
  * Operates on **non-sensitive primitives only** — a coarse [FailureCategory] plus a
  * `retryable` flag — so that `core/common` does not need to reference the domain's
  * `OperationError`. This keeps the dependency direction clean: moving `OperationResult` /
- * `OperationError` to `:domain` introduces **no** `core/common -> domain` edge (Block A / A4).
+ * `OperationError` to `:domain` introduces **no** `core/common -> domain` edge.
  *
  * The bridge that maps `OperationError -> (FailureCategory, retryable)` belongs in a layer
  * that depends on both `:domain` and `:core:common` (e.g. `:data:repository` once logging is

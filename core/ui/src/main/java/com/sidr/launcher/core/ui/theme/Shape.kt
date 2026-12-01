@@ -5,9 +5,8 @@ import androidx.compose.material3.Shapes
 import androidx.compose.ui.unit.dp
 
 /**
- * Sidr corner-shape scale — **softened classic** (2026-07-10 visual-identity spec §4). Not brutalist-sharp
- * and not pill: 7dp chips, 10dp default (input, tiles, moments), 12dp modals. Replaces the AIL-0 brutalist
- * 0–8dp scale. Elevation is still carried by 1px `line`/`border` hairlines (see `SidrColors`), not tonal
+ * Sidr corner-shape scale — **softened classic** (visual-identity spec §4). Not brutalist-sharp
+ * and not pill: 7dp chips, 10dp default (input, tiles, moments), 12dp modals. Elevation is still carried by 1px `line`/`border` hairlines (see `SidrColors`), not tonal
  * shadow; `2px` is reserved for focus/risk.
  */
 val SidrShapes = Shapes(

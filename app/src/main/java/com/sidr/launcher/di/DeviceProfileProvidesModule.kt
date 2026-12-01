@@ -16,8 +16,7 @@ import kotlinx.coroutines.CoroutineScope
 import javax.inject.Singleton
 
 /**
- * Provides [DeviceProfileProvider] (formerly wired in Block Q's `ModelProvisionProvidesModule`,
- * which was removed in the agentic-restart Этап 0.3 along with the ONNX stack). Consumers today:
+ * Provides [DeviceProfileProvider]. Consumers:
  * `SuggestionPrecomputeGate` (LOW_END/battery gating for background suggestion precompute) and
  * `LauncherActivity` (motion-suppression on LOW_END devices).
  */

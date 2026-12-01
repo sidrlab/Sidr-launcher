@@ -16,8 +16,8 @@ import kotlin.coroutines.cancellation.CancellationException
 import kotlin.math.round
 
 /**
- * [PrayerLocationProvider] impl: a ONE-SHOT device location read (DS-6B Task 8) — the Block-T/U
- * `AndroidSpeechInputSource`/`LocationSuggestionProvider` precedent for "a plain, Hilt-free Android
+ * [PrayerLocationProvider] impl: a ONE-SHOT device location read (DS-6B) — like
+ * `AndroidSpeechInputSource`/`LocationSuggestionProvider`, "a plain, Hilt-free Android
  * port impl, wired in :app". Only reachable from the prayer settings screen's explicit opt-in button
  * (never from Home/entry) and only after the user grants [PermissionFeature.PRAYER_LOCATION].
  *

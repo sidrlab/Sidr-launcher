@@ -4,7 +4,7 @@ import com.sidr.launcher.domain.prayer.CityIndex
 import com.sidr.launcher.domain.prayer.PrayerLocation
 
 /**
- * In-memory fake [CityIndex] (DS-6B Task 3). Seed [cities]; [search] is a case-insensitive
+ * In-memory fake [CityIndex] (DS-6B). Seed [cities]; [search] is a case-insensitive
  * label-contains filter honouring `limit`, and records queries in [receivedQueries]. Not wired
  * into any Hilt graph — use directly in unit tests.
  */

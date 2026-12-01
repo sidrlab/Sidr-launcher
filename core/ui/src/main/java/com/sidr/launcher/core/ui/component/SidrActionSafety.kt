@@ -47,13 +47,13 @@ private fun SidrResultTone.status(): SidrStatus = when (this) {
 }
 
 /**
- * Whole-branch review fix (2026-08-17, item 1, CRITICAL): a permission notice's status chip carries
- * **semantic** meaning (danger/success/info) that must survive translation. The status used to be
- * derived by matching the *display label text* against English literals ("BLOCKED", "DENIED", ...) -
- * once Task 6 made those labels translatable, every `ru`/`tr` label fell through to the `else -> INFO`
- * branch (`ЗАБЛОКИРОВАНО`/`ENGELLENDİ` match nothing), so a permanently-denied permission rendered in
- * the neutral info tone instead of red DANGER in two of the three shipped languages. Fixed by making
- * the tone travel as typed data alongside the label, never re-derived from it - see
+ * A permission notice's status chip carries
+ * **semantic** meaning (danger/success/info) that must survive translation. Deriving the status
+ * by matching the *display label text* against English literals ("BLOCKED", "DENIED", ...) would
+ * send every translated `ru`/`tr` label to the `else -> INFO`
+ * branch (`ЗАБЛОКИРОВАНО`/`ENGELLENDİ` match nothing), so a permanently-denied permission would render in
+ * the neutral info tone instead of red DANGER in two of the three shipped languages. So
+ * the tone travels as typed data alongside the label, never re-derived from it - see
  * [SidrPermissionNotice]'s `status: SidrLabeledStatus?` parameter.
  */
 data class SidrLabeledStatus(val label: String, val tone: SidrStatus)
@@ -333,7 +333,7 @@ internal fun SidrSurfaceActions(
             }
         }
     } else {
-        // Fix round, task 4: two buttons always share the width; a lone one keeps its natural size.
+        // Two buttons always share the width; a lone one keeps its natural size.
         val shareWidth = primary != null && secondary != null
         Row(
             modifier = modifier.fillMaxWidth().padding(top = Spacing.sm),

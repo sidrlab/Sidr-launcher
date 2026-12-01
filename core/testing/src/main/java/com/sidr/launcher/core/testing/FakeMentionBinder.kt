@@ -14,12 +14,12 @@ import com.sidr.launcher.domain.tool.ToolEffect
 /**
  * A [MentionBinder] for tests that are not about binding: by default it binds every step exactly as the
  * model wrote it (no app lookup, no pick owed), through the domain's one conversion
- * ([toPlanStep], controller ruling E9-P3); [binding] scripts any other answer.
+ * ([toPlanStep]); [binding] scripts any other answer.
  *
- * [rebind] (A4′ phase 3b, Task 11) by default hands the remainder's steps back unchanged — no app lookup,
+ * [rebind] by default hands the remainder's steps back unchanged — no app lookup,
  * no pick owed — with every literal marked [ValueOrigin.ModelGenerated] and every step [ToolEffect.EXTERNAL]:
  * the fake has no registry, and those are the two labels that show the most on a card (over-shown, never
- * under-shown — the production rule E11-P1 leans the same way). [rebinding] scripts any other answer.
+ * under-shown — the production rule leans the same way). [rebinding] scripts any other answer.
  */
 class FakeMentionBinder(
     var binding: ((AgentGoal, List<ProposedStep>) -> Binding)? = null,

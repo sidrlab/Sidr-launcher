@@ -22,7 +22,7 @@ import java.nio.file.Paths
  * **same** mechanical boundary as the Android worker, not outside it: `ToolWorkerCallSiteGuardTest`
  * scans `consumer/jvm/src/main/kotlin` as one of its production roots, and this file is one of the
  * declared `ToolWorker` holders it pins by name (with `ToolFederation.kt`, `SystemIntentToolWorker.kt`
- * and, since A1' Task 6, `Tier0IntentToolWorker.kt`). Three workers are legitimate — this class,
+ * and `Tier0IntentToolWorker.kt`). Three workers are legitimate — this class,
  * `SystemIntentToolWorker` and `Tier0IntentToolWorker`, alongside `ToolFederation.kt`'s own
  * `val worker: ToolWorker` field declaration, which the guard pins as a fourth holder for the same
  * reason; the property the guard holds is **one call site to a worker**, which federation guards as a
@@ -105,7 +105,7 @@ class SandboxToolWorker(private val root: Path) : ToolWorker {
     }
 
     /**
-     * A4′ phase 2. Renames within one directory. Refuses a new name that is a path — a rename that
+     * Renames within one directory. Refuses a new name that is a path — a rename that
      * could also move is a move, and a move can leave the sandbox — and does not rename over an
      * existing file *outside* a check-then-rename (TOCTOU) window: `Files.move` without
      * `REPLACE_EXISTING` checks for the target's absence and then renames, so a file created at the
@@ -156,7 +156,7 @@ class SandboxToolWorker(private val root: Path) : ToolWorker {
      * tail unresolved, since there is nothing on disk there to resolve. `candidate` is always already
      * normalised by the caller, so the tail carries no `..` to re-interpret.
      *
-     * Iterative, not recursive (fix for a regression this same round introduced): one stack frame per
+     * Iterative, not recursive: one stack frame per
      * path component would overflow on a deep-enough argument — observed at depth 12,000+ — and
      * `StackOverflowError` is an `Error`, so it would escape `invoke`'s `catch (e: Exception)` and throw
      * straight out of the only path to the world. A `while` loop bounds this by heap, not stack.

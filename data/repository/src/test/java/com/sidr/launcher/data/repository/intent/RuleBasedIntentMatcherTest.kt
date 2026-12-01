@@ -37,7 +37,6 @@ class RuleBasedIntentMatcherTest {
      * Documented product decision: launch verb always produces LaunchAppIntent regardless of
      * keyword after it. "open settings" is a launch attempt (query="settings"), not
      * OpenSettingsIntent. Resolver will return ShowMessageAction if no app is found.
-     * Behaviour to refine in Block D.
      */
     @Test fun `open settings returns LaunchAppIntent not OpenSettingsIntent`() = runTest {
         val intent = matcher.match("open settings").best.intent
@@ -236,7 +235,7 @@ class RuleBasedIntentMatcherTest {
         assertEquals(input, matcher.match(input).normalizedInput)
     }
 
-    // --- ru/tr locale forms (agentic restart plan, Этап 0.2) ---
+    // --- ru/tr locale forms ---
     // Table-driven parity: ru (SVO prefix, like en) and tr (SOV suffix, e.g. "telegramı aç")
     // must reach the same intent type at the same 0.90 confidence as their English analogues.
 
@@ -316,7 +315,7 @@ class RuleBasedIntentMatcherTest {
         assertTrue(best.confidence < 0.50f)
     }
 
-    // --- A4′ phase 1 (spec §5.2): a search does not claim confidence for a goal it would discard ---
+    // --- Spec §5.2: a search does not claim confidence for a goal it would discard ---
 
     @Test fun `a search whose query carries a second goal does not claim a search's confidence`() = runTest {
         val best = matcher.match("найди билеты в казань и закажи такси").best

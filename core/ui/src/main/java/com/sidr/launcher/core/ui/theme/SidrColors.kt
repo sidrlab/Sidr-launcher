@@ -7,9 +7,9 @@ import androidx.compose.ui.graphics.Color
 /**
  * SIDR semantic colour roles — the identity layer sitting alongside the Material `ColorScheme`.
  *
- * "Soft classic grey" (2026-07-10 visual-identity spec) is the default identity, with two full
- * alternate identities — the historical AIL-0 **green** / **amber** brand accents — reactivated as
- * real, user-selectable themes (owner decision, 2026-07-12): each has its own ground/surface/
+ * "Soft classic grey" is the default identity, with two full
+ * alternate identities — the AIL-0 **green** / **amber** brand accents — real, user-selectable
+ * themes: each has its own ground/surface/
  * text/dim/faint/accent tuned to its hue, exactly like grey does. Two things stay fixed no matter
  * which of the three the user picks: [sacred] (the Shahada's colour never changes) and the status
  * roles ([success]/[attention]/[caution]/[danger]/[info], so risk always reads the same regardless
@@ -54,8 +54,8 @@ val SidrLightColors = SidrColors(
     danger = Color(0xFFA24A3E), info = Color(0xFF5B6675),
 )
 
-// ── Full green/amber themes (2026-07-12 owner decision) — ground/surface/text/dim/faint/accent
-// reused verbatim from the pre-DS-1 AIL-0 identity (commit bafd0f3's Green/AmberDark/LightColorScheme:
+// ── Full green/amber themes — ground/surface/text/dim/faint/accent
+// reused verbatim from the AIL-0 identity (commit bafd0f3's Green/AmberDark/LightColorScheme:
 // background→ground, surface→surface, surfaceVariant→raised, outlineVariant→line, outline→border/
 // accentBorder, onBackground→text, secondary→dim, primary→accent). `faint` has no AIL-0 equivalent
 // (that palette never needed a fourth grey step) so it's interpolated between `dim` and `border` in

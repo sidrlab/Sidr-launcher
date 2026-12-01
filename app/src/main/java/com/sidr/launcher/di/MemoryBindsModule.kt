@@ -13,10 +13,9 @@ import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
 /**
- * Binds the Stage-2 S2-1 [ResolutionPreferenceStore] port to its Room-backed impl (Phase B / Task 8).
+ * Binds the learned-resolution [ResolutionPreferenceStore] port to its Room-backed impl.
  * Kept separate from [MemoryProvidesModule] because Hilt forbids mixing `@Provides` and `@Binds` in
- * one module (see the `DatabaseModule`/`HistoryBindsModule` precedent). Nothing on the runtime path
- * injects the S2-1 use-cases yet — Task 11 wires the VM.
+ * one module (see the `DatabaseModule`/`HistoryBindsModule` precedent).
  */
 @Module
 @InstallIn(SingletonComponent::class)
@@ -34,7 +33,7 @@ abstract class MemoryBindsModule {
         impl: AliasStoreImpl,
     ): AliasStore
 
-    /** A4′ phase 4: the learned-plan cache (spec §8) — the on-device Room table, read by step 2c. */
+    /** The learned-plan cache (spec §8) — the on-device Room table, read by step 2c. */
     @Binds
     @Singleton
     abstract fun bindLearnedPlanStore(

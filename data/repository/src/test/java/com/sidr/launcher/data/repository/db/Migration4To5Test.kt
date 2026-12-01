@@ -28,7 +28,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * Schema 4 → 5 inside the JVM gate (A4′ phase 4, plan §0.2 B-14). [MigrationTestHelper] creates a version-4
+ * Schema 4 → 5 inside the JVM gate (B-14). [MigrationTestHelper] creates a version-4
  * database from the committed `schemas/…/4.json` (its identity hash in `room_master_table`, `user_version = 4`),
  * every pre-existing table gets one row, [Migration4To5] runs and the helper validates the result against
  * `5.json` — then the production [SidrDatabase] opens the file through `addMigrations(Migration4To5)`. That

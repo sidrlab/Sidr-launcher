@@ -13,7 +13,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Block U5/U6 — proves the REAL [UsageSuggestionProvider] (not a stand-in) actually emits a non-empty
+ * Proves the REAL [UsageSuggestionProvider] (not a stand-in) actually emits a non-empty
  * result from real usage history, covering both the recency and frequency candidate paths. Mirrors
  * [TimeOfDaySuggestionProviderTest] — the engine-level degrade test only proves forwarding, this proves
  * the zero-permission provider has real output to forward.

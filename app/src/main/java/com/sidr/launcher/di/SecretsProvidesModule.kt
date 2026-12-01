@@ -19,10 +19,10 @@ import javax.inject.Singleton
 
 /**
  * Provides the **dedicated** `sidr_secrets` Preferences [DataStore] for [SecureSecretStoreImpl]
- * (Block J). Qualified with [SecretsDataStore] so it never collides with Block E's unqualified
+ * Qualified with [SecretsDataStore] so it never collides with the unqualified
  * `sidr_preferences` store ([PersistenceProvidesModule]). Separate file + scope by design — the
  * secrets store holds only Keystore-ciphertext blobs. Split from the @Binds module per the Hilt rule
- * (no @Provides + @Binds in one module — Block D/E precedent).
+ * (no @Provides + @Binds in one module).
  */
 @Module
 @InstallIn(SingletonComponent::class)

@@ -56,8 +56,7 @@ class AgentLoopTest {
     private val registry = SandboxToolSource()
     private fun store() = JvmAgentSessionStore(temp.root.toPath().resolve("state/session.json"))
 
-    // A1' Task 3 compile bridge: AgentExecutor still takes a ToolExecutor until Task 4 rewires this
-    // consumer through ToolFederation (see ConsoleHarness's own note).
+    // A bare ToolExecutor over the worker, without ToolFederation: enough for the engine under test.
     private fun executor(): AgentExecutor {
         val worker = SandboxToolWorker(temp.root.toPath())
         return AgentExecutor(
@@ -92,7 +91,7 @@ class AgentLoopTest {
         assertTrue("nothing was deleted before consent", file.exists())
         assertTrue(
             // A0.5 recorded that DANGEROUS took checkpointFor's first branch, so the gate named the
-            // risk and never the durability (spec §11.3). A4′ phase 2 (F2-2) records every reason:
+            // risk and never the durability (spec §11.3). The gate now records every reason (F2-2):
             // risk, the rise from the two SAFE steps that ran, and irreversibility.
             "the gate names every reason delete_file stops for",
             paused.trace.events.contains(
@@ -109,8 +108,7 @@ class AgentLoopTest {
     }
 
     /**
-     * **The plan's risk and the registry's risk agree — asserted, not assumed** (A0 finding F2,
-     * 2026-08-23).
+     * **The plan's risk and the registry's risk agree — asserted, not assumed** (A0 finding F2).
      *
      * The gate acts on `maxOf(PlanStep.risk, registry.risk)` because the two have different lifetimes:
      * a plan is a snapshot of the build that wrote it, the registry is the declaration in force when it
@@ -137,18 +135,17 @@ class AgentLoopTest {
     }
 
     /**
-     * **A process death DURING a tool call is resumed, not re-issued** (A0 finding F1, 2026-08-23).
+     * **A process death DURING a tool call is resumed, not re-issued** (A0 finding F1).
      *
-     * This is the seam the A0 review found unheld, and the reason it went unheld for a whole block is
-     * worth carrying into this one: the domain test that "covered" it simulated the restart by calling
-     * `advance` on the prepared session, while the product goes through `pausedForRestore()` and
+     * This seam is easy to leave unheld: a domain test that "covers" it by simulating the restart with a call to
+     * `advance` on the prepared session misses that the product goes through `pausedForRestore()` and
      * `resumed()` — both of which append trace events on top of the pending `ToolInvoked`. Keyed on the
-     * trace *tail*, the engine's mid-step predicate missed the one shape it exists to recognise.
+     * trace *tail*, the engine's mid-step predicate would miss the one shape it exists to recognise.
      *
      * Android could only reach this window with `pm disable-user` plus an on-device `force-stop` poll,
      * 157–170 ms wide. Here it is three lines: prepare, persist, walk away. That asymmetry — a core
      * invariant that the second consumer can hold and the first could only approximate — is itself an
-     * answer to "what is a second consumer for", and Task 10 Step 4 reports it as one.
+     * answer to "what is a second consumer for".
      */
     @Test
     fun `a step interrupted mid-call is performed once when the session is picked back up`() = runTest {
@@ -216,8 +213,8 @@ class AgentLoopTest {
      * always last), so granting it drives the session to `Completed`, and `RunAgentSessionUseCase.persist`
      * deletes a terminal session. The second `resolve()` call therefore hits
      * `recordConsentIfPending`'s **first** branch — `current == null -> false` — and never reaches the
-     * `consents.containsKey(stepIndex)` branch that is the actual compare-and-set. A fresh-eyes review
-     * proved this by deleting the `containsKey` branch outright: this test stayed green.
+     * `consents.containsKey(stepIndex)` branch that is the actual compare-and-set:
+     * deleting the `containsKey` branch outright leaves this test green.
      *
      * What this test actually holds — a decision arriving after the session has already ended and been
      * swept from disk is a no-op, which matters for the same reason double-tapping a "Buy" button after
@@ -284,7 +281,7 @@ class AgentLoopTest {
 
     /**
      * **A recorded architectural finding, held as a test rather than as a paragraph** (spec §6.3,
-     * §11.2; owner instruction 2026-08-23).
+     * §11.2).
      *
      * The same shape of reality — "the thing you named is not there" — takes two different paths:
      *  - on the **Android** consumer it has a name, `ObservedFact.APP_NOT_INSTALLED`. It satisfies the
@@ -334,7 +331,7 @@ class AgentLoopTest {
         )
     }
 
-    // --- A4′ phase 2, spec §6.5 as amended: failed part-way → undo what it did, on real files ----
+    // --- Spec §6.5: failed part-way → undo what it did, on real files ----
 
     private fun renameStep(index: Int, path: String, newName: String) = PlanStep(
         index,

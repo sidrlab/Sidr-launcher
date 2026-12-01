@@ -77,7 +77,7 @@ class OpenAiCompatibleGenerativeAiEngine(
 
     override fun generate(request: AiRequest): Flow<AiChunk> = flow {
         // Resolve the non-secret config. No active config → not set up → MissingCredentials (routes
-        // to a "set up provider" CTA in Block N, same as a missing key).
+        // to a "set up provider" CTA in the assistant, same as a missing key).
         val config = configRepository.activeConfig().first()
         if (config == null) {
             emit(AiChunk.Failed(AiError.MissingCredentials))

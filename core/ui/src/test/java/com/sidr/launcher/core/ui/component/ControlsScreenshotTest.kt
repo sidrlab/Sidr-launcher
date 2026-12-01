@@ -34,16 +34,15 @@ import org.robolectric.annotation.GraphicsMode
  * DS-3 control gallery Roborazzi harness. Mirrors the DS-2 primitive harness: dark/light, font-scale 2.0,
  * and RTL. Goldens live under `src/test/screenshots/`. Starts smoke-only; states grow with each task.
  *
- * **No `controls_pseudolocale` capture — it was tried, proved inert, and was removed (I18N-1 Task 4,
- * spec §10.4).** One was recorded, and it came out *byte-identical* to `controls_dark.png` (both
- * MD5 `76ca42ec…`). [ControlGallery]'s only resource-backed sections are `SidrUniversalInput`,
+ * **No `controls_pseudolocale` capture — it proved inert (I18N-1, spec §10.4).** A recorded one came out
+ * *byte-identical* to `controls_dark.png` (both MD5 `76ca42ec…`). [ControlGallery]'s only resource-backed sections are `SidrUniversalInput`,
  * `SidrPreview` and `SidrActionGate`, and all three sit below the fold at the module's
  * `robolectric.properties` viewport (`w360dp-h800dp-xhdpi`) — the capture ends in the CHIPS row, and
- * every string above it is a Kotlin literal the gallery passes in. So `en-XA` had nothing to act on.
+ * every string above it is a Kotlin literal the gallery passes in. So `en-XA` has nothing to act on.
  *
- * It was deleted rather than left as a decorative no-op that a later reader would mistake for
- * coverage. Raising the viewport would have fixed it but would also have moved the four existing
- * `controls_*` goldens, which this block forbids. The pseudolocale barrier lives on
+ * It is absent rather than left as a decorative no-op that a later reader would mistake for
+ * coverage. Raising the viewport would fix it but would also move the four existing
+ * `controls_*` goldens. The pseudolocale barrier lives on
  * [SidrAssistantScreenshotTest] and [SidrPrayerSummaryScreenshotTest] instead, whose resource-backed
  * strings are on screen.
  *

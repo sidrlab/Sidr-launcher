@@ -76,7 +76,7 @@ class SandboxToolSource : ToolRegistry {
                 ActionArg(SandboxKeys.RENAMED_PATH, description = "Absolute path after the rename"),
                 ActionArg(SandboxKeys.PREVIOUS_NAME, description = "The file name before the rename"),
             ),
-            // A4′ phase 2: the stand's one reversible tool (spec §6.5). It writes durable state but is
+            // The stand's one reversible tool (spec §6.5). It writes durable state but is
             // undone by itself, so it is TRANSIENT in this codebase's sense — the precedent of the
             // launcher's alias tools; DURABLE here means "cannot be put back".
             risk = ActionRiskLevel.SAFE,

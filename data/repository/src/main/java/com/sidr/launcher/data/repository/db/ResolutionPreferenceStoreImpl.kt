@@ -19,8 +19,7 @@ import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 /**
- * Room-backed [ResolutionPreferenceStore] (Stage-2 S2-1, Phase B / Task 8). Nothing consumes this
- * yet — no DI binding is wired in this task (Task 9 / Phase C).
+ * Room-backed [ResolutionPreferenceStore].
  *
  * Mirrors [IntentMatchHistoryRepositoryImpl]'s idioms: suspend ops on [ioDispatcher], never throw
  * (rethrow [CancellationException], map any other failure to a category-only [OperationError]), the

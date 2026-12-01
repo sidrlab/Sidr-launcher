@@ -112,15 +112,15 @@ class ConsoleHarnessTest {
     }
 
     /**
-     * A4′ phase 3b, Task 13 — the JVM consumer's model path (B-12, B-13): `ask <goal>` goes to the SAME bridge
+     * The JVM consumer's model path (B-12, B-13): `ask <goal>` goes to the SAME bridge
      * `:domain` holds, over this consumer's offering (the sandbox level); its answer is validated, bound on
      * this computer (the root by the device), and started through `startPlanned` — after which the engine's consent
      * prompt is the one the deterministic path has always had.
      *
-     * **K12 — the D3 second amendment on the JVM, as on Android** (A4′ acceptance tail, task 4): a fresh reading that
+     * **D3 on the JVM, as on Android:** a fresh reading that
      * owes no pick and sends no model-written text off this computer (`needsCard()` false) is NOT put on a card first —
      * it is printed under the model's mark and started at once. The delete is still `DANGEROUS`: the engine's prompt
-     * asks, and the one `y` given here is that prompt's. Before task 4 this test read «…, the card, then the engine».
+     * asks, and the one `y` given here is that prompt's.
      */
     @Test
     fun `a fresh reading with nothing to show starts at once`() = runTest {
@@ -133,7 +133,7 @@ class ConsoleHarnessTest {
 
         assertEquals(ExecutionState.Completed, state)
         assertEquals(listOf("find orvelle.txt and delete it"), transport.requests.map { it.command })
-        // Phase 3b close, final review B-M7 — the JVM's egress sentinel: nothing of this computer reaches the
+        // The JVM's egress sentinel: nothing of this computer reaches the
         // model in OUR words, the schema or a retry note — not a file the sandbox holds, not the sandbox's own
         // path (bound by the device after the answer). The command is the one part that is the user's.
         val world = listOf("pallimer", "orvelle", temp.root.toPath().toString(), sandbox.toString())
@@ -158,8 +158,7 @@ class ConsoleHarnessTest {
     }
 
     /**
-     * The A4′ tail's fix round, task 7 (owner ruling 4: а, part ii; review focus 5): the shared instruction now asks
-     * for an app's USUAL name, but a file is not an app — this consumer's file mentions are marked «words», the
+     * The shared instruction asks for an app's USUAL name, but a file is not an app — this consumer's file mentions are marked «words», the
      * instruction tells the model to repeat the user's own words for those, and a «corrected» file name is still
      * refused (`UNDERIVABLE_MENTION`), retried once with the note that names the same marker, and nothing runs.
      */
@@ -215,10 +214,10 @@ class ConsoleHarnessTest {
      * steps for the command ([BridgeModelPlanner] over this consumer's offering and folding), learned by
      * [LearnedForms.learn], recorded by [RecordLearnedPlanUseCase].
      *
-     * **Why not through the harness any more** (A4′ acceptance tail, task 4 — K12 + owner answer I5): only a reading
-     * confirmed on the card teaches, and since the D3 second amendment no sandbox reading needs the card — every
+     * **Why not through the harness:** only a reading
+     * confirmed on the card teaches, and no sandbox reading needs the card — every
      * sandbox tool is `LOCAL` and this binder owes no pick — so `ask` starts every bound reading at once and teaches
-     * nothing. Named in the task-4 report: the JVM learned-plan cache can be read but no longer written by `ask`.
+     * nothing. The JVM learned-plan cache can be read but is not written by `ask`.
      */
     private suspend fun teachFindDelete(transport: FindDeleteTransport) {
         val root = temp.root.toPath()
@@ -234,7 +233,7 @@ class ConsoleHarnessTest {
     }
 
     /**
-     * A4′ phase 4, Task 9 (B-13): the learned-plan cache on the second consumer. Three confirmations of one form
+     * The learned-plan cache on the second consumer (B-13). Three confirmations of one form
      * pin it; the fourth ask of that form — with another file's name in the slot — never reaches the model, runs
      * the same engine, and says that it is a learned command.
      */
@@ -290,9 +289,7 @@ class ConsoleHarnessTest {
         )
 
     /**
-     * K12, the stark half of the D3 second amendment on this consumer (A4′ acceptance tail, task 4). Before it this
-     * test was «a refused card starts nothing» (Task 13 fix round 1, review I1: «nothing runs before a `y` to the
-     * card»). A `SAFE`, `LOCAL` rename whose names are the user's own words owes no pick and sends no model text
+     * D3 on this consumer: nothing runs before a `y` to a card, but a card is not shown here. A `SAFE`, `LOCAL` rename whose names are the user's own words owes no pick and sends no model text
      * anywhere, so it is NOT put on a card: it is printed under the model's mark and runs at once, and the engine
      * asks nothing either (`SAFE`). No answer is scripted — a question asked here would get none and end the run
      * `Cancelled`. The rename is undoable, and the harness offers it.
@@ -321,10 +318,9 @@ class ConsoleHarnessTest {
     }
 
     /**
-     * Owner answer I5 «не засчитывать», on this consumer (K12): a reading started without the card teaches nothing.
+     * A reading started without the card teaches nothing (B-8).
      * Three runs of one form — each renaming, each answered by «n» to the offered undo — leave the learned-plan file
-     * empty, and the fourth ask reaches the model again and is not a learned command. Before task 4 this test was
-     * «a refused card teaches nothing» (B-8, Task 9 fix round 1); no sandbox reading reaches the card any more.
+     * empty, and the fourth ask reaches the model again and is not a learned command. No sandbox reading reaches the card.
      */
     @Test
     fun `a reading started at once teaches nothing`() = runTest {
@@ -412,7 +408,7 @@ class ConsoleHarnessTest {
     }
 
     /**
-     * M-A1's "the session survives process death", on the second consumer. Answering nothing at the
+     * "The session survives process death", on the second consumer. Answering nothing at the
      * prompt is this harness's stand-in for the process dying at the gate: the run returns with the
      * session persisted and unresolved. A **fresh** harness over the same directory must then find it
      * and present it as `Paused` — never resume it silently, because the person asked for this
@@ -456,28 +452,27 @@ class ConsoleHarnessTest {
 
     /**
      * **The second shape of process death: the process died DURING a tool call** — spec §9, required
-     * rather than optional since the spec was re-anchored to `a7f4755`.
+     * rather than optional.
      *
-     * A0's finding F1 was that the engine's own "died mid-call" signal — `ToolInvoked(i)` with no
-     * `ToolObserved(i)` — was unreadable on the only path that produces it, because the restore
-     * transitions write `SessionPaused` and `SessionResumed` on top of it and the predicate was keyed
-     * on the trace *tail*. The step was re-cleared, re-traced and re-run; a step whose consent had
-     * already been granted ran twice. Android could reach that window only with `pm disable-user` plus
+     * The engine's own "died mid-call" signal — `ToolInvoked(i)` with no
+     * `ToolObserved(i)` — must be readable on the only path that produces it, although the restore
+     * transitions write `SessionPaused` and `SessionResumed` on top of it (A0 finding F1: a predicate keyed
+     * on the trace *tail* re-cleared, re-traced and re-ran the step; a step whose consent had
+     * already been granted ran twice). Android could reach that window only with `pm disable-user` plus
      * an on-device `force-stop` poll, 157-170 ms wide. **This consumer reaches it by seeding a file.**
      *
      * Note what is simulated and what is not. A live process cannot be asked to die, so the mid-call
      * *state* is seeded through the store — that is setup. The **transition under test** — find it,
      * offer it, continue — is walked by the harness itself, which is what the Global Constraints rule
      * about simulated paths demands. Seeding the state and then also hand-rolling the restore would
-     * reproduce exactly the mistake that cost A0 three findings.
+     * reproduce exactly the mistake the A0 findings came from.
      */
     @Test
     fun `a session that died mid-call is offered, and the pending call runs once`() = runTest {
         temp.newFile("stale.lock")
         val store = JvmAgentSessionStore(temp.root.toPath().resolve(".sidr-agent/session.json"))
         val registry = SandboxToolSource()
-        // A1' Task 3 compile bridge: AgentExecutor still takes a ToolExecutor until Task 4 rewires
-        // this consumer through ToolFederation (see ConsoleHarness's own note).
+        // A bare ToolExecutor over the worker, without ToolFederation: enough for the engine under test.
         val worker = SandboxToolWorker(temp.root.toPath())
         val executor = AgentExecutor(
             registry,
@@ -522,9 +517,9 @@ class ConsoleHarnessTest {
     }
 
     /**
-     * I1 (fix round 1): "undo is never automatic" (spec §6.3) was asserted only in prose — the only
-     * harness undo test answers "y", and every older test runs a `remove` plan with nothing undoable,
-     * so `offerUndo` returns before ever reaching `ask()`. This is the first test that answers "n" to
+     * "Undo is never automatic" (spec §6.3): the only other
+     * harness undo test answers "y", and the older tests run a `remove` plan with nothing undoable,
+     * so `offerUndo` returns before ever reaching `ask()`. This test answers "n" to
      * an actually-undoable outcome: without the gate at `ConsoleHarness.offerUndo`, the rename would be
      * undone anyway.
      */
@@ -543,12 +538,12 @@ class ConsoleHarnessTest {
     }
 
     /**
-     * A4′ phase 3b, Task 12 — N2 on the JVM (plan §0.2 B-11: the harness already offers undo after every
+     * N2 on the JVM (B-11: the harness offers undo after every
      * resolved state, so it follows the domain). A plan that renames `ledger.txt` and then asks to delete
      * `other.txt` is refused at the delete's gate AFTER the rename acted: the outcome is `Cancelled`, and
-     * the harness now offers to undo the rename — and does it only on a yes.
+     * the harness offers to undo the rename — and does it only on a yes.
      *
-     * `FilePlanner` builds no such plan (no undoable step before a gate — plan §0.3 P8), so the plan is
+     * `FilePlanner` builds no such plan (no undoable step before a gate), so the plan is
      * SEEDED through the store, exactly as the mid-call test above seeds its state; what is under test —
      * the rename running, the gate, the refusal, the undo offer and the undo — is walked by the harness.
      */

@@ -9,13 +9,13 @@ import androidx.compose.ui.unit.sp
 import com.sidr.launcher.core.ui.R
 
 /**
- * Sidr typography — **tri-font** roles (2026-07-10 visual-identity spec §3, amended by DS-11 B
- * 2026-08-10). The boundary is *command vs interface vs sacred*.
+ * Sidr typography — **tri-font** roles (visual-identity spec §3, amended by DS-11 B).
+ * The boundary is *command vs interface vs sacred*.
  *
- * **DS-11 B narrowed mono's territory.** It used to own the whole interface shell — chips, tab labels,
- * section labels, settings labels, every small caption — which is what made the UI read "technological"
- * rather than calm. Mono is now reserved for the two places where fixed-advance type carries actual
- * meaning, and everything else moved to sans:
+ * **Mono's territory is narrow (DS-11 B).** Owning the whole interface shell — chips, tab labels,
+ * section labels, settings labels, every small caption — would make the UI read "technological"
+ * rather than calm. Mono is reserved for the two places where fixed-advance type carries actual
+ * meaning, and everything else is sans:
  *
  * - **Mono — JetBrains Mono** ([JetBrainsMono], bundled Regular/Medium/SemiBold/Bold; OFL, see
  *   `core/ui/OFL-JetBrainsMono.txt`): **only** the `>` command line and the provenance line. These are

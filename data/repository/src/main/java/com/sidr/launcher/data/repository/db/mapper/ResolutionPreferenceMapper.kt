@@ -10,7 +10,7 @@ import com.sidr.launcher.domain.memory.resolution.ResolutionPreference
 import com.sidr.launcher.domain.memory.resolution.ResolvedTarget
 
 /**
- * Entity <-> domain mapping for `resolution_preferences` (Stage-2 S2-1, Phase B / Task 8).
+ * Entity <-> domain mapping for `resolution_preferences`.
  *
  * `context_key` / `preferred_target_type` are closed vocabularies (v1: "none" / "app"). [toDomain]
  * returns `null` for any unrecognized discriminator so the caller (repository `observeAll`) can skip

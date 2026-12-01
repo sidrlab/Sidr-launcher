@@ -32,10 +32,9 @@ import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
 /**
- * Wires the Stage-2 S2-1 "Learned Resolutions" use-cases into the graph (Phase C / Task 10).
+ * Wires the "Learned Resolutions" use-cases into the graph.
  * [ResolutionPreferenceStore]'s `@Binds` lives in [MemoryBindsModule] (Hilt forbids mixing
- * `@Provides`/`@Binds` in one module). Graph-only: nothing on the runtime path injects these
- * use-cases yet — Task 11 wires the VM — so behavior is unchanged.
+ * `@Provides`/`@Binds` in one module).
  */
 @Module
 @InstallIn(SingletonComponent::class)
@@ -46,7 +45,7 @@ object MemoryProvidesModule {
     fun provideResolutionPreferencePolicy(): ResolutionPreferencePolicy =
         DefaultResolutionPreferencePolicy()
 
-    /** Seam over the existing rule-first router so the S2-1 decorator stays trivially testable. */
+    /** Seam over the rule-first router so the learned-resolution decorator stays trivially testable. */
     @Provides
     @Singleton
     fun provideCommandRouteStep(routeCommandUseCase: RouteCommandUseCase): CommandRouteStep =
@@ -58,7 +57,7 @@ object MemoryProvidesModule {
         EvaluateLearnedChoiceDisplayStateUseCase()
 
     /**
-     * The learned-choice key folds by the device's one [TextFolding] (A4′ phase 3b, Task 7; B-4) — the
+     * The learned-choice key folds by the device's one [TextFolding] (B-4) — the
      * binding `BridgeProvidesModule.provideTextFolding` makes once, the same the bridge's binder keys by;
      * passed on, never the decorator's `PlainTextFolding` default (`TextFoldingBindingGuardTest`).
      */
@@ -135,7 +134,7 @@ object MemoryProvidesModule {
     ): PruneUnavailableAliasesUseCase = PruneUnavailableAliasesUseCase(store, installedApps)
 
     /**
-     * A4′ phase 4: the learned-plan cache's three use cases (spec §8) over the one [LearnedPlanStore]
+     * The learned-plan cache's three use cases (spec §8) over the one [LearnedPlanStore]
      * (`MemoryBindsModule`) step 2c reads — recording after «Выполнить» started the session, forgetting and the
      * list for the learned-commands screen. Step 2c's replay itself is `BridgeProvidesModule.provideLearnedPlans`.
      */

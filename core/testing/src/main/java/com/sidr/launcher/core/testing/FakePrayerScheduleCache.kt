@@ -6,7 +6,7 @@ import com.sidr.launcher.domain.result.OperationError
 import com.sidr.launcher.domain.result.OperationResult
 
 /**
- * In-memory fake [PrayerScheduleCache] (DS-6B Task 3). Seed [stored] to simulate an existing
+ * In-memory fake [PrayerScheduleCache] (DS-6B). Seed [stored] to simulate an existing
  * cache; flip [readErrorToReturn]/[writeErrorToReturn] to script failures. Not wired into any
  * Hilt graph — use directly in unit tests.
  */

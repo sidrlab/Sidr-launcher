@@ -18,7 +18,7 @@ import org.junit.Assert.fail
 import org.junit.Test
 
 /**
- * The JVM consumer's bridge transport (A4′ phase 3b, Task 13; plan §0.2 B-13): `PROMPT_ONLY`, behind the
+ * The JVM consumer's bridge transport (B-13): `PROMPT_ONLY`, behind the
  * [BridgeHttpSender] seam. Every test here uses a FAKE sender — no test reads the environment or touches
  * the network; a live JVM run is never in a gate (B-13). The wire parse is duplicated from `:data:ai-cloud`
  * and held by the same golden reply ([GOLDEN_STEPS_WITH_REFERENCE]).
@@ -54,7 +54,7 @@ class JdkBridgeTransportTest {
     /**
      * Fork 3b-B, B-13: the golden reply, read field for field into exactly the value
      * `OpenAiCompatibleBridgeTransportTest > steps and a reference object are read` asserts — one golden,
-     * two parsers. And the one request it answers, held whole (fix round 1, review m1): the body is exactly
+     * two parsers. And the one request it answers, held whole: the body is exactly
      * the `PROMPT_ONLY` form of the [BridgeRequest]'s parts — the request carries a reasoning cap, and the body
      * has none, because the host is not OpenRouter (B-16) — and the key reached the sender's key argument
      * only, never the body or the URL.
@@ -93,7 +93,7 @@ class JdkBridgeTransportTest {
     }
 
     /**
-     * Fix round 1 (review m2): production's sender refuses plain HTTP on its own, before anything is built or
+     * Production's sender refuses plain HTTP on its own, before anything is built or
      * sent — the property does not rest on [JdkBridgeTransport]'s check alone. The URL is loopback on a port
      * nothing serves, so even a sender that lost its refusal could reach no provider.
      */
@@ -124,7 +124,7 @@ class JdkBridgeTransportTest {
         assertEquals(emptyList<Triple<String, String, String>>(), sent)
     }
 
-    /** Review Focus 4 of phase 3a, as `:data:ai-cloud` holds it: some upstream failures arrive as HTTP 200. */
+    /** As `:data:ai-cloud` holds it: some upstream failures arrive as HTTP 200. */
     @Test
     fun `a 200 carrying an error object is unreadable`() = runTest {
         val reply = transport(sender("""{"error":{"message":"upstream failure","code":502}}""")).ask(request)
@@ -133,9 +133,9 @@ class JdkBridgeTransportTest {
     }
 
     /**
-     * Phase 3b close, final review F4 (the JVM copy of the parse pinned off the happy path too). Controller
-     * ruling E8-P4: `from_step` is an integer JSON NUMBER — the string `"0"`, a fraction, a boolean or `null`
-     * is not one. And Task 8's review m2 (R8-m2), unpinned on either side until now: a reference is EXACTLY
+     * The JVM copy of the parse is pinned off the happy path too: `from_step` is an integer JSON NUMBER —
+     * the string `"0"`, a fraction, a boolean or `null`
+     * is not one. And a reference is EXACTLY
      * its two fields, its `key` is a JSON string, and a `steps` element is an object. Each of these replies is
      * unreadable — the shape-error class the one retry answers — never a guess, exactly as `:data:ai-cloud`
      * reads them.
@@ -198,7 +198,7 @@ class JdkBridgeTransportTest {
     }
 
     /**
-     * Owner decision 2026-11-17 (F3), as `:data:ai-cloud`: the planner picks the ceiling by `sendsReasoningCap`,
+     * As `:data:ai-cloud`: the planner picks the ceiling by `sendsReasoningCap`,
      * which must read the host exactly as the body does; no base URL at all is `false`.
      */
     @Test
@@ -241,9 +241,8 @@ class JdkBridgeTransportTest {
 
         /**
          * Copied byte for byte from `:data:ai-cloud`'s
-         * `OpenAiCompatibleBridgeTransportTest.GOLDEN_STEPS_WITH_REFERENCE` (A4′ phase 3b, Task 8; B-13,
-         * controller ruling R13-2): two steps, words, nulls and one reference. The two copies are held equal
-         * by review, not by a guard — a drift between them is a residual, named in the Task 13 report.
+         * `OpenAiCompatibleBridgeTransportTest.GOLDEN_STEPS_WITH_REFERENCE` (B-13): two steps, words, nulls and one reference. The two copies are held equal
+         * by review, not by a guard — a drift between them is a residual.
          */
         const val GOLDEN_STEPS_WITH_REFERENCE =
             """{"kind":"plan","steps":[{"tool":"fixture_sieve","args":{"name":"lumora","label":null}},""" +

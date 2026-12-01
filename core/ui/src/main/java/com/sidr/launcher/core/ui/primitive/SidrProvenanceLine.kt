@@ -11,8 +11,8 @@ import java.util.Locale
 private const val SEP = " · "
 
 /*
- * Locale.ROOT, not Locale.getDefault(), on both folds below (owner ruling, I18N-1 fix round: spec
- * §7.1 governs over the brief's Step 6 / spec §3.4).
+ * Locale.ROOT, not Locale.getDefault(), on both folds below (I18N-1: spec
+ * §7.1 governs over spec §3.4).
  *
  * [source]/[details] are NOT human copy: every call site feeds this the §7.1-locked machine
  * vocabulary (`local only`, `memory`, `key in keystore`, `no provider configured`) plus host and

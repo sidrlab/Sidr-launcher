@@ -7,10 +7,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Pins the tri-font contract (Master Plan §6.2, as amended by DS-11 B 2026-08-10).
+ * Pins the tri-font contract (Master Plan §6.2, as amended by DS-11 B).
  *
- * The boundary these tests defend is *where mono stops*. Before DS-11 mono owned the whole interface
- * shell; it now owns exactly the command line and the provenance line, and every other role is sans.
+ * The boundary these tests defend is *where mono stops*. Mono owns exactly the command line and the provenance line, and every other role is sans.
  * That line is easy to erode one style at a time, so it is asserted here rather than left to the doc.
  */
 class TypographyRoleTest {
@@ -30,7 +29,7 @@ class TypographyRoleTest {
         assertEquals(SidrSans, SidrTypography.bodyLarge.fontFamily)
         assertEquals(SidrSans, SidrTypography.titleMedium.fontFamily)
         assertEquals(SidrSans, SidrTypography.titleLarge.fontFamily)
-        // The label slots are the DS-11 B move: chips, app labels and section headers used to be mono.
+        // The label slots are sans (DS-11 B): chips, app labels and section headers are not mono.
         assertEquals(SidrSans, SidrTypography.labelLarge.fontFamily)
         assertEquals(SidrSans, SidrTypography.labelSmall.fontFamily)
     }
@@ -43,8 +42,8 @@ class TypographyRoleTest {
     }
 
     @Test fun sans_roles_do_not_inherit_monos_wide_tracking() {
-        // The wide CRT tracking existed to loosen mono's dense fixed advance. Carried onto a
-        // proportional face it just reads as spaced-out text, so it must stay well below the old
+        // Wide tracking exists to loosen mono's dense fixed advance. Carried onto a
+        // proportional face it just reads as spaced-out text, so it must stay well below
         // 1.4sp/1.6sp once the role is sans.
         assertTrue(
             "system tracking should be relaxed for sans",

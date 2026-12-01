@@ -72,8 +72,8 @@ fun bridgeHttpClient(socketTimeoutMs: Long): HttpClient = HttpClient(Android) {
 /**
  * The bridge's [BridgeTransport] over any OpenAI-compatible `chat/completions` endpoint — its OWN
  * non-streaming path, not `GenerativeAiEngine` (merging the assistant's port with the planner's is
- * change-control §5). It carries `LlmCommandPlanner`'s invariants, by requirement and by
- * `OpenAiCompatibleBridgeTransportTest`, since that class and its tests are deleted (Task 11):
+ * change-control §5). It holds these invariants, by requirement and by
+ * `OpenAiCompatibleBridgeTransportTest`:
  *  - `https://` only; with no active config or no key — **not one network call**;
  *  - never throws — the WHOLE exchange (config, key, encoding, call, decoding) is inside one net, not
  *    only the call; `CancellationException` is rethrown, so the user's «Отмена» cancels the request;
@@ -85,8 +85,8 @@ fun bridgeHttpClient(socketTimeoutMs: Long): HttpClient = HttpClient(Android) {
  * Errors use the assistant engine's vocabulary ([AiError]) so the two surfaces stop disagreeing.
  *
  * The reply is read STRICTLY and judged elsewhere (`BridgeValidator`): one JSON object whose `steps` is an
- * array of step objects (phase 3b, fork 3b-B), each argument words, `null`, or a reference object — and
- * nothing else (controller ruling E8-P4). `:consumer:jvm` duplicates this parse (B-13); one golden reply,
+ * array of step objects (fork 3b-B), each argument words, `null`, or a reference object — and
+ * nothing else. `:consumer:jvm` duplicates this parse (B-13); one golden reply,
  * `OpenAiCompatibleBridgeTransportTest`'s `GOLDEN_STEPS_WITH_REFERENCE`, holds both.
  */
 class OpenAiCompatibleBridgeTransport(
@@ -118,7 +118,7 @@ class OpenAiCompatibleBridgeTransport(
     }
 
     /**
-     * The host reading the planner's ceiling rests on (owner decision 2026-11-17): the active config's base
+     * The host reading the planner's ceiling rests on: the active config's base
      * URL through the SAME [acceptsReasoningCap] the body applies. Never throws: no config, or a config that
      * cannot be read, is `false` — the longer ceiling.
      */
@@ -262,7 +262,7 @@ class OpenAiCompatibleBridgeTransport(
     }
 
     /**
-     * Controller ruling E8-P4: a reference is EXACTLY an object of two fields — `from_step`, an integer JSON
+     * A reference is EXACTLY an object of two fields — `from_step`, an integer JSON
      * number (never the string `"0"`, never a fraction), and `key`, a JSON string. Anything else is
      * unreadable, the same class as any other non-value argument: read, never guessed. Whether the step and
      * the key may stand is `BridgeValidator`'s judgement, not this one's.

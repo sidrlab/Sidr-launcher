@@ -50,7 +50,7 @@ class SandboxToolContractTest {
                 {},
                 "Effected",
             ),
-            // F7: SystemIntentToolContractTest covers both its tools, including the zero-output one —
+            // SystemIntentToolContractTest covers both its tools, including the zero-output one —
             // the case that catches "someone declared an output on the tool that emits none". delete_file
             // is this source's zero-output tool; without this case the comparison never runs on it.
             Case(

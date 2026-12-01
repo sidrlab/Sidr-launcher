@@ -29,9 +29,9 @@ import org.junit.Assert.fail
 import org.junit.Test
 
 /**
- * A4′ tail fix round, task 2 (phase 5): a launch is recorded in ONE place — this decorator over the
+ * A launch is recorded in ONE place — this decorator over the
  * [com.sidr.launcher.domain.intent.ActionExecutor] — so a launch by command (through the agent engine) fills Home
- * favourites exactly as a grid tap does. The ViewModels no longer write usage.
+ * favourites exactly as a grid tap does. The ViewModels write no usage.
  */
 class UsageRecordingActionExecutorTest {
 
@@ -121,7 +121,7 @@ class UsageRecordingActionExecutorTest {
     }
 
     /**
-     * Focus 1 of the review: the grid tap reaches the executor once and the decorator writes once — the ViewModels
+     * The grid tap reaches the executor once and the decorator writes once — the ViewModels
      * hold no usage repository to write a second row.
      */
     @Test

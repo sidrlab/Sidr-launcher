@@ -9,10 +9,9 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 
 /**
- * Records every app launch in ONE place (A4′ tail fix round, task 2, phase 5). The grid, the drawer and a launch by
+ * Records every app launch in ONE place. The grid, the drawer and a launch by
  * command (through the agent engine, step `launch_app`) all end in [ActionExecutor.execute]; recording there means
- * `app_usage` — and so Home's favourites — sees them all, where it used to see only the two surfaces that kept their
- * own copy of the write.
+ * `app_usage` — and so Home's favourites — sees them all.
  *
  * After [delegate] returns: a [ExecutableAction.LaunchAppAction] that came back [ActionExecutionResult.Success], with
  * `usageHistoryEnabled` on, writes one row stamped by [nowMs]. A failed write, a failed flag read and any other

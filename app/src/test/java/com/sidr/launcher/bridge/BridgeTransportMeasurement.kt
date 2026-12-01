@@ -24,9 +24,9 @@ import org.junit.Test
 import java.io.File
 
 /**
- * The transport measurement (spec §7.12.2; plan Task 6, applied in Task 12). **Never in a gate:**
+ * The transport measurement (spec §7.12.2). **Never in a gate:**
  * `app/build.gradle.kts` excludes this class from every Test task unless the run passes
- * `-Psidr.measureBridgeTransport` (probed, plan §0.3). Real production offering and descriptions, the
+ * `-Psidr.measureBridgeTransport`. Real production offering and descriptions, the
  * real `BridgeModelPlanner`, the real transport over the engine `:app` ships; only the config and the
  * key store are fakes, filled from the environment.
  *
@@ -34,13 +34,13 @@ import java.io.File
  * provider reported (finish reason, completion and reasoning tokens); per (model × mode) it summarises
  * the share parsed on the first try, the share usable after at most one retry, retries, timeouts, the
  * median and p90 time, truncations, whether hidden reasoning was reported, how many `question`
- * lines went to the assistant against how many became a web search, and (phase 3b, Task 8) how many
+ * lines went to the assistant against how many became a web search, and how many
  * `multi` lines came back as a plan of two steps or more. A plan's line reads `kind=plan:<n>`, its
  * steps' tools and arguments joined by `+`. Correctness is the owner's to judge from the per-line
  * report — nothing here decides it.
  *
- * Two switches, read from the environment and validated here, before any request (phase 3b, B-14 — the
- * script's argument parsing is untouched): `SIDR_MEASURE_MODES`, a comma list of [BridgeTransportMode]
+ * Two switches, read from the environment and validated here, before any request (B-14):
+ * `SIDR_MEASURE_MODES`, a comma list of [BridgeTransportMode]
  * names (default: all three), and `SIDR_MEASURE_REASONING` — `off`, `on` or `off,on` (default `off`;
  * fork 3b-H). `on` passes the reasoning cap `BridgeBudget.Default.maxOutputTokens / 2`, which the
  * transport sends only to OpenRouter (B-16) — so `on` against any other base URL is refused rather than
@@ -106,8 +106,8 @@ class BridgeTransportMeasurement {
             return@runBlocking
         }
 
-        // The cap of Task 12 rule 2, not the production ceiling: the measurement must be able to SEE a
-        // latency the rule could still accept, or it can never raise the ceiling it exists to set.
+        // The measurement's own socket cap, not the production ceiling: it must be able to SEE a
+        // latency the ceiling rule could still accept, or it can never raise the ceiling it exists to set.
         val client = bridgeHttpClient(socketTimeoutMs = MEASURE_SOCKET_MS)
         val provider = AiProviderId("measure")
         val store = FakeSecureSecretStore().apply { put(SecretKeys.apiKey(provider), key) }
@@ -168,7 +168,7 @@ class BridgeTransportMeasurement {
         val median = sorted.getOrNull(n / 2)
         // Nearest rank: the ceil(0.9 n)-th smallest, computed in integers ((9n + 9) / 10 == ceil(9n / 10))
         // so no floating rounding can move it. `(n * 9) / 10` was the maximum for n <= 10 and one rank high
-        // above it — and Task 12 rule 2 multiplies this number by 1.5.
+        // above it — and the ceiling rule multiplies this number by 1.5.
         val p90 = if (n == 0) null else sorted[(9 * n + 9) / 10 - 1]
         val metas = rows.flatMap { row -> row.replies.mapNotNull { (it as? TransportReply.Answer)?.meta ?: (it as? TransportReply.Unparseable)?.meta } }
         val truncated = metas.count { it.finishReason == "length" }
@@ -201,18 +201,17 @@ class BridgeTransportMeasurement {
     }
 
     private companion object {
-        /** `SIDR_MEASURE_REASONING=on`: half the shipped output limit — derived, not a new number (plan §0.3). */
+        /** `SIDR_MEASURE_REASONING=on`: half the shipped output limit — derived, not a new number. */
         val REASONING_ON_MAX_TOKENS = BridgeBudget.Default.maxOutputTokens / 2
 
-        /** The socket cap of Task 12 rule 2: one attempt may be silent this long before the socket ends it. */
+        /** The socket cap: one attempt may be silent this long before the socket ends it. */
         const val MEASURE_SOCKET_MS = 90_000L
 
         /**
          * The planner's ceiling for the measurement. `BridgeModelPlanner` wraps the WHOLE planning, the one
-         * retry included, in `withTimeoutOrNull(ceilingMs)`; with `BridgeBudget.Default` (45 s when this was
-         * written, 50 s after the 2026-11-07 run, 45 s again since the 2026-11-07b re-measure, 40 s since phase
-         * 3b's in-phase measurement, per host since 2026-11-17: 40 s with the cap, 50 s without) a 60 s answer would be cut and recorded as `timed_out` at the default
-         * ceiling, so p90 could never exceed it and rule 2 would be fed a truncated number.
+         * retry included, in `withTimeoutOrNull(ceilingMs)`; with `BridgeBudget.Default` (per host: 40 s with
+         * the reasoning cap, 50 s without) a 60 s answer would be cut and recorded as `timed_out` at the default
+         * ceiling, so p90 could never exceed it and the ceiling rule would be fed a truncated number.
          * Two attempts × the socket cap, so one silent wait up to the cap is observed rather than cut.
          * Not a strict bound: connect time and body transfer count against the
          * ceiling too, so a slow first attempt followed by a long retry can still meet it — that row reads

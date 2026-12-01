@@ -63,7 +63,7 @@ class IntentMatchHistoryRepositoryImplTest {
         assertEquals(1000L, records[0].timestampEpochMs)
     }
 
-    // ─── Redaction tests (F8.3, privacy-critical) ────────────────────────────────────────────────
+    // ─── Redaction tests (privacy-critical) ────────────────────────────────────────────────
 
     @Test
     fun `redaction SEARCH normalizedText is replaced with placeholder not content`() = runTest {

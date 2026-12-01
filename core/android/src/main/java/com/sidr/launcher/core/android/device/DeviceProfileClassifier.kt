@@ -4,7 +4,7 @@ import com.sidr.launcher.domain.device.DeviceCapability
 import com.sidr.launcher.domain.device.DeviceProfile
 
 /**
- * Pure, JVM-testable classification logic for [AndroidDeviceProfiler] (Block Q, §5.A/C). All the
+ * Pure, JVM-testable classification logic for [AndroidDeviceProfiler]. All the
  * Android-API reads (RAM, cores, thermal, battery) stay behind the profiler; this object turns those
  * already-read primitives into a [DeviceProfile] and a [DeviceCapability] with no platform deps.
  *
@@ -15,7 +15,7 @@ import com.sidr.launcher.domain.device.DeviceProfile
  *  - **HIGH_END** — `totalMem ≥ 5.5 GB` **and** `≥ 8` cores (a nominal-6 GB octa-core reports ~5.6 GB).
  *  - **MID_RANGE** — everything else (e.g. the SM-A325F dev device: 4 GB / 8 cores → MID_RANGE).
  *
- * Phase 6's effective gate is LOW_END-vs-rest, so the MID/HIGH split is forward-looking; the values
+ * The effective gate is LOW_END-vs-rest, so the MID/HIGH split is forward-looking; the values
  * are deliberately conservative (only generously-provisioned devices reach HIGH_END).
  */
 object DeviceProfileClassifier {
@@ -40,8 +40,7 @@ object DeviceProfileClassifier {
     /**
      * Assembles a [DeviceCapability] from raw signals.
      *
-     * @param nnapiAvailable best-effort hint: `Build.VERSION.SDK_INT >= 29`. Historically fed local-NLU
-     *   execution-provider selection (removed Этап 0.3); kept as a device-capability signal for a
+     * @param nnapiAvailable best-effort hint: `Build.VERSION.SDK_INT >= 29`. A device-capability signal for a
      *   future local-inference accelerator.
      * @param thermalStatus `PowerManager.getCurrentThermalStatus()` on API 29+, else [NO_THERMAL_SIGNAL].
      *   `thermalOk` is `status < THERMAL_STATUS_SEVERE` (the sentinel reads as OK).

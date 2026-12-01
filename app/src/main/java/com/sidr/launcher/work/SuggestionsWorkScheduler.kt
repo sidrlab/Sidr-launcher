@@ -9,7 +9,7 @@ import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
 /**
- * Owns the Phase-7 periodic background work. `ensureScheduled()` is safe to call repeatedly from
+ * Owns the periodic background work. `ensureScheduled()` is safe to call repeatedly from
  * startup and boot warmup because both jobs use stable unique names + UPDATE policy.
  */
 class SuggestionsWorkScheduler @Inject constructor(

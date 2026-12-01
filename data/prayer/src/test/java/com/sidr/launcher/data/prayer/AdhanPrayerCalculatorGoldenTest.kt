@@ -1,7 +1,7 @@
 package com.sidr.launcher.data.prayer
 
 /*
- * DS-6B Task 4 — golden tests for [AdhanPrayerCalculator] against published prayer-time tables.
+ * DS-6B golden tests for [AdhanPrayerCalculator] against published prayer-time tables.
  * This is the correctness heart of the whole capability: a wrong time here is a real
  * religious-correctness failure, so every value below is sourced from a primary or independently
  * cross-checked table, never guessed, and never adjusted to make a test pass.
@@ -11,23 +11,18 @@ package com.sidr.launcher.data.prayer
  * https://github.com/batoulapps/adhan-java , Kotlin sources at
  * https://github.com/batoulapps/adhan-kotlin , tag adhan2-v0.0.5).
  *
- * WHY adhan2 AND NOT adhan-java (the plan's original pick): adhan-java's `CalculationMethod` enum
+ * WHY adhan2 AND NOT adhan-java: adhan-java's `CalculationMethod` enum
  * has NO `TURKEY` constant in EITHER version it ever published (1.2.0, 1.2.1 — confirmed via
  * `maven-metadata.xml`, there is no newer release) nor in its current unreleased `master` source
  * (verified by decompiling the real resolved 1.2.1 jar with `javap` and diffing against the .java
  * source at the exact `v1.2.1` git tag). `TURKEY` (Diyanet İşleri Başkanlığı) exists only in the
- * Kotlin rewrite (adhan2) and was never backported to the Java port. Since this task requires an
- * Istanbul × TURKEY golden case, the owner pivoted the module to adhan2 (decision recorded
- * 2026-08-07) after this gap was independently verified. Full verification trail, including the
- * decompiled class lists for both libraries, is in task-4-report.md.
+ * Kotlin rewrite (adhan2) and was never backported to the Java port. The Istanbul × TURKEY golden case
+ * requires it, so the module uses adhan2.
  *
- * VERSION PIN: 0.0.5, not the newer 0.0.6/0.0.7. Reason — build/compiler compatibility, confirmed
- * against each version's real Gradle Module Metadata on Maven Central:
- *   - adhan2:0.0.5 → kotlin-stdlib 1.9.22 (OLDER than this project's Kotlin 2.0.21 compiler, so
- *     Gradle's default "highest version wins" conflict resolution keeps 2.0.21 — no clash) +
- *     kotlinx-datetime 0.5.0.
- *   - adhan2:0.0.6 → kotlin-stdlib 2.2.20; adhan2:0.0.7 → kotlin-stdlib 2.4.0 — both NEWER than the
- *     project's 2.0.21 compiler (a stdlib-newer-than-compiler combination Kotlin does not support).
+ * VERSION PIN: 0.0.5, not the newer 0.0.6/0.0.7. The golden values below were verified on 0.0.5, and a
+ * bump is its own change, re-run against them. Per each version's Gradle Module Metadata on Maven Central:
+ *   - adhan2:0.0.5 → kotlin-stdlib 1.9.22 + kotlinx-datetime 0.5.0.
+ *   - adhan2:0.0.6 → kotlin-stdlib 2.2.20; adhan2:0.0.7 → kotlin-stdlib 2.4.0.
  * adhan2:0.0.5's Maven Central artifact is Kotlin-Multiplatform-published: the plain
  * `com.batoulapps.adhan:adhan2:0.0.5` POM/jar is only the `commonMain` metadata klib (no JVM
  * classes) — Gradle resolves the real JVM classes via Gradle Module Metadata to the
@@ -41,12 +36,11 @@ package com.sidr.launcher.data.prayer
  * artifact, whose POM `<license/>` tag is empty (a metadata gap only resolvable by reading the repo
  * LICENSE file at its git tag). Repo: https://github.com/batoulapps/adhan-java (adhan2's own POM
  * `<url>`/`<scm>` both point here — it is a sibling Kotlin module in the same monorepo, not a
- * separate project). This satisfies the plan's MIT license gate.
+ * separate project). MIT satisfies the license gate.
  *
  * TRANSITIVE DEPENDENCY: kotlinx-datetime:0.5.0 is part of adhan2's own public API (`PrayerTimes`
  * exposes `kotlinx.datetime.Instant`), declared explicitly in this module's `build.gradle.kts`
- * pinned to the exact version adhan2:0.0.5 resolves. Confined to `:data:prayer` — grep-verified, see
- * the report.
+ * pinned to the exact version adhan2:0.0.5 resolves. Confined to `:data:prayer` (grep-verified).
  *
  * GOLDEN SOURCES (each value cross-checked against a second, independently-implemented source
  * wherever practical; every "published table" cite below is a live fetch, not a memorized number):

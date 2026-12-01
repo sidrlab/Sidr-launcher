@@ -12,7 +12,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Phase 9 Y3 — proves the REAL [TimeOfDaySuggestionProvider] no longer emits hardcoded AOSP package
+ * Proves the REAL [TimeOfDaySuggestionProvider] no longer emits hardcoded AOSP package
  * IDs. It contributes only anchors resolved by [com.sidr.launcher.domain.suggestions.SuggestionActionTargetResolver].
  */
 @OptIn(ExperimentalCoroutinesApi::class)

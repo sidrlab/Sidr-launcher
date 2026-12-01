@@ -33,7 +33,7 @@ import java.util.concurrent.ConcurrentHashMap
 internal class CorruptLearnedPlanFileException(cause: Throwable) : Exception("the learned-plan file could not be decoded", cause)
 
 /**
- * The second consumer's [LearnedPlanStore] (A4′ phase 4, plan §0.2 B-13): one JSON file,
+ * The second consumer's [LearnedPlanStore] (B-13): one JSON file,
  * `{"plans":[{"form", "template", "streak", "confirmations", "confirmedAtEpochMs"}]}`, with the semantics of
  * the Room sibling (`LearnedPlanStoreImpl`) over a file.
  *

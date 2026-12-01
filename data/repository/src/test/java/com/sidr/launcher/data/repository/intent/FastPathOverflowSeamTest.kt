@@ -43,20 +43,20 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * **The seam A4′ phase 1 creates, crossed once, with every layer real that a JVM test can have.**
+ * **The seam where a decision crosses a layer boundary, crossed once, with every layer real that a JVM test can have.**
  *
- * Phase 1 moves a decision ACROSS a layer boundary: whether FastPath's 0.90 is earned is now decided
+ * Whether FastPath's 0.90 is earned is decided
  * in `HandleUserCommandUseCase`, and what that decision is FOR happens one layer up, in
  * `RouteCommandUseCase` — step (2) (the A0 store plan) versus steps (3)–(7) (local-only message, or the
  * model). Each layer's own tests use a fake of the other (`RouteCommandUseCaseTest` drives
- * `FakeIntentMatcher`), which is exactly how A1′ shipped four green layers and a dead capability
- * (§0 «Механика SDD-блока»). So here the matcher is the real [RuleBasedIntentMatcher], the use case
+ * `FakeIntentMatcher`), which is how four green layers can ship a dead capability.
+ * So here the matcher is the real [RuleBasedIntentMatcher], the use case
  * and the resolver are real, and the router is real; only the world (installed apps, executor, model
  * planner, provider, connectivity, session store) is faked, each in the state that makes the branch
  * under test the live one.
  *
  * Fixtures (R14-43): "Lumora" is the only installed label; "veltrix", "quendor saga" and "corvane"
- * are not installed; "lumora studio" extends the installed label ON PURPOSE (owner fork F1-3's case).
+ * are not installed; "lumora studio" extends the installed label ON PURPOSE (fork F1-3's case).
  * Every expected value is compared by equality, never by `contains`.
  */
 class FastPathOverflowSeamTest {
@@ -89,17 +89,16 @@ class FastPathOverflowSeamTest {
     )
 
     /**
-     * Spec §5.4 (в), §10 criterion 1: the A0 branch — accepted by the owner on the device 2026-08-22
-     * and written into `DOC-ADL-3`'s second amendment — survives phase 1 byte for byte. Held
-     * separately from the phase's positive tests so that breaking A0 goes red on its own. Three
+     * Spec §5.4 (в), §10 criterion 1: the A0 branch — written into `DOC-ADL-3`'s second amendment — holds
+     * byte for byte. Held
+     * separately from the positive tests so that breaking A0 goes red on its own. Three
      * shapes: a one-word name, a two-word name with nothing of it installed, and an installed brand's
-     * variant that is not installed — owner fork F1-3 (2026-09-26): the world, not the parse, so the
+     * variant that is not installed — fork F1-3: the world, not the parse, so the
      * store offer stays.
      *
-     * **Flipped by owner decision 14** (A4′ acceptance tail, task 2; review I1 — the task 1 pattern). This
-     * fixture's state — online, a provider, local-only off — makes the model reachable, so FastPath's «нет такого
-     * приложения» is asked of the model first (once per command), the fake declines, and A0's plan starts exactly
-     * as before (controller ruling K1): the goals and the steps are still byte for byte. «The model is not asked»
+     * This fixture's state — online, a provider, local-only off — makes the model reachable, so FastPath's «нет такого
+     * приложения» is asked of the model first (once per command), the fake declines, and A0's plan starts
+     * unchanged: the goals and the steps are byte for byte. «The model is not asked»
      * is held by the local-only twin below (`DOC-ADL-3` parity).
      */
     @Test
@@ -145,8 +144,8 @@ class FastPathOverflowSeamTest {
     fun `a launch carrying a second goal reaches the model instead of the store, even when its app is installed`() = runTest {
         val outcome = router().route("открой lumora и проверь почту")
 
-        // A4′ acceptance tail, task 5: the model was asked and declined (the fake's default) — said so, not FastPath's
-        // downgraded `LowConfidence`; the property under test is unchanged: it reached the model, nothing ran.
+        // The model was asked and declined (the fake's default) — said so, not FastPath's
+        // downgraded `LowConfidence`; the property under test: it reached the model, nothing ran.
         assertEquals(CommandOutcome.Message(CommandMessage.UnderstoodNoAction), outcome)
         assertEquals("the model is asked exactly once", 1, modelPlanner.planCallCount)
         assertTrue("no store plan may start", agentStore.saved.isEmpty())
@@ -167,8 +166,8 @@ class FastPathOverflowSeamTest {
     fun `a launch carrying a second goal with nothing of it installed reaches the model too`() = runTest {
         val outcome = router().route("open corvane and send the report")
 
-        // A4′ acceptance tail, task 5: the model was asked and declined (the fake's default) — said so, not FastPath's
-        // downgraded `LowConfidence`; the property under test is unchanged: it reached the model, nothing ran.
+        // The model was asked and declined (the fake's default) — said so, not FastPath's
+        // downgraded `LowConfidence`; the property under test: it reached the model, nothing ran.
         assertEquals(CommandOutcome.Message(CommandMessage.UnderstoodNoAction), outcome)
         assertEquals(1, modelPlanner.planCallCount)
         assertTrue(agentStore.saved.isEmpty())
@@ -178,8 +177,8 @@ class FastPathOverflowSeamTest {
     fun `a search carrying a second goal is not run and reaches the model`() = runTest {
         val outcome = router().route("найди билеты в казань и закажи такси")
 
-        // A4′ acceptance tail, task 5: the model was asked and declined (the fake's default) — said so, not FastPath's
-        // downgraded `LowConfidence`; the property under test is unchanged: it reached the model, nothing ran.
+        // The model was asked and declined (the fake's default) — said so, not FastPath's
+        // downgraded `LowConfidence`; the property under test: it reached the model, nothing ran.
         assertEquals(CommandOutcome.Message(CommandMessage.UnderstoodNoAction), outcome)
         assertTrue("the search must not run with the second goal inside it", executor.executedActions.isEmpty())
         assertEquals(1, modelPlanner.planCallCount)
@@ -188,12 +187,11 @@ class FastPathOverflowSeamTest {
     /**
      * Spec §5.2: «не понижаем весь рукав» — at the seam, not only in the matcher.
      *
-     * **Flipped by owner decision 13: Б** (A4′ acceptance tail, review I1). This fixture's state — online, a
-     * provider, local-only off — makes the model reachable, so FastPath no longer runs its confident search first:
-     * it hands the search to the model, the fake declines, and FastPath runs exactly its own search (controller
-     * ruling K1). The arm is still not downgraded — a downgraded search (`LowConfidence`, nothing yielded) ends
+     * This fixture's state — online, a
+     * provider, local-only off — makes the model reachable, so FastPath does not run its confident search first:
+     * it hands the search to the model, the fake declines, and FastPath runs exactly its own search. The arm is not downgraded — a downgraded search (`LowConfidence`, nothing yielded) ends
      * with nothing run, which the executed search below rules out. **The name is kept on purpose**: it is the
-     * `DOC-NYH-4` anchor in the doctrine matrix, and since decision 13 it is literally true only of its local-only
+     * `DOC-NYH-4` anchor in the doctrine matrix, and it is literally true only of its local-only
      * twin below, which holds «FastPath searches, the model is not asked»; online the model IS asked, once.
      */
     @Test
@@ -217,11 +215,10 @@ class FastPathOverflowSeamTest {
     }
 
     /**
-     * Task 1 review round 1, Important 1 (controller ruling (a)), the seam half: with the REAL matcher, a bare address
+     * The seam half: with the REAL matcher, a bare address
      * `UrlDetector` refuses to open — a Cyrillic «а» (U+0430) in the host, a homograph — is FastPath's defensive
      * search, and it is searched by FastPath even online with a provider; the model is not asked. This is the evidence
-     * that `HandleUserCommandUseCase`'s predicate fires on what the production matcher produces: since batch 1 review
-     * I-1 it classifies the search's QUERY — here the term the matcher's bare-address rule took from `UrlDetector`,
+     * that `HandleUserCommandUseCase`'s predicate fires on what the production matcher produces: it classifies the search's QUERY — here the term the matcher's bare-address rule took from `UrlDetector`,
      * which classifies as an unsafe address again (the two verb twins are below).
      */
     @Test
@@ -235,7 +232,7 @@ class FastPathOverflowSeamTest {
 
     /**
      * What the model is scripted to answer in the two tests below, had it been asked: open the look-alike address in
-     * the USER's own words — a reading that owes no card and starts at once (D3, second amendment), with the engine's
+     * the USER's own words — a reading that owes no card and starts at once (D3), with the engine's
      * consent card the only thing left between the user and the homograph. Asking the model changes the outcome.
      */
     private val opensTheHomograph = ModelPlanning.Proposed(
@@ -251,9 +248,9 @@ class FastPathOverflowSeamTest {
     )
 
     /**
-     * Batch 1 review, I-1 (controller ruling B1-I1), the seam half for a SEARCH verb: with the REAL matcher «найди
+     * The seam half for a SEARCH verb: with the REAL matcher «найди
      * <омограф>» is a search whose remainder `UrlDetector` refuses to open — the whole command, with its space, it
-     * would classify as no address at all. Online with a provider it is searched by FastPath, as before decision 13;
+     * would classify as no address at all. Online with a provider it is searched by FastPath;
      * the model is not asked.
      */
     @Test
@@ -270,8 +267,8 @@ class FastPathOverflowSeamTest {
 
     /**
      * The same, for a LAUNCH verb: the real matcher opens only a safe address after «открой», so «открой <омограф>» is
-     * a launch of a name no app answers. Online with a provider it is A0's store plan in the user's words, as before
-     * decision 14; the model is not asked.
+     * a launch of a name no app answers. Online with a provider it is A0's store plan in the user's words;
+     * the model is not asked.
      */
     @Test
     fun `online open with an unsafe address is the A0 store plan with the real matcher and the model is not asked`() = runTest {
@@ -289,9 +286,9 @@ class FastPathOverflowSeamTest {
     }
 
     /**
-     * Batch 1 fix-wave re-review (controller ruling B1-I1b), the seam half of shape (a): with the REAL matcher an unsafe
+     * The seam half of shape (a): with the REAL matcher an unsafe
      * address among other words — «найди <омограф> отзывы» (a search whose query is two words), «открой сайт <омограф>»
-     * (a launch of «сайт <омограф>», which no app answers) — is FastPath's online, as before the batch: the search runs,
+     * (a launch of «сайт <омограф>», which no app answers) — is FastPath's online: the search runs,
      * A0's store plan starts in the user's words. The model, scripted to open the homograph, is not asked.
      */
     @Test
@@ -313,8 +310,8 @@ class FastPathOverflowSeamTest {
 
     /**
      * The seam half of shape (b): the real matcher and `CommandNormalizer` keep a full stop, an exclamation mark or
-     * guillemets touching the address, and `UrlDetector` alone then sees no address at all. Online each is FastPath's,
-     * as before the batch; the model is not asked.
+     * guillemets touching the address, and `UrlDetector` alone then sees no address at all. Online each is FastPath's;
+     * the model is not asked.
      */
     @Test
     fun `online an unsafe address touched by punctuation stays FastPath's with the real matcher and the model is not asked`() = runTest {

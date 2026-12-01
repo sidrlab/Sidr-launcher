@@ -25,14 +25,14 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * A1″ Task 13 — a measurement probe for spec §7.2's thirteen Tier-0 candidates. It asserts nothing;
+ * A measurement probe for spec §7.2's thirteen Tier-0 candidates. It asserts nothing;
  * it records what the platform actually does, because spec §3.1 forbids writing any Android premise
  * in this block from documentation or recall.
  *
- * **Why this is an in-app probe rather than `adb shell am start`** (controller ruling R13-1): `am
+ * **Why this is an in-app probe rather than `adb shell am start`**: `am
  * start` runs as uid 2000 (`shell`), whose permission set and package-visibility filtering are not
  * `com.sidr.launcher`'s. Measuring from the shell would reproduce exactly the error class §3.1 exists
- * to prevent — A1′'s `set_timer` was refused for the *app* on a device where the shell could fire the
+ * to prevent — `set_timer` was refused for the *app* on a device where the shell could fire the
  * same intent. Every cell in §7.2 is about the app's own identity, so the probe confirms that identity
  * first ([logIdentity]) and a reading that names another caller must be thrown away.
  *
@@ -100,8 +100,8 @@ class Tier0IntentProbe {
     fun setAlarm() = fire(
         "set_alarm",
         // 04:37 / "SIDR PROBE" so the row is identifiable in the clock's own list afterwards.
-        // EXTRA_SKIP_UI = false was production's shape until 2026-11-21 (now `true`, see `Tier0IntentToolWorker`), and 2026-09-05
-        // measured on this phone that it governs whether the responding app shows its UI, not whether
+        // EXTRA_SKIP_UI = false is deliberately not production's shape (`true`, see `Tier0IntentToolWorker`):
+        // measured on this phone, it governs whether the responding app shows its UI, not whether
         // it acts — which is precisely what this row re-measures for ACTION_SET_ALARM.
         Intent(AlarmClock.ACTION_SET_ALARM)
             .putExtra(AlarmClock.EXTRA_HOUR, 4)
@@ -146,7 +146,7 @@ class Tier0IntentProbe {
     }
 
     /**
-     * **Task 13b, cell B's consequential half: can the caller detect a refusal at all?**
+     * **Cell B's consequential half: can the caller detect a refusal at all?**
      *
      * [uninstallApp] measured that `startActivity` returns `RETURNED_NORMALLY` **both** when the
      * responder refuses (no permission — the uninstaller dies without drawing) and when it draws the
@@ -208,7 +208,7 @@ class Tier0IntentProbe {
      * Spec §7.2 names `Settings.ACTION_NOTIFICATION_SETTINGS`; `javap` over
      * `platforms/android-37.0/android.jar` finds no such field (`ACTION_APP_NOTIFICATION_SETTINGS`
      * and `ACTION_NOTIFICATION_LISTENER_SETTINGS` exist, the bare one does not — it is `@hide`). A
-     * Phase 3 tool for this screen would therefore have to hardcode the action string, so the probe
+     * tool for this screen would therefore have to hardcode the action string, so the probe
      * hardcodes it rather than silently substituting a different, public constant and measuring the
      * wrong screen.
      */
@@ -217,12 +217,12 @@ class Tier0IntentProbe {
         fire("open_notification_settings", Intent("android.settings.NOTIFICATION_SETTINGS"))
 
     /**
-     * **Task 13b, piece 3 (smoke round), observation 1: what the *adapter* produces on this device.**
+     * **Observation 1: what the *adapter* produces on this device.**
      *
      * Rows 6–9 measured `LauncherApps` directly. `ShortcutToolSource` / `ShortcutCatalog` /
-     * `AndroidShortcutQuery` — the shipped `app_shortcut` adapter — had **never executed on a phone**,
-     * so "the registry carries 205 shortcut descriptors" rested on the raw API's count and on unit
-     * tests over a fake seam. This wires the three production classes exactly as
+     * `AndroidShortcutQuery` — the shipped `app_shortcut` adapter — is the code under measurement:
+     * "the registry carries N shortcut descriptors" must not rest on the raw API's count and on unit
+     * tests over a fake seam alone. This wires the three production classes exactly as
      * `AgentProvidesModule` does and logs what the adapter itself returns.
      *
      * **What this does and does not measure.** It runs the adapter's own production code over the real
@@ -231,17 +231,12 @@ class Tier0IntentProbe {
      * in `AgentProvidesModule` is invisible here — `DoctrineGuardTest` and `ToolRegistryPermissionGuardTest`
      * cover that on the host — and what is measured is the adapter's behaviour against the device.
      *
-     * **This is not the code that produced the archived 2026-09-16 reading, in one line** (Task 13b fix
-     * round, finding M4). `adapter.idPrefixOk` originally counted ids starting with `"app_shortcut:"` —
-     * a **probe bug**: `app_shortcut` is the [com.sidr.launcher.domain.tool.ToolLevels.APP_SHORTCUT]
-     * *level* value, while the id prefix is [ShortcutToolIds.PREFIX] (`"shortcut:"`). It therefore
-     * logged `0` against 216 descriptors whose ids were all well-formed. The expression below now reads
-     * the production constant, so it cannot drift again; the method was deliberately **not** re-run,
-     * because it requires Sidr to hold `android.app.role.HOME` and the phone has been restored to One UI
-     * Home — re-running for one cosmetic line would cost the owner a manual role flip. Consequence:
-     * `evidence-13b/p3-obs1-adapter-logcat-full.log` holds an `idPrefixOk :: 0` that this code would not
-     * produce. `evidence-13b/README.md` says so, and measurements row S1 says so. Nothing else in that
-     * archived run is affected — every other aggregate was read straight from the adapter's output.
+     * `adapter.idPrefixOk` counts ids starting with [ShortcutToolIds.PREFIX] (`"shortcut:"`), not with
+     * `"app_shortcut:"`: `app_shortcut` is the [com.sidr.launcher.domain.tool.ToolLevels.APP_SHORTCUT]
+     * *level* value, not the id prefix. The expression reads the production constant, so it cannot drift.
+     * The method needs Sidr to hold `android.app.role.HOME`.
+     * `evidence-13b/p3-obs1-adapter-logcat-full.log` holds an `idPrefixOk :: 0` from an earlier
+     * run of this probe with the wrong prefix; `evidence-13b/README.md` says so.
      */
     @Test
     fun shortcutAdapterSnapshot() {
@@ -269,7 +264,7 @@ class Tier0IntentProbe {
             "adapter.idPrefixOk",
             descriptors.count { it.id.value.startsWith(ShortcutToolIds.PREFIX) }.toString(),
         )
-        // Row 12 is Task 5's and stays theirs; this is only the adapter-visible symptom of that branch
+        // Row 12 is measured separately; this is only the adapter-visible symptom of that branch
         // — `AndroidShortcutQuery` falls back to the raw package name when `getApplicationInfo` fails.
         log(
             "adapter.appLabelEqualsPackageName",
@@ -282,7 +277,7 @@ class Tier0IntentProbe {
     }
 
     /**
-     * **Task 13b, piece 3, observation 3: does `ToolSelector` return one candidate at registry scale?**
+     * **Observation 3: does `ToolSelector` return one candidate at registry scale?**
      *
      * `ToolSelectorTest` exercises this class over a handful of hand-built names. Here it runs over the
      * device's **real** `app_shortcut` set beside the authored `ToolVocabulary`, which is the only place

@@ -11,9 +11,9 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.platform.LocalContext
 
 /**
- * The brand theme — [GREY] (the "soft classic grey" default) or one of the two historical AIL-0
- * full brand identities, [GREEN]/[AMBER], reactivated as real, complete user choices (owner
- * decision, 2026-07-12): each resolves its own ground/surface/text/dim/faint/accent (see
+ * The brand theme — [GREY] (the "soft classic grey" default) or one of the two AIL-0
+ * full brand identities, [GREEN]/[AMBER], real, complete user choices:
+ * each resolves its own ground/surface/text/dim/faint/accent (see
  * [sidrColorsFor]), not just an accent hue swap on top of grey. [SidrColors.sacred] and every
  * status colour stay fixed no matter which is picked, so the Shahada's colour never changes and
  * risk status colours never get confused with the theme's accent.

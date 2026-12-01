@@ -24,8 +24,8 @@ import java.io.IOException
 import javax.inject.Inject
 
 /**
- * [PrayerPreferencesRepository] over the shared `sidr_preferences` DataStore (DS-6B Task 6).
- * Mirrors the Block-E impl shape ([com.sidr.launcher.data.repository.preferences.UserPreferencesRepositoryImpl]):
+ * [PrayerPreferencesRepository] over the shared `sidr_preferences` DataStore (DS-6B).
+ * Mirrors the impl shape of [com.sidr.launcher.data.repository.preferences.UserPreferencesRepositoryImpl]:
  * constructor-injected `DataStore<Preferences>` + `@IoDispatcher`, reads tolerate `IOException` as an
  * empty store, writes/clears go through `withContext(ioDispatcher) { dataStore.edit { } }` and never
  * throw an expected failure to the caller (`CancellationException` is always re-thrown).
@@ -35,7 +35,7 @@ import javax.inject.Inject
  * partially resurrected. [location] is independently nullable within a present setup (method/madhab
  * chosen before a location is picked is a real state, not a parse failure).
  *
- * I1 fix: [saveSetup] and [clearSetup] each remove the schedule-cache keys in the SAME `edit`
+ * [saveSetup] and [clearSetup] each remove the schedule-cache keys in the SAME `edit`
  * transaction as the setup write — see [removePrayerScheduleKeys] kdoc for why this is structural,
  * not best-effort.
  */
@@ -54,7 +54,7 @@ class PrayerPreferencesRepositoryImpl @Inject constructor(
             try {
                 dataStore.edit { prefs ->
                     writeSetup(prefs, setup)
-                    // I1: atomically invalidate any cache computed under the setup being replaced.
+                    // Atomically invalidate any cache computed under the setup being replaced.
                     prefs.removePrayerScheduleKeys()
                 }
                 OperationResult.Success(Unit)
@@ -72,7 +72,7 @@ class PrayerPreferencesRepositoryImpl @Inject constructor(
                     prefs.remove(PrayerPreferencesKeys.PRAYER_METHOD)
                     prefs.remove(PrayerPreferencesKeys.PRAYER_MADHAB)
                     clearLocationKeys(prefs)
-                    // I1: same invalidation on a full clear.
+                    // Same invalidation on a full clear.
                     prefs.removePrayerScheduleKeys()
                 }
                 OperationResult.Success(Unit)

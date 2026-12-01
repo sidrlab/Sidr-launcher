@@ -13,7 +13,7 @@ sealed class Routes {
     object Assistant : Routes() {
         const val ROUTE = "assistant"
 
-        /** Optional nav arg carrying an initial prompt to prefill the assistant input (Block X6-C). */
+        /** Optional nav arg carrying an initial prompt to prefill the assistant input. */
         const val ARG_PROMPT = "prompt"
 
         /** Full pattern registered in the NavHost; the arg is optional (bare `assistant` still matches). */
@@ -28,7 +28,7 @@ sealed class Routes {
         fun routeFor(encodedPrompt: String): String = "$ROUTE?$ARG_PROMPT=$encodedPrompt"
 
         /**
-         * [routeFor] with the encoding done here (A4′ phase 3a). The model's question for the assistant
+         * [routeFor] with the encoding done here. The model's question for the assistant
          * reaches a plain-Kotlin command session, which cannot call Android's `Uri.encode`. Every byte of
          * the UTF-8 form is percent-encoded except RFC 3986's unreserved characters, which Navigation's
          * `Uri.decode` reads back exactly — `&`, `?`, `#`, `=`, `+` and spaces included.
@@ -67,7 +67,7 @@ sealed class Routes {
     }
 
     /**
-     * The learned-command cache's screen (A4′ phase 4, B-11): every learned command, its steps and its streak,
+     * The learned-command cache's screen (B-11): every learned command, its steps and its streak,
      * each forgettable (`DOC-AML-5`). Reached from Settings; composed by `:app` from `:feature:launcher`'s screen
      * — Settings only navigates, so there is no `feature → feature` edge. A pushed, unwrapped destination.
      */
@@ -80,7 +80,7 @@ sealed class Routes {
     }
 
     /**
-     * Prayer setup (DS-6B Task 8): method/madhab/location choice. Reached from Settings; a pushed,
+     * Prayer setup (DS-6B): method/madhab/location choice. Reached from Settings; a pushed,
      * unwrapped destination like [LearnedChoices]/[Aliases] (bottom tab bar hides on push).
      */
     object PrayerSettings : Routes() {
@@ -91,9 +91,9 @@ sealed class Routes {
          * (`com.sidr.launcher.feature.prayer.PrayerSettingsSection`). Absent ⇒ the whole setup page,
          * which is what the Settings entry point ("Prayer times" row) and first-run still use.
          *
-         * Added because [PrayerDetail]'s Method/Madhab/Location rows all pushed the bare route: they
-         * landed at the top of one long scrolling page whose 11-row calculation-method list fills the
-         * viewport, so every row looked like it opened the method picker.
+         * Needed because [PrayerDetail]'s Method/Madhab/Location rows pushing the bare route would
+         * land at the top of one long scrolling page whose 11-row calculation-method list fills the
+         * viewport, so every row would look like it opens the method picker.
          */
         const val ARG_SECTION = "section"
 
@@ -105,8 +105,8 @@ sealed class Routes {
     }
 
     /**
-     * Prayer detail (DS-6B Task 8): the five prayers + Sunrise + provenance/freshness/method/madhab/
-     * location, linking back to [PrayerSettings]. Reached from the (Task 9) Home strip.
+     * Prayer detail (DS-6B): the five prayers + Sunrise + provenance/freshness/method/madhab/
+     * location, linking back to [PrayerSettings]. Reached from the Home strip.
      */
     object PrayerDetail : Routes() {
         const val ROUTE = "prayer_detail"
@@ -114,8 +114,8 @@ sealed class Routes {
 
     /**
      * The App Drawer (full installed-apps list) — the only screen that shows every installed app; Home
-     * draws favourites. Registered in `AppNavHost` as the "Apps" TAB ROOT (2026-07-12), reached two
-     * ways: the bottom tab bar, and — since A4′ phase 3a (final review A1) — «Выполнить» on the model's
+     * draws favourites. Registered in `AppNavHost` as the "Apps" TAB ROOT, reached two
+     * ways: the bottom tab bar, and «Выполнить» on the model's
      * `app_grid` reading (`LauncherCommandSession.runInterpretation`), which sends a plain
      * [NavigationEvent.NavigateTo], so the drawer is pushed over Home rather than switched to as a tab.
      * FastPath's own «apps» command does not navigate here.
@@ -137,9 +137,9 @@ sealed class Routes {
         fun routeFor(feature: String): String = "$ROUTE?$ARG_FEATURE=$feature"
     }
 
-    // ── Vision MVP preview tab roots (Task 7) ───────────────────────────────
-    // Four additive, non-functional preview destinations behind the new app-level bottom tab bar.
-    // Each is a plain tab root (no nav args) — Tasks 8–11 fill in their real screens later.
+    // ── Vision MVP preview destinations ───────────────────────────────
+    // Four non-functional preview destinations. Tasks/Agents/Activity are plain tab roots (no nav args)
+    // behind the app-level bottom tab bar; Terminal is a pushed destination.
 
     object Tasks : Routes() {
         const val ROUTE = "preview_tasks"
@@ -158,7 +158,7 @@ sealed class Routes {
     }
 
     /**
-     * Interaction-moment previews (Task 12): a pushed, non-tab destination reachable from the
+     * Interaction-moment previews: a pushed, non-tab destination reachable from the
      * Tasks preview footer. Static samples of the Result / Partial / Error command-outcome
      * moments — no args needed.
      */

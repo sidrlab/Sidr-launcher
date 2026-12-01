@@ -26,8 +26,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 
 /**
- * The JVM consumer's [com.sidr.launcher.domain.ai.bridge.MentionBinder] (A4′ phase 3b, Task 13; the plan's
- * finding S2): `find_file` requires a `root` the model cannot know, so the model is never asked for one —
+ * The JVM consumer's [com.sidr.launcher.domain.ai.bridge.MentionBinder]: `find_file` requires a `root` the model cannot know, so the model is never asked for one —
  * the device binds it, after the answer.
  */
 class SandboxMentionBinderTest {
@@ -35,7 +34,7 @@ class SandboxMentionBinderTest {
     @get:Rule val temp = TemporaryFolder()
 
     /**
-     * Owner decision 2026-11-17 («1: a»): `delete_file` (DURABLE) is never bound to a file named exactly only
+     * `delete_file` (DURABLE) is never bound to a file named exactly only
      * after folding — the choice it would owe fails closed here, so nothing runs; `rename_file` (TRANSIENT)
      * binds the same words to the file's path; a name exact as written still binds the delete.
      */

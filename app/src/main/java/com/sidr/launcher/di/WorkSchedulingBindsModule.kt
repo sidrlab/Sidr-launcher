@@ -9,7 +9,7 @@ import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
 /**
- * Binds the tiny WorkManager scheduling facade used by Phase-7 periodic work so the orchestration
+ * Binds the tiny WorkManager scheduling facade used by the periodic work so the orchestration
  * remains unit-testable without a real WorkManager instance.
  */
 @Module

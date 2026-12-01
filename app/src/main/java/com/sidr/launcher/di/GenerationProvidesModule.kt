@@ -16,11 +16,11 @@ import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
 /**
- * Wires the Block-M generation seam (Block M).
+ * Wires the generation seam.
  *
  * Binding summary:
  *  - [@FallbackEngine] [GenerativeAiEngine] → [StaticFallbackEngine] (canned, no network)
- *  - [@CloudEngine] [GenerativeAiEngine] → provided by [AiCloudProvidesModule] (Block K)
+ *  - [@CloudEngine] [GenerativeAiEngine] → provided by [AiCloudProvidesModule]
  *  - [GenerativeRouter] → [DefaultGenerativeRouter] composing cloud + fallback via ports only
  *  - unqualified [GenerativeAiEngine] → the [GenerativeRouter] (the only unqualified binding, so
  *    [GenerateReplyUseCase] receives it without ambiguity)
@@ -28,7 +28,7 @@ import javax.inject.Singleton
  *  - [GenerateReplyUseCase] → depends on unqualified engine + builder above
  *
  * Nothing here is on the launcher cold path — all bindings are lazy singletons injected only
- * when the assistant surface (Block N) is first used.
+ * when the assistant surface is first used.
  */
 @Module
 @InstallIn(SingletonComponent::class)

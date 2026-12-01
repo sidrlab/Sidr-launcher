@@ -32,7 +32,7 @@ import java.net.http.HttpResponse
 import java.time.Duration
 
 /**
- * The one seam between the JVM transport and the network (A4′ phase 3b, plan §0.2 B-13): one POST of
+ * The one seam between the JVM transport and the network (B-13): one POST of
  * [body] to [url] with [key] as the bearer, answered by the HTTP status and the body text. Tests pass a
  * fake; production passes [JdkHttpSender]. A live JVM run is never in a gate.
  */
@@ -81,7 +81,7 @@ class JdkHttpSender(private val timeoutMs: Long) : BridgeHttpSender {
 }
 
 /**
- * The JVM consumer's [BridgeTransport] (A4′ phase 3b, Task 13; plan §0.2 B-13) over any OpenAI-compatible
+ * The JVM consumer's [BridgeTransport] (B-13) over any OpenAI-compatible
  * `chat/completions` endpoint — `:data:ai-cloud`'s `OpenAiCompatibleBridgeTransport` in its `PROMPT_ONLY`
  * form only, with the same invariants:
  *  - `https://` only; with no endpoint, no model or no key — **not one call** to [sender];
@@ -94,7 +94,7 @@ class JdkHttpSender(private val timeoutMs: Long) : BridgeHttpSender {
  *
  * **The wire parse is a DUPLICATE of `:data:ai-cloud`'s** (B-13: this module may depend on `:domain` only),
  * read strictly — one JSON object; `steps` an array of step objects; each argument words, `null`, or a
- * reference of exactly `from_step` (an integer JSON number, controller ruling E8-P4) and `key` (a string).
+ * reference of exactly `from_step` (an integer JSON number) and `key` (a string).
  * Both copies are held by the same golden reply, `GOLDEN_STEPS_WITH_REFERENCE`, copied byte for byte into
  * `JdkBridgeTransportTest`; a drift between the two copies is caught by nothing but review.
  *
@@ -217,7 +217,7 @@ class JdkBridgeTransport(
     }
 
     /**
-     * Controller ruling E8-P4: a reference is EXACTLY an object of two fields — `from_step`, an integer JSON
+     * A reference is EXACTLY an object of two fields — `from_step`, an integer JSON
      * number (never the string `"0"`, never a fraction), and `key`, a JSON string. Anything else is
      * unreadable. Whether the step and the key may stand is `BridgeValidator`'s judgement, not this one's.
      */
@@ -244,7 +244,7 @@ class JdkBridgeTransport(
     }
 
     companion object {
-        /** The environment `Main.kt` reads (controller ruling R13-3); B-13 names the key's. */
+        /** The environment `Main.kt` reads; B-13 names the key's. */
         const val ENV_API_KEY = "SIDR_JVM_API_KEY"
         const val ENV_BASE_URL = "SIDR_JVM_BASE_URL"
         const val ENV_MODEL = "SIDR_JVM_MODEL"

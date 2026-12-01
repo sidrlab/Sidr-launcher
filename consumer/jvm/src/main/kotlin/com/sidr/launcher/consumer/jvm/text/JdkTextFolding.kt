@@ -6,7 +6,7 @@ import java.text.BreakIterator
 import java.util.Locale
 
 /**
- * The JVM consumer's [TextFolding] (A4′ phase 3b, B-1): the shared [ScriptFolding], then the JDK's word
+ * The JVM consumer's [TextFolding] (B-1): the shared [ScriptFolding], then the JDK's word
  * segments of the folded text — `java.text.BreakIterator.getWordInstance(Locale.ROOT)` — each cut again by
  * [ScriptFolding.pieces]. The JDK keeps `orvelle.txt` in one segment; the second cut is what makes it two
  * words here, as on every other platform. Nothing Android: `ModuleIsolationTest` holds that.

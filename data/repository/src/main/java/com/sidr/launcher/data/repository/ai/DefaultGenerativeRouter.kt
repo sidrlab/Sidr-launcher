@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flow
 
 /**
- * Ordered composite engine (Block M, Forks P5-4/6/7).
+ * Ordered composite engine.
  *
  * Selection order at each collection:
  *   1. Ph6 ONNX slot (reserved — no impl yet; insert here with no edit to cloud/static branches)

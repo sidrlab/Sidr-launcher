@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 
 /**
- * Canned-reply fallback engine (Block M, Fork P5-6). No network, no key, always succeeds.
+ * Canned-reply fallback engine. No network, no key, always succeeds.
  *
  * Emits a single static [AiChunk.Text] followed by [AiChunk.Completed] — never echoes request
  * content, never emits [AiChunk.Failed]. The [DefaultGenerativeRouter] routes here when the cloud

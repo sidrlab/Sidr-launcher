@@ -10,7 +10,7 @@ import javax.inject.Singleton
 
 /**
  * Binds the [SuggestionScheduling] domain port to its `:app` WorkManager-backed implementation
- * (Block X5, Fork X5-A). Consumed by `:feature:settings`' SettingsViewModel.
+ * Consumed by `:feature:settings`' SettingsViewModel.
  */
 @Module
 @InstallIn(SingletonComponent::class)

@@ -55,10 +55,10 @@ import kotlinx.coroutines.delay
 
 private const val TAG = "AppNavHost"
 
-/** Idle delay before the bottom nav chrome auto-hides to its handle on a tab root (2026-07-12). */
+/** Idle delay before the bottom nav chrome auto-hides to its handle on a tab root. */
 private const val NAV_AUTO_HIDE_MILLIS = 5_000L
 
-/** Maps a [SidrTab] to its root [Routes] destination (Task 7; Apps added 2026-07-12). */
+/** Maps a [SidrTab] to its root [Routes] destination. */
 private fun routeForTab(tab: SidrTab): String = when (tab) {
     SidrTab.HOME -> Routes.Launcher.ROUTE
     SidrTab.APPS -> Routes.AppDrawer.ROUTE
@@ -83,15 +83,14 @@ private fun navigateToTab(navController: NavHostController, tab: SidrTab) {
  * Wraps a single tab-root destination's content in a [Scaffold] whose bottom chrome is
  * [SidrTabBar] (the true bottom-most strip on every tab) plus, **Home only**, the shared
  * [SidrAppFooter] (privacy note / Terminal icon / Settings gear / `SIDR OS` wordmark) stacked
- * above it (order fixed 2026-07-12 per owner direction). The footer was found (2026-07-12) to be
- * appearing on every tab root when it was only ever meant to be Home's; it is now gated on
+ * above it. The footer is gated on
  * `tab == SidrTab.HOME` so Apps/Tasks/Agents/Activity show only the tab bar. Pushed destinations
  * (Settings, Assistant, provider setup, learned choices, permission education, interaction
  * moments, Terminal) render unwrapped so this whole bottom chrome naturally disappears on push and
  * reappears on pop.
  *
  * [onArmDevMode] is the hidden dev-console arm on the footer's `SIDR OS` wordmark — a Home-only
- * concept (it drives `LauncherViewModel`'s console overlay); since the footer itself is now
+ * concept (it drives `LauncherViewModel`'s console overlay); since the footer itself is
  * Home-only, only the Home call site ever supplies a real callback.
  *
  * [Modifier.consumeWindowInsets] marks [inner] as already handled for the subtree below: since
@@ -100,10 +99,10 @@ private fun navigateToTab(navController: NavHostController, tab: SidrTab) {
  * (e.g. the status bar) that this outer Scaffold already accounted for, double-padding the top of
  * the screen. Consuming here keeps that inner Scaffold's own inset calculation correct.
  *
- * `contentWindowInsets = WindowInsets.systemBars` (2026-07-12, added with the keyboard-bug fix): M3
+ * `contentWindowInsets = WindowInsets.systemBars`: M3
  * 1.4.0 [Scaffold]'s own default (`ScaffoldDefaults.contentWindowInsets`) is
  * `systemBarsForVisualComponents` = `systemBars` ∪ `displayCutout` — it does **not** include the IME
- * inset (checked with `javap` on the 1.4.0 classes, A4′ tail batch 2 review). The override therefore
+ * inset (checked with `javap` on the 1.4.0 classes). The override therefore
  * has no keyboard inset to remove: the only thing it drops from [inner] is the display cutout. The
  * keyboard fix rests on [com.sidr.launcher.LauncherActivity]: without
  * `WindowCompat.setDecorFitsSystemWindows(window, false)` there, `windowSoftInputMode="adjustResize"`
@@ -120,7 +119,7 @@ private fun TabRootScaffold(
     onArmDevMode: () -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
 ) {
-    // Calm/idle-hide bottom nav (2026-07-12): the chrome is visible when a tab root appears and
+    // Calm/idle-hide bottom nav: the chrome is visible when a tab root appears and
     // auto-hides to a thin [SidrChromeHandle] after [NAV_AUTO_HIDE_MILLIS] of no navigation, leaving a
     // quieter, roomier screen. Tapping the handle summons it back and restarts the idle timer. Active
     // tab-hopping never has to summon it: tapping a tab re-navigates, and because Navigation-Compose
@@ -219,7 +218,7 @@ fun AppNavHost(
     navController: NavHostController = rememberNavController(),
     homeResetSignal: Int = 0,
     // When true, the bottom nav chrome is pinned permanently visible instead of auto-hiding after idle
-    // (2026-07-12; sourced from UserPreferences.autoHideNavBar via LauncherActivity).
+    // (sourced from UserPreferences.autoHideNavBar via LauncherActivity).
     autoHideNav: Boolean = false,
 ) {
     LaunchedEffect(homeResetSignal) {
@@ -254,7 +253,7 @@ fun AppNavHost(
             }
         }
 
-        // "Apps" tab (2026-07-12): the App Drawer, promoted from a Home-body row into a real tab
+        // "Apps" tab: the App Drawer, a real tab
         // root — a peer of Home, not a pushed destination, so (like every other tab root) it has no
         // back arrow of its own (onBack stays null; the tab bar is how you leave). Own ViewModel +
         // navigation channel for anything besides "back" (e.g. the "Ask assistant" affordance).
@@ -268,10 +267,9 @@ fun AppNavHost(
             }
         }
 
-        // Vision MVP preview tab roots (Task 7): additive, non-functional tab destinations.
-        // Tasks/Agents/Activity are real, non-functional preview screens (Tasks 8/9/10) — no stub
-        // bodies remain. Terminal (Task 11) is no longer a tab root — see the registration below,
-        // reached via the icon-only button in [SidrAppFooter] instead (2026-07-12).
+        // Vision MVP preview tab roots: non-functional tab destinations.
+        // Tasks/Agents/Activity are real, non-functional preview screens. Terminal is not a tab
+        // root — see the registration below, reached via the icon-only button in [SidrAppFooter].
         composable(Routes.Tasks.ROUTE) {
             TabRootScaffold(SidrTab.TASKS, navController, autoHideNav = autoHideNav) { inner ->
                 TasksPreviewScreen(
@@ -293,8 +291,8 @@ fun AppNavHost(
             }
         }
 
-        // Terminal preview (Task 11; demoted from a tab root to a pushed destination 2026-07-12):
-        // reached via the icon-only button in every tab's [SidrAppFooter], not a tab of its own —
+        // Terminal preview, a pushed destination:
+        // reached via the icon-only button in [SidrAppFooter], not a tab of its own —
         // so, like every other pushed destination, it renders unwrapped (no tab bar/footer) with its
         // own real back arrow.
         composable(Routes.Terminal.ROUTE) {
@@ -303,7 +301,7 @@ fun AppNavHost(
             )
         }
 
-        // Assistant (Block N; Block X6-C adds the optional prompt prefill). The `prompt` arg is
+        // Assistant (with an optional prompt prefill). The `prompt` arg is
         // optional (bare `assistant` still matches), read here from the back-stack entry and passed
         // to the screen as a one-shot initial value — it never enters the VM's (absent) SavedStateHandle.
         composable(
@@ -366,9 +364,9 @@ fun AppNavHost(
             )
         }
 
-        // Prayer setup + detail (DS-6B Task 8): two pushed, unwrapped destinations (bottom tab bar
+        // Prayer setup + detail (DS-6B): two pushed, unwrapped destinations (bottom tab bar
         // hides on push, like every other node in this section) reached from Settings ("Prayer
-        // times" row) and from the (Task 9) Home strip respectively.
+        // times" row) and from the Home strip respectively.
         // The optional `section` arg scopes setup to one setting (Method/Madhab/Location) when the
         // detail screen deep-links into it; the bare `prayer_settings` route still matches and still
         // opens the whole page, which is what Settings' "Prayer times" row and first run use.
@@ -397,7 +395,7 @@ fun AppNavHost(
             PrayerDetailScreen(viewModel = vm)
         }
 
-        // Interaction-moment previews (Task 12): a pushed, non-tab destination reachable from the
+        // Interaction-moment previews: a pushed, non-tab destination reachable from the
         // Tasks preview footer. Non-functional sample-data screen; only `onBack` is real.
         composable(Routes.Moments.ROUTE) {
             MomentsPreviewScreen(
@@ -405,7 +403,7 @@ fun AppNavHost(
             )
         }
 
-        // Real destination (Block G; Block T routes the feature in). The optional `feature` arg
+        // Real destination. The optional `feature` arg
         // selects which PermissionFeature to educate (defaults to WALLPAPER when absent — so a bare
         // `permission_education` route still matches). The screen owns its own request flow;
         // navigating back uses the same safe-fallback helper as every node.

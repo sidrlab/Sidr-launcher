@@ -17,13 +17,13 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * DS-6B Task 7 goldens for [SidrPrayerSummary]/[PrayerSummaryGallery]: dark/light + fontScale-2.0
+ * DS-6B goldens for [SidrPrayerSummary]/[PrayerSummaryGallery]: dark/light + fontScale-2.0
  * (asserts the vertical layout switch, [PRAYER_SUMMARY_VERTICAL_FONT_SCALE]) + RTL smoke.
  *
  * The gallery stacks all 11 [SidrPrayerSummaryStatus] entries (plus a fallback-branch entry) in one
  * unscrolled column, which overflows the module-default `robolectric.properties` viewport
  * (w360dp-h800dp-xhdpi, ~720x1488px) after ~5 states. The height qualifier is overridden here so every
- * state is captured un-clipped in all four goldens (review finding, DS-6B Task 7 fix round 1).
+ * state is captured un-clipped in all four goldens.
  *
  * This class also carries the I18N-1 pseudolocale barrier for the module's tightest layout — see
  * [prayer_summary_pseudolocale].

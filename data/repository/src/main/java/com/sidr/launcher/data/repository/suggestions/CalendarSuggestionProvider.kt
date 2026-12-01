@@ -18,7 +18,7 @@ import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
 /**
- * Opt-in provider: a single generic "upcoming event" nudge from [CalendarContract] (Phase 7, Block U2).
+ * Opt-in provider: a single generic "upcoming event" nudge from [CalendarContract].
  *
  * Gated on [PermissionFeature.CALENDAR_SUGGESTIONS] — returns empty immediately when not GRANTED, and
  * never throws (any platform failure degrades to empty). Only [CalendarContract.Instances] start times

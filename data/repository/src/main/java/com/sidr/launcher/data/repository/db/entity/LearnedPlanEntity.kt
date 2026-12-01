@@ -5,7 +5,7 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 
 /**
- * One learned plan (A4′ phase 4, spec §8; schema v5 via `Migration4To5`): a command's form and the plan the
+ * One learned plan (spec §8; schema v5 via `Migration4To5`): a command's form and the plan the
  * user confirmed for it. [form] is `CommandForm.key` — folded words, each value the user said written `…`.
  * The row holds **no package**: the template's app arguments are slots, bound again on every replay (spec
  * §8.2). It does hold command text, and says so: a form with no slot is the **whole folded command**

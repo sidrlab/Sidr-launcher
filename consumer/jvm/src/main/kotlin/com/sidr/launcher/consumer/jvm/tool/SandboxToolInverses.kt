@@ -8,7 +8,7 @@ import com.sidr.launcher.domain.tool.ToolResult
 import com.sidr.launcher.domain.tool.Undo
 
 /**
- * The second consumer's inverses (A4′ phase 2, spec §6.5): `rename_file` undoes itself, a read leaves
+ * The second consumer's inverses (spec §6.5): `rename_file` undoes itself, a read leaves
  * nothing, and `delete_file` cannot be undone — nothing kept the file. Built from what the rename
  * REPORTED, never from a re-read of the directory.
  */

@@ -9,8 +9,8 @@ import com.sidr.launcher.data.repository.db.entity.LearnedPlanEntity
 import kotlinx.coroutines.flow.Flow
 
 /**
- * The `learned_plans` table (A4′ phase 4). One row per form ([LearnedPlanEntity.form] is the primary key).
- * The cap and its eviction order (plan §0.2 B-9) are applied by [upsertCapped], in one transaction with the
+ * The `learned_plans` table. One row per form ([LearnedPlanEntity.form] is the primary key).
+ * The cap and its eviction order (B-9) are applied by [upsertCapped], in one transaction with the
  * write, so no reader ever sees the table past its cap.
  */
 @Dao
@@ -38,7 +38,7 @@ abstract class LearnedPlanDao {
      * Deletes [excess] rows other than [keep], in B-9's order: **unpinned rows first** (a streak below
      * [pinnedAt]) — the lowest streak, then the oldest confirmation; **a pinned row only when no unpinned one is
      * left**, the oldest confirmation first whatever its streak (a replay writes nothing, so a command used every
-     * day keeps the confirmation time of its third reading — review S1). `form` breaks a tie so the order is
+     * day keeps the confirmation time of its third reading). `form` breaks a tie so the order is
      * total. [keep] is the row just written: a fresh reading is never evicted by its own write.
      */
     @Query(

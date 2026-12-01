@@ -4,7 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /**
- * The JVM consumer's text folding (A4′ phase 3b, B-1): the shared character folding, then the JDK's
+ * The JVM consumer's text folding (B-1): the shared character folding, then the JDK's
  * word segments, each cut again wherever neither a letter, a mark nor a digit stands. The six contract
  * rows are the same rows, by equality, as `PlainTextFoldingTest` (`:domain`) and `IcuTextFoldingTest`
  * (`:data:repository`). `:domain`'s jvmTest is not on this module's test classpath, so the rows are

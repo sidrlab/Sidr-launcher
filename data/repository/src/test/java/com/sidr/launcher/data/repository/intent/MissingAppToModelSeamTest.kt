@@ -69,13 +69,13 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * **The seam task 2 of the A4′ acceptance tail creates, crossed with every layer real that a JVM test can have**
- * (plan review C1: without it the task is vacuous). Owner decision 14 + amendment D1: online, FastPath's «нет
+ * **The seam of a missing app and the model, crossed with every layer real that a JVM test can have.**
+ * Online, FastPath's «нет
  * такого приложения» is asked of the model, the model may CORRECT the name — «открой клод», «открой cloude» →
  * «Claude» — and the device binds the correction only to an installed label that is exactly it. Each half has its
  * own fake-driven tests (`HandleUserCommandUseCaseTest`, `RouteCommandUseCaseTest`, `BridgeValidatorTest`,
  * `DeviceMentionBinderTest`); none of them alone shows that a model's «Claude» for the user's «клод» survives the
- * validator — which until the amendment refused it as `UNDERIVABLE_MENTION` — and binds on the device.
+ * validator (which would refuse it as `UNDERIVABLE_MENTION` without the correction rule) and binds on the device.
  *
  * Real here: the matcher ([RuleBasedIntentMatcher]), the resolver, FastPath, the router, step 2b's production
  * planner (`TemplatePlanner` + [ToolMatchPlanner]), the bridge ([BridgeModelPlanner] with its `BridgeValidator`),
@@ -193,7 +193,7 @@ class MissingAppToModelSeamTest {
      * the model once, with the command as typed; the model's «Claude» is admitted as the model's word and binds to
      * the app labelled exactly «Claude». The store plan does not start; nothing is executed.
      *
-     * **Task 4 of the tail plan — the owner's C1 «исправление — сразу запуск», controller ruling T2-R2:** the reading
+     * **The correction starts at once:** the reading
      * starts its session AT ONCE, marked as the model's. Real here, end to end: the binder marks the model's «Claude»
      * as the words naming the step's app, and `needsCard()` does not count them — the package goes out, not the word.
      * The session started is the model's reading (`GoalShape.Free`), not A0's store plan (`AppNotInstalled`).
@@ -225,7 +225,7 @@ class MissingAppToModelSeamTest {
     }
 
     /**
-     * Controller ruling K3 at the seam: the model names «Claudex», which is not on this phone. The device binds
+     * At the seam: the model names «Claudex», which is not on this phone. The device binds
      * nothing (an exact label only), and the user gets A0's store plan in THEIR words — the goal and every saved
      * invocation compared whole: «клод», never «Claudex». The model's word does not reach the store.
      */

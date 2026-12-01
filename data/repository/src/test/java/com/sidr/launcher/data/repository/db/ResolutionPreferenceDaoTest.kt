@@ -19,10 +19,10 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * Stage-2 block S2-1, Phase B (Task 7): Room DAO test for `resolution_preferences`.
+ * Room DAO test for `resolution_preferences`.
  *
  * Mirrors [IntentMatchHistoryRepositoryImplTest]'s Robolectric in-memory-db setup, but exercises
- * [ResolutionPreferenceDao] directly (there is no repository yet — nothing consumes this table).
+ * [ResolutionPreferenceDao] directly (the store on top of it is `ResolutionPreferenceStoreImplTest`'s).
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)

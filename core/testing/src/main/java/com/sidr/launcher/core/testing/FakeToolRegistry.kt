@@ -12,7 +12,7 @@ import com.sidr.launcher.domain.tool.ToolRegistry
 
 /**
  * In-memory registry for domain tests. [withA0Tools] mirrors **everything** `SystemIntentToolSource`
- * projects — four families since A4′ phase 3a — field for field (`SystemIntentToolContractTest` holds
+ * projects — four families — field for field (`SystemIntentToolContractTest` holds
  * it); the name is A0's.
  */
 class FakeToolRegistry(private val descriptors: List<ToolDescriptor>) : ToolRegistry {

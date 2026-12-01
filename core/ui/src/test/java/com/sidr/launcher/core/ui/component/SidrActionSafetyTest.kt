@@ -96,14 +96,14 @@ class SidrActionSafetyTest {
     }
 
     /**
-     * Whole-branch review fix (2026-08-17, item 1, CRITICAL) regression proof. The bug: the status
-     * chip's colour used to be *derived* from the display-label text (`label.uppercase(Locale.ROOT)`
-     * matched against English literals like "DENIED"), so a translated label fell through to the
-     * `else -> INFO` branch and a permanently-denied permission rendered in the neutral info colour
-     * instead of red DANGER in `ru`/`tr`. Fixed by making the tone travel as typed [SidrLabeledStatus]
-     * data instead of being re-derived from text - `SidrPermissionNotice.status` is no longer even
-     * typeable as a raw `String`, so the exact shape of the old bug (guessing a `SidrStatus` from
-     * translated copy) is now a compile error, not just a runtime behaviour to re-check per call.
+     * Regression proof. The bug to avoid: the status
+     * chip's colour *derived* from the display-label text (`label.uppercase(Locale.ROOT)`
+     * matched against English literals like "DENIED"), so a translated label would fall through to the
+     * `else -> INFO` branch and a permanently-denied permission would render in the neutral info colour
+     * instead of red DANGER in `ru`/`tr`. The tone travels as typed [SidrLabeledStatus]
+     * data instead of being re-derived from text - `SidrPermissionNotice.status` is not even
+     * typeable as a raw `String`, so the exact shape of that bug (guessing a `SidrStatus` from
+     * translated copy) is a compile error, not just a runtime behaviour to re-check per call.
      *
      * This test renders with a Russian label (`"ЗАБЛОКИРОВАНО"`, which matches none of the deleted
      * function's English literals) and an explicit `SidrStatus.DANGER` tone, proving the two travel
@@ -194,7 +194,7 @@ class SidrActionSafetyTest {
     }
 
     /**
-     * Fix round, task 4 (owner, phone 2026-11-28; K5 widened): wherever a card has two buttons they are one width —
+     * Wherever a card has two buttons they are one width —
      * the consent card, the interpretation card and the result card — whatever their labels. A long confirm label
      * beside the short «Cancel» would give two natural widths, so equal widths prove the sharing.
      */

@@ -10,7 +10,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * A1″ Task 5 — a measurement probe, not a test of the product. It asserts nothing; it records what
+ * A measurement probe, not a test of the product. It asserts nothing; it records what
  * the platform actually does, because spec §3.1 forbids writing any Android premise in this block
  * from documentation or recall. Run once with Sidr not the default home, once with it set.
  */

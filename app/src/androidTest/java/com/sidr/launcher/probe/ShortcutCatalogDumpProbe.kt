@@ -23,7 +23,7 @@ import org.junit.runner.RunWith
  * about the **categories** of decline — ambiguous authored trigger, dynamic tie, dynamic name whose app
  * was not named, and the target that did not resolve. Those need the planner too, not just the selector.
  * Dumping once turns a phone session into a fixture, so the measurement re-runs on every vocabulary edit
- * instead of costing a device round each time. Owner decision, 2026-09-20.
+ * instead of costing a device round each time.
  *
  * **This probe asserts nothing and changes nothing.** It is deliberately NOT modelled on
  * [LauncherAppsProbe], which ends by calling `startShortcut` on the first enabled shortcut — that is a
@@ -83,9 +83,7 @@ class ShortcutCatalogDumpProbe {
      * **production** repository rather than through `PackageManager` directly, so the fixture contains
      * exactly the apps `AppTargetResolver` would see.
      *
-     * Without it the decline category "a tool matched but its target did not resolve" — `R14-39`, the
-     * one whose consequence was, until A4′ phase 3b closed it, that the raw command text reached the
-     * cloud model on a goal a registered tool had already claimed — cannot be told apart from "nothing
+     * Without it the decline category "a tool matched but its target did not resolve" — `R14-39` — cannot be told apart from "nothing
      * matched at all". Those two feed
      * different decisions, so collapsing them would make the measurement answer a question nobody asked.
      *

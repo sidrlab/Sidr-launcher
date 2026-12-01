@@ -73,25 +73,25 @@ import kotlin.coroutines.EmptyCoroutineContext
  * the Android consumer carries the identical question one level deeper — a resumed plan never re-checks
  * its preconditions against the world. Owned by A4', not decided here.
  *
- * **The model path (A4′ phase 3b, Task 13; B-12, B-13): `ask <goal>`.** The goal after `ask` goes to the
+ * **The model path (B-12, B-13): `ask <goal>`.** The goal after `ask` goes to the
  * SAME bridge `:domain` holds — `BridgeModelPlanner` over this consumer's offering (the sandbox level,
  * [SandboxToolDescriptions]), this platform's folding, the injected [BridgeTransport] — then the validator's
  * verdict is bound on this computer ([SandboxMentionBinder]: the sandbox root by the device, a file the user
  * named through `SandboxFileSort`, references kept), then printed as a card. Nothing runs before a `y` to
- * the card; then `startPlanned` and the same engine, with its consent prompts unchanged. **Since the D3 second
- * amendment (controller ruling K12, A4′ acceptance tail task 4) a reading that owes no pick and sends no model text
+ * the card; then `startPlanned` and the same engine, with its consent prompts unchanged. **Under D3 a reading
+ * that owes no pick and sends no model text
  * out is printed under the model's mark and started at once instead ([startedByModel]) — on this consumer that is
- * every bound reading today.** Every answer that is
+ * every bound reading.** Every answer that is
  * not a plan, and every binding that is not one, is said and starts nothing. An unconfirmed reading is never stored
  * (a card refused or left unanswered is dropped; a confirmed one's form and template are kept in the
  * learned-plan file, below). `remove …` / `rename …` keep the deterministic `FilePlanner` — the model
  * is asked only on `ask`.
  *
- * **The learned-plan cache (A4′ phase 4, B-13): step 2c of `ask`.** Before the model is asked, the command is
+ * **The learned-plan cache (B-13): step 2c of `ask`.** Before the model is asked, the command is
  * tried against the learned forms ([DefaultLearnedPlans.replay], the same gates as a fresh reading — the same
  * registry, offering, binder and folding). A bound replay prints `Learned command: <form>` and starts the same
- * engine at once. A replay that owes a pick goes to the card path as on Android (D3's third amendment, A4′ tail fix
- * round task 11: only an owed pick sends a learned command to the card — the model's text in it is a template
+ * engine at once. A replay that owes a pick goes to the card path as on Android (D3: only an owed pick sends a learned
+ * command to the card — the model's text in it is a template
  * constant the user confirmed three times, so a replay does not consult [needsCard], step 7's rule) — but this
  * harness takes no pick, so [card] says so and starts nothing, before printing anything. **Nothing is decided on the person's behalf:** the
  * engine's consent prompt of a risky step (`delete_file`) is asked on every replay, exactly as for a model plan. A miss — and an unreadable
@@ -103,9 +103,9 @@ class ConsoleHarness(
     private val out: (String) -> Unit,
     private val ask: () -> String?,
     /**
-     * Where the sandbox's file calls run (A4′ phase 2, F2-1). `Main.kt` passes `Dispatchers.IO`; the
+     * Where the sandbox's file calls run (F2-1). `Main.kt` passes `Dispatchers.IO`; the
      * default keeps them on the caller's dispatcher, which is what the tests driving this harness under
-     * `runTest` need (plan §0.2, probe 3). That leaves `Main.kt`'s one line the only unproven wiring
+     * `runTest` need. That leaves `Main.kt`'s one line the only unproven wiring
      * here — named, not tested.
      */
     worldContext: CoroutineContext = EmptyCoroutineContext,
@@ -116,9 +116,8 @@ class ConsoleHarness(
      */
     transport: BridgeTransport = BridgeTransport { TransportReply.Failed(AiError.MissingCredentials) },
 ) {
-    // This consumer reaches the world through one federation, same as the plan's Task 4 Step 2 shape
-    // pulled forward by one task: SandboxToolWorker is that federation's registered worker for the
-    // SANDBOX level, not a ToolExecutor of its own. AgentExecutor takes the federation's one dispatcher
+    // This consumer reaches the world through one federation: SandboxToolWorker is that federation's
+    // registered worker for the SANDBOX level, not a ToolExecutor of its own. AgentExecutor takes the federation's one dispatcher
     // (`federation.executor`), so no bridge and no second-guessed ToolExecutor holder is needed here.
     private val federation = ToolFederation(
         listOf(ToolAdapter(ToolLevels.SANDBOX, SandboxToolSource(), SandboxToolWorker(root))),
@@ -131,7 +130,7 @@ class ConsoleHarness(
     // nowhere here precisely so no reader has to work out which `run` a call resolves to.
     private val runner = RunAgentSessionUseCase(executor, store)
 
-    // A4′ phase 2 (spec §6.5 as amended): after a finished outcome, offer to undo what can be undone.
+    // Spec §6.5: after a finished outcome, offer to undo what can be undone.
     private val undo = UndoAgentSessionUseCase(
         StartAgentSessionUseCase(FilePlanner(), store, JvmAgentSessionIdFactory(), registry),
         SandboxToolInverses(),
@@ -151,7 +150,7 @@ class ConsoleHarness(
     )
     private val binder = SandboxMentionBinder(root, SandboxFileSort(root, JdkTextFolding, worldContext), registry)
 
-    // The learned-plan cache (A4′ phase 4, B-13): the same registry, descriptions, levels, binder and folding as
+    // The learned-plan cache (B-13): the same registry, descriptions, levels, binder and folding as
     // the bridge above, so a replay is judged by the gates a fresh reading is — and a file beside the session's.
     private val learnedStore = JvmLearnedPlanStore(root.resolve(".sidr-agent/learned-plans.json"))
     private val learnedPlans = DefaultLearnedPlans(
@@ -272,8 +271,8 @@ class ConsoleHarness(
         val goal = AgentGoal(text = command, shape = GoalShape.Free(command))
         return when (val planning = modelPlanner.plan(command)) {
             is ModelPlanning.Proposed -> when (val binding = binder.bind(goal, planning.steps)) {
-                // K12 (A4′ acceptance tail, task 4): D3's second amendment, as on Android — a reading that owes no pick
-                // and sends no model text out starts at once, under the model's mark, and teaches nothing (I5).
+                // D3, as on Android: a reading that owes no pick
+                // and sends no model text out starts at once, under the model's mark, and teaches nothing.
                 is Binding.Bound -> if (binding.interpretation.needsCard()) {
                     card(binding.interpretation, learnable = learnedPlans.learnable(command, planning.steps))
                 } else {
@@ -295,15 +294,15 @@ class ConsoleHarness(
     }
 
     /**
-     * D3, second amendment on this consumer (controller ruling K12, A4′ acceptance tail task 4): a fresh bound reading
+     * D3 on this consumer: a fresh bound reading
      * that owes no pick and sends no model-written text off this computer (`needsCard()` false) is printed under the
-     * model's mark — the JVM's «Предложено моделью» (K4) — and started at once, exactly as a learned command is
+     * model's mark — the JVM's «Предложено моделью» — and started at once, exactly as a learned command is
      * ([startAtOnce]); the engine's consent prompt of a risky step (`delete_file`) is asked as for every plan. It
-     * records nothing (owner answer I5 «не засчитывать»: only a reading confirmed on the card teaches).
+     * records nothing (only a reading confirmed on the card teaches).
      *
      * **A named consequence:** every sandbox tool is `LOCAL` and [SandboxMentionBinder] owes no pick (it fails a file
      * choice closed), so no sandbox reading needs the card today — `ask` starts every bound reading here, the [card]
-     * branch is reached only by a future `EXTERNAL` tool or a binder that owes a pick, and a reading can no longer
+     * branch is reached only by a future `EXTERNAL` tool or a binder that owes a pick, and a reading cannot
      * teach the learned-plan file through `ask` (the file is still read by [replayOrInterpret]).
      */
     private suspend fun startedByModel(act: Interpretation.Act): Interpreted {
@@ -330,8 +329,8 @@ class ConsoleHarness(
      * The interpretation card: every step with the values it will be called with and who said each — the
      * user, this device, or the model — and every reference as the earlier step's output it names. Only a
      * `y` starts it, through `startPlanned`; anything else, or no answer at all, drops the reading
-     * (`Cancelled`: the person did not say yes; nothing was started, nothing is stored). Since K12 only a fresh
-     * reading that [needsCard] reaches it ([startedByModel]), and since D3's third amendment only a replay that owes a
+     * (`Cancelled`: the person did not say yes; nothing was started, nothing is stored). Only a fresh
+     * reading that [needsCard] reaches it ([startedByModel]), and only a replay that owes a
      * pick ([replayOrInterpret]).
      */
     private suspend fun card(act: Interpretation.Act, learnable: LearnedPlanShape?): Interpreted {

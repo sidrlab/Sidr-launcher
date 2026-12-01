@@ -12,7 +12,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 /**
- * Android implementation of the [DeviceProfileProvider] port (Block Q, §5.A/C).
+ * Android implementation of the [DeviceProfileProvider] port.
  *
  * Reads RAM ([ActivityManager.MemoryInfo.totalMem]) + logical cores ([Runtime.availableProcessors])
  * + the NNAPI/thermal/battery signals, and delegates the actual decisions to the pure

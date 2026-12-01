@@ -14,8 +14,8 @@ import javax.inject.Singleton
 /**
  * Binds the [ActionExecutor] port: the Android [AndroidActionExecutor] (lives in :data:repository) wrapped in
  * [UsageRecordingActionExecutor], so every launch — a grid or drawer tap, FastPath, a command through the agent
- * engine — writes `app_usage` in this one place (A4′ tail fix round, task 2). It was an abstract `@Binds` module;
- * a decorator needs a `@Provides`, so it is an `object` now. The pure-domain `@Provides` wiring lives in
+ * engine — writes `app_usage` in this one place. A decorator needs a `@Provides`, so this is an `object`
+ * rather than an abstract `@Binds` module. The pure-domain `@Provides` wiring lives in
  * [IntentProvidesModule].
  */
 @Module

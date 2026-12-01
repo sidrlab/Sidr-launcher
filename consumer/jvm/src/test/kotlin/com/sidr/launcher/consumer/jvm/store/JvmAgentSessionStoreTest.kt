@@ -156,7 +156,7 @@ class JvmAgentSessionStoreTest {
     /**
      * The Android mapper drops a persisted `Failed`'s `CommandFailure` variant and restores it as
      * `Generic` — a named A0 gap. This consumer preserves it, which shows the loss is a **mapper
-     * choice**, not a limitation of the contract. Useful to A4' and recorded in the ADR.
+     * choice**, not a limitation of the contract.
      */
     @Test
     fun `a persisted Failed keeps its CommandFailure variant here`() = runTest {
@@ -173,8 +173,8 @@ class JvmAgentSessionStoreTest {
      * `RunAgentSessionUseCase`, which saves the terminal session and *then* deletes it; nothing here
      * inspects `ExecutionState.isTerminal`, and this test hands `delete` a `Running` session. What is
      * verified is the half the store owns: after [JvmAgentSessionStore.delete] there is no file, and
-     * [JvmAgentSessionStore.active] reports no session. Renamed after the 2026-08-24 review (F4), which
-     * caught the old name claiming the use-case's property as this class's.
+     * [JvmAgentSessionStore.active] reports no session. The name does not claim the
+     * use-case's property as this class's.
      */
     @Test
     fun `after delete the file is gone and active reports no session`() = runTest {
@@ -185,8 +185,7 @@ class JvmAgentSessionStoreTest {
 
         assertNull(s.active().value())
         // Without this the name is a claim no assertion checks: `read()` treats a blank file as "no
-        // session", so a delete that merely BLANKED the file would pass on `active()` alone. Added by
-        // the 2026-08-24 re-review (N2) — the same defect class as F4 itself, one layer down.
+        // session", so a delete that merely BLANKED the file would pass on `active()` alone.
         assertFalse("delete must remove the file, not blank it", Files.exists(file))
     }
 
@@ -249,7 +248,7 @@ class JvmAgentSessionStoreTest {
     }
 
     /**
-     * The gap the first round left open, and the reason it is not merely cosmetic.
+     * Why this is not merely cosmetic.
      *
      * A [Mutex] held in a per-instance field excludes coroutines sharing **one** store object; a
      * [java.nio.channels.FileLock] excludes a **second process**. Neither covers two store objects over
@@ -288,12 +287,12 @@ class JvmAgentSessionStoreTest {
     /**
      * **A refusal must persist as a refusal.** Every other test in this class records `granted = true`,
      * and the one `false` call is the one the CAS deliberately rejects — so it never reaches the write.
-     * That left the *value* asserted by nothing: a store that wrote `stepIndex to true` unconditionally
+     * Without this the *value* would be asserted by nothing: a store that wrote `stepIndex to true` unconditionally
      * passed the entire suite, including every test with "consent" in its name.
      *
      * What that costs, concretely: the user refuses the `DANGEROUS` `delete_file` step, the store
      * records a grant, `AgentExecutor.prepare` reads `consents[2] == true`, and the file is deleted on
-     * a decision the user made the other way. Found by the 2026-08-24 fresh-eyes review (F1).
+     * a decision the user made the other way.
      */
     @Test
     fun `a refused consent is persisted as false, not merely as decided`() = runTest {
@@ -309,16 +308,16 @@ class JvmAgentSessionStoreTest {
     }
 
     /**
-     * **A planted sentinel, because F5 was a real leak and not a style point.** `guarded` used to build
-     * its `OperationError` from the caught exception's own `message`, and kotlinx-serialization appends
-     * the offending *input* to a `JsonDecodingException` — so a half-written `session.json` carried the
+     * **A planted sentinel, because a leak here is real and not a style point.** `guarded` must not build
+     * its `OperationError` from the caught exception's own `message`: kotlinx-serialization appends
+     * the offending *input* to a `JsonDecodingException`, so a half-written `session.json` would carry the
      * user's raw goal text and workspace paths out inside an `OperationError`, which the surface is
      * free to log or display. `CommandFailure`'s rule is explicit: "display-safe by construction, so no
      * stack trace or PII can ride along". `RoomAgentSessionStore.guarded` takes a fixed token for this
-     * exact reason; this asserts the file store now does the same.
+     * exact reason; this asserts the file store does the same.
      *
-     * It also pins F8's other half: an undecodable file is **deleted** before the failure is reported,
-     * mirroring the Room store's F10 fix. An unreadable recovery record is not a recovery record —
+     * It also pins the other half: an undecodable file is **deleted** before the failure is reported,
+     * mirroring the Room store's F10 rule. An unreadable recovery record is not a recovery record —
      * nothing can resume or show it — so left alone it would sit on disk holding the goal text.
      */
     @Test
@@ -354,9 +353,9 @@ class JvmAgentSessionStoreTest {
      * file store persisted a phantom `consents[99] = true` and answered `true` — after which
      * `ResolveConsentUseCase` flips the session to `Running` on a decision that decided nothing.
      *
-     * On-topic for this task rather than incidental: the block's question is whether
-     * `AgentSessionStore` is a portable **port**, and two implementations answering differently for the
-     * same call is exactly what that question is about. Found by the 2026-08-24 review (F6).
+     * This is the question of whether
+     * `AgentSessionStore` is a portable **port**: two implementations answering differently for the
+     * same call is exactly what it asks about.
      */
     @Test
     fun `recordConsentIfPending does not apply to a step the plan does not have`() = runTest {
@@ -368,14 +367,14 @@ class JvmAgentSessionStoreTest {
     }
 
     /**
-     * **The regression F8a introduced, and the reason atomic writes are not free.** A kill between
+     * **The reason atomic writes are not free.** A kill between
      * `createTempFile` and the `ATOMIC_MOVE` — precisely the window write-to-temp exists to survive —
      * leaves a temp file holding a *complete* session, goal text and all. Nothing removed it: the
      * `catch` never runs on a kill, `delete` touched only the session file, and every save picks a
-     * fresh random name, so the copies accumulated. That is strictly worse than what it replaced —
-     * truncate-in-place left one partial file the next save overwrote.
+     * fresh random name, so the copies would accumulate. That is strictly worse than truncate-in-place,
+     * which leaves one partial file the next save overwrites.
      *
-     * Found by the 2026-08-24 re-review (N1). The orphan here is planted with a sentinel so the test
+     * The orphan here is planted with a sentinel so the test
      * fails on the leak rather than on a file count.
      */
     @Test
@@ -422,7 +421,7 @@ class JvmAgentSessionStoreTest {
     }
 
     /**
-     * A file written before A4′ phase 2 carries `"reason": "RISK_LEVEL"` where it now carries a
+     * An older file carries `"reason": "RISK_LEVEL"` where a newer one carries a
      * `reasons` list. The fixture is produced by saving the new form and rewriting it to the old one,
      * so the test cannot pass on a file that never contained the new form.
      */

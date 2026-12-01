@@ -1,7 +1,7 @@
 package com.sidr.launcher.data.prayer
 
 /*
- * DS-6B Task 4 — timezone/DST correctness + failure-mapping tests for [AdhanPrayerCalculator].
+ * DS-6B timezone/DST correctness + failure-mapping tests for [AdhanPrayerCalculator].
  * See AdhanPrayerCalculatorGoldenTest.kt for the full adhan2:0.0.5 license/version/API record.
  *
  * These tests are structural (java.time offset/date-fidelity checks), not published-table
@@ -11,7 +11,7 @@ package com.sidr.launcher.data.prayer
  * (spring-forward 2026-03-29, fall-back 2026-10-25) were computed directly from `java.time`'s own
  * bundled tzdata (the same tzdata the production code runs against), not looked up externally.
  *
- * Per the task instructions: these tests convert epochMillis -> wall-clock via explicit
+ * These tests convert epochMillis -> wall-clock via explicit
  * `java.time` zone conversions and NEVER mutate the JVM's global default `TimeZone` (no
  * `TimeZone.setDefault(...)` anywhere below) — the "device tz differs from location tz" property is
  * proven by converting the SAME instant through two different explicit zones, not by touching

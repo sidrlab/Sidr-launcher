@@ -47,7 +47,7 @@ class UserPreferencesRepositoryImplTest {
             favoritesCount = 4,
             micInputEnabled = false,
             setupHintDismissed = true,
-            // Deliberately the NON-default value (DS-11 A1 made `false` the default): a round-trip
+            // Deliberately the NON-default value (`false` is the default): a round-trip
             // assertion only proves persistence when the written value differs from the default.
             autoHideNavBar = true,
         )

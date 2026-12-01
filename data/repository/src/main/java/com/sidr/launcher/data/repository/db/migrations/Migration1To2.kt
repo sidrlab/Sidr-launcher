@@ -4,7 +4,7 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 /**
- * v1 -> v2: adds the `resolution_preferences` table (Stage-2 S2-1 Task 9).
+ * v1 -> v2: adds the `resolution_preferences` table.
  *
  * The `CREATE TABLE` SQL below is copied byte-for-byte from the generated golden schema
  * (`schemas/com.sidr.launcher.data.repository.db.SidrDatabase/2.json`, `resolution_preferences`

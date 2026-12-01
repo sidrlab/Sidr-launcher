@@ -11,7 +11,7 @@ import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
 /**
- * Provides the Android [ConnectivityChecker] implementation (Block M, Fork P5-7). `core/android`
+ * Provides the Android [ConnectivityChecker] implementation. `core/android`
  * keeps no Hilt annotations, so the concrete checker is constructed here with the application
  * [Context], mirroring the [PermissionModule] precedent.
  */

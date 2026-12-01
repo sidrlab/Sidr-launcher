@@ -27,7 +27,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 
 /**
- * DS-6B Task 6 — [PrayerScheduleCacheImpl] round-trip + "no schedule without provenance" tests.
+ * DS-6B [PrayerScheduleCacheImpl] round-trip + "no schedule without provenance" tests.
  * Pure JVM, same temp-file DataStore pattern as the sibling preferences repo test.
  */
 @OptIn(ExperimentalCoroutinesApi::class)

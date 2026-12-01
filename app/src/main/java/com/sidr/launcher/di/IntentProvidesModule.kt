@@ -22,7 +22,7 @@ import kotlinx.coroutines.CoroutineScope
 import javax.inject.Singleton
 
 /**
- * Provides the pure-domain collaborators of the Block D intent pipeline. These are plain Kotlin
+ * Provides the pure-domain collaborators of the intent pipeline. These are plain Kotlin
  * classes without `@Inject`, so they are constructed here. `CommandNormalizer` is an `object`
  * invoked statically inside the use case — nothing to provide. The [ActionExecutor] binding lives
  * in [IntentBindsModule].
@@ -32,10 +32,10 @@ import javax.inject.Singleton
 object IntentProvidesModule {
 
     /**
-     * Этап 0.3 — the ONNX secondary is gone (agentic-restart ADR 2/4); the unqualified [IntentMatcher]
-     * binds directly to [RuleBasedIntentMatcher]. FastPath stays a latency optimization, not the
+     * The unqualified [IntentMatcher] binds directly to [RuleBasedIntentMatcher] (ADR 2/4: no ONNX
+     * secondary). FastPath stays a latency optimization, not the
      * understanding boundary (see CLAUDE.md Hard rules) — everything past a FastPath miss is routed by
-     * `RouteCommandUseCase` and, at its step 7, the bridge's `ModelPlanner` (A4′ phase 3a), not by this
+     * `RouteCommandUseCase` and, at its step 7, the bridge's `ModelPlanner`, not by this
      * binding.
      */
     @Provides
@@ -47,11 +47,11 @@ object IntentProvidesModule {
     fun provideConfidencePolicy(): IntentConfidencePolicy = DefaultIntentConfidencePolicy()
 
     /**
-     * FastPath's app names are matched by the device's one [TextFolding] (A4′ phase 3b, Task 7): the
+     * FastPath's app names are matched by the device's one [TextFolding]: the
      * binding `BridgeProvidesModule.provideTextFolding` makes once, injected here and passed on — never a
      * second binding, never the resolver's `PlainTextFolding` default (`TextFoldingBindingGuardTest`).
      *
-     * Since the A4′ acceptance tail, task 3 (K10), FastPath's launch reads the user's aliases first — the one
+     * FastPath's launch reads the user's aliases first — the one
      * [AliasStore] binding (`MemoryBindsModule`), injected here. The parameter's default exists for the hand-built
      * call in `TextFoldingBindingGuardTest` only; Hilt passes every parameter and ignores a Kotlin default.
      */
@@ -64,8 +64,8 @@ object IntentProvidesModule {
     ): IntentActionResolver = IntentActionResolver(repository, folding, aliases)
 
     /**
-     * Executes a `LauncherAction` over the same resolver/executor path the rule pipeline uses. Since A4′
-     * phase 3a deleted the router's confirm card, its callers are the `in_app` tool worker (below the
+     * Executes a `LauncherAction` over the same resolver/executor path the rule pipeline uses. Its callers
+     * are the `in_app` tool worker (below the
      * engine's consent checkpoint) and the web route chip (a destination the user chose).
      */
     @Provides

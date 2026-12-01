@@ -8,7 +8,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * Android's text folding (A4′ phase 3b, B-1): the shared character folding, then ICU's word segments,
+ * Android's text folding (B-1): the shared character folding, then ICU's word segments,
  * each cut again wherever neither a letter, a mark nor a digit stands. The six contract rows are the
  * same rows, by equality, as `PlainTextFoldingTest` (`:domain`) and `JdkTextFoldingTest`
  * (`:consumer:jvm`); the two segmentation tests are what ICU adds — a script written without spaces
@@ -36,7 +36,7 @@ class IcuTextFoldingTest {
     }
 
     /**
-     * Named limit, measured 2026-11-08: Robolectric's ICU 72.1 has the CJK dictionary, but a name absent
+     * Named limit, measured: Robolectric's ICU 72.1 has the CJK dictionary, but a name absent
      * from it (measured: «微信») segments into single characters — «打开微信» is [打开, 微, 信] — so a
      * whole-word match over [IcuTextFolding.words] cannot see such a name as one word.
      */

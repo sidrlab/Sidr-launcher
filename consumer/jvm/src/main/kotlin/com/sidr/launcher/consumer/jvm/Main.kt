@@ -15,8 +15,8 @@ import java.nio.file.Paths
  * ./gradlew :consumer:jvm:run --args="<sandbox dir> ask <goal>"
  * ```
  *
- * `ask` sends the goal to the model (A4′ phase 3b, B-13) through `JdkBridgeTransport`, configured from the
- * environment only (controller ruling R13-3): `SIDR_JVM_BASE_URL` (an `https://` OpenAI-compatible base),
+ * `ask` sends the goal to the model (B-13) through `JdkBridgeTransport`, configured from the
+ * environment only: `SIDR_JVM_BASE_URL` (an `https://` OpenAI-compatible base),
  * `SIDR_JVM_MODEL`, `SIDR_JVM_API_KEY`. With any of them absent nothing is sent, and the harness says the
  * model is unavailable and why. The key is never printed. This wiring is the one part of the model path no
  * test runs: no test reads the environment or touches the network.

@@ -27,7 +27,7 @@ import java.io.File
 /**
  * JVM unit tests for [SecureSecretStoreImpl] using [FakeSecretCipher] — no Android Keystore. The real
  * [KeystoreSecretCipher] is verified separately on-device (`SecretStoreInstrumentedTest`). The
- * DataStore runs on a temp file (the Block E [createTestDataStore] helper), no Robolectric needed.
+ * DataStore runs on a temp file (the [createTestDataStore] helper), no Robolectric needed.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class SecureSecretStoreImplTest {

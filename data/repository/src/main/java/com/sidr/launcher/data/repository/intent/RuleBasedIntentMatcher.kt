@@ -21,15 +21,15 @@ import com.sidr.launcher.domain.intent.UrlDetector
  *     (AIL-2, Q2): when the verb argument is a high-confidence URL, "open <url>" opens the site
  *     instead of launching an app.
  *  1b. Install verb (en/ru prefix, tr suffix) — Play Store search (AIL-2, Q3).
- *  2. Search verb (en/ru prefix, tr suffix). A query carrying a second goal (`SecondGoal`, A4′
- *     phase 1) is classified at 0.30, not 0.90: the intent is still a search, the claim is withdrawn.
+ *  2. Search verb (en/ru prefix, tr suffix). A query carrying a second goal (`SecondGoal`)
+ *     is classified at 0.30, not 0.90: the intent is still a search, the claim is withdrawn.
  *  3. Settings bare keywords (no verb).
  *  4. Simple command table.
  *  5. Bare URL / site (AIL-2, R6): high-confidence URL → OpenUrlIntent; domain-shaped but
  *     ambiguous → web SearchIntent; otherwise fall through. Never opens a guessed/malformed URL.
  *  6. Fallback → UnknownIntent.
  *
- * Locale forms (agentic restart plan, Этап 0.2): FastPath is a latency optimization, not a filter
+ * Locale forms: FastPath is a latency optimization, not a filter
  * on understanding — a locale silently missing a verb form here means a router-off/offline user of
  * that locale gets "Unknown command" for a phrasing that should just work. The vocabulary stays
  * Kotlin constants (not `res/values` — this is not UI text and `:data:repository` has no resource
@@ -175,7 +175,7 @@ class RuleBasedIntentMatcher : IntentMatcher {
                 input.removeSuffix(" $verb").trim()
             }
             return if (query.isNotEmpty()) {
-                // A4′ phase 1 (spec §5.2): a query that carries a second goal would hand that goal to
+                // Spec §5.2: a query that carries a second goal would hand that goal to
                 // the search engine as words ("… и закажи такси"). It is not claimed — 0.30, the value
                 // this matcher gives a verb it cannot use — so the use case answers `LowConfidence`
                 // and routing offers the command to the tool planner and the model. The INTENT does

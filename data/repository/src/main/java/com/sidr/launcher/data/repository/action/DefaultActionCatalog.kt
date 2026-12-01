@@ -14,7 +14,7 @@ import javax.inject.Inject
  * The concrete [ActionCatalog] registered in AIL-2 — the descriptor metadata for all seven shipped
  * families (AIL-1 shipped the type vocabulary + a `FakeActionCatalog`; this registers the real one).
  *
- * Its consumers today, since A4′ phase 3a deleted the AIL-4 router and its AIL-5 confirm card:
+ * Its consumers:
  * `SystemIntentToolSource` projects four of the seven families (`launch_app`, `play_store_search`,
  * `web_search`, `open_url`) into `in_app` tools, carrying their arg schema, risk and permission gate onto
  * the tool's descriptor; the learned-choice decorator reads `launch_app`'s risk. The three navigation

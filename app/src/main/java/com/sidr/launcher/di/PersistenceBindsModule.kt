@@ -50,14 +50,14 @@ abstract class PersistenceBindsModule {
         impl: SuggestionsCacheRepositoryImpl,
     ): SuggestionsCacheRepository
 
-    // Block G — per-feature permission-education "dismissed" flag, DataStore-backed.
+    // Per-feature permission-education "dismissed" flag, DataStore-backed.
     @Binds
     @Singleton
     abstract fun bindPermissionPrefsRepository(
         impl: PermissionPrefsRepositoryImpl,
     ): PermissionPrefsRepository
 
-    // Block K — non-secret active AI provider config (id + base URL + free-text model), DataStore-backed
+    // Non-secret active AI provider config (id + base URL + free-text model), DataStore-backed
     // over the shared sidr_preferences store. The API key is held separately in SecureSecretStore.
     @Binds
     @Singleton
