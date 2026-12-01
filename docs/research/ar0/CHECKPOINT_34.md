@@ -1,0 +1,111 @@
+# AR0.1 — checkpoint 34: semantics of the model bridge and validation of intelligent decisions
+
+## 1. Provenance and scope
+
+OPEN. Pinned source 2a71b2c8cd8eb026c0f3fbf6645a4772688ed4e6. Research parent f064dde605776005f072de2f0b6e62e3acd9b9d3, tree 2f41419588081c8a6daa71ad53140eb371e58d77. Branch SidrOS matched at entry by comparison and direct ref read. SOURCE_REGISTER.tsv blob 708151990a65855e8093094fe9f07be4ed46020f; 935 inventory rows. README and CP01–33 retrieved. Earlier checkpoints reviewed by headings and candidate ledger rows (CP07 initial TEST_SCAN); CP30–33 reviewed in substantially greater detail, including CP30–32 research obligations and CP33 complete report. All six candidates are active partials in CP32–33, absent from other CP01–29 candidate overlays, and match pinned inventory by exact path and SHA. Six promotions only. Prior totals inherited, not independently exhaustively reconstructed from every earlier overlay.
+
+FACT = actual pinned source or authored assertion. STATIC = inference with assumptions stated. HYPOTHESIS = research obligation. No EXPERIMENT involving Kotlin execution, provider calls, builds, device behavior or FORMAL result. Source read in full for six tests (large aggregate output split into batches; missing tail/head of truncated display separately retrieved). Revisited BridgeModelPlanner, BridgeRendering, BridgeValidator, Interpretation, ModelPlanning, InvocationValidator, Derivability, FakeBridgeTransport and selected LearnedForms context without recount.
+
+## 2. Actual layered boundary
+
+BridgeModelPlanner.plan uses a transport-dependent time ceiling, builds offering once per attempt sequence, renders instruction and schema, sends command, and accepts or retries a closed error note. BridgeValidator checks the candidate against the offered capabilities, classifies textual origin, checks reference structure and constructs ModelPlanning. Interpretation binds model steps to local values and handles outstanding choices. InvocationValidator checks the execution descriptor, earlier output declarations and required arguments, and resolves values from observations. This separates model generation, structural acceptance, local binding, consent, runtime resolution and effect. No implemented semantic theorem establishes that every accepted candidate expresses the intended goal. Nor does the model directly supply the risk/effect fields of the admitted ProposedStep.
+
+## 3. Findings
+
+### F34-01 — A bounded and redacted retry is a useful protocol, not a proof of privacy
+
+FACT: BridgeModelPlannerTest.kt:37–105 checks one accepted answer, precisely one retry, request equality except static retryNote, absence of rejected sentinel in the request representation, identical retry request for a registered nonoffered shortcut and an unknown ID, no third ask, and unparseable shape retry. BridgeModelPlanner.kt:44–73 constructs offering and request once, copies only retryNote and reuses offering, validates against registry on each answer. BridgeRendering.kt:225–235 maps UNKNOWN_TOOL and NOT_OFFERED to the same public string. STATIC: the tested error quotient eliminates that explicit distinction in that request field under fixed offering and command. It does not establish equality of timing, transport metadata, offering membership, provider state or all error sequences across different worlds. No provider-observable channel was measured. Extend R31-A/C and F31-04; capability projection itself can disclose state. Distinguish local diagnostic precision from authorized external error granularity.
+
+### F34-02 — Deadline and generation budgets have different scopes
+
+FACT: BridgeModelPlanner.kt:39–42 nests a longest-ceiling timeout around transport.sendsReasoningCap() and a selected inner ceiling around attempt. 46–62 carries maxOutputTokens and reasoningMaxTokens on both asks. BridgeModelPlannerTest.kt:109–136 tests failure mapping/no retry and shared virtual-time attempt ceiling; 139–159 tests request forwarding; 169–227 checks pinned budgets, host-cap branch, never-returning cooperative capability read, null cap and identical cap on retry. FakeBridgeTransport.kt:13–25 uses scripted queue, mutable request list and coroutine delay. STATIC: per-request token limits are not an aggregate two-attempt limit; if both attempts consume their cap, total generation can exceed one cap. Time spent obtaining cap support is within the outer longest ceiling but outside the inner selected attempt ceiling; hence the capped attempt deadline is not necessarily the whole capped-host planning deadline. Virtual coroutine time does not establish network wall-clock duration, physical provider termination, billing or trustworthy provider-side cap enforcement. Budget constants asserted by tests are not remeasured here. Extend F30-09 and R33-C.
+
+### F34-03 — Rendered schema is an intentional overapproximation of contextual legality
+
+FACT: BridgeRendering.kt:159–221 builds one global args object over union of names, global referable names and global output-key enum, nullable values, steps array and kind/destination enums. BridgeRenderingTest.kt:95–135 checks matching name lists and bound, 245–267 checks closure and required keys on objects with properties, 294–361 checks conditional reference syntax and global output enum. BridgeValidator.kt:101–131,139–148 checks selected tool's declared args, required values, reference eligibility, backward index and specific producing tool output. BridgeValidatorTest.kt:228–295 exercises second-step rejection and per-tool reference restrictions. STATIC: global schema permits a reference key from another tool or a forward index, and may permit reference form for a shared argument name on a tool that does not accept it. The domain validator then rejects; therefore schema-conforming output need not be contextually admissible. This is not a demonstrated production vulnerability; it motivates explicit separation of grammar, dependent typing and authority. The test that compares name lists cannot alone prove complete semantic correspondence. Extend F31-09, R32-E.
+
+### F34-04 — The validator's accepted language is not identical to the instruction's canonical answer language
+
+FACT: BridgeRendering.kt:61–77 requires a kind-specific shape, including null irrelevant fields; 203–221 encodes global properties, not cross-field kind conditions. BridgeValidator.kt:45–58 dispatches on trimmed kind, checks relevant question/destination or steps, accepts decline directly; 101–104 and 155–159 treat undeclared null/blank text as not given. BridgeValidatorTest.kt:152–207 tests missing required, extra nonblank argument, question, navigation, decline and plan shape. STATIC: at the RawAnswer boundary, a decline with non-null otherwise valid steps still maps to Declined; a plan with an unused blank-text argument need not be refused for that argument. These are direct code-level conditional examples, not wire experiments; transport decoding/restrictions may narrow reachable inputs. Canonical serialization, accepted raw values and operationally equivalent normalization should be specified independently. Strict object shape alone does not implement dependent semantics. Investigate whether permissiveness is intentional normalization or unwanted contract drift.
+
+### F34-05 — Lexical attribution is a classification of value, not proof of user endorsement
+
+FACT: Derivability.kt:21–29 compares folded contiguous word windows and assigns SaidBy(USER) if derivable; BridgeValidator.kt:117–131 exempts APP mention from underivability rejection, classifies every literal and copies risk/effect from offered descriptor. BridgeValidatorTest.kt:41–61 checks user-word origin and descriptor metadata, 90–150 app correction accepted as ModelGenerated and non-app rejection/control, 209–219 generated search text. STATIC: a command containing an app's name in a negated or contrastive context can still make that name lexically derivable. A model-selected wrong but present name can be labelled SaidBy(USER); this is not an actual user authorization or proof that the value fills the intended semantic role. The APP exception trades completeness of transliteration/correction against target ambiguity and needs a separate local evidence/confirmation contract. A binder's exact match cannot by itself infer intent. Extend R31-D and R32-E. No claim of a model having actually emitted such a candidate.
+
+### F34-06 — Deferred references are causal dependencies, not semantic proof objects
+
+FACT: BridgeValidator.kt:67–85 checks all steps before references; 109–116 represents RawArg.Ref separately; 139–148 checks order, acceptsRef and named declared output. BridgeValidatorTest.kt:228–295 checks positive chain, unknown later tool, same/forward/negative indices, wrong source key and destination eligibility; 306–325 tests exactly the default step bound versus one over. Interpretation.kt:146–156 merges bound literal words with FromStep refs, copies risk, uses None precondition and MODEL_PROPOSED rationale. InterpretationTest.kt:181–229 checks bound words, step index, reference and risk. STATIC: strictly decreasing dependency indices make the positional reference graph acyclic, but a valid edge need not carry a produced value, correct semantic sort, adequate observation or appropriate authority. Neither acyclicity nor default length cap proves total correctness or achievement of the goal. Ref output provenance needs producer identity and effect evidence rather than merely position and key. Extend R33-E, CP10 and CP13.
+
+### F34-07 — Choice exhaustion is not the same predicate as validated approval
+
+FACT: Interpretation.kt:91–106 accepts only candidate membership at head choice, changes args and origin to Ours, drops head; plan() returns ExecutionPlan iff choices empty. InterpretationTest.kt:56–74,116–172 verifies candidate rejection, ordered two-choice binding, preservation of unrelated step data and no plan until choices exhausted. STATIC: those functions assume a well-formed pending choice list, matching unique step index and valid interpretation epoch. Construct a malformed Act whose head refers to a nonexistent step: choose() can drop it and add origin without binding a step, and plan() can return once the list is empty. This is a static countermodel to an unrestricted claim, not evidence of reachable malformed state. Candidate membership in a snapshot is not current host authority or consent to every effect. Require preservation of choice/index invariants and causal approval evidence across supersession, recovery and learning. Extend R32-A/B, R33-B.
+
+### F34-08 — Step-scoped provenance is valuable but local transformation is not causal independence
+
+FACT: Interpretation.kt:127–135 filters only external effects, ModelGenerated origin and excludes step-specific appWords and readOnDevice keys, then selects literal values. InterpretationTest.kt:239–262 tests two same-named duration arguments with distinct step-specific exclusions, another model-written arg, and needsCard before/after readOnDevice markers. STATIC: changing model-generated duration can change a parsed local numeric argument and hence an external effect even if no literal model text is sent out. This is a distinction between direct text egress and transitive influence on world state, not a defect in the narrower modelTextGoingOut function or a demonstrated unauthorized effect. Likewise FromStep values are not included by this literal-origin projection. Preserve provenance of model influence, local transformations, external evidence and explicit user decisions as separate dimensions. Extend R32-B/C and R31-A/C.
+
+### F34-09 — Invocation validation and value resolution have complementary preconditions
+
+FACT: InvocationValidator.kt:58–105 checks registry presence, declared args, earlier producer output/type equality and required nonblank literals; 119–135 separately resolves literals or observation outputs, with no registry or shape input. 139–151 reads output from Effected, Observed and HandedOff but not Failed. InvocationValidatorTest.kt:51–178 checks structural gates; 181–196 checks same-type binding only, explicitly notes singleton type; 200–296 checks literal, produced value, Effected/HandedOff, failed/missing/blank source. STATIC: resolve() alone can return a ResolvedInvocation for an arbitrary literal map since it has no registry; safe composition requires prior validate and freshness or an equivalent trusted witness. A nonblank string from HandedOff does not prove the external operation completed; it may still be a useful independently witnessed value. Need output-specific reliability contract rather than uniform effect completion inference. The singleton-type positive test cannot discriminate a faulty missing inequality check. Extend R33-A/B/C/E and F33-08.
+
+### F34-10 — Prompt length regression is not a model capacity or scaling measurement
+
+FACT: ToolSchemaWeightTest.kt:62–75 prints character length/4 for 2,15,120,200 synthetic tools, pins 1426-character empty offering, marginal cost 24.0–26.5 from 2 to 120 and 15-tool length band 1936–1976. 78–94 uses synthetic short IDs, identical descriptions, no args or outputs, one namespace, only systemText. BridgeRendering.kt:58–59 and 243–246 explicitly describe Android home screen and phone. STATIC: the test addresses renderer text overhead in one controlled family, not schema bytes, tokenizer-specific count, multilingual tokens, provider truncation, tool-selection accuracy, semantic ambiguity, reference complexity or latency. Per-tool costs depend on argument/description/output lengths and global arg/output sets. Fixed character bands can catch drift but cannot establish that 200 real heterogeneous tools are manageable. Domain abstractions are partially separable from model provider, but this renderer embeds a host-specific instruction; current portability requires evidence of replacing rendering semantics as well as adapters. Extend F30-09/11 and R32-E.
+
+## 4. Engineering candidates
+
+- Provider boundary with bounded retry, error quotient and no raw rejected-reply echo in the request object.
+- Separation of model descriptions, effective offering, trusted descriptor metadata, local choice binding and runtime execution descriptors.
+- Closed generated schema as an untrusted proposal grammar plus independent contextual validation.
+- Positional backward references and two-stage shape/binding checks; fail-closed handling of absent, blank or failed produced values.
+- Explicit argument-origin metadata, step-scoped choices and locally parsed text markers.
+- Regression fixtures with negative cases, exact boundaries and positive controls; resource metrics separated from correctness.
+- No architecture selection, reuse decision or implementation authorized.
+
+## 5. Research obligations and mathematical formulations
+
+R34-A — Layered model-independent decision semantics. Define G(o) as the grammar language generated from offering o; V(o,r,u) accepted raw proposals for registry r and command u; B(w,p) local binding; A(w,e,x) authority predicate; E(w,x) effect relation; I(u,e,w) admissible user-goal interpretation set. Ask for explicit relations between wire grammar, normalized raw answer, validated plan and execution trace. Candidate soundness: if Dispatch(x) then there exists validated proposal p, admissible binding b and fresh authority witness e such that x refines p and b, and A(w,e,x). Semantic adequacy (x contributes to a goal in I) is distinct and cannot generally follow from syntax. Compare symbolic, rule-based and stochastic planners implementing same contract. Extend R30-A, R31-B, R32-E and R33-B. Program verification/dependent typing are established areas; novelty of this combination not determined.
+
+R34-B — Causal provenance beyond lexical origin. Let a value event v carry a dependency set dep(v) over user evidence, model proposal, host observation and explicit confirmation. Seek propagation law dep(f(v1,...,vn)) containing relevant causal predecessors (subject to an explicit relevance/declassification policy). Distinguish text transmission, semantic influence and authority: absence of raw model text in an output does not imply noninterference of model choice on external effects. Define stable value/producer/step identities across binding, learned forms and replay. Compare taint tracking, information-flow control, provenance semirings and epistemic logic as known foundations; not a claim of new mathematical theory. Extend R31-A/D, R32-B and R33-E.
+
+R34-C — Evidence-indexed reference calculus. Let reference (i,k) at j require i<j, compatible declared types/sorts, producer identity/version, valid output evidence and target admissibility. Acyclic positional order is a structural premise; prove substitution soundness relative to observations and well-formedness, not unconditional goal completion. For uncertain HandedOff outcomes distinguish reliability of individual output keys from operation finality; model refinement of knowledge over histories and stable authority under recovery. Extend R33-A/C/D/E. Known dataflow/type systems and partial observability are prior conceptual bases; novelty open.
+
+R34-D — Privacy-preserving diagnostic quotient. Let internal error d and public mapping q(d). Existing equality q(UNKNOWN_TOOL)=q(NOT_OFFERED) is only a pointwise fact. Candidate relational property: for worlds w0,w1 with equal authorized offering projection and command, distributions (or explicitly defined nondeterministic sets) of observable model-transport traces agree modulo declassification. Define timing, cardinality, payload, provider metadata and adaptation adversary. Test paired private-state variants rather than sentinel absence alone. Extend R31-A/C and R30-D. Noninterference and observational equivalence are established results/techniques.
+
+R34-E — Multi-resource budget semantics and expressivity. Distinguish deadline T, attempts N, actual aggregate tokens K, provider-side effort H, billed usage C and effective action budget J. Per-request k bound and N<=2 would imply K<=2k only if provider respects the meaning of k and all counted categories are in scope; K<=k does not follow. Use host-cap discovery duration and inner/outer deadline as explicit events. For schema representation, compare global union grammar and dependent grammar for soundness, completeness of intended plans, size and provider compatibility. Test actual tokenization, schema bytes and decision accuracy against heterogeneous tools, model-independent baselines and controlled ambiguity. Extends R30-D, R33-C. No claims of universal computability or asymptotic bound absent assumptions.
+
+## 6. Immutable per-file overlay
+
+Paths relative to domain/src/jvmTest/kotlin/com/sidr/launcher/domain/ (same prefix as CP32 queue). All are CP07 TEST_SCAN promotions, no new unexamined paths.
+
+| Path | Blob SHA | Status | Observation |
+|---|---|---|---|
+| `ai/bridge/BridgeModelPlannerTest.kt` | `0100b7f231d98edaca63ae6584348da608cd010e` | CODE_PASS | 1–230 full text, retry, budget, host-cap protocol |
+| `ai/bridge/BridgeRenderingTest.kt` | `f10a9d3434f31a2397172306e50a02584fe9a657` | CODE_PASS | 1–348,349–363 full text, schema, marker, retry, refs |
+| `ai/bridge/BridgeValidatorTest.kt` | `5812f22cf59440f5c3c798790d6224ad1b906d37` | CODE_PASS | 1–328 full text, all-step acceptance, provenance and refs |
+| `ai/bridge/InterpretationTest.kt` | `10ebe1e416d2dc23b05a020188480940262de724` | CODE_PASS | 1–174,175–265 full text, ordered choices, bindings and scoped markers |
+| `ai/bridge/ToolSchemaWeightTest.kt` | `7e7ddbc102fa27196b11eebe88589331aaf7470d` | CODE_PASS | 1–96 full text, synthetic system-text length regression |
+| `tool/InvocationValidatorTest.kt` | `384b7abe336aee74ef06c6fdebc7c5ed3684481c` | CODE_PASS | 1–298 full text, shape and output resolution |
+
+1580 split lines including six terminal empty lines. All six executable bodies reviewed; the earlier TEST_SCAN counts are replaced, not added twice. CODE_PASS is inspection status, not passing test execution or proof.
+
+## 7. Cumulative accounting
+
+| Category | CP33 | Delta | CP34 |
+|---|---:|---:|---:|
+| CODE_PASS | 551 | +6 | 557 |
+| ARTIFACT_PASS | 6 | 0 | 6 |
+| Primary total | 557 | +6 | 563 (60.21%) |
+| Partial only | 11 | -6 | 5 (0.53%) |
+| Unexamined | 367 | 0 | 367 (39.25%) |
+| Total | 935 | 0 | 935 |
+
+Rounded percentages sum to 99.99%. Ten findings and five research obligations. Remaining partial queue: memory/plan/LearnedPlanReplayTest.kt (CP04), memory/plan/LearnedFormsTest.kt (CP04), ai/router/RouteCommandUseCaseTest.kt (CP08), intent/HandleUserCommandUseCaseTest.kt (CP08), intent/IntentActionResolverTest.kt (CP08). See CP32 for pinned blob hashes. No independent full recertification of earlier primary passes.
+
+## 8. Next checkpoint and limits
+
+CP35: close learning/replay partials first, then intent/action resolution and command routing in bounded full-body batches. RouteCommandUseCaseTest.kt inventory size 150214 bytes; use explicit nonoverlapping ranges and promote only after full coverage. Continue remaining unexamined platform adapters, tests, build configs, development tooling, resources and binary artifacts after partials are closed. No new unexamined files counted here. Existing model tests were read, not run. No provider/network, runtime, compilation, formal proof, performance measurement or comprehensive literature/novelty review performed. New hypotheses and conditional counterexamples require reachability analysis and independent verification; no production exploitation or reproduced runtime defect claimed. Stay in current chat for bounded learning/replay CP35 if context permits; start fresh before the large routing test if necessary, with actual published SHA. AR0.1 OPEN; AR0.2 not authorized.
+
+## 9. Integrity protocol
+
+Create candidate tree from exact parent tree, add only this document, create commit with exactly one parent. Compare candidate against control SHA and verify direct parent, ref and register before updating non-force with expected_sha; verify head, one-file diff and register after publication. No source, tests, builds, resources, prior documents or SOURCE_REGISTER.tsv modifications. Actual candidate and published SHAs reported externally.
