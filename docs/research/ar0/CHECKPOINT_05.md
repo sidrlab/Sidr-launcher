@@ -1,0 +1,51 @@
+# AR0.1 — checkpoint 05: local command interpretation and direct execution
+
+Status OPEN. Control source 2a71b2c8cd8eb026c0f3fbf6645a4772688ed4e6. Continues checkpoint 04 (5151268ee2e02a9e2073f2189716915efc567972). 22 additional production code passes. Cumulative 112/935 initial code passes; 823 pending (four prior test scans remain partial). First code pass of commonMain intent/input/text packages complete. No build or tests executed; no source or prior document edited; comments and dependency validation pending.
+
+## Reconstructed dual execution structure
+
+Input classification yields raw query plus optional detected URL. Direct command path normalizes text, uses IntentMatcher, confidence policy, local target resolution and ActionExecutor for launch/search/URL/store, or returns navigation, suggestion, confirmation, unknown or error. HandleUserCommandUseCase may defer certain search/missing-app results to model routing and preserves an explicit fallback. It records normalized match text asynchronously when history repository present and usage flag permits. Explicit LauncherAction can also reach ExecuteActionUseCase and ActionExecutor. Separately, agent session path accepts validated ExecutionPlan, uses AgentExecutor, ToolExecutor and consent. These are two observed execution paths, not one proven reference monitor. Actual direct ActionExecutor implementation and all call sites are pending.
+
+The resolver distinguishes exact and edge matches, prioritizes stored aliases, handles ambiguity and uses installed-app inventory. AppNameMatcher uses folded words, whole-name and longest-window matching, bounded affix heuristics. ScriptFolding performs selected multilingual character equivalences and tokenization. SecondGoal detects some coordination patterns, lowering overconfident missing-app launch classification, not general planning. URL detector and URL sort are distinct policies and require cross-path examination.
+
+## Findings and obligations
+
+- F05-01: Direct ActionExecutor route is separate from agent consent, trace and budget path in inspected domain code. Determine actual action risk policy and whether direct execution is consistently guarded at UI, matcher, action implementation and host levels; no conclusion of bypass exploitability from separate path alone.
+- F05-02: Confidence thresholds express heuristic routing, not correctness, calibrated probability, permission, or verified intent. Inspect matcher and tests; measure wrong-action/abstention tradeoff and safety distinction between semantic uncertainty and effect risk.
+- F05-03: Normalizer lowercases complete command, and UniversalInputRouter uses lowercase full buffer for detected URL. Verify preservation of case-sensitive URL path, query, file names and user text at all boundaries; distinguish recognition representation from execution payload. Actual callers pending.
+- F05-04: URL detector and UrlSort implement different acceptance rules; one checks authority/TLD and falls back for query, the other only HTTP(S) scheme and whitespace. Trace where each applies and actual host parsing. No uniform URL-safety claim.
+- F05-05: Asynchronous history records normalized text and confidence if enabled, potentially retaining user command content. Trace defaults, storage, lifetime, user controls and egress; no observed transmission in this code. Recording failures swallowed, not reliable audit journal.
+- F05-06: Lexical folding/affix equivalence and second-goal detection are limited and may conflate referents or miss compositions. Test language-specific counterexamples, ambiguity and error paths; do not conflate syntactic match with semantic truth.
+
+## Scientific research hypotheses
+
+Local interpretation as fallible recognition with explicit abstention and typed outcomes; representation-preserving binding versus lossy normalization; coherent authorization across heterogeneous execution paths. These are research questions, not originality claims or normative redesign proposals.
+
+## Per-file overlay
+
+| Path | Blob SHA | Status | Observation |
+|---|---|---|---|
+| `domain/src/commonMain/kotlin/com/sidr/launcher/domain/intent/ActionExecutor.kt` | `bf1c30cfdf51143112e140c8ad51315cf1c330e9` | CODE_PASS | Separate direct action execution interface; result Success/Failure/Unsupported. |
+| `domain/src/commonMain/kotlin/com/sidr/launcher/domain/intent/CommandFailure.kt` | `476d432e1a683038ccb3205d3b1cedaa255a902d` | CODE_PASS | Closed generic/app/search/URL/store failure vocabulary. |
+| `domain/src/commonMain/kotlin/com/sidr/launcher/domain/intent/CommandNormalizer.kt` | `c8cd0a745cc88fd8cdb1051400ca47bccebc99f7` | CODE_PASS | Trim, collapse whitespace and lowercase Locale.ROOT; normalization may erase case-sensitive data. |
+| `domain/src/commonMain/kotlin/com/sidr/launcher/domain/intent/DefaultIntentConfidencePolicy.kt` | `a07d9647a74b5fef33bab22f0a6c81aa7129d8c6` | CODE_PASS | Numeric default thresholds 0.85 auto and 0.50 suggest. |
+| `domain/src/commonMain/kotlin/com/sidr/launcher/domain/intent/ExecutableAction.kt` | `93c1b4cecf25de17de7215ed1170b0b923dc67be` | CODE_PASS | Sealed resolved action vocabulary; includes package/activity launch, search, URL/store, settings, message, no-op and ambiguity. |
+| `domain/src/commonMain/kotlin/com/sidr/launcher/domain/intent/ExecuteActionUseCase.kt` | `d7fd087fa0cf0b6e6bd8090e2f57278c7e99d5d9` | CODE_PASS | Routes launcher actions into resolved intents; four executable action variants invoke direct ActionExecutor, navigation/ambiguity/messages returned as outcomes. No consent check in this class. |
+| `domain/src/commonMain/kotlin/com/sidr/launcher/domain/intent/FastPathAnswer.kt` | `a2f6f0db2f9335eb99f8151552eb4ddd88e47a9a` | CODE_PASS | Search or missing-app yield retained alongside an outcome for deferred routing. |
+| `domain/src/commonMain/kotlin/com/sidr/launcher/domain/intent/IntentCandidate.kt` | `be972d49f7b8a3c4a09e63a6ff08ea0dbc345f03` | CODE_PASS | Intent + float confidence + optional debug reason. |
+| `domain/src/commonMain/kotlin/com/sidr/launcher/domain/intent/IntentConfidencePolicy.kt` | `a10fbfd8f9c48f10cba1addbaa499044cd3619df` | CODE_PASS | Threshold comparison functions, no calibration or probability semantics. |
+| `domain/src/commonMain/kotlin/com/sidr/launcher/domain/intent/IntentMatcher.kt` | `37da973157e980a9e1bdd22abb8d245abce757f7` | CODE_PASS | Suspend matcher returns best/alternatives; only RULE_BASED source enumerated. |
+| `domain/src/commonMain/kotlin/com/sidr/launcher/domain/intent/LauncherIntent.kt` | `a8f078901fe4e65877def1ca741feada0d1d804f` | CODE_PASS | Closed launcher intent algebra incl launch/search/settings/simple/url/store/unknown; search targets WEB/APP/LOCAL. |
+| `domain/src/commonMain/kotlin/com/sidr/launcher/domain/intent/ModelUnavailableReason.kt` | `dcf811ff0a09fdbf7e363ebc804d94b23627739b` | CODE_PASS | Closed credential/request/provider/time/network/unreadable states. |
+| `domain/src/commonMain/kotlin/com/sidr/launcher/domain/input/InputIntent.kt` | `5d1347ca3f14b4e86307951753851b6007268e79` | CODE_PASS | Empty, dev sentinel and query(raw, siteUrl) forms. |
+| `domain/src/commonMain/kotlin/com/sidr/launcher/domain/input/UniversalInputRouter.kt` | `c3a10000f9e8c55d1535b6cde23f8a582fbc38ce` | CODE_PASS | Trim, exact dev sentinel case-insensitively, URL detection on lowercased entire buffer, retains original raw alongside detected URL. |
+| `domain/src/commonMain/kotlin/com/sidr/launcher/domain/intent/HandleUserCommandUseCase.kt` | `66c8a5fcfc618aad9ef2424ee0567f0ee9a0ca6d` | CODE_PASS | Normalize -> match -> optional early app resolution -> downgrade missing app with second-goal pattern -> asynchronously record normalized command if enabled -> confidence gating -> direct action execution or yield search/missing app to model. Unsafe-address fallback prevents yield. No agent session gate in direct route. |
+| `domain/src/commonMain/kotlin/com/sidr/launcher/domain/intent/IntentActionResolver.kt` | `fe669c376bdbeb74e385d61223a28fd3b43a71a9` | CODE_PASS | Resolves pinned installed package, aliases then app labels, exact/edge distinction; ambiguity yields candidates, absent app message; maps other intents to direct executable actions. |
+| `domain/src/commonMain/kotlin/com/sidr/launcher/domain/intent/SecondGoal.kt` | `91caeee7936e10841be4f8b5a4231af16734527f` | CODE_PASS | Conjunction and verb-list heuristic for second goal (English/Russian/Turkish); lexical adjacency and exceptions, not semantic multi-goal decomposition. |
+| `domain/src/commonMain/kotlin/com/sidr/launcher/domain/intent/UrlDetector.kt` | `7fc94082010f83f4e5d82f05e754cb801b4ba211` | CODE_PASS | Single-token authority parser, http/https, curated implicit TLD list, ASCII host labels, rejects/falls back on queries, punycode and unsafe label shapes; not full URI parser. |
+| `domain/src/commonMain/kotlin/com/sidr/launcher/domain/intent/CommandMessage.kt` | `9596aa32590fa50897c1ae58ec4f9d5f811a3ec0` | CODE_PASS | Closed typed message states including model availability, local-only, clarification text and understood-no-action. |
+| `domain/src/commonMain/kotlin/com/sidr/launcher/domain/intent/CommandOutcome.kt` | `aba9d9f827d6f64179d78e67420d98f5c8c0a0f0` | CODE_PASS | Union of immediate actions/UI messages, confidence/ambiguity, interpreted proposal, learned form, started agent session and unresolved target. |
+| `domain/src/commonMain/kotlin/com/sidr/launcher/domain/text/AppNameMatcher.kt` | `d5c9e183b18ff107f85fd57a8899b255fb5aeed2` | CODE_PASS | Whole-name and longest-window matching, exact dominates edge; prefix/suffix heuristics with min stem 3, max edge 3; returns candidate sets, no semantic model. |
+| `domain/src/commonMain/kotlin/com/sidr/launcher/domain/text/TextFolding.kt` | `268382e3c1d691987913212c302a4f4da30388d7` | CODE_PASS | Text folding interface; script folding lowercases, removes selected combining/Arabic marks and tatweel, maps Arabic/Persian letters, joins intraletter apostrophes; word segmentation by Unicode category. |
+
+Next: remaining AI request/provider types, device/permission/security/history/preferences, suggestions/prayer/voice and repository/result ports; check complete commonMain inventory; then concrete platform implementations and full test sources. AR0.1 remains open; no AR0.2 transition.
