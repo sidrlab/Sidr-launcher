@@ -1,0 +1,45 @@
+# AR0.1 — source-first checkpoint 03: model boundary
+
+Status OPEN. Control source 2a71b2c8cd8eb026c0f3fbf6645a4772688ed4e6. Continuation of CHECKPOINT_02.md (436c61115155ece507142cfd68399fc94aa75f0f). 17 additional executable-code inspections, 14 new and 3 revalidated. Cumulative 65/935 initial code passes; 870 pending. Static source only; no build/test/device execution. Comments and transitive verification pending. The overlay is additive; prior documents and code untouched.
+
+## Reconstructed control flow
+
+Router consults local-only flag, provider availability and network. Local rule path precedes domain plan and learned-plan replay; unresolved command may enter model planner. Bridge creates a model-facing subset of tools, renders schema and prompt, sends bounded request through transport, validates proposal, retries once on rejection. Validator obtains risk/effect from offered tool descriptor rather than model output, checks argument shape and permitted backward links. A separate binder may resolve mentions and require choices; interpretation may require confirmation card, or router may start plan directly when card is not needed. Runtime validation and consent then apply as shown in checkpoint 02. No blanket model noninterference claim: actual binder, card, transport, network, replay, host workers and fast path are still pending.
+
+## New research obligations
+
+- F03-01: Model-facing tool offer and runtime registry are distinct layers. Test consistency among description, offered descriptor, runtime descriptor and dispatch (including dynamic registry changes). Model-generated risk is not accepted in this bridge; offering does not itself grant authority.
+- F03-02: Derivability is a contiguous folded-word relation, not logical entailment, authenticated origin, or user intent. App mentions are explicitly exempted from the non-app derivability test. Trace binder and resolution choice; evaluate semantic and safety properties separately.
+- F03-03: Model-generated external text is identified by a helper on interpretation with exclusions for app words and on-device values; subsequent plan stores literals/references, not the full origin map. Trace card approval, persistence, rebind, replay and actual egress to determine which provenance invariants hold. Do not assume loss of provenance is a confirmed vulnerability.
+- F03-04: Local-first routing plus local-only gating is visible for this route. Other entry points, fallback, network transports and generated response path still need inspection before any global egress policy assertion.
+- F03-05: Model protocol uses an authored JSON schema and bounded plan but still names Android and launcher destinations. It is a provider interface seam, not yet evidence of host-neutral semantic language. Test provider compliance and response decoder behavior.
+
+## Research value hypotheses
+
+Separation of uncertain language interpretation from deterministic validation and local referent binding; origin-sensitive treatment of externally visible values; local symbolic/rule and learned-plan processing before remote inference. These are candidates for independent study, not claims of novelty or approved replacement architecture. Compare to established methods only during the appropriate research phase.
+
+## Per-file ledger overlay
+
+| Path | Blob SHA | Disposition | Evidence / next question |
+|---|---|---|---|
+| `domain/src/commonMain/kotlin/com/sidr/launcher/domain/ai/bridge/BridgeValidator.kt` | `587e6251554876796cf8d401a0d536ef03d82834` | CODE_PASS | Validates answer kind; plan length; offered tool identity; declared/required arguments; non-app mention derivability; backward refs accepted by target and listed by source. Risk/effect sourced from offered descriptor. No proof of intent correctness, authentication, or temporal registry consistency. |
+| `domain/src/commonMain/kotlin/com/sidr/launcher/domain/ai/bridge/BridgeModelPlanner.kt` | `1680ee52dd37993ceda5d5f692aafa8aa85f867b` | CODE_PASS | Builds offer from registry and descriptions; renders prompt/schema; transport ask; retries once on shape/validation failure; nested timeout and provider-cap check. No tool execution in planner. |
+| `domain/src/commonMain/kotlin/com/sidr/launcher/domain/ai/bridge/BridgeBudget.kt` | `92eaf341aef93a2433666032bafd9cf05d407d75` | CODE_PASS | Default 50s ceiling/4096 output/2048 reasoning; capped 40s if transport supports reasoning cap; configured limit not proof provider obeys. |
+| `domain/src/commonMain/kotlin/com/sidr/launcher/domain/ai/bridge/BridgeOffering.kt` | `a9dfdb77ea23678175583d884ee76c3c065a23a8` | CODE_PASS | Filter registry by allowed levels and available descriptions; Android allowed levels IN_APP and SYSTEM_INTENT; offered tools are subset, not authorization. |
+| `domain/src/commonMain/kotlin/com/sidr/launcher/domain/ai/bridge/Derivability.kt` | `a4138bdb58c63068214bb585e9ad98392f9836c7` | CODE_PASS | Contiguous folded-word matching; origin tagged SaidBy(USER) or ModelGenerated. Lexical derivation not semantic entailment or authentication. |
+| `domain/src/commonMain/kotlin/com/sidr/launcher/domain/ai/bridge/BridgeAnswer.kt` | `84c73e1203d3cfdb9d40a64565e69ac79a6e2cc4` | CODE_PASS | Raw answer, raw literal/reference args, transport reply/error/meta and request schema; transport supports optional reasoning-cap detection. |
+| `domain/src/commonMain/kotlin/com/sidr/launcher/domain/ai/bridge/ModelPlanning.kt` | `0040c258687c2e259124578a241a8e8347286fe2` | CODE_PASS_REVALIDATED | Revalidated: PrincipalId USER label, origin tags, proposed steps and plan/assistant/navigation/clarify/decline/unavailable result sum. |
+| `domain/src/commonMain/kotlin/com/sidr/launcher/domain/ai/bridge/Interpretation.kt` | `6ac46492a25ea3ab4acca108a12830b0992e3829` | CODE_PASS | Binding resolves choices; plan absent while choices pending; records effects/origins; modelTextGoingOut selects model-generated external literal arguments excluding app words/on-device reads; reference conversion to runtime FromStep. Need binder and card call sites. |
+| `domain/src/commonMain/kotlin/com/sidr/launcher/domain/ai/bridge/ToolDescriptions.kt` | `e54541dc0a338e22f98e0a34598fea043fe4f3aa` | CODE_PASS | Separate model-facing tool description, namespace, required/mention/reference/sort metadata, output names. Need check schema correspondence with runtime descriptor. |
+| `domain/src/commonMain/kotlin/com/sidr/launcher/domain/ai/bridge/BridgeError.kt` | `e11d9054561d52a55d43d00a3007d990908f913c` | CODE_PASS | Closed error enum: shape, unknown/not-offered tool, underivable mention. |
+| `domain/src/commonMain/kotlin/com/sidr/launcher/domain/ai/bridge/SidrDestination.kt` | `079d0b044269455db8ac9468a981127e743ff12b` | CODE_PASS | Closed two launcher navigation destinations. |
+| `domain/src/commonMain/kotlin/com/sidr/launcher/domain/ai/OutboundContextPolicy.kt` | `1d323469f74e67b1b7d1e6ccd9a1234c268c133c` | CODE_PASS_REVALIDATED | Revalidated four allowlisted categories and forbidden/credential term lists, field-name sets; policy declarations not enforcement. |
+| `domain/src/commonMain/kotlin/com/sidr/launcher/domain/ai/PromptContextBuilder.kt` | `e21a451e06a00840063267ef71deaea269c9b2c2` | CODE_PASS | Builds single user message, static assistant prompt and token limit; no contextual device data in this builder. |
+| `domain/src/commonMain/kotlin/com/sidr/launcher/domain/ai/GenerativeAiEngine.kt` | `d486f4a0719d8b1ac8fa6faae3b8b599b1c5b8a5` | CODE_PASS_REVALIDATED | Revalidated separate streaming generation/router interfaces. |
+| `domain/src/commonMain/kotlin/com/sidr/launcher/domain/ai/bridge/BridgeRendering.kt` | `e5abe7d69919bf88190c651ec471abb3eb17c285` | CODE_PASS | Produces prompt and JSON schema from offered descriptions; explicit kinds, bounded steps, tool enum, union of argument names, optional backward reference shape; retry notes. Prompt explicitly Android home screen, not host-neutral. Validator needed to enforce per-tool semantics. |
+| `domain/src/commonMain/kotlin/com/sidr/launcher/domain/ai/router/ModelAskedSignal.kt` | `7009f07c90d0988d48513bbf7a213fa18a4d12cb` | CODE_PASS | Callback signal on model invocation; NONE no-op. |
+| `domain/src/commonMain/kotlin/com/sidr/launcher/domain/ai/router/RouteCommandUseCase.kt` | `e8d441bed4fafbcef7f1ac946946fb711bcb3338` | CODE_PASS | Reads local-only flag/provider/connectivity; local rules first, alias/label launch, domain planner, learned replay; model asked only unresolved with eligible provider/network; bind model proposal and optionally auto-start if no card needed; handles navigation/clarify/assistant/decline/fallback. Actual rule, card, binder, memory and provider implementations pending; source code region 274–733 plus outline inspected. |
+
+## Next
+
+Inspect learned plan and alias/resolution stores, domain action/intent fast path, all associated tests; trace concrete MentionBinder, needsCard, all model transport and composition roots. Continue ledger through remaining inventory. AR0.1 not accepted and AR0.2 not started.
