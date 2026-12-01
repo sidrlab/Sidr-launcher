@@ -1,5 +1,5 @@
 # Baseline be4d820c969da6ccc727eca660867b4a67eec996
-# READ = text inspected; PARTIAL = executable lines inspected, comments pending; PENDING = inventory only. No status implies test execution.
+# READ = text inspected; PARTIAL = selected sections or executable lines inspected; exact scope in checkpoints; PENDING = inventory only. No status implies test execution.
 path	blob_sha	bytes	mode	status
 .claude/CLAUDE.md	f3fca9a70577e77080f991eb3c22ba63675d1d29	806	100644	PENDING
 .claude/agents/implementer-critical.md	2c08d90968613d3dcee530dd73c36b93da58a009	2234	100644	PENDING
@@ -22,7 +22,7 @@ ai-context/ail-3-universal-input-design.md	59713d3e5722c1695dc7bdaca6db0f0364ab7
 ai-context/ail-3-universal-input-plan.md	4f922d670d82af1b766d18301a383bd01f0381f8	48343	100644	PENDING
 ai-context/current-status.md	c2da16217c52337194425ea7fde90c37c4de5ca6	186845	100644	PENDING
 ai-context/decisions-orientation.md	698e484457de958a4a0ef2334832cf75a9d33f07	23499	100644	READ
-ai-context/decisions.md	7515148e4dee0dce83431261bf748abea9d7b641	1388066	100644	PENDING
+ai-context/decisions.md	7515148e4dee0dce83431261bf748abea9d7b641	1388066	100644	PARTIAL
 ai-context/device-acceptance-brief.md	190e9019960f485754224d63d7e6def69ff0b4cd	16035	100644	PENDING
 ai-context/known-risks.md	0b5b43c9d2f7e80c7f824ce7d30e7797a69a2508	1075	100644	PENDING
 ai-context/model-audition-prompts.md	a1cfc088a531d56e447a8df02eeb5e8d19b79f43	7171	100644	PENDING
@@ -559,7 +559,7 @@ data/repository/src/test/java/com/sidr/launcher/data/repository/text/IcuTextFold
 data/repository/src/test/resources/b15/.gitignore	543fec7f01597c10adb3f0a63708c9fd70adea3a	930	100644	PENDING
 data/repository/src/test/resources/b15/README.md	a68367a1912d5a77f8616e9645b7ea4e29fb0783	3326	100644	PENDING
 data/repository/src/test/resources/robolectric.properties	979b5eebcf6c90ce5be12452aa155aaf797a083e	7	100644	PENDING
-docs/a4-runtime-inputs.md	e04f1a7a0ccf22e6f42bd6782e0e9dc0f757c389	29841	100644	PENDING
+docs/a4-runtime-inputs.md	e04f1a7a0ccf22e6f42bd6782e0e9dc0f757c389	29841	100644	PARTIAL
 docs/adr/ADR-001-hybrid-ai.md	3443a027b6bc7c7d925300a25633af2ee1557359	4011	100644	READ
 docs/agentic-os-architecture.md	60074e943d6c71fce3cb25ed7ae07b4b36dd7843	17790	100644	PENDING
 docs/android-limitations.md	7b06e4236aae101e6e55e246813464d9e00c9b9d	2607	100644	PENDING
@@ -578,11 +578,11 @@ docs/design/artifacts/e34033dd/source.html	6bf6538fe96f18d8bcd16615f50ee176a3de9
 docs/design/artifacts/e34033dd/visual-direction-study-soft-classic-grey.source.html	4580eaf7c54225bc1a3dad42d02f30c671ce4c13	18940	100644	PENDING
 docs/domain-model.md	e77a88c356bbc6b301ee8e5ef08531b5d5429dad	3499	100644	PENDING
 docs/governing/README.md	1d9e82c5d5cd9c3fff70c152e517453badb7f053	4550	100644	READ
-docs/governing/sidr-agentic-master-plan-v1.0.md	085a38ea6ff5f8f2c39da1935fc2eaca75b4e8aa	85601	100644	PENDING
+docs/governing/sidr-agentic-master-plan-v1.0.md	085a38ea6ff5f8f2c39da1935fc2eaca75b4e8aa	85601	100644	READ
 docs/governing/sidr-design-system-master-plan-v1.2.md	a7afcbc97b196f7fdacfc87612039d02ba68dddc	53985	100644	PENDING
-docs/governing/sidr-doctrine-matrix-v1.0.md	dd679e9af8fef03c672f52e2340f8d178df0a459	121321	100644	PENDING
+docs/governing/sidr-doctrine-matrix-v1.0.md	dd679e9af8fef03c672f52e2340f8d178df0a459	121321	100644	PARTIAL
 docs/governing/sidr-ontology-v0.1.md	989471cedf24216428ea22e1661ed9aaac291617	7402	100644	READ
-docs/improvements-review-ru.md	745489335536dd6ed153c569db447919deef8737	54013	100644	PENDING
+docs/improvements-review-ru.md	745489335536dd6ed153c569db447919deef8737	54013	100644	PARTIAL
 docs/improvements-review.md	ff2702daba0080176bca430364c01b39f97b87b9	35991	100644	PENDING
 docs/improvements-ru.md	fe9efb144e5e11877b6dd64e8541a1301ba47124	72090	100644	PENDING
 docs/improvements.md	2f548e3276cbfe4720511e7cae47d58e7feb302b	38252	100644	PENDING
@@ -655,11 +655,11 @@ docs/superpowers/specs/2026-07-06-learned-resolutions-design.md	3837496c9862d5b9
 docs/superpowers/specs/2026-07-10-explicit-aliases-design.md	f54a361d4326999ed7dcaa5960a6e067801f3d2f	14278	100644	PENDING
 docs/superpowers/specs/2026-07-10-visual-identity-soft-grey-design.md	b4f1fb352a7988712176025ada571a298001d27c	12573	100644	PENDING
 docs/superpowers/specs/2026-07-11-a1-tool-capability-design.md	1451f4af19b39d223a3a797546857d7f022f2bad	6543	100644	PENDING
-docs/superpowers/specs/2026-07-11-a2-context-engine-design.md	0ffe8dcd25e988af067c4349ad72b24b4dfdfbb9	5169	100644	PENDING
-docs/superpowers/specs/2026-07-11-a3-user-memory-design.md	b4594ed190f4f06f11b0a0fd72d0596539485bae	5235	100644	PENDING
+docs/superpowers/specs/2026-07-11-a2-context-engine-design.md	0ffe8dcd25e988af067c4349ad72b24b4dfdfbb9	5169	100644	READ
+docs/superpowers/specs/2026-07-11-a3-user-memory-design.md	b4594ed190f4f06f11b0a0fd72d0596539485bae	5235	100644	READ
 docs/superpowers/specs/2026-07-11-a4-agent-runtime-design.md	94213c70f4801bde7897f23aedf7ddb2cbe0c53d	6404	100644	PENDING
-docs/superpowers/specs/2026-07-11-a5-activity-trace-design.md	d0d2cc66d5dfeb84d18b339264c7874d6b5be0b3	4073	100644	PENDING
-docs/superpowers/specs/2026-07-11-a6-grants-automation-design.md	620788d9caa9f9a687a1fb7f189e54bf97eda2d0	4524	100644	PENDING
+docs/superpowers/specs/2026-07-11-a5-activity-trace-design.md	d0d2cc66d5dfeb84d18b339264c7874d6b5be0b3	4073	100644	READ
+docs/superpowers/specs/2026-07-11-a6-grants-automation-design.md	620788d9caa9f9a687a1fb7f189e54bf97eda2d0	4524	100644	READ
 docs/superpowers/specs/2026-07-11-ds10-assistant-migration-design.md	9731bd1dea7cd3de5fc79a9b617cd91b369f4ab3	4905	100644	PENDING
 docs/superpowers/specs/2026-07-11-ds2-primitives-design.md	3bb26f7110c317b83ce52d58943278b9143d8ec9	11118	100644	PENDING
 docs/superpowers/specs/2026-07-11-ds3-controls-design.md	76ac9a0c2c21f3bdc637f0898277ee65e9900391	12220	100644	PENDING
@@ -678,7 +678,7 @@ docs/superpowers/specs/2026-08-20-a0-thin-agentic-spike-design.md	7b37bb4e0eac55
 docs/superpowers/specs/2026-08-23-a05-second-consumer-design.md	d82c92c9638f21a2ad894f0f8f782cccfab638cd	44794	100644	PENDING
 docs/superpowers/specs/2026-08-29-a1-federated-tool-registry-design.md	da6bda55cf856b0b1d41aba0d54fcfc9f30a2381	44101	100644	PENDING
 docs/superpowers/specs/2026-09-12-a1-second-tool-mass-and-selection-design.md	5f0152616dd5edd275589f0f6e939a9ca5073efc	55935	100644	PENDING
-docs/superpowers/specs/2026-09-21-a4-runtime-design.md	89e5fd0bd0e777eed029f126e00660fabedc5e28	146339	100644	PENDING
+docs/superpowers/specs/2026-09-21-a4-runtime-design.md	89e5fd0bd0e777eed029f126e00660fabedc5e28	146339	100644	PARTIAL
 docs/superpowers/specs/2026-10-03-agent-architecture-discussion-design.md	db557c662c6f632646e112b3e3f32cec3d532f85	93059	100644	PENDING
 domain/build.gradle.kts	52652fba4038c3f2aa1e7ea9f1db173a8000e155	4672	100644	READ
 domain/src/commonMain/kotlin/com/sidr/launcher/domain/action/ActionArg.kt	7199b6492fe6312d8c2bc759d16e04dd8c76f3e9	1617	100644	PENDING
