@@ -109,3 +109,15 @@ All are STATIC local propositions; no FORMAL status, no runtime acceptance. Evid
 - INV74 (E04-045; E04-009; E04-049): non-null matcher is not an equivalence relation; self-match constrains extracted slots.
 - INV75 (E04-006; E04-009; E04-046–048; E03-002): replay revalidates and rebinds text; origin and target can change even with stable inventory.
 - INV76 (E04-007; E04-015; E04-042–043; E04-046): text-derived origin, record count, start and completed effect are distinct provenance layers.
+
+## S1b.9 P1 — host revisions, lifecycle epochs and teaching admission
+- INV77 (E02-105–111; E02-095): declared shortcut host query, observed catalog, registry offering and dispatched launcher call are separate stages; none carries an end-to-end host lease.
+- INV78 (E02-106; E02-108; E02-112–113): volatile publication orders assignments, not sample revisions; sequential fake test assertions cannot establish freshness under overlap.
+- INV79 (E02-107–109; E02-117): one-shot startup flag records attempted start rather than successful registration; HOME result handling is not a refresh contract.
+- INV80 (E04-024; E04-033; E04-054): row-level inventory is a projection of activities, not a unique package set; exact singleton choice depends on projected multiplicity.
+- INV81 (E02-114–116; E02-102): cached profile, remembered UI flag and live capability samples do not share a revision.
+- INV82 (E02-118; E02-070; E02-096; E02-117): historical permission UI status, current sampled grant and delegated picker/settings/role completion are different propositions.
+- INV83 (E02-017; E02-006; E02-013; E02-026; E02-003; E02-022; E01-004; E02-104): conditional lifecycle induction is per immutable plan epoch; exact recovery and authorized same-epoch consent are premises, not consequences of the actual persistence protocol.
+- INV84 (E03-003; E02-009; E02-013; E02-017): suffix of a pure proposed-conversion plan preserves None guards and contiguous indices, conditional on successful reference transformation; no claim of semantic equivalence.
+- INV85 (E04-050–055; E02-062; E03-005): original CM72 single launch command is captured by declared deterministic route under its readable stable-inventory premises.
+- INV86 (E04-047; E03-003; E04-006; E04-055; E04-015): single exact app-only model step without choice or other outbound model text cannot produce a teaching lesson through the inspected fresh-card gate.
