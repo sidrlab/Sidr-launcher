@@ -98,3 +98,14 @@ All are STATIC local propositions; no FORMAL status, no runtime acceptance. Evid
 - INV65 (E04-039–040; E04-021–022; E04-005; E04-032; E04-034; E02-055): declared memory adapter and Settings prune share store binding; no transaction couples sampled target and key deletion across these routes.
 - INV66 (E04-039; E04-021–022; E04-030; E02-042): inverse is reconstructed from key and previous target, not expected current value or revision; no atomic read/write/inverse contract.
 - INV67 (E04-042–044; E04-015–017): confirmation, record invocation, successful start, actual effect and pinned replay are distinct events; fixture record count is not a causal event certificate.
+
+## S1b.8 P1 — host effects, local execution and morphology
+- INV68 (E02-096–100): permission declaration, sampled grant, delivery and scheduling submission are distinct.
+- INV69 (E02-101–103; E03-056): worker success is not a durable cleanup/refresh postcondition; gate samples are not revocation.
+- INV70 (E03-051): speech fallback is an explicit host boundary; offline preference is not a recipient execution certificate.
+- INV71 (E03-052–056): active-network validation, callbacks, host reads and ranking are different observations.
+- INV72 (E03-057): measurement has distinct configuration/corpus; dry-run exits before live client construction.
+- INV73 (E02-001–003; E02-011; E02-025; E02-104; E01-004): isolated coherent prepare/perform fragment has conditional cursor/trace progression, not closed production transition system.
+- INV74 (E04-045; E04-009; E04-049): non-null matcher is not an equivalence relation; self-match constrains extracted slots.
+- INV75 (E04-006; E04-009; E04-046–048; E03-002): replay revalidates and rebinds text; origin and target can change even with stable inventory.
+- INV76 (E04-007; E04-015; E04-042–043; E04-046): text-derived origin, record count, start and completed effect are distinct provenance layers.
