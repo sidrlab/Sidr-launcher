@@ -121,3 +121,11 @@ All are STATIC local propositions; no FORMAL status, no runtime acceptance. Evid
 - INV84 (E03-003; E02-009; E02-013; E02-017): suffix of a pure proposed-conversion plan preserves None guards and contiguous indices, conditional on successful reference transformation; no claim of semantic equivalence.
 - INV85 (E04-050–055; E02-062; E03-005): original CM72 single launch command is captured by declared deterministic route under its readable stable-inventory premises.
 - INV86 (E04-047; E03-003; E04-006; E04-055; E04-015): single exact app-only model step without choice or other outbound model text cannot produce a teaching lesson through the inspected fresh-card gate.
+
+## S1b.9 P2
+- INV87 (E04-050; E04-056; E04-057; E04-073–075): CM77 compound launch remainder fails whole-name binding and loses confidence before yield; original CM72 single-input exclusion remains intact.
+- INV88 (E04-058–062; E04-055): conditional default 2b miss leaves the replay branch reachable, without a claimed target.
+- INV89 (E04-063–070; E03-001; E03-003; E04-009): a separate external model-text step can supply the required teaching card while an exact app mention supplies a morphology slot; prompt instructions alone do not exclude this response.
+- INV90 (E04-003; E04-006–009; E04-047–048; E04-072): pinning counts successful records of a template, not an equality proof of old and new app bindings; same command and inventory can select another target under CM77.
+- INV91 (E02-003; E02-005; E02-050; E02-065; E02-067; E04-054): pinned launch request resolves current inventory by package, and normal host return is not an external effect receipt.
+- INV92 (E04-071; E04-042–044; E04-049): test fixtures support their local assertions only; direct pin and scripted binding do not establish production acquisition or replay semantic equivalence.
