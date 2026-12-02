@@ -19,3 +19,13 @@ All are STATIC local propositions; no FORMAL status, no runtime acceptance. Evid
 - INV12 (E04-002,003): default AutoResolve implies target membership, streak >=3, consent-exempt risk and matching current fingerprint for supplied snapshot; not same-set historical streak.
 - INV13 (E04-006,008): replay Bound requires unique pinned matching form, current bridge validation as Proposed and binder Bound. No semantic replay soundness theorem.
 
+## S1b.2 — recovery, bridge and procedural learning (partial)
+
+- INV14 (E02-020,021): under Room transaction semantics, load reads row/steps/trace in one transaction, replace removes other session IDs and replaces children within one transaction; mapper rejects empty plans and missing observation for ToolObserved. No global trace well-formedness, effect transaction, or lease theorem.
+- INV15 (E02-022,025; E01-004; E02-013): Android restore does not directly dispatch; pending nonterminal snapshot gets Paused (or already Paused is shown). For stable plan, serialized local runner, pending marker survives pause/resume and prepare does not append another before perform. This is marker uniqueness for that transition, not effect uniqueness or a full inductive reachability theorem.
+- INV16 (E02-026,028,029): nonterminal or cut-call snapshot excludes undo review; constructed nonempty inverse plan must pass startPlanned. This is local gate reuse, not inverse correctness or complete authority mediation.
+- INV17 (E03-008,009): at most two explicit ask calls on an ordinary plan invocation; same offering feeds rendering and validator, retry note depends on closed error class and merges unknown/not offered. Registry and transport configuration may vary independently; no global noninterference.
+- INV18 (E04-009): learn success implies nonempty fixed-word skeleton, nonadjacent slots, nonoverlapping whole-token spans, capped form key and self-match returning extracted texts. The self-match criterion is lexical, not semantic, and public forms need not satisfy it.
+- INV19 (E04-012): after successful JVM upsert the written list has at most 200 rows including newly written row, provided capped finishes and write succeeds. No byte, read-time, durability or concurrent record increment bound.
+- INV20 (E04-013): only NeedsConfirmation enters this preference path; missing launch descriptor gives CONFIRM; auto decision yields directive and reordered fallback. No execution result or authentication assertion.
+
