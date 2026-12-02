@@ -64,3 +64,10 @@ All are STATIC local propositions; no FORMAL status, no runtime acceptance. Evid
 - INV42 (E02-069; E02-070): drawer launch entries construct LaunchAppAction directly; permission education helpers call Context.startActivity without a ToolExecutor or ActionExecutor invocation in the body. UI branch guards are distinct from agent consent.
 - INV43 (E03-018; E03-019): on ordinary collection, router chooses one engine and emits its flow; selected cloud engine reads configuration again before posting. Selection, actual egress and successful generation are separate events.
 - INV44 (E02-016; E02-020; E02-075): successful Room replaceSession is a transactional replacement, not a revision compare-and-swap. Cancel controller clears UI after its store call but does not cancel a runner job in that body.
+## S1b.5 P1 — UI, jobs and stream boundaries
+
+- INV45 (E02-076–081): on the same-ID resume branch, Continue starts work without replacing the displayed paused snapshot before return; Paused supplies both Continue and dismiss, and cancel has no busy guard in the inspected controller. Running card's own branch supplies neither. Conditional on ordinary callback delivery, not a device trace.
+- INV46 (E02-057; E02-078; E02-079): cancellation of command pending Job is not cancellation of its separately scope-launched attach sibling; ViewModel lifetime remains a common external premise.
+- INV47 (E03-021): stream success classification depends on last recognized stop metadata and sticky refusal, not presence of DONE; ordinary EOF and DONE both terminate, per-line deadline resets even on ignored lines.
+- INV48 (E03-008; E03-022–024): request offering and retry fields are fixed within planner attempt except retry note; Android config is read independently on ceiling selection and each exchange; JVM fields are fixed per transport instance. No final wire destination theorem.
+- INV49 (E04-025; E04-038): fresh loading/error branch renders no Add form; normal initial prune precedes list/form data emission. Forget callback passes stable ID of captured displayed alias, not a revision token.
