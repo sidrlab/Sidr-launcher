@@ -71,3 +71,11 @@ All are STATIC local propositions; no FORMAL status, no runtime acceptance. Evid
 - INV47 (E03-021): stream success classification depends on last recognized stop metadata and sticky refusal, not presence of DONE; ordinary EOF and DONE both terminate, per-line deadline resets even on ignored lines.
 - INV48 (E03-008; E03-022–024): request offering and retry fields are fixed within planner attempt except retry note; Android config is read independently on ceiling selection and each exchange; JVM fields are fixed per transport instance. No final wire destination theorem.
 - INV49 (E04-025; E04-038): fresh loading/error branch renders no Add form; normal initial prune precedes list/form data emission. Forget callback passes stable ID of captured displayed alias, not a revision token.
+
+
+## S1b.6 P1 — source-level composition
+- INV50 (E02-082–085): concrete resolver allocates a fresh mutable map and binds strings; the concrete perform path captures that resolved value. Public type and shallow-copy semantics do not certify provenance or deep immutability. No alternate actual caller established.
+- INV51 (E02-084–088; E02-020; E02-075–081): successful prepared save precedes dispatch; cancel deletes by ID but has no runner token. Individual Room operation boundaries are not a shared execution/revocation boundary.
+- INV52 (E03-027–033): provider form has a concrete navigation and save path; nonblank key is written before config and blank key skips write. No common revision transaction across the two stores.
+- INV53 (E03-033): secret cleanup acts by preference key, not by expected encoded value; successful individual edits do not bind the cleanup to its read revision.
+- INV54 (E03-034–036; E03-021): assistant constructs one verbatim user message, then projects Completed to Done; the local cancellation action and terminal UI status do not establish remote completion or remote abort.
