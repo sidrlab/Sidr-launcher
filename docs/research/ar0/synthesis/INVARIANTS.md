@@ -88,3 +88,13 @@ All are STATIC local propositions; no FORMAL status, no runtime acceptance. Evid
 - INV58 (E03-037–038; E03-045–046): local network policy does not establish policy or actual behavior of recipient of external intent.
 - INV59 (E03-039–041): executable teacher-training main exits; future downloader document not runtime implementation proof.
 - INV60 (E03-039; E03-042–044; E03-050): development acquisition and measurement entry points require their own scope and provenance; runtime request analysis is not a repository-wide no-network theorem.
+
+
+## S1b.7 P1 — semantic/test boundary and memory revision
+- INV61 (E02-089–090): first-adapter precedence is a local derivation property; uniqueness of ID within a winning adapter and cross-call stable revision require additional premises.
+- INV62 (E02-057; E02-075; E02-091): busy gate and test scheduler premises are operation-specific, not a global same-ID lease or revocation protocol.
+- INV63 (E02-087; E02-092–093): coherent transactional read does not imply mapper-valid snapshot; cleanup by ID is not conditional on row revision.
+- INV64 (E02-094–095; E03-046; E04-040): tool metadata and returned acknowledgment do not identify recipient completion; local memory writes may persist despite TRANSIENT classification.
+- INV65 (E04-039–040; E04-021–022; E04-005; E04-032; E04-034; E02-055): declared memory adapter and Settings prune share store binding; no transaction couples sampled target and key deletion across these routes.
+- INV66 (E04-039; E04-021–022; E04-030; E02-042): inverse is reconstructed from key and previous target, not expected current value or revision; no atomic read/write/inverse contract.
+- INV67 (E04-042–044; E04-015–017): confirmation, record invocation, successful start, actual effect and pinned replay are distinct events; fixture record count is not a causal event certificate.
