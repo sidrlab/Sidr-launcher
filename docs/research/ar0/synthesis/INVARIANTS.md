@@ -57,3 +57,10 @@ All are STATIC local propositions; no FORMAL status, no runtime acceptance. Evid
 - INV38 (E02-066): a recording attempt in the decorator follows a returned successful LaunchAppAction and enabled flag; no guarantee of durable record or returned success on post-delegate cancellation.
 - INV39 (E03-017): pinned default Android provider chooses PROMPT_ONLY; CM43 requires a nondefault mode or alternate construction.
 - INV40 (E04-032–037; E04-025; E04-026): default navigation screens obtain the concrete pruning ViewModels with matching injected inventory and persistence ports; ordinary initialization reaches the prune-before-display path subject to coroutine and repository completion.
+
+## S1b.4 P1 — lexical closure and additional local boundaries
+
+- INV41 (E02-051; E02-068; E02-071–074): for the declared 469-file raw scan and exact regex, no additional explicit ResolvedInvocation constructor found outside InvocationValidator.resolve; shownArgs uses a resolver-produced value for display. This is not a compiler/type-flow result and does not exclude implicit copy or generated paths.
+- INV42 (E02-069; E02-070): drawer launch entries construct LaunchAppAction directly; permission education helpers call Context.startActivity without a ToolExecutor or ActionExecutor invocation in the body. UI branch guards are distinct from agent consent.
+- INV43 (E03-018; E03-019): on ordinary collection, router chooses one engine and emits its flow; selected cloud engine reads configuration again before posting. Selection, actual egress and successful generation are separate events.
+- INV44 (E02-016; E02-020; E02-075): successful Room replaceSession is a transactional replacement, not a revision compare-and-swap. Cancel controller clears UI after its store call but does not cancel a runner job in that body.

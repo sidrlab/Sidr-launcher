@@ -124,3 +124,65 @@ Let Q map a history to session trace, U to recorded launch history, B to worker 
 ### Exact continuation
 
 CP02–04 remain PARTIAL. P3: finish non-domain conventional lexical scan indices [54,307); preserve SHA checks and record exceptions; inspect actual source sets/build configuration, inferred receiver/constructor/copy and callable-reference flows, tool implementations and every direct/external dispatch class. Review launcher tap paths, store replacement/CAS and recovery/cancel schedules; distinguish conditional CM42/CM48/CM50 from demonstrated caller reachability. Complete actual model generation/router and transport egress census (default and alternate modes), config/retry/redirect assumptions and tests; review history/alias/preference/learned-plan callers and pruning test premises. Then sequential CP05–68 consolidation in maximal coherent packages. Local checkout unavailable (DNS); connector source reads and Git-object publication only, no build/test/device or mechanized proof. S1 PARTIAL, AR0.1 OPEN. Do not enter S2/AR0.2.
+
+## S1b.4 — P1: complete conventional lexical scan, alternate effects and revision boundaries
+
+Parent 3b8d3f1a935427014e8e0fc085dc2894dfe43662; source 2a71b2c8cd8eb026c0f3fbf6645a4772688ed4e6; register 708151990a65855e8093094fe9f07be4ed46020f. Precheck recursive trees nontruncated; 1097/1097 original blob paths, hashes and modes unchanged; 73 added research blobs. Added 10 FACT evidence, 5 STATIC findings, 4 local invariants and 4 conditional countermodels; zero new primary dispositions, FORMAL or EXPERIMENT. CP02–04 remain PARTIAL; CP05–68 not consolidated.
+
+### Completed bounded census
+
+Use prior P2 selection exactly: lexicographic path order, conventional /src/main/, /src/commonMain/, /src/androidMain/, /src/jvmMain/ Kotlin suffix; domain paths start domain/ (162); non-domain 307. Read pinned non-domain indices [54,307) in fourteen disjoint 18-file batches [54,306) and final [306,307). Each returned blob SHA matched SOURCE_REGISTER.tsv; zero missing or mismatched results. First SessionMapper.kt, last SuggestionsRow.kt. Together with P2's recorded prior batches this completes conventional raw lexical coverage 469/469 (162+307). The new scan used the same regex as P2, including comments; results below are all matching files and inclusive matching line numbers, not a list of actual dispatches. All other indices in [54,307) had no match. No compiler, AST, generated-code or external API closure follows.
+
+| Index | Path | Blob SHA | Matching lines |
+|---:|---|---|---|
+| 57 | consumer/jvm/src/main/kotlin/com/sidr/launcher/consumer/jvm/tool/SandboxToolInverses.kt | d314072bd389ed8627c425dbb01217f2ac7182b5 | 4;16 |
+| 59 | consumer/jvm/src/main/kotlin/com/sidr/launcher/consumer/jvm/tool/SandboxToolWorker.kt | 404d9e857527bf7e6e517ade412fcffd0127be6b | 4;7;16-18;24;26-27;42;44;69;84;90;117 |
+| 76 | core/testing/src/main/java/com/sidr/launcher/core/testing/FakeActionExecutor.kt | b5f5ef033a465b9790b5878b68ddc5958d87fb01 | 4;8;12 |
+| 80 | core/testing/src/main/java/com/sidr/launcher/core/testing/FakeBridgeTransport.kt | e51884f125c698a293a41a619f4d544503e0bc49 | 4;9;11;17 |
+| 86 | core/testing/src/main/java/com/sidr/launcher/core/testing/FakeGenerativeAiEngine.kt | 623cb56b49bd693cabfd97515173e35a03d33ea2 | 5;11;22 |
+| 92 | core/testing/src/main/java/com/sidr/launcher/core/testing/FakeModelPlanner.kt | 58ba807366101123aae13caa3e50f6ba32beacd4 | 3-4;7;14;23 |
+| 108 | core/testing/src/main/java/com/sidr/launcher/core/testing/FakeToolExecutor.kt | 9d959ddda1a245e81b9c457d1edc6a40c4982ae0 | 4-5;12;15;17;19 |
+| 158 | data/ai-cloud/src/main/java/com/sidr/launcher/data/aicloud/OpenAiCompatibleBridgeTransport.kt | d076a4ab7385380b4b210fe7eb3e7e6f105503e4 | 7;16;65;73-74;93;98 |
+| 159 | data/ai-cloud/src/main/java/com/sidr/launcher/data/aicloud/OpenAiCompatibleGenerativeAiEngine.kt | c5ff313e425bf39a13f7bd9c458a660df3f5c60f | 9;13;42;58;76 |
+| 176 | data/repository/src/main/java/com/sidr/launcher/data/repository/agent/SystemIntentToolWorker.kt | 429acfaeef02c2c24bce5eec85ff1a3f76ac3c77 | 10;15;20;22;29;34;36;54 |
+| 177 | data/repository/src/main/java/com/sidr/launcher/data/repository/agent/Tier0IntentToolSource.kt | a3d56c5a51b6a5735b331e321050e5dc1fe1948c | 134;246;478 |
+| 178 | data/repository/src/main/java/com/sidr/launcher/data/repository/agent/Tier0IntentToolWorker.kt | c426b013f6cd742c7b3fa52a0bddeb28a87d7788 | 13;15;24;48;100;105;108;135;163;165;186;247;267;284;301-302 |
+| 179 | data/repository/src/main/java/com/sidr/launcher/data/repository/agent/ToolInverseCatalog.kt | f7297d65af5139def83e8b3e1a3af631126c2435 | 6;37 |
+| 180 | data/repository/src/main/java/com/sidr/launcher/data/repository/agent/ToolMatchPlanner.kt | 4817bdf4d290f255722456dd5451998bda66f60d | 67;285 |
+| 181 | data/repository/src/main/java/com/sidr/launcher/data/repository/agent/ToolPermissionCatalog.kt | 5372c3f9433fea6e37b53de5c60da20ad88e30c1 | 15;75 |
+| 183 | data/repository/src/main/java/com/sidr/launcher/data/repository/agent/ToolVocabulary.kt | 7833d26b61d7e892f3ec5e24e0caacff83f7db26 | 190 |
+| 186 | data/repository/src/main/java/com/sidr/launcher/data/repository/agent/memory/MemoryToolWorker.kt | eb823b9f9cc595a5fd85b586424a73fba3775ccd | 16;19;39;64;66 |
+| 189 | data/repository/src/main/java/com/sidr/launcher/data/repository/agent/shortcut/ShortcutCatalog.kt | 05823f16154295d5c96fb762ad0dfe3ebf1fe356 | 14;52 |
+| 192 | data/repository/src/main/java/com/sidr/launcher/data/repository/agent/shortcut/ShortcutToolIds.kt | eefd8a4a0b5d91cebd72a7068243ef4dd5309880 | 17 |
+| 193 | data/repository/src/main/java/com/sidr/launcher/data/repository/agent/shortcut/ShortcutToolSource.kt | 127b10a03a91628190e6cac8d68afdac6936df66 | 20 |
+| 194 | data/repository/src/main/java/com/sidr/launcher/data/repository/agent/shortcut/ShortcutToolWorker.kt | 1ef1d1170cf02987630089272213e0fbb6e6d5f3 | 7;9;49;57;71;73 |
+| 196 | data/repository/src/main/java/com/sidr/launcher/data/repository/ai/DefaultGenerativeRouter.kt | ca66a50c5613d411bef028c771fc9e5d366ed7dc | 6;30;36-37;47 |
+| 197 | data/repository/src/main/java/com/sidr/launcher/data/repository/ai/StaticFallbackEngine.kt | 8bfe62da400c658187b183ca44db1be169d30311 | 6;17 |
+| 232 | data/repository/src/main/java/com/sidr/launcher/data/repository/intent/AndroidActionExecutor.kt | 60f73b11bfab1ce829db37ac81a939aa54e6059b | 9;21;38;59;96;108 |
+| 234 | data/repository/src/main/java/com/sidr/launcher/data/repository/intent/UsageRecordingActionExecutor.kt | eaafe1f2534a980d528507655a04677359803998 | 5;13;21;24;28 |
+| 259 | feature/launcher/src/main/java/com/sidr/launcher/feature/launcher/AppDrawerViewModel.kt | df3a333961b3a497d5991c37dee8be00da024ec2 | 9;34;44 |
+| 265 | feature/launcher/src/main/java/com/sidr/launcher/feature/launcher/LauncherAppLaunch.kt | 5efd6114c57f58878ac5c4fff970581685855d5a | 4;40;79 |
+| 270 | feature/launcher/src/main/java/com/sidr/launcher/feature/launcher/LauncherScreen.kt | 0a47322292156de48529293d5f43236845ee8757 | 140;952 |
+| 273 | feature/launcher/src/main/java/com/sidr/launcher/feature/launcher/LauncherViewModel.kt | e4bb2b3f48afea44b04d7ab39ee27eedb8285ffa | 40;94;362 |
+| 277 | feature/launcher/src/main/java/com/sidr/launcher/feature/launcher/agent/AgentSessionPresentation.kt | 7ed9f5befd03ef63c6e5ca6b1921498d7654e086 | 16;258;385 |
+| 287 | feature/permission_education/src/main/java/com/sidr/launcher/feature/permission_education/PermissionEducationScreen.kt | a982b4ec04bd460c07dbd21236763d11fafef734 | 273;282 |
+| 303 | feature/settings/src/main/java/com/sidr/launcher/feature/settings/SettingsScreen.kt | 1812a0119332a4dc84ec5ed8be3a4d275fff2029 | 55;302 |
+
+Of these, core/testing hits are fake implementations; app build declares core/testing as testImplementation and baselineprofile separately, not ordinary production implementation (E02-073). Settings and domain/JVM build declarations examined, not evaluated Gradle graph; other module scripts, variant/generated roots and actual compiler type-flow remain open. Raw match does not detect inferred receiver copy, aliases, callable references without target tokens, or arbitrary direct external API forms. No claim of exhaustive effect mediation. AgentSessionPresentation shownArgs resolves a concrete invocation for display and then reads args; this supplements producer/consumer graph without adding an executor call. Drawer tap/IME and permission education direct intent helpers enlarge alternative-effect census; neither is evidence of model bypass.
+
+### Corrections / refinements
+
+- COR27: extend INV34 lexical scope to all conventional candidates (INV41), but no universal type-level constructor restriction. Display layer is an additional resolver consumer.
+- COR28: single ToolExecutor mediation cannot be promoted to universal ActionExecutor mediation of Android effects: permission education invokes Context.startActivity directly under its own UI branches (CM54).
+- COR29: assistant cloud eligibility is not a stable configuration binding; selection and exchange read separately, and the HTTP exception net starts after config/key/body preparation (CM55/56). Bridge and assistant remain distinct paths.
+- COR30: Room replacement is not CAS: successful replacement after deletion can recreate a session. Controller cancel body does not cancel a runner job. CM50 store premise strengthened; the actual scheduling and UI reachability remain open. Corrupt-read cleanup also deletes by ID, not revision (CM57).
+
+### Composition and precise reachability status
+
+CM42: conditional runner schedule remains; same-controller continue/undo exclusion retained. No concrete duplicated same-ID attach or other caller schedule established. CM48: stale-key deletion remains conditional, prior prune/replace bodies retain no revision guard; actual concurrent UI write schedule and external serialization unresolved. CM50: store side confirmed by E02-016/E02-020 (replaceSession upserts after deleting other IDs, no prior-existence check) and cancel controller by E02-075; a live runner can continue in abstract transition relation. Need actual surface availability and coroutine/caller interleaving proof. No production exploit or measured incident asserted. CM57 extends the same decision/act revision issue to corrupt recovery cleanup.
+
+Let D be a durable snapshot projection, R be the revision justifying a decision and A the subsequently acted-on referent. Transactional read/write only constrains individual D snapshots. If key equality does not imply revision equality, a key-only act can affect a different R than the decision. The three cases CM48, CM50 and CM57 require distinguishing stale decision, cancellation/recreation and corrupt-read cleanup, not collapsing them into one observed bug. Similarly select(A) at t1 and exchange(B) at t2 are independent observations unless a common config revision is an invariant. These are STATIC implications and conditional schedules, not novel general theorems or global architectural guarantees.
+
+### Exact continuation
+
+P2: semantic producer/dispatch closure after completed lexical scan: inspect all build scripts and generated/variant assumptions, inferred types/copy/callable references and alternate host APIs (including UI activity-result routes, shortcuts, memory worker and OS services); do not repeat 253-file raw scan. Read concrete caller/visibility and cancellation paths to refine CM42/48/50 and CM57; audit actual restore, consent and stale revision interleavings. Finish transport model egress including assistant request encoding/SSE, config update paths, actual client construction, JVM redirects, retries and tests, distinguish library assumptions from verified source. Finish CP02–04 obligations before CP05–68 semantic packets. Local checkout blocked by DNS; pinned GitHub file reads and Git objects used. No compilation, runtime tests or mechanization; source-wide lexical completion is not full semantic audit. S1 PARTIAL; AR0.1 OPEN. No S2/AR0.2/implementation.
