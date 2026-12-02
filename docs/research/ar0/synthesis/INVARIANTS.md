@@ -79,3 +79,12 @@ All are STATIC local propositions; no FORMAL status, no runtime acceptance. Evid
 - INV52 (E03-027–033): provider form has a concrete navigation and save path; nonblank key is written before config and blank key skips write. No common revision transaction across the two stores.
 - INV53 (E03-033): secret cleanup acts by preference key, not by expected encoded value; successful individual edits do not bind the cleanup to its read revision.
 - INV54 (E03-034–036; E03-021): assistant constructs one verbatim user message, then projects Completed to Done; the local cancellation action and terminal UI status do not establish remote completion or remote abort.
+
+
+## S1b.6 P2 — dependency contract and egress scope
+- INV55 (E03-020; E03-025; E03-047–049; EXT03-01–05; EXT03-07): on the inspected declared version path, Ktor implicit redirect excludes POST and engine-level redirects are disabled; JDK17 default policy is NEVER. Conditional on actual resolved artifact and unchanged client configuration.
+- INV56 (E03-022; E03-025; E03-047–048; EXT03-02; EXT03-04; EXT03-06–08): application asks, send-pipeline executions, physical transmissions and remote processing are distinct counts; cancellation of a wait does not certify remote abort.
+- INV57 (E03-049; EXT03-05; EXT03-09): parser consumes single data lines, not generic assembled SSE events; clean EOF defaults COMPLETE without requiring provider terminal evidence.
+- INV58 (E03-037–038; E03-045–046): local network policy does not establish policy or actual behavior of recipient of external intent.
+- INV59 (E03-039–041): executable teacher-training main exits; future downloader document not runtime implementation proof.
+- INV60 (E03-039; E03-042–044; E03-050): development acquisition and measurement entry points require their own scope and provenance; runtime request analysis is not a repository-wide no-network theorem.
