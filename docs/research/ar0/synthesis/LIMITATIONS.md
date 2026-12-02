@@ -447,3 +447,35 @@ E04-071 verifies source assertions of RouteCommandUseCaseTest: learnedRoute uses
 | O04-05 | PARTIAL | Route branch/test premises added; remaining resource bounds and other tests open. |
 
 All other O02–O04 entries retain P1/prior classifications. COMPILER, DEPENDENCY, DEVICE and DYNAMIC obligations remain open; no compilation, generated bindings, dependency resolution, test execution or device experiments performed. CP02–04 STATIC consolidation remains PARTIAL; do not enter CP05–68 before residual static ledger closes. S1 PARTIAL; AR0.1 OPEN; no S2/AR0.2/implementation.
+
+## S1b.10 — P1: learned-plan storage domain and retention boundary
+
+Parent ad1f31fb2df0a1d99a48dc0214b3834767666559; immutable source 2a71b2c8cd8eb026c0f3fbf6645a4772688ed4e6; register 708151990a65855e8093094fe9f07be4ed46020f. Precheck recursive trees nontruncated; all 1097 source blob path/hash/mode pairs match; register unchanged. Adds 7 FACT, 5 STATIC findings, 5 invariants, 3 countermodels and 5 corrections; cumulative 271/141/97/80/77. No primary disposition changes. Focused partial O04-03/05 and CM77 storage check.
+
+### Codec and cap
+
+Let C be finite sequences of nonempty canonical folded tokens without separator spaces or marker-as-word and distinguished Slot parts. Splitting key(f) at spaces and decoding marker reconstructs f for every f in C. CM78 refutes injectivity on arbitrary public values. Both codecs use key then parse, and require a nonempty template; slot/ref bounds, constant lengths and counter provenance are not checked by those conversions. E04-009 ordinary producer guards and E04-006 current validator are separate predicates; no ordinary UI malformed-form history asserted.
+
+Eviction rank for unpinned rows is (0,streak,time), pinned (1,0,time). Android adds form as final key, excluding written form. JVM chooses minimum rank without form tie-break, excluding written object. Under successful operations and unique canonical keys both retain written row and enforce count bound; not necessarily same retained subset (CM79). First-minimum behavior and SQL collation explicitly external premises. Replay checks all pinned matching forms and requires unique match, so retained subset is a semantic input; CM79 does not by itself prove a particular command's changed effect.
+
+JVM readAll reads entire file before decoding/pruning and cap on upsert. Absent or blank file returns empty; malformed nonblank envelope returns corruption Failure. Producer length/row limits are not checks of arbitrary serialized sizes or pre-decode work. Path-keyed gates have no removal in this class; no bound on number of distinct paths is established. Sweep matches lexical prefix/suffix before creating own temp, not verified ownership (CM80). Normalized path mutex does not establish cross-process or distinct-path synchronization. No measurement or actual filesystem effect asserted.
+
+### Tests and CM77 storage premise
+
+E04-081/082 round-trip, distinct-priority cap and corrupt-row tests do not exercise CM78/79/80. Malformed nonblank fixture does not cover blank classification. Room fixture queries first emissions separately; JVM observe emits one read. No continuous subscription equivalence established. CM77 canonical form [open,Slot,and,search,news], slot 0 and constant world news is structurally compatible with codec. With initially empty store, one key and three successful sequential records without competing writes, cap and tie semantics do not defeat recurrence 1,2,3. CM77 does not rely on arbitrary malformed forms or filesystem cleanup. This checks storage subset only, not authenticity of confirmation, remaining route premises or device effects.
+
+### Corrections
+- COR73: restrict key/parse inverse to canonical forms, distinguish DTO decoding from admission.
+- COR74: cap equality is not victim identity under ties.
+- COR75: blank-file empty classification differs from malformed nonblank Failure; cap is not pre-decode or lifetime resource bound.
+- COR76: lexical temp name match is not ownership; path gate is not filesystem-wide lock.
+- COR77: CM77 storage assumptions survive this local check; round-trip and first-emission fixtures do not prove confirmation provenance or subscription equivalence.
+
+### Ledger delta
+| ID | STATIC status | Remaining |
+|---|---|---|
+| O04-03 | PARTIAL | Codec, tie eviction, read and write boundary checked; remaining concrete writer/forget UI callers and concurrency composition open. |
+| O04-05 | PARTIAL | Storage tests and resource boundaries added; other sort/binding/display tests and resource obligations open. |
+| O04-01/06 | DONE-LOCAL / OPEN-GLOBAL | CM77 storage subset checked; other reachability, sort and semantic refinement premises remain. |
+
+All other O02–O04 entries retain prior status. CP02–04 STATIC PARTIAL; CP05–68 synthesis NOT STARTED. COMPILER, DEPENDENCY, DEVICE and DYNAMIC OPEN. No compilation, dependency resolution, tests, device experiments or mechanization. S1 PARTIAL; AR0.1 OPEN; no S2/AR0.2/implementation.

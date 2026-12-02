@@ -129,3 +129,10 @@ All are STATIC local propositions; no FORMAL status, no runtime acceptance. Evid
 - INV90 (E04-003; E04-006–009; E04-047–048; E04-072): pinning counts successful records of a template, not an equality proof of old and new app bindings; same command and inventory can select another target under CM77.
 - INV91 (E02-003; E02-005; E02-050; E02-065; E02-067; E04-054): pinned launch request resolves current inventory by package, and normal host return is not an external effect receipt.
 - INV92 (E04-071; E04-042–044; E04-049): test fixtures support their local assertions only; direct pin and scripted binding do not establish production acquisition or replay semantic equivalence.
+
+## S1b.10 P1
+- INV93 (E04-076–078): key/parse preserves canonical token parts without embedded spaces or marker-as-word, not all public forms; nonempty decoded template is not validated replay.
+- INV94 (E04-078; E04-079): cap and equal-priority victim equivalence are separate properties; only Android includes explicit form tie-break.
+- INV95 (E04-076; E04-078; E04-009): row and learning length caps do not imply pre-decode byte/time or lifetime path-gate bounds; JVM blank file reads empty.
+- INV96 (E04-080): lexical temp cleanup scope exceeds set of files proved owned by this store; path-local mutex is not filesystem ownership.
+- INV97 (E04-077–079; E04-081–082; E04-007): canonical single-row sequential successful writes in CM77 are compatible with inspected codecs/caps; tests do not authenticate confirmation history.
