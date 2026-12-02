@@ -29,3 +29,11 @@ All are STATIC local propositions; no FORMAL status, no runtime acceptance. Evid
 - INV19 (E04-012): after successful JVM upsert the written list has at most 200 rows including newly written row, provided capped finishes and write succeeds. No byte, read-time, durability or concurrent record increment bound.
 - INV20 (E04-013): only NeedsConfirmation enters this preference path; missing launch descriptor gives CONFIRM; auto decision yields directive and reordered fallback. No execution result or authentication assertion.
 
+## S1b.2 — P2: cross-host recovery, effect contracts, learning provenance
+
+- INV21 (E02-030; E02-031; E02-032; E02-033; E02-022; E02-025): Android Paused branch wires explicit Continue to session controller. Console restores stored goal, emits paused presentation and passes resumed snapshot into runner before a new consent question. This is a static distinction in entry protocols; no equivalence or universal reachability claim.
+- INV22 (E02-037; E02-038; E02-005): on the Tier0 worker path a missing catalog row or false required permission query prevents dispatch on that invocation. Successful query is not a durable authorization lease.
+- INV23 (E02-040; E02-041; E02-037): deterministic parser success constrains duration seconds to [1,35996400] and clock pair to [0,23]×[0,59]. Resolver retains text, worker reparses; no timezone/date or host-effect theorem.
+- INV24 (E04-014; E04-011): assuming successful Room transaction, cap>=1 and unique form key, count after capped upsert is <=cap; written row is excluded from eviction. No bound on all writers, bytes, or concurrent increments.
+- INV25 (E04-015; E04-016; E04-017; E02-033): recorded preference requires matching token and membership; grid callback adds success premise, card path instead adds accepted pick/interpretation premise. Fresh learned form requires successful start, not completed execution.
+- INV26 (E04-018; E04-019): the tested policy's fingerprint comparison uses current candidates and last recorded fingerprint. The tested update permits streak continuation across changed candidates. No same-context historical streak theorem.
