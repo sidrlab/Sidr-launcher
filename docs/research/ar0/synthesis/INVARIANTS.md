@@ -144,3 +144,12 @@ All are STATIC local propositions; no FORMAL status, no runtime acceptance. Evid
 - INV101 (E04-083; E04-090; E04-011/012): successful individual store operations do not make record and forget atomic as a pair; delete need not suppress already scheduled records.
 - INV102 (E04-088; E04-094–097): display SAFE is a rendering placeholder; callback and serial deletion tests do not certify runtime authorization or revision-scoped forgetting.
 - INV103 (E04-083–085; E04-090; E04-097; E04-072): declared Android Run path is compatible with CM77's three successful starts; actual provider response, execution and scheduling remain premises.
+
+## S1b.11 P2
+- INV104 (E04-099–104; E04-107/108): seven Android and two JVM default argument-sort rows form a finite declared graph; registered APP adapter is not called by the two Android named binding routes, and cannot preserve irreversible flags by projection alone.
+- INV105 (E04-103–105; E04-119/120): absent/unsorted literals and admitted references are distinct from resolved literals; NoPlan and unavailable outcomes have different routing implications.
+- INV106 (E04-102/104/105; E04-111; E04-002): app source origin, candidate class, durability and launch-only preference jointly decide whether a package binds or pick is owed; head membership is not event provenance.
+- INV107 (E04-104–106; E02-040/041): fresh numeric classification and remainder classification differ; current timer/alarm request carries parsed numeric extras, not original duration/time words. No host effect theorem.
+- INV108 (E04-107/108; E04-119/120; E02-044): sandbox FILE name resolution, reference evaluation and kept path checks are separate from stable file identity or complete recipient execution.
+- INV109 (E04-102/104/105; E04-111/121): CM77 uses the unchanged exact-label and unsorted-query branches; ambiguity, alias or inventory revision requires a new case, not universal preservation.
+- INV110 (E04-109–118): named sort test assertions support their local fixture contracts; not generated graph or executed integration evidence.

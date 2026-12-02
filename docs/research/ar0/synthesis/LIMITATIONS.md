@@ -513,3 +513,53 @@ C5 (CM77 confirmation-path critique): explicitly check normal Run callback, succ
 | O04-01/06 | DONE-LOCAL / OPEN-GLOBAL | C5 and prior storage/route results retained; enumerate finite sort IDs and argument classes, binder outcomes, changed/ambiguous inventory and descriptor/risk branches; compare to CM77 hypotheses without asserting universal semantic refinement. |
 
 All O02/O03 rows unchanged. O04-04 remains DEVICE/DYNAMIC OPEN; CM81/82 are conditional STATIC witnesses, not experiments. CP02–04 STATIC PARTIAL; CP05–68 synthesis NOT STARTED. COMPILER, DEPENDENCY, DEVICE, DYNAMIC OPEN. Local checkout unavailable; no compilation, test execution, generated graph or device experiments. No S2/AR0.2/implementation.
+
+## S1b.11 — P2: finite declared sort graph and rebind boundary
+
+Parent 3d9e0be9527e37b2a3df3498fd40c8f8d131cd60; immutable source 2a71b2c8cd8eb026c0f3fbf6645a4772688ed4e6; register 708151990a65855e8093094fe9f07be4ed46020f. Precheck complete recursive trees; all 1097 original blob path/SHA/mode pairs identical, register unchanged. Adds 23 FACT evidence, 7 STATIC findings, 7 invariants, 1 countermodel and 6 corrections; cumulative 310/154/110/83/89. No primary disposition changes.
+
+### C6 — finite sort census: PASS-LOCAL (declared graph)
+
+Android default rows (tool.argument -> sort; companion label):
+launch_app.app -> APP; query
+uninstall_app.app -> APP; app_label
+open_app_info.app -> APP; none
+set_app_alias.app -> APP; app_label
+set_timer.duration -> DURATION; none
+set_alarm.time -> CLOCK_TIME; none
+open_url.url -> URL; none.
+JVM rows: delete_file.path and rename_file.path -> FILE; no companion label. No other rows in these two concrete tables. ArgSort is open, not a finite universal type. Android map keys APP/DURATION/CLOCK_TIME/URL; current map uses named implementations. ToolMatchPlanner and DeviceMentionBinder consume non-APP rows via the map, and APP via AppTargetResolver.windows or candidates/exactly. AppSortResolver registered but skipped by both named routes; direct projection drops foldedOnly and default two-argument overload gives no additional narrowing (specializes CM28). SandboxMentionBinder directly calls SandboxFileSort and uses SandboxArgumentSorts. Existing DI declaration provides composite planner and bridge binder (E02-019/E04-069); generated graph and undiscovered alternate callers remain COMPILER/static census distinction.
+
+### C7 — outcome and argument case split: PASS-LOCAL
+
+For 2b first check required literal presence, then value rows present in descriptor, skip absent and APP. Resolved replaces literal; Unreadable or NotFound -> NoPlan; missing resolver, Unavailable or Choice -> unreadable Unresolved (not model fallback on that branch). Then app windows with second-goal exclusion and irreversible narrowing. Missing candidate -> Unresolved with empty candidates; unavailable -> unreadable Unresolved. In fresh Android bridge binder resolve every present non-APP value row before app. Resolved updates literal and marks DURATION/CLOCK_TIME readOnDevice; Unreadable/NotFound -> NotUnderstood; Unavailable/Choice/missing resolver -> Unavailable. First refused step refuses entire reading. Unsorted literals pass through. Ref arguments held separately by validator; require description acceptsRef, earlier step, declared output. Conversion preserves refs as FromStep, not pre-resolved literal. For current sandbox FILE descriptions references are explicitly admitted; runtime worker validates resolved paths. No assertion all Android sorted arguments accept refs.
+
+APP branch: user candidates reads stored alias, folded alias, exact label, then edges; model exactly rejects edge as answer and tries package fallback. Irreversible := durability != TRANSIENT, including unknown descriptor. User fold-only One and model package-only One can become Confirm; model exact nonpackage One bypasses narrowing. Several/Confirm for non-launch produce choice with no learning token; launch-only preference evaluates candidate fingerprint, threshold and risk (E04-002/003) and can auto-resolve or rank/stale-prune. Head choice membership required; plan only when no owed choices. Not a global authorization theorem; risk consent in executor separate. Changing inventory or aliases between reads can change answers.
+
+Remainder Android rebind gets current descriptor effect, keeps prior step risk and refs; resets literal origins ModelGenerated then uses kept app label as user's words; if no label checks literal pin presence. Only NotFound branch may retain old pin if still installed and current exact answer names it. If ordinary user-name lookup directly resolves another package, rebind returns that answer; no global pin preservation (fixture E04-111). Does not run valuesOf and has no fresh readOnDevice metadata; CM83 demonstrates classifier difference. Fresh/replay path instead uses validator and binder again. Timer/alarm current worker re-parses same syntax and emits numeric extras (seconds/hour/minute), not the raw value text. This is request-boundary evidence, not real alarm/timer result; URL scheme normalization does not validate recipient (CM16). Rebind fresh classifier difference does not permit bypass because caller explicitly presents remainder card (E04-083).
+
+Sandbox: FILE resolution enumerates regular files with final-link exclusion, matches name, refuses fold-only irreversible or ambiguous via choice mapped Unavailable. Exact single permitted binds absolute path; notfound/unreadable/unavailable remain distinct binder refusal. FIND_FILE model name becomes unsorted query and root is device-provided. Admitted reference to prior resolved_path is not passed through literal filename resolver. Remainder checks kept literal path inside lexical normalized root and regular-file status, not stable identity. Worker path/containment check separate (E02-044); no symlink-race or actual filesystem claims.
+
+### C8 — critical CM77 sort review and fixture premises: PASS-LOCAL
+
+Original CM77 launch_app.app is APP, web_search.query unsorted, both SAFE TRANSIENT EXTERNAL. The first fresh exact model label github binds P; replay uses SaidBy githab, exact unique user label Q, no pick, no learned-choice lookup needed on One. World news stays model text and fresh card predicate true; replay checks plan nonnull rather than needsCard (prior S1-F134). All nine current sort rows considered: other seven rows are absent from this two-step plan, not hidden premises. Changed inventory can yield None/Unavailable/Several/Confirm/One; aliases have priority and package fallback model-only. Launch-only preferences can discharge a choice subject to policy; if an owed choice remains then plan null, not the original no-card replay. These branches do not refute CM77 under its stable unique inventory and successful read assumptions. Source-level admitted history retained; actual provider response, generated graph, execution and external effect remain unobserved.
+
+Tests E04-109/110 call provider manually, compare keys by subset, pure resolver identity and exact nonapp rows, check authored descriptor coverage and two-app rejection, not generated bindings or all dynamic tools. E04-111/112 examine direct fixtures: user vs model origin, fold/package cases, choice/preference, numeric exemption and URL/query card, changed package and fallback, 2b syntax fallthrough. E04-113/114 use temp files and constructed ProposedStep with explicit ref; E04-115–118 cover parser samples and resolver projection. Their asserted contracts match the named code paths; they do not certify CM77 integrated acquisition, actual host effect or all resource inputs. No tests executed.
+
+### Corrections
+- COR84: finite declared sort table and registered resolver map are not compiler graph; direct APP adapter loses irreversible flag, named production routes use different lookup.
+- COR85: distinguish absent/unsorted, literal-resolved, reference, malformed and unavailable classes at 2b and bridge; only admitted references reach later resolution.
+- COR86: app-origin/durability and launch preference influence choice; exact label, package fallback and alias/row revisions are separate hypotheses.
+- COR87: numeric host extras support local request boundary, but fresh readOnDevice metadata not preserved by remainder (CM83).
+- COR88: FILE path binding, rebind existence and reference resolution are not persistent object identity.
+- COR89: named sort-family test premises reconciled; CM77's original two rows and no-choice conditions survive review, not proof of actual runtime.
+
+### Ledger delta
+| ID | STATIC status | Remaining finite criterion |
+|---|---|---|
+| O02-05 | DONE-LOCAL / OPEN-GLOBAL | C6/C7 close declared sort rows and numeric request subset; remaining worker input, inverse catalog and revision census. Compiler/dependency remain distinct. |
+| O04-01 | DONE-LOCAL / OPEN-GLOBAL | C6–C8 close declared sort branches and local semantic refinement counterexamples; remaining transitive host dispatch and provenance roots, no universal preservation theorem. |
+| O04-05 | PARTIAL | Sort-family and prior storage/display fixture subsets reconciled; complete remaining reference/guard/resource and confirmation tests by bounded file list. |
+| O04-06 | DONE-LOCAL / OPEN-GLOBAL | CM77 sort/caller/storage critique complete for stated conditional input. Remaining concrete host permission/effect and caller route/variant census; DEVICE/DYNAMIC still open. |
+
+O02 other entries and O03 unchanged; P1 O04-02/03 local closure retained. CP02–04 STATIC PARTIAL; CP05–68 synthesis NOT STARTED. COMPILER, DEPENDENCY, DEVICE, DYNAMIC OPEN. No compilation, actual test execution or mechanization; no S2/AR0.2/implementation.
