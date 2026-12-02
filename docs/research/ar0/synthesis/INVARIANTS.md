@@ -47,3 +47,13 @@ All are STATIC local propositions; no FORMAL status, no runtime acceptance. Evid
 - INV31 (E04-025; E04-026; E04-024; E04-004; E04-005): ordinary Settings observe setup calls best-effort prune before list collection; retry re-enters flow. View entry is not explicit delete authorization.
 - INV32 (E04-027; E04-028; E04-029): with positive cap C, successful upsert/count/eviction, no interference and Room semantics, post-upsert count N yields final min(N,C). No spanning transaction or guarantee newly written row retained.
 - INV33 (E04-031; E04-021; E04-024): ordinary alias fallback returns AutoLaunch only for Outcome Unknown with normalized App alias and current sampled package membership; otherwise preserves original result. Directive not effect certificate.
+
+## S1b.3 P2 — concrete composition and bounded census
+
+- INV34 (E02-051; E02-052; E02-053): within the exact 162-file domain commonMain raw lexical scan, explicit ResolvedInvocation constructor site found only at InvocationValidator.resolve, excluding type declaration. Resolve success fixes the ID and maps supplied argument sources; no exclusivity beyond scanned explicit syntax or authorization implication.
+- INV35 (E02-054; E02-055; E02-056): each inspected Android DI/JVM harness construction obtains registry and executor from one federation object. Its snapshots are recomputed; per-call first adapter rule is not cross-call revision equality.
+- INV36 (E02-057; E02-058): with main-confined entry to one controller, busy set synchronously before launching continue/undo blocks a second such entry until finally clears it. Does not include attach, consent, cancel, other controllers or processes.
+- INV37 (E02-062; E02-063; E02-064; E02-065; E02-067): under pinned provider wiring, both direct FastPath and four in-app tool routes that execute an action use the decorated Android ActionExecutor. Distinct upstream gates remain distinct; no universal external-effect census.
+- INV38 (E02-066): a recording attempt in the decorator follows a returned successful LaunchAppAction and enabled flag; no guarantee of durable record or returned success on post-delegate cancellation.
+- INV39 (E03-017): pinned default Android provider chooses PROMPT_ONLY; CM43 requires a nondefault mode or alternate construction.
+- INV40 (E04-032–037; E04-025; E04-026): default navigation screens obtain the concrete pruning ViewModels with matching injected inventory and persistence ports; ordinary initialization reaches the prune-before-display path subject to coroutine and repository completion.
