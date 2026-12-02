@@ -126,3 +126,6 @@ All countermodels establish limited logical non-implications. Unless separately 
 
 ## S1b.11 P2
 - CM83 / S1-F151: a fresh valid EXTERNAL set_timer proposed step with ModelGenerated duration "5 minutes" resolves through DurationSort, is marked readOnDevice and has no choice or outbound model text. Rebind the same kept literal step under same descriptor: reconstruction marks literal ModelGenerated, omits readOnDevice, and modelTextGoingOut now contains "5 minutes". The worker still parses it into 300 seconds. This refutes equality of the card classifier for fresh binding versus remainder binding, not a production bypass; remainders are explicitly offered on a card. Both bindings conditional on normal declared calls; no execution.
+
+## S1b.11 P3
+- CM84 / S1-F156: restored paused model session S with no acted or pending step yields NeedsRoute. cancel(S.id) returns Failure retaining S, controller clears displayed session and forwards goal through onReroute anyway. If no later successful replacement/deletion occurs, old S remains persisted despite route proceeding. NeedsCard has analogous branch; cancel alone also clears the surface despite Failure. This is an ordinary-return error model, not measured failure or duplicate physical effect.

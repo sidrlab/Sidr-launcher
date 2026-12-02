@@ -153,3 +153,9 @@ All are STATIC local propositions; no FORMAL status, no runtime acceptance. Evid
 - INV108 (E04-107/108; E04-119/120; E02-044): sandbox FILE name resolution, reference evaluation and kept path checks are separate from stable file identity or complete recipient execution.
 - INV109 (E04-102/104/105; E04-111/121): CM77 uses the unchanged exact-label and unsorted-query branches; ambiguity, alias or inventory revision requires a new case, not universal preservation.
 - INV110 (E04-109–118): named sort test assertions support their local fixture contracts; not generated graph or executed integration evidence.
+
+## S1b.11 P3
+- INV111 (E02-119–122): conditional consent write excludes a second write on the same unchanged null cell, not a new session or revision across the later read; neither concrete predicate checks cursor.
+- INV112 (E02-122/123): failed persistence/delete and visible transitions must be modeled separately; caller forwards route/remainder after delete returns even on Failure.
+- INV113 (E02-124–126; E02-128): inverse catalog coverage is a finite classification theorem for declared IDs, not effect reversibility or current registry availability.
+- INV114 (E02-122/123/126–128): source-level lifecycle case partition and fixture assertions do not establish global live-attempt uniqueness or observed effects.
