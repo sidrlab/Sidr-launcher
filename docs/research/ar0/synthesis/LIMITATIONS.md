@@ -593,3 +593,35 @@ E02-126 checks all-granted fixture cardinality and ID-set equality, nonempty dur
 | O04-05 | PARTIAL | Named lifecycle/inverse tests reconciled; remaining bounded reference/guard/resource and confirmation test list. |
 
 O02-01 host graph and O03 static obligations remain open; P1/P2 local closures retained. CP02–04 STATIC PARTIAL; CP05–68 synthesis NOT STARTED; COMPILER, DEPENDENCY, DEVICE, DYNAMIC OPEN. No compiler, tests, device or generated graph verification; no S2/AR0.2/implementation.
+
+## S1b.12 — P1: declared revision inputs and concrete competing roots
+
+Parent 48dc49dda45951441345999abc5ead1b2598aec3; immutable source 2a71b2c8cd8eb026c0f3fbf6645a4772688ed4e6; register 708151990a65855e8093094fe9f07be4ed46020f. Prepublication verification: all 1097 original blob paths, SHA and modes equal; all five synthesis blobs read at parent. Adds 9 FACT, 5 STATIC findings, 3 invariants, no new countermodel, 4 corrections; cumulative 329/163/117/84/98. Existing C1–C11 not reopened.
+
+### R1 — CLI root and competing-entry refinement (conditional)
+E02-129/130 extend E02-030/056 to the actual CLI entry. Main constructs a new harness for each invocation; its session path is root/.sidr-agent/session.json. Store normalizes path and uses per-operation mutex and OS file lock (JvmAgentSessionStore L84–143, L223–256, L286–288). With two invocations on the same normalized path, neither root owns a whole-attempt lease. For CM13, let B complete an absent restore read and suspend before its deterministic valid start. A may then start, reach AwaitingConsent and accept its decision; B's delayed start saves a different new Running session before A's separate active read (StartAgentSessionUseCase L84–99; ResolveConsentUseCase L26–39). A then rereads B rather than the identity whose consent was written. All successes, different IDs and interleaving remain hypotheses; the actual process/lock schedule is unmeasured. For CM42 two roots may read the same unfinished session before either modifies it, then each restores and invokes its separate runner. This establishes conditional same-ID entry, not the full two-success non-idempotent one-step effect witness. In particular sandbox rename is SAFE but checks source file and calls Files.move; after one success the same source may no longer exist. Do not infer two successful renames from double entry. Android attach/consent/continue/dismiss roots remain those of E02-058/077–079/122 and E02-076. CM50's paused primary/secondary actions and same-ID continuation permit the conditional competing call boundary; exact eligible plan, dispatcher order and both saves still required. CM57's mapper-failing row fixtures (E02-092) are direct test DAO writes, not proof a normal production writer generates them. CM84 retains the ordinary-return failed-delete premise; no measured failure.
+
+### R2 — declared registry revision input partition (finite named-source closure)
+The declared Android federation contains SystemIntent, Tier0, Shortcut, Memory; the CLI federation contains Sandbox. SystemIntentToolSource L48–69 lazily projects the catalog once per source instance (missing projection omitted); MemoryToolSource L43–87 and SandboxToolSource L25–89 use fixed authored lists. Tier0IntentToolSource (E02-131) filters the authored descriptors by catalog row and sampled permission presence on every all/find, withholding absent row or denied required name; empty requirement list passes. ShortcutToolSource uses the current catalog with round-trip ID filter (E02-111); dynamic names are a separate sample. ToolFederation E02-089 derives anew on each all/find/dispatch. This is a complete partition of revision input mechanisms for these five named source families, not a compiler-resolved exhaustive caller theorem. CM12 retains changed membership/revision premises; CM66 retains its abstract duplicate-in-one-source premise and does not establish an actual duplicate in these sources. No monotonicity across permission grants/revocations or refreshes follows.
+
+E02-132: the permission fixture uses grantsEverything and noop workers with a constructed shortcut source, not the generated Android graph. It checks named-ID subset, a nonempty shortcut family, per-ID row presence, and manifest regex membership. It does not establish permission necessity, real merged manifest, runtime grant or recipient success. E02-035 remains a lexical oracle, not a semantic inverse-call graph. Remaining worker-input and resource tests stay open.
+
+### R3 — declared binding and speech acquisition
+E02-133/E04-122 connect declared RoomAgentSessionStore and database DAO providers (preference, alias, session, learned-plan); E04-032 selects concrete memory stores. These are acquisition roots, not absence of alternate direct DAO invocations. E03-058–060 connect declared AndroidSpeechInputSource through LauncherVoiceInput job and partial/final callbacks to command edit and submit. E03-051 shows on-device preference and system-recognizer fallback before text routing. No localOnly parameter is passed along this named acquisition chain; the text-route gate is not a proof that the recognizer operates locally. CLI Main's environment-based transport is separately constructed. Actual recognizer, service behavior, network and generated graph remain external.
+
+### Corrections
+- COR95: separate conditional same-file CLI runner entry and delayed absent-read replacement from actual competing schedules and two-success effect witnesses (CM13/42).
+- COR96: classify the five declared registry source-family revision inputs; no revision token binds later dispatch or dynamic name lookup.
+- COR97: permission fixture is authored-manifest and simulated-grant evidence only; no merged-manifest or actual permission theorem.
+- COR98: declared DAO acquisition and speech-to-command roots are not source-wide exclusivity or global confidentiality.
+
+### Ledger delta
+| ID | STATIC status | Remaining finite criterion |
+|---|---|---|
+| O02-04 | PARTIAL | R1 supplies explicit JVM competing entry/replacement paths, not complete CM42 effect or actual CM50/57/84 prerequisites; finish alternate Android roots, mapper reachability and failure hypotheses. |
+| O02-05 | DONE-LOCAL / OPEN-GLOBAL | R2 closes the named source-family revision input partition; remaining worker argument/guard paths and alternate roots; dependency/device semantics separate. |
+| O02-08 | PARTIAL | Permission fixture and worker lexical oracle classified; remaining reference/guard/mapper/resource tests. |
+| O03-01/02 | PARTIAL | R3 connects speech and CLI acquisition roots; remaining host, development, assistant and measurement/provenance paths; no global confidentiality theorem. |
+| O04-02/03 | DONE-LOCAL / OPEN-GLOBAL | Declared concrete DAO acquisition added; full token/record/store and direct-DAO caller census not completed. |
+
+Other ledger rows unchanged. CP02–04 STATIC PARTIAL; CP05–68 synthesis NOT STARTED. COMPILER, DEPENDENCY, DEVICE, DYNAMIC remain OPEN. No test execution, mechanization or runtime experiment. No S2/AR0.2/implementation.

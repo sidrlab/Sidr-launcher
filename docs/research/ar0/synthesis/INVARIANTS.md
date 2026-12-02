@@ -159,3 +159,8 @@ All are STATIC local propositions; no FORMAL status, no runtime acceptance. Evid
 - INV112 (E02-122/123): failed persistence/delete and visible transitions must be modeled separately; caller forwards route/remainder after delete returns even on Failure.
 - INV113 (E02-124–126; E02-128): inverse catalog coverage is a finite classification theorem for declared IDs, not effect reversibility or current registry availability.
 - INV114 (E02-122/123/126–128): source-level lifecycle case partition and fixture assertions do not establish global live-attempt uniqueness or observed effects.
+
+## S1b.12 P1
+- INV115 (E02-129/130; S1-F159): same normalized JVM session path and per-operation serialization do not entail an exclusive live runner; a whole-attempt lease is a distinct premise.
+- INV116 (E02-131; E02-089/111; E04-065/040/092): a finite declared source-family partition distinguishes fixed/cached membership from permission and catalog samples; no cross-call revision is encoded by federation identity.
+- INV117 (E03-051/058–060; E02-129): distinguish speech acquisition, final-text routing, and independently configured JVM transport; a gate on one stage is not a proof for the other stages.
