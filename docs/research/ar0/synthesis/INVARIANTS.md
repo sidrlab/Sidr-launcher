@@ -136,3 +136,11 @@ All are STATIC local propositions; no FORMAL status, no runtime acceptance. Evid
 - INV95 (E04-076; E04-078; E04-009): row and learning length caps do not imply pre-decode byte/time or lifetime path-gate bounds; JVM blank file reads empty.
 - INV96 (E04-080): lexical temp cleanup scope exceeds set of files proved owned by this store; path-local mutex is not filesystem ownership.
 - INV97 (E04-077–079; E04-081–082; E04-007): canonical single-row sequential successful writes in CM77 are compatible with inspected codecs/caps; tests do not authenticate confirmation history.
+
+## S1b.11 P1
+- INV98 (E04-083–085; E04-090): serialized Run consumes its card lesson once; successful start and recorded shape are distinct from executed effect, risk consent and authenticated event identity.
+- INV99 (E04-091–093; E04-006): ordinary successful bound fresh console ask under the fixed sandbox graph has no interpretation-card teaching route; replay does not teach.
+- INV100 (E04-086–090; E04-098): both ordinary Android forget surfaces select a form key, not a persisted row revision. Mark equality protects only UI update.
+- INV101 (E04-083; E04-090; E04-011/012): successful individual store operations do not make record and forget atomic as a pair; delete need not suppress already scheduled records.
+- INV102 (E04-088; E04-094–097): display SAFE is a rendering placeholder; callback and serial deletion tests do not certify runtime authorization or revision-scoped forgetting.
+- INV103 (E04-083–085; E04-090; E04-097; E04-072): declared Android Run path is compatible with CM77's three successful starts; actual provider response, execution and scheduling remain premises.

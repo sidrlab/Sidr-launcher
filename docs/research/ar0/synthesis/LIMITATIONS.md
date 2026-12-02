@@ -479,3 +479,37 @@ E04-081/082 round-trip, distinct-priority cap and corrupt-row tests do not exerc
 | O04-01/06 | DONE-LOCAL / OPEN-GLOBAL | CM77 storage subset checked; other reachability, sort and semantic refinement premises remain. |
 
 All other O02–O04 entries retain prior status. CP02–04 STATIC PARTIAL; CP05–68 synthesis NOT STARTED. COMPILER, DEPENDENCY, DEVICE and DYNAMIC OPEN. No compilation, dependency resolution, tests, device experiments or mechanization. S1 PARTIAL; AR0.1 OPEN; no S2/AR0.2/implementation.
+
+## S1b.11 — P1: confirmation provenance and learned-plan forget composition
+
+Parent aaff2a76094b0192ca0c9b0c89d7f2a33f378fcf; immutable source 2a71b2c8cd8eb026c0f3fbf6645a4772688ed4e6; register 708151990a65855e8093094fe9f07be4ed46020f. Precheck complete recursive trees, all 1097 original blob path/SHA/mode pairs identical, source register unchanged. Adds 16 pinned FACT evidence records, 6 STATIC findings, 6 invariants, 2 countermodels and 6 corrections; cumulative 287/147/103/82/83. No primary disposition changes.
+
+### Finite local closure criteria and results
+
+C1 (declared Android Run callback): identify displayed interpretation, Run callback, controller consumption, successful start condition, scheduling of record and exact store operation; distinguish pick confirmation, step consent, start and observed effect. PASS-LOCAL: LauncherScreen -> LauncherViewModel -> LauncherCommandSession.runInterpretation -> StartAgentSessionUseCase.startPlanned -> applicationScope recordLearned -> RecordLearnedPlanUseCase.find/upsert. No lesson on remainder or replay; card clear before start prevents a second serialized tap on the same card from obtaining its lesson. Separate choice records can be scheduled even before a failed start. Record shape/time interface is not an event or proof of completed execution. Generated bindings, actual scheduling, preference token census and arbitrary callers excluded from this local result.
+
+C2 (current JVM console teaching branch): enumerate declared catalog effects, bound choices and both fresh/replay paths. PASS-LOCAL: four LOCAL tools, binder returns no choices and refuses ambiguous files. needsCard is false for every successful Bound act under this graph. Fresh ask starts with null learnable, replay starts with null or fails an owed pick; no ordinary console ask history reaches the nonnull record branch. A present file, direct use of record port or future graph is not excluded. This source-level exclusion does not apply to Android CM77.
+
+C3 (two named Android forget surfaces): identify UI key capture, delete predicate, success/failure UI update and competing read/write cases. PASS-LOCAL: AppNavHost -> LearnedCommandsScreen -> gate retaining form string -> LearnedCommandsViewModel.onForget -> parse -> ForgetLearnedPlanUseCase -> store.delete; separate LauncherScreen -> LauncherViewModel -> LauncherAgentSession.forgetLearned -> captured mark.form -> same delete. Store binding is source-declared Singleton; list ignores operation result, while session mark clears only on Success and same captured mark. Neither path carries a row revision, invalidates a queued record, revokes a running plan, nor guarantees future absence. For canonical form k the key/parse condition from INV93 suffices. Deletion of a replaced row is possible (CM82). A record overlapping deletion can write a precomputed newer count afterward (CM81), despite serialized individual calls. Distinguish loss of concurrent increments (CM23) from failure of forget to cancel a pending record. No global transactional or scheduler claim.
+
+C4 (named test premises): inspect fake-store display and forget, callback-gate, session mark and Run wiring fixtures and contrast with source contract. PASS-LOCAL: display conversion intentionally supplies SAFE, None and MODEL_PROPOSED for rendering; not a new validated plan. The list test seeds fake rows, drains scheduler after deletion. Gate test observes a callback, not store mutation. Session test in-flight case uses distinct forms and protects displayed mark; it does not test same-key replacement or pending records. Run fixture scripts Interpreted without a concrete CM77 teaching shape and checks one saved distinct session ID. No executed tests; no contradiction of CM81/82.
+
+C5 (CM77 confirmation-path critique): explicitly check normal Run callback, successful start and record timing against three sequential card histories. PASS-LOCAL: source-declared graph supports those steps with no additional provenance predicate, and the fourth replay teaches nothing. Successful start is not completed effect, and consent is separately adjudicated per engine step. CM77's no-interference premise excludes CM81/82, so these do not refute that conditional witness. Non-storage sort/rebind variants, host dispatch, actual generated graph and device/dynamic evidence remain separately open.
+
+### Corrections
+- COR78: a serialized Run callback consumes a card once; this is not an authenticated event or effect receipt.
+- COR79: current JVM console has no ordinary fresh teaching input under fixed LOCAL/no-choice graph, despite a declared record branch.
+- COR80: explicit forget is a key deletion; UI mark revision comparison after deletion is not a stored-row revision check.
+- COR81: delete success does not fence scheduled record jobs; distinguish lost increment from post-forget recreation.
+- COR82: display SAFE is not authorization; isolated fake-store/gate/Run tests do not cover concurrent or integrated histories.
+- COR83: CM77's confirmation/caller subset survives critical review, conditional on original premises; retain independent sort/host and dynamic obligations.
+
+### Ledger delta and next finite gates
+| ID | STATIC status | Remaining finite criterion |
+|---|---|---|
+| O04-02 | DONE-LOCAL / OPEN-GLOBAL | C1/C2 completed; enumerate all explicit preference-choice token acquisition/consumption roots and record-port callers over pinned conventional Kotlin corpus, distinguish public/compiled paths and conditional event provenance. |
+| O04-03 | DONE-LOCAL / OPEN-GLOBAL | C3 completed and prior codec/retention proof retained; targeted raw symbol census for LearnedPlanStore/Dao/Record/Forget and direct writers, plus alias/preference overlap if in row scope. Generated Room and library contract stay COMPILER/DEPENDENCY, actual schedules DYNAMIC. |
+| O04-05 | PARTIAL | C4 completed for named tests; enumerate remaining sort/binder/resource fixtures, mark each premise and test assertion without execution. |
+| O04-01/06 | DONE-LOCAL / OPEN-GLOBAL | C5 and prior storage/route results retained; enumerate finite sort IDs and argument classes, binder outcomes, changed/ambiguous inventory and descriptor/risk branches; compare to CM77 hypotheses without asserting universal semantic refinement. |
+
+All O02/O03 rows unchanged. O04-04 remains DEVICE/DYNAMIC OPEN; CM81/82 are conditional STATIC witnesses, not experiments. CP02–04 STATIC PARTIAL; CP05–68 synthesis NOT STARTED. COMPILER, DEPENDENCY, DEVICE, DYNAMIC OPEN. Local checkout unavailable; no compilation, test execution, generated graph or device experiments. No S2/AR0.2/implementation.
