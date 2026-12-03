@@ -659,3 +659,63 @@ E02-134/135: terminal fixtures use in-memory Room with fake tools, assert initia
 | O02-04 | PARTIAL | R1/C9 and CM13/42/50/57/84 conditions retained; tests do not establish missing competing schedule or ordinary corrupt writer. |
 
 Other rows unchanged. CP02–04 STATIC PARTIAL; CP05–68 synthesis NOT STARTED. New targeted token/DAO census attempt exceeded per-script tool-call limit before a complete result; no coverage credited. Continue bounded disjoint source batches for token/record/DAO/host roots, not a repeat of original lexical scan. Local checkout DNS blocked; no compiler, tests, device, dynamic experiments or mechanization. No S2/AR0.2/implementation.
+
+## S1b.12 — P2b.1: bounded target census and development/test provenance
+
+Parent bdf4e91442fed23cb3c5026ee1da1dfd6ac8dad9; immutable source 2a71b2c8cd8eb026c0f3fbf6645a4772688ed4e6; register 708151990a65855e8093094fe9f07be4ed46020f. Precheck: both recursive trees untruncated; all 1097 original blobs equal by path/SHA/mode, SOURCE_REGISTER unchanged; five parent synthesis blobs read. C1–C11 and R1–R6 retained. Adds 13 FACT, 4 STATIC findings, no new invariant or countermodel, 4 corrections; cumulative 364/172/117/84/106. No primary dispositions changed.
+
+### R7 — independent target census: domain memory plan/resolution (PASS-SCOPE, not global)
+
+Universe: every conventional .kt blob immediately under domain/src/commonMain/kotlin/com/sidr/launcher/domain/memory/{plan,resolution}/, in recursive pinned tree order. Predicate P is presence of a whole identifier ResolutionLearningToken, RecordResolutionChoiceUseCase, RecordLearnedPlanUseCase, ForgetLearnedPlanUseCase, LearnedPlanStore, ResolutionPreferenceStore, LearnedPlanDao, ResolutionPreferenceDao, AliasDao, AgentSessionDao, learningToken, recordResolutionChoice or recordLearnedPlan, OR a lexical store/dao receiver followed by member call upsert/delete/record/find/all/observeAll. Raw source line scan (including comments/imports); classify hits by declaration/port/read/write, not generic keyword audit, and distinguish compiler resolution. No global negative claim for aliases, multiline/member-indirect calls, callable references or generated sources. Exact disjoint batches in pinned tree order, zero-based half-open ranges [0,7), [7,14), [14,19), all 19 fetched at immutable SHA with returned blob SHA equal to tree; 10 files with raw hits, 9 zero-hit files. Domain-only, no extrapolation.
+
+Batch A [0,7):
+- plan/LearnedForms.kt 2dc658bae57f2a0a378fc69c0493ce238fde0f36: none.
+- plan/LearnedPlan.kt 92671a51d67e918196bd03676b87c039554b61f3: none.
+- plan/LearnedPlanStore.kt aba9ab433d0d4fefcb28be60612693ba8499e942: L10 port declaration.
+- plan/LearnedPlanUseCases.kt e174449b11d31d5d9172282dd68d6c0aa597d2d7: L14/20/34 record read/write; L43/45 forget delete; L53/54 observe.
+- plan/LearnedPlans.kt 2768c93ac976b7a0128c213ae3bde38e0dcd7bc5: L73/83 replay reader all.
+- resolution/DeleteLearnedChoiceUseCase.kt 8e5133266f8b5080966c5999de19d53d39a86198: L5/6 delete.
+- resolution/EvaluateLearnedChoiceDisplayStateUseCase.kt c5907ddfb74b4897ffa89c911c3086fc59ef8d60: none.
+Batch B [7,14):
+- resolution/LaunchSlotExtractor.kt 31598b59f211559f6c167f31705bd7746911ad30: none.
+- resolution/LearnedChoiceDisplayState.kt d694db4dcd367edcc3cde07c797c55de1b26d913: none.
+- resolution/LearnedChoiceKeys.kt a3ba12a66142444ea6a3def4cf4d4e150c8f2383: none.
+- resolution/LearnedChoiceView.kt a921a6f9f7ce4c51b407172e7c52e86737d09808: none.
+- resolution/Model.kt 94920ae1a458727b369fb8dd01957515125a0484: L52 data-class declaration; fields not authenticated event proof.
+- resolution/ObserveLearnedChoicesUseCase.kt 10c842f3b12ec8c1354b846da2f7ca298a592ec8: L10/14 observe.
+- resolution/PruneUnavailableLearnedChoicesUseCase.kt b56d60c39c284b5f923dd4b9762ba5444ae48c88: L8/15/17 sampled observe and key deletion.
+Batch C [14,19):
+- resolution/RecordResolutionChoiceUseCase.kt f721616c612a95c3136756e2daf9938d6530d0f4: L7/23/34 record read/write.
+- resolution/ResolutionDecision.kt 21ec924438e0da1fd2bceff7ebbdcbd29acf4c01: none.
+- resolution/ResolutionPreferencePolicy.kt 67e9a79a6d97cba51485a2a0d59ab83d0b9b812c: none.
+- resolution/ResolutionPreferenceStore.kt f2636f79bf0edfac6cc8013ffbbfa9536825ff12: L6 port.
+- resolution/ResolveCommandWithPreferenceUseCase.kt 9ecc3304b6ce40072c1fe6826baf0e01a7609488: L16/17/34/50/55/60 token creation/result, preference read and stale delete.
+
+Additional bounded direct-access reconciliation, not credited to the 19-file census: learned/preference/alias store implementations use named DAO members (prior E04-014/022/028 and existing store evidence); named DAO test fixtures E02-142/E04-124/125 and E04-081 explicitly seed or modify rows; E04-126 is direct SQL fixture seeding and DAO acquisition. E04-123 direct token-field record is a test call, not UI provenance. E02-141 constructs its store from acquired agentSessionDao. Distinguish DAO declaration, acquisition, actual invocation, domain port, raw SQL and test-only entry. Full conventional Kotlin coverage remains open; no credit for unscanned paths.
+
+### R8 — development and measurement boundary: PASS-LOCAL
+
+E03-077 with E03-044/057 connects named shell opt-in to declared Test property forwarding and the dry-run check; ordinary gate lacks this opt-in. The shell requires key presence even for its dry-run. Gradle execution and environment/daemon isolation remain dependency/dynamic. E03-078: gate clears named results, records Gradle exit, aggregates XML test/failure/error/skip counts; the verdict uses failures/errors, boundary total floor and scoped named-task status. Skipped counts, parse warnings, absence of registry text and absence of a specific fixture's output are not independently fatal in the shown verdict. Thus GATE GREEN does not establish per-fixture execution or measurement coverage; no assertion an actual false green occurred. E03-079: DB/WAL copied serially into retained output, default SQL prints goal_text and trace detail; integrity check is not a revision/transaction-snapshot witness. It is an independent authorized debugging path with local sinks, not necessarily network egress. E03-080–082: named development configuration and prompt hook send selected original JSON input to codegraph, not merely the extracted token; downstream binary semantics unavailable. Bash guard parses segments and matches textual patterns, missing/failed extraction passes empty path; it is not semantic mediation. These development roots are not dominated by the named app localOnly route; no global confidentiality or harness enforcement claim. No external tool execution.
+
+### R9 — remaining named Tier0, memory and direct persistence fixture premises
+
+E02-140: malformed numeric/target, permission and fake-launcher failure cases and named outcome assertions are reconciled at the request seam; fourteen non-uninstall tool fixture results are Effected and uninstall HandedOff, but recording a request does not prove recipient action. Real launcher NEW_TASK fixture is a simulated host-boundary assertion, not device evidence. E02-141 uses manually constructed two-source federation, in-memory Room and substituted route/model/host ports; verifies timer request and source-level outcome assertions, not full generated graph or concurrent histories. E04-123 supplements E04-041 with explicit direct record/forget test provenance and a folded-key control, not a UI click. E02-142, E04-124/125/126 and previously indexed E02-092/E04-081 distinguish direct fixture mutations from ordinary writers. No named fixture resolves CM13's competing identity reread, CM42's two successful external effects, CM50's delete-then-still-live-runner schedule, CM57's ordinary corrupt writer or replacement, or CM84's actual failed delete. R1/C9 conditions retained without claiming resolution. No tests executed.
+
+### Corrections
+- COR103: exact target-census scope and raw predicate are distinct from a whole-corpus call-graph or compiler closure; test direct token use and DAO writes do not authenticate production events.
+- COR104: ordinary gate verdict is not a proof that every specific fixture ran; opt-in measurement, skipped XML counts, registry capture and test task conditions are separate.
+- COR105: diagnostic DB/WAL copies and prompt-hook forwarding are independent development acquisition roots; integrity check and textual guard do not establish atomic snapshot or semantic confinement.
+- COR106: Tier0 and memory fixture assertions reconcile named request/port cases, not actual host effects or concurrent/corrupt-writer prerequisites.
+
+### Ledger delta
+| ID | STATIC status | Remaining finite criterion |
+|---|---|---|
+| O02-01 | PARTIAL | Development host roots classified separately; remaining application host/API and alternate transitive caller census. |
+| O02-04 | PARTIAL | Named direct DAO fixtures distinguished; retain CM13/42/50/57/84 prerequisites, finish production root and mapper representability census. |
+| O02-08 | PARTIAL | Tier0 worker and route/run fixture family reconciled locally; remaining reference/guard/resource fixture inventory. |
+| O03-01/02 | PARTIAL | Named development scripts and their flag independence classified locally; alternate application host/egress and resource provenance roots remain. |
+| O03-05 | PARTIAL | Named measurement opt-in/gate provenance reconciled; remaining bridge payload/planner/transport and resource fixtures. |
+| O04-02/03 | PARTIAL | Exact domain memory plan/resolution census 19/19; named direct-access test/store subsets reconciled; remaining conventional Kotlin path set, alternate consumers/writers and DAO acquisition/calls. |
+| O04-05 | PARTIAL | Memory worker direct-token fixture classified; remaining bounded reference/guard/resource fixture set. |
+
+Other rows unchanged. CP02–04 STATIC PARTIAL; CP05–68 synthesis NOT STARTED. COMPILER, DEPENDENCY, DEVICE, DYNAMIC OPEN. No local checkout (DNS unavailable), compiler, test/device/dynamic execution, or mechanization. Source-level conclusions only. Next: continue disjoint P batches outside the 19-file package, extend predicate explicitly for discovered receiver names, host APIs and DAO accessors; retain distinction between exact coverage and semantic reachability. Do not reopen C1–C11/R1–R6/R7–R9 absent contradiction. No S2/AR0.2/implementation.
