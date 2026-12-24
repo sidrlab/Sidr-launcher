@@ -5,7 +5,7 @@
 > with an ADR, the ADR wins. Statuses: `CODE-GREEN` (gate green, no device claim) / `DEVICE-ACCEPTED` (the owner ran it
 > on the phone and signed off; an agent-driven `adb`/`uiautomator` pass does not count) / `CLOSED` (both, every residual
 > named). The file as it stood before 2026-11-29 (1 985 lines, every header entry since 2026-07) is verbatim in
-> [archive/current-status-2026-11-29.md](archive/current-status-2026-11-29.md). Last re-based: 2026-11-29.
+> [archive/current-status-2026-11-29.md](archive/current-status-2026-11-29.md). Last re-based: 2026-12-24.
 
 ## Now
 
@@ -17,14 +17,19 @@
 - **Gate:** `GATE GREEN` **2110 / 0 / 0**, 575 executed — `:domain` 705 · `:data:repository` 527 · `:feature:launcher` 331
   · `:core:ui` 131 · `:consumer:jvm` 102 · `:app` 99 · `:feature:settings` 42 · `:feature:assistant` 40 · `:core:android`
   12 · other four 121. Floor (`tools/gate-baseline.tsv`) 2110. Roborazzi and `:app:assembleRelease` green.
+  Last boundary run: `b5925b70`, 2026-11-29. **None since:** later commits change comments, documents and
+  `tools/comment-only-diff.sh` only;
+  the cleanup was closed without a gate by the owner's decision (2026-12-24), so the next boundary run also covers it.
 - **Next:** the re-acceptance of the changed items (section «Повторная приёмка» of the 2026-11-28 checklist) — it closes
   tail task 14; then the A2/A3 spec (tasks 11–12: a full assistant, a dialogue on clarify), `brainstorm → spec → plan →
   build`.
 - **Open owner questions** live in the four tail ADRs: batch 1 (question 2 answered 2026-11-27 — no host check; the `tr`
   Class B line signed 2026-11-28), batch 2 (four), batch 3 (one — `play_store_search` in the constant set), fix round
   (five); the older ones (N3, `secure_delete`, R14-38, E6-R2/R3, the candidate blocks) — `§HANDOFF`, «Открыто у владельца».
-- **Process:** the context cleanup of 2026-11-29 ([plan](../docs/superpowers/plans/2026-11-29-context-and-process-cleanup.md))
-  — `CLAUDE.md` ≤ 16 000 bytes, this page, known debt in its own file, three change classes, four project skills.
+- **Process:** the context cleanup is closed (ADR «2026-12-24 — Чистка контекста и процесса: закрыта решением владельца без граничного гейта»): `CLAUDE.md` ≤ 16 000 bytes, this page, known debt in its
+  own file, three change classes, four project skills.
+- **Beside the track:** `origin/SidrOS` — architecture research, documents only (`docs/research`), no approved architecture;
+  whether the A2/A3 spec waits for it is an open owner question (same ADR).
 
 ## Stages
 
