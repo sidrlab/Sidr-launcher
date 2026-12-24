@@ -19,7 +19,8 @@
   12 · other four 121. Floor (`tools/gate-baseline.tsv`) 2110. Roborazzi and `:app:assembleRelease` green.
   Last boundary run: `b5925b70`, 2026-11-29. **None since:** later commits change comments, documents and
   `tools/comment-only-diff.sh` only;
-  the cleanup was closed without a gate by the owner's decision (2026-12-24), so the next boundary run also covers it.
+  the cleanup was closed without a gate by the owner's decision (2026-12-24), scoped
+  `:app` 99 / 0 / 0 on the closing text. The next boundary run is due with the next code change, not before the re-acceptance.
 - **Next:** the re-acceptance of the changed items (section «Повторная приёмка» of the 2026-11-28 checklist) — it closes
   tail task 14; then the A2/A3 spec (tasks 11–12: a full assistant, a dialogue on clarify), `brainstorm → spec → plan →
   build`.

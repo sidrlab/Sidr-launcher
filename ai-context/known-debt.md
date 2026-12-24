@@ -83,8 +83,8 @@
 - **A4′ tail fix round (ADR «2026-11-29 — Раунд исправлений хвоста A4′ после приёмки 2026-11-28», `CODE-GREEN`, not on
   the phone):** residuals (FastPath-hit latency Ф8, Samsung system apps by the model's English name, an invented alarm
   time set unseen, «Messenger» binding Telegram) and five owner questions are in that ADR.
-- **Context cleanup (ADR «2026-12-24 — Чистка контекста и процесса: закрыта решением владельца без граничного гейта»):** **(1)** no boundary gate since `b5925b70`, no scoped run after the
-  fix wave `db3f49b1` — the next boundary run covers it; **(2)** ~447 re-commented Kotlin files were reviewed without the code
+- **Context cleanup (ADR «2026-12-24 — Чистка контекста и процесса: закрыта решением владельца без граничного гейта»):** **(1)** no boundary gate since `b5925b70`; after the
+  fix wave `db3f49b1` only `:app` ran (scoped, 99 / 0 / 0) — the boundary run comes with the next code change; **(2)** ~447 re-commented Kotlin files were reviewed without the code
   beside them — a few false comments are likely; **(3)** `tools/comment-only-diff.sh` misses a `$$"…"` nested in a `${…}`
   template (none in the repo); **(4)** history labels in test names and string literals; **(5)** the KDoc of
   `ToolPermissionManifestGuardTest` points at «Known debt» in `CLAUDE.md` (now this file); **(6)** `/sidr-close-block`
