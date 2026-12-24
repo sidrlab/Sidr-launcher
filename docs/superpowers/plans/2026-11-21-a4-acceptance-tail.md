@@ -62,7 +62,7 @@
 
 **Корпус `B15`.** Файлы замера (`data/repository/src/test/resources/b15/{corpus.txt,shortcuts.jsonl,apps.jsonl}`) на
 этой машине **отсутствуют** (git-ignore; клон свежий). **16 из 25** строк корпуса цитируются дословно в закоммиченных
-документах ([B15](2026-09-20-b15-selection-decline.md) §7.1–7.2, [фаза 1](2026-09-26-a4-phase1-fastpath-overflow.md)
+документах (B15 (`docs-archive-2026-12`, `2026-09-20-b15-selection-decline.md`) §7.1–7.2, фаза 1 (`docs-archive-2026-12`, `2026-09-26-a4-phase1-fastpath-overflow.md`)
 таблица 13 строк); остальные 9 — `DECLINE_NO_MATCH`, FastPath их не заявлял, поэтому сужение рукавов FastPath их не
 меняет. Прогон настоящего `RuleBasedIntentMatcher` на дереве `91ce5447` (одноразовый тест, удалён):
 

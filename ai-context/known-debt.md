@@ -4,7 +4,8 @@
 > on 2026-11-29 (context cleanup; the text as it stood is at `a6f74be5:CLAUDE.md`). Item numbers are kept exactly as
 > ADRs and KDoc cite them. **Open this file** before claiming a debt closed, before planning a block (its residuals
 > are here), and at every block close (add the block's residuals; mark what it closed — strike nothing silently).
-> `CLOSED` is never a zero-debt claim (DS-6B precedent).
+> `CLOSED` is never a zero-debt claim (DS-6B precedent). «The archive» / «`§HANDOFF` archive» below is
+> `docs-archive-2026-12:docs/superpowers/plans/2026-08-18-agentic-track-restart-handoff-archive.md` (`git show`).
 
 - **A0 (ADR «Этап 4 (A0)»; `DEVICE-ACCEPTED` 2026-08-22):** **(1)** §12.8 unreachable by any user path
   — fixed by A4′ phase 2 (F2-3.1) for a plan that has only looked, seen 2026-11-21 (A4′ §A8, not-installed branch); an acted

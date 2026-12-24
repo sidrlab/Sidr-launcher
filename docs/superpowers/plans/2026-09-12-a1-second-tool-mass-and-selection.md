@@ -2072,7 +2072,7 @@ not plannable until Task 13's device measurements land.
    and no provenance line for an `EXTERNAL` tool — a narrowed `DOC-ILM-2` miss, addressed onward.
    **The new shadowing guard is mutation-proved, 5 planted / 5 as predicted, no blind spot** —
    transcript kept in the tree at
-   [docs/superpowers/plans/2026-09-15-a1-mutation-round-task-11.md](2026-09-15-a1-mutation-round-task-11.md)
+   docs/superpowers/plans/2026-09-15-a1-mutation-round-task-11.md (`docs-archive-2026-12`)
    because `.superpowers/sdd/` is git-ignored. The round's most useful row is **not** the headline:
    rewording `set_timer`'s `en` form to a legitimate non-colliding string reddens `collisionFloor`, which
    is the assertion the review forced in because without it that reword would have turned the shadowing

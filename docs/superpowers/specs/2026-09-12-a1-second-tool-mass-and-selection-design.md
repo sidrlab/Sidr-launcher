@@ -5,7 +5,7 @@
 > **Governing documents:** [Master Plan](../../governing/sidr-agentic-master-plan-v1.0.md) §3.2 / §3.6
 > rows `B2` `B3` `B4`, milestone `M-A2`; [track plan](../plans/2026-08-18-agentic-track-restart.md) §0
 > and `§HANDOFF`; [doctrine matrix](../../governing/sidr-doctrine-matrix-v1.0.md).
-> **Predecessor spec:** [A1′](2026-08-29-a1-federated-tool-registry-design.md) — its boundaries are
+> **Predecessor spec:** A1′ (`docs-archive-2026-12`, `2026-08-29-a1-federated-tool-registry-design.md`) — its boundaries are
 > the floor this block builds on and does not re-open.
 >
 > **Status of this document:** design, written before any code, as DoD §4 requires. Every premise it

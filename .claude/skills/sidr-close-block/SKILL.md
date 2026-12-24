@@ -29,8 +29,7 @@ Run by the owner as `/sidr-close-block`; any agent closing a block may read this
    residuals and marks what it closed. Check: `ClaudeMdSizeGuardTest` green; no sentence of the status page
    contradicts the new ADR.
 8. **Plan and handoff.** The block's section in the track plan marked ✅ with one result paragraph; `§HANDOFF` rewritten
-   for the next session, its live part ≤ one screen; the old live part moved verbatim to the handoff archive under
-   its original heading. Check: `§HANDOFF` fits one screen and names the next action.
+   for the next session, its live part ≤ one screen; the old live part is replaced, git history keeps it. Check: `§HANDOFF` fits one screen and names the next action.
 9. **Commit and push** — the agent does both (owner decision 2026-11-17): `git push origin <branch>`, `origin` =
    GitHub named explicitly (the second remote is Codeberg); never a force push — a diverged branch is fetched and
    merged. Never commit on a red gate. Work is never left only in the tree:

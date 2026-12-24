@@ -15,8 +15,7 @@ Vision: **Stage 1 — AI Launcher** (closed) → **portable agent core**, two co
 ## Current goal
 
 - **Active track: agentic.** Plan [2026-08-18-agentic-track-restart.md](docs/superpowers/plans/2026-08-18-agentic-track-restart.md):
-  §0 session protocol; `§HANDOFF` at its end is the live part only, closed records are in
-  [its archive](docs/superpowers/plans/2026-08-18-agentic-track-restart-handoff-archive.md) under original headings.
+  §0 session protocol; `§HANDOFF` at its end is the live part only.
 - **Now:** the A4′ acceptance tail ([plan](docs/superpowers/plans/2026-11-21-a4-acceptance-tail.md)) — batches 1–3 and
   the fix round `CODE-GREEN`, gate **2110**. Next: re-acceptance of the changed items on the phone (closes task 14),
   then the A2/A3 spec (tasks 11–12).
@@ -172,11 +171,12 @@ fetched and merged). Checklist and ADR template: `.claude/skills/sidr-close-bloc
 | ADR log — an archive by address (appended, never cut) | [ai-context/decisions.md](ai-context/decisions.md) |
 | What is in force; every ADR heading verbatim — **read whole** | [ai-context/decisions-orientation.md](ai-context/decisions-orientation.md) |
 | Status page | [ai-context/current-status.md](ai-context/current-status.md) |
-| Track plan (§0 protocol, live `§HANDOFF`) and its archive | [plan](docs/superpowers/plans/2026-08-18-agentic-track-restart.md) · [archive](docs/superpowers/plans/2026-08-18-agentic-track-restart-handoff-archive.md) |
+| Track plan (§0 protocol, live `§HANDOFF`) | [plan](docs/superpowers/plans/2026-08-18-agentic-track-restart.md) |
 | Doctrine — `DOC-*` rules, the test per rule | [docs/governing/sidr-doctrine-matrix-v1.0.md](docs/governing/sidr-doctrine-matrix-v1.0.md) |
 | Master Plan — blocks A0…A6, DoD, change-control | [docs/governing/sidr-agentic-master-plan-v1.0.md](docs/governing/sidr-agentic-master-plan-v1.0.md) |
 | Agentic target architecture A1–A6 · roadmap | [docs/agentic-os-architecture.md](docs/agentic-os-architecture.md) · [docs/roadmap.md](docs/roadmap.md) |
 | Design system rulebook | [docs/governing/sidr-design-system-master-plan-v1.2.md](docs/governing/sidr-design-system-master-plan-v1.2.md) |
 | Ontology v0.1 — **a draft for discussion, not a decision** | [docs/governing/sidr-ontology-v0.1.md](docs/governing/sidr-ontology-v0.1.md) |
-| Specs, task plans | `docs/superpowers/specs/` · `docs/superpowers/plans/` |
+| Live specs and task plans | `docs/superpowers/specs/` · `docs/superpowers/plans/` |
+| Closed plans and specs, the `§HANDOFF` archive, the old status page — deleted 2026-12-24; open one only when an address leads there | `git show docs-archive-2026-12:<path>` (list: `git ls-tree -r --name-only docs-archive-2026-12 docs/superpowers ai-context/archive`) |
 | Project skills: `sidr-gate`, `sidr-mutation-batch`, `sidr-subagent-routing` (load on their own); `sidr-close-block` (the owner runs it) | `.claude/skills/` |

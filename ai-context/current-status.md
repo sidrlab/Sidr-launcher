@@ -4,8 +4,8 @@
 > (skill `sidr-close-block`, step 7) — a line is replaced, not appended to; history goes to the ADR. If it disagrees
 > with an ADR, the ADR wins. Statuses: `CODE-GREEN` (gate green, no device claim) / `DEVICE-ACCEPTED` (the owner ran it
 > on the phone and signed off; an agent-driven `adb`/`uiautomator` pass does not count) / `CLOSED` (both, every residual
-> named). The file as it stood before 2026-11-29 (1 985 lines, every header entry since 2026-07) is verbatim in
-> [archive/current-status-2026-11-29.md](archive/current-status-2026-11-29.md). Last re-based: 2026-12-24.
+> named). The file as it stood before 2026-11-29 (1 985 lines, every header entry since 2026-07) is verbatim at
+> `docs-archive-2026-12:ai-context/archive/current-status-2026-11-29.md`. Last re-based: 2026-12-24.
 
 ## Now
 
