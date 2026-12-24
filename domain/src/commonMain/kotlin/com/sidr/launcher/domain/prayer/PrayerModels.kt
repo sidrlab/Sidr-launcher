@@ -49,7 +49,7 @@ enum class Madhab {
 }
 
 /**
- * Where a schedule's times come from. v1 has exactly one source: local offline calculation
+ * Where a schedule's times come from. v1 has exactly one source: local offline calculation.
  * This enum is the deliberate seam for future official-source adapters
  * (e.g. a national authority) added as separate values.
  */

@@ -187,7 +187,7 @@ private fun SettingsContent(
             )
 
             // ── Language ────────────────────────────────────────────────────────
-            // AppCompatDelegate is the only writer (Step in SettingsScreen above) - no
+            // AppCompatDelegate is the only writer - no
             // persisted preference key, so this section can never disagree with the system's own
             // per-app language picker (Settings > Apps > Sidr > Language).
             SidrSectionHeader(text = sidrString(R.string.settings_section_language))

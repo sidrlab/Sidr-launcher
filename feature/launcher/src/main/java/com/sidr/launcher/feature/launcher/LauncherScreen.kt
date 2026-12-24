@@ -89,11 +89,11 @@ import java.util.Locale
 /**
  * The redesigned, decluttered home surface.
  *
- * There is no full app grid here any more — the wall of icons moves to the App Drawer.
+ * There is no full app grid here — the wall of icons is the App Drawer.
  * Home shows only a small, useful set: a lightweight top bar with **discoverable** Settings +
  * Assistant icons, the unified [SidrSearchField] (search look, command-pipeline behaviour), the
- * existing Suggestions row (the single owner is [LauncherUiState.suggestions]), a **Favorites**
- * row of the top-N most-used apps, and an **All apps** affordance. The full [LauncherUiState.apps]
+ * existing Suggestions row (the single owner is [LauncherUiState.suggestions]) and a **Favorites**
+ * row. The full [LauncherUiState.apps]
  * list still loads (the drawer and suggestion resolution need it); it just isn't rendered as a grid.
  */
 @Composable
@@ -195,7 +195,7 @@ fun LauncherScreen(
                 onOpenDetails = { viewModel.navigateByUser(Routes.PrayerDetail.ROUTE) },
             )
 
-            // Universal Input. Submit drives the command pipeline — `onSubmit` is parameterless (spec §7) and
+            // Universal Input. Submit drives the command pipeline — `onSubmit` is parameterless (DS-4 spec §7) and
             // the screen owns the value it forwards to onCommandSubmitted. Clear routes through the existing
             // input-change path (no dedicated clear callback exists in the VM).
             SidrUniversalInput(
@@ -424,7 +424,7 @@ private fun HomeDateLine(
 }
 
 /**
- * Spec §6: the quiet English Shahada, serif, centered — a static spiritual
+ * Sacred anchor (DS-4 spec §6, §8): the quiet English Shahada, serif, centered — a static spiritual
  * anchor, NOT prayer data. DS-6A owns the full Sacred Header and DS-6B owns prayer-time correctness;
  * neither prayer times nor sources are rendered here. Hidden while typing so results can overtake.
  */
@@ -441,7 +441,7 @@ private fun HomeAnchorSlot(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        // Religious terminology (spec §7.2), Class B locked - present in all three
+        // Religious terminology (I18N-1 spec §7.2), Class B locked - present in all three
         // locales but flagged in the owner-review package (strings_locked.xml).
         SidrText(text = sidrString(R.string.launcher_shahada_line1), role = SidrTextRole.SACRED)
         SidrText(text = sidrString(R.string.launcher_shahada_line2), role = SidrTextRole.SACRED)
@@ -715,7 +715,7 @@ private fun AppTileIcon(app: InstalledApp) {
         ) {
             Text(
                 // DISPLAY: the monogram initial is a fold of caller-supplied app label copy, so it
-                // follows the user's locale (spec §3.4).
+                // follows the user's locale (I18N-1 spec §3.4).
                 text = app.label.firstOrNull()?.toString()?.uppercase(Locale.getDefault()) ?: "?",
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onPrimaryContainer,

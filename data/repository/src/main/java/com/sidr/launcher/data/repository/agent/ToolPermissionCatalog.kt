@@ -44,7 +44,7 @@ class ContextPermissionPresence @Inject constructor(
  * **`null` is not `emptyList()`.** An id with no row means nobody has stated an answer, and the
  * **Tier-0 source and its worker** fail closed on it — that source does not advertise it, that worker
  * does not dispatch it, and the guard goes red. An explicit `emptyList()` is the statement "this tool
- * needs no permission". Stated no wider than it is true : `SystemIntentToolSource`,
+ * needs no permission". Stated no wider than it is true: `SystemIntentToolSource`,
  * `ShortcutToolSource` and `MemoryToolSource` do **not** consult this catalog. No live defect
  * follows — every row of theirs is `emptyList()` — but a KDoc claiming a property the code does not
  * have is the exact failure mode this block exists to remove.

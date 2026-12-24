@@ -95,9 +95,9 @@ class SystemIntentToolContractTest {
     }
 
     /**
-     * A second contract this file did not yet hold: `FakeToolRegistry.withA0Tools()` is a hand-written
-     * mirror of what [SystemIntentToolSource] projects, and CLAUDE.md's known-debt list records it as
-     * pinned by nothing — "Not owned by any block." `ToolDescriptor` is a `data class` whose every field
+     * A second contract: `FakeToolRegistry.withA0Tools()` is a hand-written mirror of what
+     * [SystemIntentToolSource] projects, and this test is what pins it. `ToolDescriptor` is a `data class`
+     * whose every field
      * (`id`, `level`, `effect`, `argSchema`, `outputSchema`, `risk`, `durability`, `permissionGate`) is a
      * constructor property — none is declared in the body — so structural equality on the two `List`s
      * genuinely compares every field, and `List` equality is order-sensitive, so a reordering, a missing

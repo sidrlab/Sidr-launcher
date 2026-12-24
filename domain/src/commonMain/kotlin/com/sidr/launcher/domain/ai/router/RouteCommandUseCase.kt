@@ -109,7 +109,7 @@ import kotlinx.coroutines.flow.first
  *    (R14-39): a registered tool claimed the text and its target did not bind by itself, so the user gets
  *    «нет такого приложения» in their own words, a pick ([CommandOutcome.ChooseTarget]), or — the app list
  *    unreadable, or a value sort the device could not consult — a generic failure; the model is not asked.
- *    **One exception:** with the model reachable, an APP target the device read and found NO candidate for
+ *    **One exception (K2):** with the model reachable, an APP target the device read and found NO candidate for
  *    («удали приложение клод») goes on down the chain to step 7, the target remembered — the same class as
  *    the yielded «нет такого приложения», so the model may correct the name; if the model declines, cannot
  *    answer or names an app that is not here, the target is answered on the device ([answerOnDevice]). This
@@ -314,8 +314,9 @@ class RouteCommandUseCase(
         // app. This is the one outcome A0 hands to the agent — not "any Message", not "anything that
         // did not execute". The branch sits above the localOnlyMode check on purpose: the planner
         // here is deterministic and offline, so it consults no model and transmits nothing, which is
-        // what the signed local-only copy promises ("nothing is sent to your AI provider"). It does not meet
-        // DOC-ADL-3's old byte-for-byte clause — see the class KDoc. Widening this list is a separate decision.
+        // what the signed local-only copy promises ("nothing is sent to your AI provider"). `DOC-ADL-3`
+        // permits it: a deterministic replay may change an outcome FastPath decided — see the class KDoc.
+        // Widening this list is a separate decision.
         //
         // A DECIDED «нет такого приложения» exists only when the model is not reachable (`open` false) — with the
         // model reachable FastPath yields it instead (`FastPathYield.MissingApp`, its outcome `LowConfidence`), and
@@ -509,7 +510,7 @@ class RouteCommandUseCase(
     }
 
     /**
-     * Step (2)'s own answer, also step 7's fallback for a yielded «нет такого приложения» : A0's two-step
+     * Step (2)'s own answer, also step 7's fallback for a yielded «нет такого приложения»: A0's two-step
      * plan for [query] — the app name FastPath extracted, in the user's words — started as a session
      * (`GoalShape.AppNotInstalled`); or, when no plan starts (`NoPlan`, any store failure), «нет такого приложения»
      * in those words, byte for byte the outcome a decided `NoAppFound` has when returned untouched at step 3

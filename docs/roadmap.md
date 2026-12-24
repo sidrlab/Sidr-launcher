@@ -54,7 +54,7 @@
 ## 1A. Foundation — DONE (Phases 0 → 9 + Phase UX)
 
 The launcher shell, offline core, persistence, security, and UX are built and device-accepted on
-SM-A325F / Android 13. Compressed history (full detail in `CLAUDE.md` and the per-phase plans):
+SM-A325F / Android 13. Compressed history (full detail in `ai-context/decisions.md` and the per-phase plans):
 
 - **Phase 0–2 — skeleton + shell.** Multi-module Clean Architecture; single `NavHost`; installed-apps
   repository; text command input; offline home/grid/launch.

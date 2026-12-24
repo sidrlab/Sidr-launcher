@@ -86,8 +86,8 @@ hides the exit code.
 
 ## Status and history
 
-- Current state, rules and known debt: [CLAUDE.md](CLAUDE.md) and
-  [ai-context/current-status.md](ai-context/current-status.md).
+- Current state and rules: [CLAUDE.md](CLAUDE.md) and [ai-context/current-status.md](ai-context/current-status.md);
+  open debt: [ai-context/known-debt.md](ai-context/known-debt.md).
 - Active plan: [docs/superpowers/plans/2026-08-18-agentic-track-restart.md](docs/superpowers/plans/2026-08-18-agentic-track-restart.md);
   governing documents: [docs/governing/](docs/governing/).
 - All history, one ADR per closed block: [ai-context/decisions.md](ai-context/decisions.md).

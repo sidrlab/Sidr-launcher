@@ -666,7 +666,7 @@ internal class LauncherCommandSession(
     }
 
     /**
-     * The wording of each branch, named instead of written (spec §3.5) — one [SuggestedIntent]
+     * The wording of each branch, named instead of written (I18N-1 spec §3.5) — one [SuggestedIntent]
      * variant per [LauncherIntent] branch; `LauncherPresentation.feedbackText` picks the sentence.
      */
     private fun suggestedIntentFor(intent: LauncherIntent): SuggestedIntent = when (intent) {

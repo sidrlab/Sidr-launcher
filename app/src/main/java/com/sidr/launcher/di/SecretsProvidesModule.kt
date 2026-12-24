@@ -18,7 +18,7 @@ import kotlinx.coroutines.SupervisorJob
 import javax.inject.Singleton
 
 /**
- * Provides the **dedicated** `sidr_secrets` Preferences [DataStore] for [SecureSecretStoreImpl]
+ * Provides the **dedicated** `sidr_secrets` Preferences [DataStore] for [SecureSecretStoreImpl].
  * Qualified with [SecretsDataStore] so it never collides with the unqualified
  * `sidr_preferences` store ([PersistenceProvidesModule]). Separate file + scope by design — the
  * secrets store holds only Keystore-ciphertext blobs. Split from the @Binds module per the Hilt rule

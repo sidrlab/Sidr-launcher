@@ -1317,7 +1317,7 @@ class RouteCommandUseCaseTest {
      * The route with the learned-plan cache, as the graph composes it: ONE [binder] in the graph, asked by the
      * replay and by step 7 alike (scripted here with the fixtures' rule), and the bridge fixtures' learned registry
      * — the offering a replay is judged against, and the registry `startPlanned` validates the started plan in.
-     * [useCase] above takes no learned plans (B-12): a test that needs none builds the route without this parameter.
+     * [useCase] above defaults to no learned plans (B-12): a test that needs none omits the parameter.
      */
     private fun learnedRoute(
         localOnly: Boolean = false,
@@ -2801,7 +2801,7 @@ class RouteCommandUseCaseTest {
         /** «apple.com» with a Cyrillic «а» (U+0430): a non-ASCII host, which `UrlDetector` routes to a search. */
         const val HOMOGRAPH_ADDRESS = "https://\u0430pple.com"
 
-        /** [HOMOGRAPH_ADDRESS] touched by what a command carries and the normalizer keeps : `UrlDetector` alone says none. */
+        /** [HOMOGRAPH_ADDRESS] touched by what a command carries and the normalizer keeps: `UrlDetector` alone says none. */
         val UNSAFE_TOUCHED = listOf("$HOMOGRAPH_ADDRESS.", "$HOMOGRAPH_ADDRESS,", "$HOMOGRAPH_ADDRESS!", "«$HOMOGRAPH_ADDRESS»", "\"$HOMOGRAPH_ADDRESS\"")
     }
 }

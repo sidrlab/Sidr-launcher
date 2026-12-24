@@ -2917,8 +2917,7 @@ class LauncherViewModelTest {
      * Criterion 19: the wait is visible, and cancelling it applies nothing.
      *
      * Visible from the moment the model is asked — the slow stub raises the signal
-     * before its delay, where the real route asks the model — not after a 300 ms timer, so the 299/301 ms probes went.
-     * The cancel and its three assertions are unchanged.
+     * before its delay, where the real route asks the model — not after a timer.
      */
     @Test
     fun `the wait shows once the model is asked and cancelling it applies nothing`() = runTest(testDispatcher) {
@@ -3428,9 +3427,9 @@ class LauncherViewModelTest {
     /**
      * End to end through the real route: the model's reading waits on the card; «Выполнить» starts it.
      *
-     * **Since the D3 second amendment the store search's text is the MODEL's** — the same
+     * **The store search's text is the MODEL's** (D3) — the same
      * search in the user's words would start at once (`a model session started without a card shows the model mark`)
-     * — so the card is owed, and the property under test is unchanged. A session the user started from the card
+     * — so the card is owed. A session the user started from the card
      * carries no model mark: the card already showed how the command was understood.
      */
     @Test

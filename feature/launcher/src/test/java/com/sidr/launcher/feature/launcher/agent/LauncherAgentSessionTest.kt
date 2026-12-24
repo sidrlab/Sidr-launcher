@@ -205,7 +205,7 @@ class LauncherAgentSessionTest {
     }
 
     /**
-     * Fork F2-3: the seed is A0's §12.8 stale shape — step 0 has only LOOKED — and such a plan looks again: a
+     * Fork F2-3.1: the seed is A0's §12.8 stale shape — step 0 has only LOOKED — and such a plan looks again: a
      * fresh session re-runs the launch and, still finding nothing, returns to the store's consent gate.
      * The world is touched once more, on purpose; the gate is still there.
      */
@@ -344,7 +344,7 @@ class LauncherAgentSessionTest {
         assertEquals(ExecutionState.AwaitingConsent, agent.session.value?.state)
     }
 
-    // --- «Отменить» (spec §6.6, fork F2-3) --------------------------------
+    // --- «Отменить» (spec §6.6, fork F2-3.3) --------------------------------
 
     private val note = ToolId("fixture_note")
     private val unnote = ToolId("fixture_unnote")

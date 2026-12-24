@@ -112,7 +112,7 @@ Every change has a class; every plan task carries a line `Класс: А/Б/В`.
 |---|---|---|---|
 | **А — small** | comments, KDoc, doc prose, imports, pin tests, renames | `implementer` (sonnet) or the controller | gate + mechanical check (`tools/comment-only-diff.sh` for `.kt`, doc guards, same test count); **no review** |
 | **Б — behaviour** | UI, logic outside consent / egress | `implementer` | **one** review per batch |
-| **В — dangerous** | card, consent, egress, doctrine, migrations, deleting guarded code, the gate itself | `implementer-critical` | `reviewer-deep` per task + mutations in one batch |
+| **В — dangerous** | card, consent, egress, doctrine, migrations, deleting guarded code, lifecycle / coroutines, a closed sum with exhaustive `when`s in several modules, the gate itself | `implementer-critical` | `reviewer-deep` per task + mutations in one batch |
 
 - Always, for every class: the final branch review and a boundary gate. Small findings from a review go in one wave at
   the end, with no re-review. This overrides the SDD skill's «review every task and every fix round».
@@ -127,7 +127,7 @@ Every change has a class; every plan task carries a line `Класс: А/Б/В`.
   parse it.
 - Gate: `./gradlew :domain:jvmTest testDebugUnitTest assembleDebug :consumer:jvm:test` — plus
   `:core:ui:verifyRoborazziDebug` when `core/ui` is touched and `:app:assembleRelease` for release work — **run through
-  `tools/gate.sh`**: no arguments = the boundary run (`GATE GREEN` only at or above the floor `BASELINE_TESTS`);
+  `tools/gate.sh`**: no arguments = the boundary run (`GATE GREEN` only at or above the floor — the sum of `tools/gate-baseline.tsv`);
   `--scoped :module:task …` for a TDD step or a mutation (`SCOPED GREEN` is not a boundary gate).
 - **Never pipe `gradlew` through `tail`** (it masked a red gate as exit 0; `tools/claude/guard-bash.sh` refuses it).
   **`--rerun-tasks`, never `--rerun`** (a silent all-`UP-TO-DATE` false green). Counts come from the JUnit XML only.

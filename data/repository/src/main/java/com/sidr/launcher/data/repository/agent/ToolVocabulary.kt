@@ -351,10 +351,8 @@ class ToolVocabulary internal constructor(val entries: List<Entry>) {
             // and the same three exclusions as the first four: no `open`/`launch`/`start` prefix, no ` aç`/
             // ` kur` `tr` suffix, no bare settings synonym.
             //
-            // **Two of the three least-confident `tr` forms are here, and
-            // neither is judged by a native speaker:** `pil ayarları` (battery — `pil` is the everyday
-            // word, but Samsung's own screen is «Действия с аккумулятором» / One UI's own Turkish
-            // wording may differ) and `veri kullanımı` (data usage). Named, not resolved — owner-level.
+            // **`pil ayarları` and `veri kullanımı` are literal renderings** (Samsung's own screen is
+            // «Действия с аккумулятором», One UI's own Turkish wording may differ); the owner judged them.
             Entry(
                 id = Tier0ToolIds.OPEN_BATTERY_SETTINGS,
                 prefixByLocale = mapOf(
@@ -401,11 +399,7 @@ class ToolVocabulary internal constructor(val entries: List<Entry>) {
                     "tr" to setOf("konum ayarları"),
                 ),
             ),
-            // **`bildirim ayarları` is the third of the three least-confident Turkish forms**,
-            // after `pil ayarları` and `veri kullanımı`: it is the
-            // literal rendering, but whether One UI's own Turkish labels the screen that way is
-            // exactly the question no guard and no agent can answer. Named, not resolved — owner-level,
-            // and «assumed fine» is not an acceptable answer to it.
+            // **`bildirim ayarları` is a literal rendering too**; the owner judged it.
             Entry(
                 id = Tier0ToolIds.OPEN_NOTIFICATION_SETTINGS,
                 prefixByLocale = mapOf(

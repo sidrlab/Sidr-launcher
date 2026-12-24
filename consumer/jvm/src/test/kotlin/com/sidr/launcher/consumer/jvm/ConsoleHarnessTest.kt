@@ -289,10 +289,11 @@ class ConsoleHarnessTest {
         )
 
     /**
-     * D3 on this consumer: nothing runs before a `y` to a card, but a card is not shown here. A `SAFE`, `LOCAL` rename whose names are the user's own words owes no pick and sends no model text
-     * anywhere, so it is NOT put on a card: it is printed under the model's mark and runs at once, and the engine
-     * asks nothing either (`SAFE`). No answer is scripted — a question asked here would get none and end the run
-     * `Cancelled`. The rename is undoable, and the harness offers it.
+     * D3 on this consumer, the case with no question at all. A `SAFE`, `LOCAL` rename whose names are the
+     * user's own words owes no pick and sends no model text anywhere, so it is NOT put on a card: it is printed
+     * under the model's mark and runs at once, and the engine asks nothing either (`SAFE`). No answer is
+     * scripted — a question asked here would get none and end the run `Cancelled`. The rename is undoable, and
+     * the harness offers it.
      */
     @Test
     fun `a fresh SAFE reading runs at once and nothing asks first`() = runTest {
@@ -517,11 +518,8 @@ class ConsoleHarnessTest {
     }
 
     /**
-     * "Undo is never automatic" (spec §6.3): the only other
-     * harness undo test answers "y", and the older tests run a `remove` plan with nothing undoable,
-     * so `offerUndo` returns before ever reaching `ask()`. This test answers "n" to
-     * an actually-undoable outcome: without the gate at `ConsoleHarness.offerUndo`, the rename would be
-     * undone anyway.
+     * "Undo is never automatic" (spec §6.3). This test answers "n" to an actually-undoable outcome: without
+     * the gate at `ConsoleHarness.offerUndo`, the rename would be undone anyway.
      */
     @Test
     fun `after a rename the harness never undoes without a yes`() = runTest {

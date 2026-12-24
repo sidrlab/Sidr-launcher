@@ -88,8 +88,8 @@ class LauncherViewModel @Inject constructor(
     // learned command's session forgets its form. Domain use cases over the `LearnedPlanStore` port.
     private val recordLearnedPlan: RecordLearnedPlanUseCase,
     private val forgetLearnedPlan: ForgetLearnedPlanUseCase,
-    // The web chip's act (resolve → execute) via the same proven resolver/executor path. The router has no
-    // confirm card, so the chip is its only caller — never the model's path.
+    // The web chip's act (resolve → execute) via the same proven resolver/executor path. The chip is
+    // this field's only caller — never the model's path.
     private val executeAction: ExecuteActionUseCase,
     private val actionExecutor: ActionExecutor,
     // Domain interfaces — injected from :app via Hilt. No feature→data edge.
@@ -692,8 +692,8 @@ class LauncherViewModel @Inject constructor(
 
 // Package-level internal (not a member extension) so LauncherSuggestions.resolveLabels() can call it too:
 // a member extension can only be called with an instance of its dispatch receiver in scope, which a plain
-// collaborator class does not have; a package-level extension has no such restriction. Same logic, still
-// package-internal — not part of any public API.
+// collaborator class does not have; a package-level extension has no such restriction. Not part of any
+// public API.
 internal fun String.isKnownRoute(): Boolean =
     this == Routes.Launcher.ROUTE ||
         this == Routes.Assistant.ROUTE ||

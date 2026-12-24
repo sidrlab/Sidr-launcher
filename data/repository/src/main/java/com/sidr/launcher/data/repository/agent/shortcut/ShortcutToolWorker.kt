@@ -49,16 +49,14 @@ class AndroidShortcutLauncher @Inject constructor(
  * `AndroidActionExecutor`'s measured precedent. No such precedent exists for `startShortcut`: the
  * device measurements cover the **success** path and **not** what the call
  * raises when the `android.app.role.HOME` role has been taken away between the snapshot that advertised
- * this tool and the moment the step runs. This API family is role-sensitive and that at
+ * this tool and the moment the step runs. This API family is role-sensitive, and at
  * least one member throws across that boundary, so the failure mode is real and its shape is unmeasured.
  * Per the block rule (spec §3.1) that an Android premise may not be filled in from documentation or from
- * an API's name, this worker does not name a set it cannot cite; it contains everything and says so. The
- * cost of the opposite choice is not hypothetical — `AgentExecutor.perform`'s one `toolExecutor.invoke`
- * call site still has no `try` (`CLAUDE.md`, residual (8)), so an uncaught throw here kills the
- * home-screen process, which is the crash this catch exists to prevent.
+ * an API's name, this worker does not name a set it cannot cite; it contains everything and says so.
  *
- * The engine's floor does not make this redundant: adapter-level catches produce a
- * specific failure at the place that knows what failed, and a floor is a floor.
+ * The engine's floor (`AgentExecutor.perform` turns any `Exception` into `ToolResult.Failed`) does not make
+ * this redundant: adapter-level catches produce a specific failure at the place that knows what failed, and
+ * a floor is a floor.
  *
  * The failure is [CommandFailure.Generic], the same value every other fail-closed path here uses — a
  * richer per-tool failure vocabulary is rejected with a measured reason, and a new

@@ -33,7 +33,8 @@ Run by the owner as `/sidr-close-block`; any agent closing a block may read this
    its original heading. Check: `§HANDOFF` fits one screen and names the next action.
 9. **Commit and push** — the agent does both (owner decision 2026-11-17): `git push origin <branch>`, `origin` =
    GitHub named explicitly (the second remote is Codeberg); never a force push — a diverged branch is fetched and
-   merged. Never commit on a red gate. Check: `git status` clean, `git log origin/<branch> -1` = local HEAD.
+   merged. Never commit on a red gate. Work is never left only in the tree:
+   a commit, or an explicit «this is a draft, I drop it». Check: `git status` clean, `git log origin/<branch> -1` = local HEAD.
 
 ## ADR template
 

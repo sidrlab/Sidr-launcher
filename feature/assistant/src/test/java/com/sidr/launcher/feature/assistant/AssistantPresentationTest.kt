@@ -80,9 +80,8 @@ class AssistantPresentationTest {
             assertNotEquals("next for $error", 0, presentation.next)
         }
 
-        // Offline and Network deliberately share one sentence (they rendered identical copy before
-        // This also proves the ids are real, distinct
-        // resources rather than a collapsed placeholder.
+        // Offline and Network deliberately share one sentence; every other failure keeps its own. This also
+        // proves the ids are real, distinct resources rather than a collapsed placeholder.
         val whyIds = errors.map { errorStatus(it).toPresentation().why }
         assertEquals("Offline and Network share one why; the other seven are distinct", 8, whyIds.toSet().size)
 

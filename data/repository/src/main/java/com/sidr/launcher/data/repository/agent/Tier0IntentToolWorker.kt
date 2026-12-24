@@ -93,13 +93,13 @@ private const val ACTION_NOTIFICATION_SETTINGS = "android.settings.NOTIFICATION_
  * step; see [Tier0IntentToolSource]'s KDoc. `open_system_settings` is untouched by any of this: opening a
  * settings screen performs nothing, so for it there is no act to complete.
  *
- * **The launch is caught HERE, not in [ContextIntentLauncher]**.
- * A bare `startActivity` would be caught by nothing above it — `AgentExecutor.perform`'s
- * one call site has no `try`, neither does `RunAgentSessionUseCase.run`, and `LauncherAgentSession`
- * runs on `viewModelScope` with no `CoroutineExceptionHandler` — so an `ActivityNotFoundException`
- * from a device with no clock app would kill the home-screen process. That would break the hard rule
- * that a repository/use-case operation never throws to UI, and diverge from this repo's own
- * `AndroidActionExecutor`, which catches the same two exceptions at every one of its `startActivity`
+ * **The launch is caught HERE, not in [ContextIntentLauncher].**
+ * An uncaught `startActivity` failure — an `ActivityNotFoundException` from a device with no clock app —
+ * would reach only the engine's floor (`AgentExecutor.perform` turns any `Exception` into
+ * `ToolResult.Failed`); above that floor nothing catches: `RunAgentSessionUseCase.run` has no `try` and
+ * `LauncherAgentSession` runs on `viewModelScope` with no `CoroutineExceptionHandler`. The worker does not
+ * lean on the floor: an adapter-level catch fails at the place that knows what failed, as this repo's own
+ * `AndroidActionExecutor` does with the same two exceptions at every one of its `startActivity`
  * call sites.
  *
  * The contract made load-bearing is **[ToolWorker]'s: an invocation always yields a [ToolResult]** —

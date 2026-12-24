@@ -16,13 +16,13 @@
   2026-11-28»).
 - **Gate:** `GATE GREEN` **2110 / 0 / 0**, 575 executed — `:domain` 705 · `:data:repository` 527 · `:feature:launcher` 331
   · `:core:ui` 131 · `:consumer:jvm` 102 · `:app` 99 · `:feature:settings` 42 · `:feature:assistant` 40 · `:core:android`
-  12 · other four 121. Floor `BASELINE_TESTS` 2110. Roborazzi and `:app:assembleRelease` green.
+  12 · other four 121. Floor (`tools/gate-baseline.tsv`) 2110. Roborazzi and `:app:assembleRelease` green.
 - **Next:** the re-acceptance of the changed items (section «Повторная приёмка» of the 2026-11-28 checklist) — it closes
   tail task 14; then the A2/A3 spec (tasks 11–12: a full assistant, a dialogue on clarify), `brainstorm → spec → plan →
   build`.
 - **Open owner questions** live in the four tail ADRs: batch 1 (question 2 answered 2026-11-27 — no host check; the `tr`
   Class B line signed 2026-11-28), batch 2 (four), batch 3 (one — `play_store_search` in the constant set), fix round
-  (five).
+  (five); the older ones (N3, `secure_delete`, R14-38, E6-R2/R3, the candidate blocks) — `§HANDOFF`, «Открыто у владельца».
 - **Process:** the context cleanup of 2026-11-29 ([plan](../docs/superpowers/plans/2026-11-29-context-and-process-cleanup.md))
   — `CLAUDE.md` ≤ 16 000 bytes, this page, known debt in its own file, three change classes, four project skills.
 
@@ -31,7 +31,7 @@
 | Stage | State · date · gate | Full record |
 |---|---|---|
 | **1** strategic ADR package | ✅ 2026-08-19 | ADR 1/4 … 4/4 |
-| **0.1–0.7** sign-off, FastPath `ru`/`tr`, ONNX deleted (APK 78 → 6.8 MB), this file compressed, honest statuses, measured budgets, I18N residue | ✅ 2026-08-19 | ADRs «Этап 0.2 … 0.7» |
+| **0.1–0.7** sign-off, FastPath `ru`/`tr`, ONNX deleted (APK 78 → 6.8 MB), `CLAUDE.md` compressed, honest statuses, measured budgets, I18N residue | ✅ 2026-08-19 | ADRs «Этап 0.2 … 0.7» |
 | **2** toolchain (AGP 9.3.1 / Kotlin 2.4.10 / Gradle 9.5.0 / compileSdk 37) + `:domain` → KMP | ✅ 2026-08-19 | ADR «Этап 2» |
 | **3** Master Plan + doctrine matrix | ✅ 2026-08-19 | ADR «Этап 3» |
 | **4.0** `llmRouterEnabled` → `localOnlyMode` | ✅ `DEVICE-ACCEPTED` 2026-08-22 | ADR «Этап 4.0» |

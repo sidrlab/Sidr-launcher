@@ -16,7 +16,7 @@ import com.sidr.launcher.domain.tool.ToolWorker
 import javax.inject.Inject
 
 /**
- * The `SYSTEM_INTENT` tier of the agent's world: the **unchanged**
+ * The `IN_APP` tier of the agent's world: the **unchanged**
  * `ExecuteActionUseCase -> IntentActionResolver -> ActionExecutor` chain, wearing the [ToolWorker]
  * contract — the federation's registered worker for this source, reachable only from
  * `ToolFederation`'s dispatcher, not a boundary of its own. No new executor surface is introduced,

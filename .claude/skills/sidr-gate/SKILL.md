@@ -17,7 +17,7 @@ release-affecting work.
    Why: after about twenty mutation runs a two-hour-old Gradle daemon (2.7 GB) plus the Kotlin daemon (2.1 GB) drove
    the machine into swap and a boundary run went red on 60-s timeouts.
 2. **Write the prediction down before the run:** the expected count per module, from the active plan's chain and the
-   last boundary counts in `tools/gate-baseline.tsv`. Done when every module has a number. A sum alone cannot tell
+   last boundary counts in `tools/gate-baseline.tsv` — never from a number quoted in an older ADR. Done when every module has a number. A sum alone cannot tell
    «two added» from «two added and two lost».
 3. **Run in the foreground, whole log to a file, real exit code:**
    `SIDR_JDK17=/usr/lib/jvm/java-17-openjdk tools/gate.sh > "$LOG" 2>&1; echo "exit=$?"`.

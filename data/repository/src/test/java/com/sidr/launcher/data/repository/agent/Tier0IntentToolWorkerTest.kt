@@ -204,16 +204,14 @@ class Tier0IntentToolWorkerTest {
     }
 
     /**
-     * `ContextIntentLauncher.launch` calls
-     * `context.startActivity` bare and **nothing above it catches**: `AgentExecutor.perform`'s one call
-     * site has no `try`, `RunAgentSessionUseCase.run` has none, and `LauncherAgentSession.attach` runs
-     * on `viewModelScope` with no `CoroutineExceptionHandler`. On a device with no activity registered
-     * for `AlarmClock.ACTION_SET_TIMER` — an AOSP or ROM build, or Deskclock disabled — a typed
-     * "set a timer for 10 minutes" reaches a one-step **SAFE** plan, so no consent gate stops it, and
-     * the home-screen process dies.
+     * `ContextIntentLauncher.launch` calls `context.startActivity` bare, so on a device with no activity
+     * registered for `AlarmClock.ACTION_SET_TIMER` — an AOSP or ROM build, or Deskclock disabled — it throws.
+     * A typed "set a timer for 10 minutes" reaches a one-step **SAFE** plan, so no consent gate stops it. The
+     * worker must answer [ToolResult.Failed] itself rather than leave the throw to the engine's floor.
      *
-     * A worker tested only against a launcher that cannot throw would not see this. The catch is [Tier0IntentToolWorker]'s, not the
-     * launcher's — see the class KDoc for which contract that makes load-bearing.
+     * A worker tested only against a launcher that cannot throw would not see this. The catch is
+     * [Tier0IntentToolWorker]'s, not the launcher's — see the class KDoc for which contract that makes
+     * load-bearing.
      */
     @Test
     fun `a missing timer activity fails the tool result instead of propagating`() = runTest {

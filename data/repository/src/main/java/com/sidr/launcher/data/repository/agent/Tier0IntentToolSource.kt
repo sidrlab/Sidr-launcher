@@ -89,6 +89,8 @@ object Tier0ToolIds {
  * The second source: Android system intents that are **not** among the frozen seven `ActionIds`, so
  * they mint their own ids (spec §5.1 — identity C binds projections only).
  *
+ * What is called «measured» in this file is a row of `docs/superpowers/plans/2026-09-12-a1-device-measurements.md`.
+ *
  * Every tool here is `EXTERNAL`. **Most, but not all, are `SAFE`** — and that combination is the one
  * `DOC-ILM-2` is actually about: a `CONFIRM` tool is already stopped by the consent gate, so
  * provenance is the only mechanism telling the user where a `SAFE` effect went. The

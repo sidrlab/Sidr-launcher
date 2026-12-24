@@ -4,8 +4,9 @@ package com.sidr.launcher.domain.ai.bridge
  * The bridge's own budget (spec §7.12.2) — named, and not the router's 2 000 ms / 256 tokens, which a
  * reasoning model never fits. The ceiling bounds the WHOLE planning, the one retry included, and is the
  * HOST's ([ceilingFor]): [cappedCeilingMs] where the reasoning cap reaches the provider, [ceilingMs]
- * everywhere else; [maxOutputTokens] bounds each answer, hidden reasoning included (two measured models
- * spent most of an answer on it); [reasoningMaxTokens], when set, caps the reasoning alone as well. Each
+ * everywhere else; [maxOutputTokens] bounds each answer, hidden reasoning included (shown for two models:
+ * an answer cut at the limit was reasoning entirely); [reasoningMaxTokens], when set, caps the reasoning
+ * alone as well. Each
  * consumer's socket is bounded per attempt by [longestCeilingMs] (`bridgeHttpClient`, `JdkHttpSender`), so
  * the socket never ends a wait a ceiling still allows.
  *
@@ -22,9 +23,9 @@ package com.sidr.launcher.domain.ai.bridge
  * of the half its host runs as. Which one applies is the transport's reading of the host, the same
  * predicate its body uses (B-16), so the ceiling and the body cannot disagree.
  *
- * [maxOutputTokens] is 4 096 and stays there: the truncation rule fired at 2 048 (qwen hit the limit once;
- * deepseek used 4 044 of 4 096, 4 020 of them reasoning), and it answers with a reasoning cap, never with
- * a blind raise.
+ * [maxOutputTokens] is 4 096 and stays there. Measured at 4 096, the truncation rule still fired (qwen hit
+ * the limit once; deepseek used 4 044 of 4 096, 4 020 of them reasoning), and it answers with a reasoning
+ * cap, never with a blind raise.
  *
  * **The reasoning cap is ON by default**, [maxOutputTokens] / 2 = 2 048 (derived, not a separate
  * number; fork 3b-H). `null` would send nothing; a value is sent as OpenRouter's `reasoning.max_tokens`,

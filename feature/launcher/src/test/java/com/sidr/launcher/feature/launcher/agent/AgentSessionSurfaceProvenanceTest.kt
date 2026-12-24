@@ -55,7 +55,7 @@ import org.robolectric.annotation.Config
  * below. `Planning` has no plan yet, and `Failed` / `Blocked` draw no steps at all — by surface
  * design. `Cancelled` before any step acted draws nothing; `Cancelled`
  * after an act draws its plan list. In particular the plan list
- * is still not drawn under `AwaitingConsent` (a named A0 limitation in `CLAUDE.md`), which is why the
+ * is still not drawn under `AwaitingConsent` (a named A0 limitation, `ai-context/known-debt.md` A0 (2)), which is why the
  * consent card carries its own provenance line for the one step it is asking about rather than relying
  * on the list.
  *

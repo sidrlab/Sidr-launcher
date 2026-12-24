@@ -47,9 +47,8 @@ class ShortcutCatalog @Inject constructor(
  *
  * An implementation **may throw** — [AndroidShortcutQuery] documents the one exception it catches
  * itself, but anything else it or a future implementation raises is expected to propagate here.
- * Containment is [ShortcutCatalog.refresh]'s `runCatching`, not this interface: the same
- * per-implementation-convention containment already recorded as a residual for `ToolWorker` in
- * `CLAUDE.md`.
+ * Containment is [ShortcutCatalog.refresh]'s `runCatching`, not this interface: `ToolWorker`s are
+ * contained the same way, each in its own implementation.
  */
 fun interface ShortcutQuery {
     fun shortcuts(): List<AppShortcut>

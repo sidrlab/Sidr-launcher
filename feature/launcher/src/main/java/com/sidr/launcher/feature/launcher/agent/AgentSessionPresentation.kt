@@ -468,7 +468,7 @@ internal fun AgentSession.anyStepActed(): Boolean =
  * values, NOT of copy: `SidrActionGate` renders the type as its own already-translated risk chip
  * (`ui_gate_type_*`), so the reason survives translation without inventing more keys.
  *
- * **A stop can have several reasons** (F2), and the chip shows the one that says most
+ * **A stop can have several reasons** (fork F2-2), and the chip shows the one that says most
  * about what is at stake: irreversibility first (`DESTRUCTIVE`, which also tones the surface as a
  * risk — `DOC-HMA-3`'s "marked before execution" as the user sees it), then a declared permission,
  * then risk. The trace keeps every reason; the chip is one word.

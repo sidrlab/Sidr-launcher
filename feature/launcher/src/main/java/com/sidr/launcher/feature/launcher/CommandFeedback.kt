@@ -9,7 +9,7 @@ import com.sidr.launcher.domain.voice.SpeechRecognitionError
  * Transient, UI-layer feedback for a submitted command — distinct from [LauncherUiState], which
  * holds the app-grid state. The ViewModel maps each `CommandOutcome` to one of these via an
  * exhaustive `when`; `LauncherPresentation.feedbackText` maps each of these to a string resource +
- * args (spec §3.5 — the ViewModel names *what happened*, the mapper/screen pick the sentence).
+ * args (I18N-1 spec §3.5 — the ViewModel names *what happened*, the mapper/screen pick the sentence).
  */
 sealed interface CommandFeedback {
 
@@ -28,7 +28,7 @@ sealed interface CommandFeedback {
     /** Unrecognised input: show the usage examples. */
     data object UnknownCommand : CommandFeedback
 
-    /** A message named by the domain (spec §3.5). */
+    /** A message named by the domain (I18N-1 spec §3.5). */
     data class Domain(val message: CommandMessage) : CommandFeedback
 
     /** A technical failure named by the domain. */
@@ -49,7 +49,7 @@ sealed interface CommandFeedback {
 }
 
 /**
- * The wording of each outcome, named instead of written (spec §3.5) — one
+ * The wording of each outcome, named instead of written (I18N-1 spec §3.5) — one
  * variant per [com.sidr.launcher.domain.intent.LauncherIntent] branch, so
  * `LauncherPresentation.feedbackText` stays exhaustive.
  */

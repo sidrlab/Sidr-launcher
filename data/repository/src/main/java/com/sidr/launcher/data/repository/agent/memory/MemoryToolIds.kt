@@ -3,7 +3,7 @@ package com.sidr.launcher.data.repository.agent.memory
 import com.sidr.launcher.domain.tool.ToolId
 
 /**
- * The three `launcher_memory` ids Not projections of `ActionIds` and not Tier-0
+ * The three `launcher_memory` ids. Not projections of `ActionIds` and not Tier-0
  * intents — they mint their own ids, the same shape [com.sidr.launcher.data.repository.agent.Tier0ToolIds]
  * already uses for a source that is not `ActionCatalog`.
  */

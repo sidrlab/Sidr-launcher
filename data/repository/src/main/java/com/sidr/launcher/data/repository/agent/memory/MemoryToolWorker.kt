@@ -36,8 +36,7 @@ import javax.inject.Inject
  * [OperationResult.Failure] internally (both rethrow [CancellationException] first) — true of two of the
  * three. `DeleteLearnedChoiceUseCase.delete` is `suspend fun delete(key, context) = store.delete(key,
  * context)` with **no `try` of its own**, so a throwing `ResolutionPreferenceStore` would otherwise
- * escape into `AgentExecutor.perform`'s one un-`try`ed `toolExecutor.invoke` call site — the exact crash
- * class `Tier0IntentToolWorker` guards against. This worker's own outer
+ * escape this worker and be caught only by the engine's floor (`AgentExecutor.perform`). This worker's own outer
  * catch is therefore the net the third use case does not carry itself; it is harmless for the other two,
  * whose own catches never let anything through it would otherwise see.
  *

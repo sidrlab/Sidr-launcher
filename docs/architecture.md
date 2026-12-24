@@ -509,7 +509,7 @@ Release readiness requires validation on Android 9, 11, 13, and 14, plus memory 
 
 Everything below is on `launcher--7` and `CODE-GREEN`; most of it `DEVICE-ACCEPTED` on the SM-A325F
 (Android 13, the owner's own run; A4′ on 2026-11-21) **except** DS-5, I18N-1, FastPath's `tr` forms and the A4′
-tail's batches 1–3 (run by the owner 2026-11-28, not signed off) and fix round — `CODE-GREEN` only, see Known debt. Status vocabulary (Этап 0.5): `CODE-GREEN` (gate green,
+tail's batches 1–3 (run by the owner 2026-11-28, not signed off) and fix round — `CODE-GREEN` only, see `ai-context/known-debt.md`. Status vocabulary (Этап 0.5): `CODE-GREEN` (gate green,
 no device claim) / `DEVICE-ACCEPTED` (owner ran on-device verification and signed off — an agent-driven
 `adb`/`uiautomator` pass does not count) / `CLOSED` (both, plus any residual limitation named, not implied
 absent).
@@ -557,7 +557,7 @@ absent).
   I12 — only Settings remains); Settings → «Выученные команды»; databases
   and DataStore out of Auto Backup / transfer (`BackupRulesGuardTest`); `:consumer:jvm` replays from a JSON file,
   but since tail batch 1 its `ask` never needs a card there and so never teaches (K12 + I5).
-- **A4′** — see the stage table and its block ADR. **PREVIEW surfaces** (Tasks / Agents / Activity / Terminal) —
+- **A4′** — see the stage table in `ai-context/current-status.md` and its block ADR. **PREVIEW surfaces** (Tasks / Agents / Activity / Terminal) —
   non-functional badged mock-ups, zero fabricated data (owner decision 2026-08-18: they stay).
 
 

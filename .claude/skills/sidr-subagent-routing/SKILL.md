@@ -9,9 +9,9 @@ The three change classes and their checks are defined in `CLAUDE.md` § «How we
 
 | Work | Agent | Review |
 |---|---|---|
-| Class А — comments, KDoc, prose, pins, imports | `implementer` (sonnet) or the controller itself | none: the gate + the task's mechanical check |
-| Class Б — UI, logic outside consent / egress | `implementer` (sonnet) | one `reviewer` per batch |
-| Class В — card, consent, egress, doctrine, migrations, deleting guarded code, the gate, lifecycle / coroutines, a closed sum with exhaustive `when`s in several modules | `implementer-critical` | `reviewer-deep` per task + one mutation batch (skill `sidr-mutation-batch`) |
+| Class А | `implementer` (sonnet) or the controller itself | none: the gate + the task's mechanical check |
+| Class Б | `implementer` (sonnet) | one `reviewer` per batch |
+| Class В | `implementer-critical` | `reviewer-deep` per task + one mutation batch (skill `sidr-mutation-batch`) |
 | Final review of a branch | `reviewer` when behaviour did not change; `reviewer-deep` when it did | — |
 
 1. **Class first.** Write the task's class into the ledger before dispatching; a disputed case takes the higher class.

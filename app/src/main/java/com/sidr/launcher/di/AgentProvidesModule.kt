@@ -89,8 +89,8 @@ object AgentProvidesModule {
      *
      * Four adapters:
      *  - the `IN_APP` projection of `ActionCatalog`;
-     *  - `Tier0IntentToolSource` / `Tier0IntentToolWorker` — **four** Android system intents
-     *    (`set_timer`, `open_system_settings`, `set_alarm` and `uninstall_app`) that
+     *  - `Tier0IntentToolSource` / `Tier0IntentToolWorker` — the Android system intents (the timer, the
+     *    alarm, `uninstall_app` and the screens that only open; the list is `Tier0ToolIds`) that
      *    are not among the frozen seven `ActionIds`, so they mint their own ids and never travel
      *    `ExecuteActionUseCase`. `uninstall_app` is the track's first `CONFIRM`/`DURABLE` tool, so this
      *    adapter is not uniformly `SAFE` — a reader sizing up the federation's risk profile from

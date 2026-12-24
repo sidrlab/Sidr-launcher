@@ -344,7 +344,7 @@ private fun GroupsPreviewGrid(
             stickyHeader(key = "group_header_$category") {
                 SidrAlphabetHeader(
                     // DISPLAY: category is caller-supplied human copy (resolved sampleCategories), so
-                    // it folds under the user's locale (spec §3.4).
+                    // it folds under the user's locale (I18N-1 spec §3.4).
                     text = category.uppercase(Locale.getDefault()),
                     modifier = Modifier
                         .fillMaxWidth()

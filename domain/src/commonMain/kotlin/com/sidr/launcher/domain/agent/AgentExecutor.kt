@@ -38,7 +38,7 @@ import kotlinx.coroutines.withTimeout
  * in the trace but before the tool has been called; a resume that finds a session in that shape (see
  * [perform]'s "mid-step" check below) is exactly the "process died mid-call" signal the restart path reads.
  *
- * Two invariants the split must hold on its own, because a single guard no longer covers both halves:
+ * Two invariants the split must hold on its own, because no single guard covers both halves:
  *  - **[perform] re-checks `state == Running`.** A session persisted mid-step can have its `state`
  *    changed independently (e.g. a cancel use case marks it `Cancelled` or `Paused` without touching the
  *    trace) before the runner resumes it with [advance]. [prepare] guards the first half; [perform] must

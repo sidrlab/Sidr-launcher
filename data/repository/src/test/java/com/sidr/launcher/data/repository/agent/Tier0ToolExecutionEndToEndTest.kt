@@ -212,9 +212,9 @@ class Tier0ToolExecutionEndToEndTest {
 
     /**
      * The same crossing with the world refusing: no activity is registered for
-     * `AlarmClock.ACTION_SET_TIMER` (an AOSP or ROM build, or Deskclock disabled). Uncaught, this
-     * would throw out of `Tier0IntentToolWorker`, through `AgentExecutor.perform`'s one call site
-     * and `RunAgentSessionUseCase.run`, into `viewModelScope` — and kill the home screen. The step
+     * `AlarmClock.ACTION_SET_TIMER` (an AOSP or ROM build, or Deskclock disabled). The worker
+     * catches it, with the engine's floor (`AgentExecutor.perform`) behind it; were neither there, the throw
+     * would go through `RunAgentSessionUseCase.run` into `viewModelScope` and kill the home screen. The step
      * must be observed as [ToolResult.Failed] and the run must return normally.
      *
      * The plan still ends [ExecutionState.Completed] rather than `Failed`: one failure is under

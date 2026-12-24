@@ -32,8 +32,9 @@
 # compared by content; an unstaged `mv` is a deletion plus an untracked addition, compared as such. A symlink, a
 # type change, an unmerged path, or a rename between a Kotlin and a non-Kotlin name is a code change.
 #
-# Not modelled: multi-dollar strings (`$$"…"`, Kotlin 2.2+) — a file holding one, on either side, is reported as a
-# code change.
+# Not modelled: multi-dollar strings (`$$"…"`, Kotlin 2.2+) — a file holding one in code, on either side, is reported
+# as a code change. One nested inside another string's `${…}` template is NOT caught and can yield a false
+# COMMENT-ONLY; the repository holds no `$$"` string (check: `git grep -n '\$\$"' -- '*.kt' '*.kts'`).
 #
 # What it does not claim: that a comment-only change is behaviour-neutral. Some guard tests in this repo read Kotlin
 # source TEXT (comments included); the gate, not this script, says whether they still hold.

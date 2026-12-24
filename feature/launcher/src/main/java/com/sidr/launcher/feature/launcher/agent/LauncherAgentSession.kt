@@ -50,9 +50,9 @@ import kotlinx.coroutines.launch
  * (`ResumeAgentSessionUseCase.remainder`), never when nothing is left.
  * A «Продолжить» the store cannot carry out is SAID ([resumeFailed], fork 3b-F) rather than taking the card down silently.
  *
- * The session a learned command started carries that command's form (B-10) while it is
+ * The session a learned command started carries that command's form ([learned], B-10) while it is
  * the one on screen, and «Забыть» forgets the form ([forgetLearned]). The session a fresh model reading started
- * without the interpretation card carries the model's mark, and
+ * without the interpretation card carries the model's mark ([proposedByModel]), and
  * a simple session — one `SAFE` step that acted, nothing to undo — takes its own card down when it finishes ([attach]).
  *
  * Everything it touches is a `:domain` port, so it is unit-testable without Android or Compose.
@@ -253,7 +253,7 @@ internal class LauncherAgentSession(
     }
 
     /**
-     * A tap that lands while a previous «Продолжить» is still running
+     * A tap that lands while a previous «Продолжить» or «Отменить» is still running
      * does nothing. Resume can re-plan into a NEW session id (F2-3.1), so the store's conditional write
      * does not de-duplicate two taps, and each would perform step 0. Confined to the main thread like every
      * caller here, so the check and the set cannot interleave.
@@ -341,7 +341,7 @@ internal class LauncherAgentSession(
     }
 
     /**
-     * «Отменить» (fork F2-3): a NEW session that undoes the finished one on screen, run through
+     * «Отменить» (fork F2-3.3): a NEW session that undoes the finished one on screen, run through
      * the same engine and gates. Never automatic. Shares [busy] with [continueSession] — one run at a
      * time from this card, and a second tap does nothing.
      */

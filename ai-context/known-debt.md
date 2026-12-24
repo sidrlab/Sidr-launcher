@@ -6,9 +6,6 @@
 > are here), and at every block close (add the block's residuals; mark what it closed — strike nothing silently).
 > `CLOSED` is never a zero-debt claim (DS-6B precedent).
 
-Not `CLOSED`. One line per debt: what · status · address · full text. Item numbers are kept exactly as
-ADRs and KDoc cite them. `CLOSED` is never a zero-debt claim (DS-6B precedent).
-
 - **A0 (ADR «Этап 4 (A0)»; `DEVICE-ACCEPTED` 2026-08-22):** **(1)** §12.8 unreachable by any user path
   — fixed by A4′ phase 2 (F2-3.1) for a plan that has only looked, seen 2026-11-21 (A4′ §A8, not-installed branch); an acted
   **model** plan comes back as its remainder card since 3b Task 11 (Android; the JVM restore still continues
@@ -16,9 +13,9 @@ ADRs and KDoc cite them. `CLOSED` is never a zero-debt claim (DS-6B precedent).
   (B-10, named); **(2)** the plan list is not
   drawn in `AwaitingConsent`; **(3)** §12 item 8 needed agent intervention. **Fix round 2026-08-23** is
   `CODE-GREEN` only: §12.5 and §12.8 need re-running —
-  [checklist](docs/superpowers/plans/2026-08-23-a0-device-recheck.md).
+  [checklist](../docs/superpowers/plans/2026-08-23-a0-device-recheck.md).
 - **A0.5 (ADR «Этап 4.5 (A0.5)»):** **(1)** four vocabulary findings → A1′ (`ObservedFact` §6.3 — owner
-  decision, see Do not; `CommandFailure`; `StepRationale`; `ArgType`); **(2)** `DURABLE_EFFECT` inert —
+  decision, see `CLAUDE.md` § «Do not»; `CommandFailure`; `StepRationale`; `ArgType`); **(2)** `DURABLE_EFFECT` inert —
   closed by A4′ phase 2; **(3)** JVM sandbox limits (symlink name leak, TOCTOU, `rename_file`); **(4)**
   `JvmAgentSessionStore` (`FileLock` proved by nothing; no `SessionDto` version → A5; orphaned `.lock`);
   **(5)** the two consumers disagree what `pausedForRestore()` records → A4′.
@@ -51,7 +48,7 @@ ADRs and KDoc cite them. `CLOSED` is never a zero-debt claim (DS-6B precedent).
   surface not enumerable in advance (five → eight lists) — closure = spec §8.2 for workers; **(6)** two-slot
   form bounded by **order** (Turkish); **(7)** only `uninstall_app` reads arguments by name; **(8)**
   `DoctrineGuardTest`'s authored branch has `String.contains` blindness; **(9)** timing-sensitive
-  `:data:ai-cloud` test (Build gate); **(10)** `open_app_info` line renders the package; **(11)**
+  `:data:ai-cloud` test (skill `sidr-gate`); **(10)** `open_app_info` line renders the package; **(11)**
   `open_location_settings` `emptyList()` unmeasured (P2); **(12)** `open_battery_settings` ROM-dependent.
 - **Method debt (A1″, binding):** eight cases of evidence not describing what it claims (R14-15/28/31/36/
   40/43×2, the `open_app_info` pin; R14-44 at gate level). **(a)** a rendering assertion whose expected

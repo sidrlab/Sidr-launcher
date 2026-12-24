@@ -12,7 +12,7 @@ package com.sidr.launcher.domain.device
  *   [thermalOk]       — device is not thermally throttled; re-checked before capability-sensitive work.
  *   [batteryOk]       — device is not in battery-saver / critically low; re-checked likewise.
  *
- * `online` is intentionally absent — network reachability is owned by [ConnectivityChecker]
+ * `online` is intentionally absent — network reachability is owned by [ConnectivityChecker].
  * Adding it here would create a second source of truth with no reader.
  */
 data class DeviceCapability(
