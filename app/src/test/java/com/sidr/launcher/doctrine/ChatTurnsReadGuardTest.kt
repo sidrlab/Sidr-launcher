@@ -51,4 +51,14 @@ class ChatTurnsReadGuardTest {
             holders("ChatMemoryStore", "ChatMemoryStoreImpl", "ChatMemoryDao"),
         )
     }
+
+    /** Local-only mode is checked in the router: whoever holds the cloud engine itself could send past it. */
+    @Test
+    fun `the cloud engine is handed to the router alone`() {
+        val wiring = File("src/main/java/com/sidr/launcher/di")
+        val holders = wiring.walkTopDown().filter { it.extension == "kt" }
+            .flatMap { Regex("fun (\\w+)\\(([^)]*)\\)").findAll(it.readText()) }
+            .filter { "@CloudEngine" in it.groupValues[2] }.map { it.groupValues[1] }.toList()
+        assertEquals(listOf("provideGenerativeRouter"), holders)
+    }
 }

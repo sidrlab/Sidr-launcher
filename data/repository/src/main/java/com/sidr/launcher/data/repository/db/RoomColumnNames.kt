@@ -43,7 +43,7 @@ package com.sidr.launcher.data.repository.db
  * so the scan passes them — the scan does not know what they hold; this line does. One chat's turns go to the AI provider
  * when that chat is continued, and never another's.
  *
- * [CHAT_FACT] and [CHAT_SETUP] (schema v7) are the user's own words too: the facts they asked the assistant to remember, and their
+ * [CHAT_FACT] and [CHAT_SETUP] (schema v7) are about the user too: the facts the assistant has saved from their chats, and their
  * instructions for every chat, kept until the user deletes them. The instructions go to the AI provider with **every** question
  * asked in a chat, and so do the facts while `memory_on`.
  */

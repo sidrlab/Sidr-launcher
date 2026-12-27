@@ -35,7 +35,7 @@ class LearnFromChatUseCaseTest {
         val chat = chat("Я Али, переехал в Стамбул, про турецкий забудь")
 
         answer = { said("Вот что я нашёл:\nADD: Зовут\t Али\n- CHANGE 1: Живёт в Стамбуле\nDROP 2\nCHANGE 9: нет такого\nADD: \nDROP все") }
-        assertEquals(Learned(saved = listOf("Зовут Али", "Живёт в Стамбуле"), forgotten = listOf("Учит турецкий")), useCase.learn(chat))
+        assertEquals(Learned(saved = listOf("Зовут Али", "Живёт в Стамбуле"), forgotten = listOf("Учит турецкий", "Живёт в Казани")), useCase.learn(chat))
         assertEquals(listOf("Живёт в Стамбуле", "Зовут Али"), facts)
 
         answer = { said("ADD: зовут али\nADD: ${"я".repeat(ChatMemory.MAX_FACT_CHARS + 1)}") }
@@ -46,16 +46,21 @@ class LearnFromChatUseCaseTest {
         answer = { said("ADD: лишний") }
         assertEquals(Learned(), useCase.learn(chat))
         assertEquals(ChatMemory.MAX_FACTS, facts.size)
+
+        answer = { said("ADD: вместо него\nDROP 3") }
+        assertEquals("what is dropped makes room", Learned(listOf("вместо него"), listOf("факт 0")), useCase.learn(chat))
     }
 
     @Test
     fun `only the lines asked for are read, not prose that begins like one`() = runTest {
         memory.add("Живёт в Казани")
         val chat = chat("Я Али")
-        answer = { said("Adding facts: none\nAdded: имя\nADD 3 кота\nCHANGE: Живёт в Омске\nDropped 1\nDROP 1 and more\nNONE") }
+        answer = { said("Adding facts: none\nAdded: имя\nADD 3 кота\nCHANGE: Живёт в Омске\nDropped 1\nDROP 1 and more\nADD: NONE\nCHANGE 1: none.\nNONE") }
         assertEquals(Learned(), useCase.learn(chat))
         answer = { said("**`add: Любит 3 вещи: чай, хлеб, соль`**\r\n") }
         assertEquals(Learned(saved = listOf("Любит 3 вещи: чай, хлеб, соль")), useCase.learn(chat))
+        answer = { said("**ADD:** Зовут Али\n- **CHANGE 1**: <Живёт в Омске>") }
+        assertEquals(Learned(saved = listOf("Зовут Али", "Живёт в Омске"), forgotten = listOf("Живёт в Казани")), useCase.learn(chat))
         answer = { said((1..9).joinToString("\n") { "ADD: факт $it" }) }
         assertEquals("one answer cannot fill the memory", 5, useCase.learn(chat).saved.size)
     }

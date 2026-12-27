@@ -4,7 +4,7 @@ import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
-/** One fact the user asked the assistant to remember (schema v7), in the order of [id]. */
+/** One fact the assistant has saved about the user (schema v7), in the order of [id]. */
 @Entity(tableName = "chat_fact")
 data class ChatFactEntity(
     @PrimaryKey(autoGenerate = true) @ColumnInfo(name = "id") val id: Long = 0,

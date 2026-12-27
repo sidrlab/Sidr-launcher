@@ -15,8 +15,10 @@ import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-/** What one question changed in the memory: the facts [saved] (added or corrected) and [forgotten]. */
-data class Learned(val saved: List<String> = emptyList(), val forgotten: List<String> = emptyList())
+/** What one question changed in the memory: the facts [saved], and the ones [forgotten] or replaced by a correction. */
+data class Learned(val saved: List<String> = emptyList(), val forgotten: List<String> = emptyList()) {
+    operator fun plus(other: Learned): Learned = Learned(saved + other.saved, forgotten + other.forgotten)
+}
 
 /**
  * The assistant's memory fills itself, as in ChatGPT and Claude (owner, 2026-12-28): after a question is answered the model is
@@ -37,7 +39,9 @@ class LearnFromChatUseCase(
             val known = known() ?: return Learned()
             val request = request(turns, known) ?: return Learned()
             val answer = answer(request) ?: return Learned()
-            answer.lineSequence().fold(Learned()) { learned, line -> apply(line, known, learned) }
+            // What goes, goes first: a full memory then has room for what takes its place.
+            val lines = answer.lineSequence().mapNotNull(LINE::find).toList().sortedBy { !it.groupValues[1].equals("DROP", ignoreCase = true) }
+            lines.fold(Learned()) { learned, line -> apply(line, known, learned) }
         }
     }
 
@@ -70,33 +74,38 @@ class LearnFromChatUseCase(
         return chunks.filterIsInstance<AiChunk.Text>().joinToString("") { it.delta }
     }
 
-    /** Does what one line of the answer says, if it is one of ours and still can be done, and adds it to [learned]. */
-    private suspend fun apply(line: String, known: List<Fact>, learned: Learned): Learned {
-        val (action, number, text) = LINE.find(line)?.destructured ?: return learned
+    /** Does what one line of the answer says, if it still can be done, and adds it to [learned]. */
+    private suspend fun apply(line: MatchResult, known: List<Fact>, learned: Learned): Learned {
+        val (action, number, text) = line.destructured
         // Read again: the user may have switched the memory off or changed it while the model was answering.
         val now = known() ?: return learned
         val target = number.toIntOrNull()?.let { known.getOrNull(it - 1) }?.takeIf { it in now }
         if (action.equals("DROP", ignoreCase = true)) {
-            return if (target != null && memory.forget(target.id) is OperationResult.Success) {
-                learned.copy(forgotten = learned.forgotten + target.text)
-            } else {
-                learned
-            }
+            if (target == null || memory.forget(target.id) !is OperationResult.Success) return learned
+            return learned.copy(forgotten = learned.forgotten + target.text)
         }
-        val fact = text.onOneLine()
+        val adding = action.equals("ADD", ignoreCase = true)
+        val fact = text.onOneLine().removeSurrounding("<", ">")
         val writable = learned.saved.size < MAX_SAVED && fact.any { it.isLetterOrDigit() } &&
-            fact.length <= ChatMemory.MAX_FACT_CHARS && now.none { it.text.equals(fact, ignoreCase = true) }
+            !fact.trimEnd('.').equals("NONE", ignoreCase = true) && fact.length <= ChatMemory.MAX_FACT_CHARS &&
+            now.none { it.text.equals(fact, ignoreCase = true) }
         val written = when {
             !writable -> null
-            action.equals("ADD", ignoreCase = true) -> if (now.size < ChatMemory.MAX_FACTS) memory.add(fact) else null
+            adding -> if (now.size < ChatMemory.MAX_FACTS) memory.add(fact) else null
             else -> target?.let { memory.correct(it.id, fact) }
         }
-        return if (written is OperationResult.Success) learned.copy(saved = learned.saved + fact) else learned
+        if (written !is OperationResult.Success) return learned
+        // A corrected fact is a lost one too: the model may have named the wrong number.
+        val replaced = if (adding) emptyList() else listOfNotNull(target?.text)
+        return Learned(saved = learned.saved + fact, forgotten = learned.forgotten + replaced)
     }
 
     companion object {
         /** Only the forms we asked for, and the marks models put around them: «Adding facts: …» is not one. */
-        private val LINE = Regex("^[-*`\\s]*(ADD(?=\\s*:)|CHANGE(?=\\s*\\d+\\s*:)|DROP)\\s*(\\d*)\\s*(?::(.*?))?[*`\\s]*$", RegexOption.IGNORE_CASE)
+        private val LINE = Regex(
+            "^[-*`\\s]*(ADD(?=[*`\\s]*:)|CHANGE(?=\\s*\\d+[*`\\s]*:)|DROP)\\s*(\\d*)[*`\\s]*(?::[*`\\s]*(.*?))?[*`\\s]*$",
+            RegexOption.IGNORE_CASE,
+        )
         private const val MAX_SAVED = 5
         private const val MAX_BEFORE_CHARS = 2_000
         private const val MAX_QUESTION_CHARS = 8_000

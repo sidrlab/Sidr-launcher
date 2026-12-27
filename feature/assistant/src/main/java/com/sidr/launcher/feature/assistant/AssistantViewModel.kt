@@ -103,9 +103,6 @@ class AssistantViewModel @Inject constructor(
         }
     private var entered = false
 
-    /** The chat whose last question the memory has not seen: each question is learned from once, when it has its reply. */
-    private var toLearn: ChatId? = null
-
     /** What stood in the composer before a question took its place to be edited. */
     private var draftBeforeEdit = ""
     private var listening: Job? = null
@@ -242,7 +239,7 @@ class AssistantViewModel @Inject constructor(
             when (asked) {
                 is OperationResult.Success -> {
                     show(asked.value)
-                    toLearn = asked.value
+                    if (edited != null) _uiState.update { state -> state.copy(learned = state.learned.filterKeys { it < edited.second }) }
                     answer(asked.value)
                 }
                 is OperationResult.Failure -> {
@@ -369,9 +366,12 @@ class AssistantViewModel @Inject constructor(
     private suspend fun show(id: ChatId) {
         when (val turns = store.turns(id)) {
             is OperationResult.Success -> {
+                val same = id == chat
                 chat = id
                 endEdit()
-                _uiState.update { it.copy(turns = turns.value, reply = "", learned = Learned(), status = AssistantStatus.Idle) }
+                _uiState.update {
+                    it.copy(turns = turns.value, reply = "", learned = if (same) it.learned else emptyMap(), status = AssistantStatus.Idle)
+                }
             }
             is OperationResult.Failure -> storageFailed()
         }
@@ -380,7 +380,7 @@ class AssistantViewModel @Inject constructor(
     private fun showNew() {
         chat = null
         endEdit()
-        _uiState.update { it.copy(turns = emptyList(), reply = "", learned = Learned(), status = AssistantStatus.Idle) }
+        _uiState.update { it.copy(turns = emptyList(), reply = "", learned = emptyMap(), status = AssistantStatus.Idle) }
     }
 
     private fun storageFailed() = _uiState.update { it.copy(status = AssistantStatus.Error(AssistantError.Storage, retryable = false)) }
@@ -392,8 +392,10 @@ class AssistantViewModel @Inject constructor(
     }
 
     private suspend fun receive(id: ChatId) {
+        // A question is learned from when it gets its reply, not when that reply is replaced; one that was cut does not count.
+        val unlearned = _uiState.value.turns.lastOrNull().let { it?.role == AiRole.USER || it?.state == ReplyState.CUT }
         _uiState.update { state ->
-            state.copy(turns = state.turns.dropLastWhile { it.role == AiRole.ASSISTANT }, reply = "", learned = Learned(), status = AssistantStatus.Streaming)
+            state.copy(turns = state.turns.dropLastWhile { it.role == AiRole.ASSISTANT }, reply = "", status = AssistantStatus.Streaming)
         }
         var text = ""
         var ending = ReplyState.CUT
@@ -413,12 +415,12 @@ class AssistantViewModel @Inject constructor(
                 }
             }
         } finally {
-            withContext(NonCancellable) { finish(id, text, ending, error) }
+            withContext(NonCancellable) { finish(id, text, ending, error, unlearned) }
         }
     }
 
     /** Keeps what arrived. A reply with no text is not kept: the question stands without one, or with its earlier one. */
-    private suspend fun finish(id: ChatId, text: String, ending: ReplyState, error: AiError?) {
+    private suspend fun finish(id: ChatId, text: String, ending: ReplyState, error: AiError?, unlearned: Boolean) {
         val arrived = text.isNotBlank() || ending == ReplyState.REFUSED
         if (arrived && store.putReply(id, text, ending) is OperationResult.Failure) {
             // Not in the store, but the user has read it: it stays on the screen.
@@ -427,7 +429,7 @@ class AssistantViewModel @Inject constructor(
             return
         }
         show(id)
-        if (arrived && error == null && toLearn == id) learn(id)
+        if (arrived && error == null && unlearned) learn(id)
         if (error != null) {
             _uiState.update {
                 it.copy(
@@ -441,13 +443,23 @@ class AssistantViewModel @Inject constructor(
         }
     }
 
-    /** Not in [viewModelScope]: a user who reads the reply and leaves is remembered too. */
+    /**
+     * Not in [viewModelScope]: a user who reads the reply and leaves is remembered too. What it changed is said under that
+     * question's reply, however late it comes, while the chat stays open.
+     */
     private fun learn(id: ChatId) {
-        toLearn = null
-        val asked = _uiState.value.turns
+        val index = _uiState.value.turns.indexOfLast { it.role == AiRole.USER }
         appScope.launch {
             val learned = learnFromChat.learn(id)
-            _uiState.update { if (it.turns == asked && it.status is AssistantStatus.Idle) it.copy(learned = learned) else it }
+            if (learned == Learned()) return@launch
+            viewModelScope.launch {
+                if (chat != id) return@launch
+                _uiState.update { state ->
+                    // An edit may have cut the chat shorter: then it is said under what is the last question now.
+                    val place = minOf(index, state.turns.indexOfLast { it.role == AiRole.USER })
+                    state.copy(learned = state.learned + (place to (state.learned[place] ?: Learned()) + learned))
+                }
+            }
         }
     }
 

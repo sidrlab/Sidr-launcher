@@ -26,8 +26,8 @@ data class ChatTurn(val role: AiRole, val text: String, val state: ReplyState = 
 
 /**
  * The user's chats with the assistant, kept on the device (owner, 2026-12-27). A question has at most one reply: a new one
- * replaces it. Turns are read for one chat at a time; the only reader that sends them out is `GenerateReplyUseCase`
- * (`ChatTurnsReadGuardTest`).
+ * replaces it. Turns are read for one chat at a time; the only readers that send them out are `GenerateReplyUseCase`
+ * and `LearnFromChatUseCase` (`ChatTurnsReadGuardTest`).
  */
 interface ChatStore {
     /**

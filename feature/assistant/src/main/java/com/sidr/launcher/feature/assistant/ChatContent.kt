@@ -73,6 +73,7 @@ import com.sidr.launcher.domain.chat.Chat
 import com.sidr.launcher.domain.chat.ChatId
 import com.sidr.launcher.domain.chat.ChatTurn
 import com.sidr.launcher.domain.chat.ReplyState
+import com.sidr.launcher.domain.memory.chat.Learned
 
 /**
  * One chat, stateless: its turns, the reply that is arriving, and the composer. With no provider or in local-only mode the
@@ -137,6 +138,7 @@ internal fun AssistantContent(
             itemsIndexed(turns.asReversed(), key = { index, _ -> last - index }) { index, turn ->
                 Turn(
                     turn,
+                    learned = uiState.learned[last - index - 1]?.takeIf { turn.role == AiRole.ASSISTANT },
                     onAnswerAgain = onAnswerAgain.takeIf { index == 0 && offerAgain },
                     onEdit = { onEdit(last - index) }.takeIf { turn.role == AiRole.USER && canAsk && !streaming && editing == null },
                 )
@@ -190,10 +192,6 @@ internal fun AssistantContent(
 private fun ChatEnd(uiState: AssistantUiState, canAsk: Boolean, onAnswerAgain: () -> Unit, onOpenProvider: () -> Unit) {
     Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
         if (uiState.reply.isNotEmpty()) Markdown(uiState.reply)
-        // The words themselves: the model chose them, and they go to the provider with every later question.
-        val (saved, forgotten) = uiState.learned
-        if (saved.isNotEmpty()) SidrText(sidrString(R.string.assistant_remembered, saved.joinToString("; ")), SidrTextRole.PROVENANCE)
-        if (forgotten.isNotEmpty()) SidrText(sidrString(R.string.assistant_forgotten, forgotten.joinToString("; ")), SidrTextRole.PROVENANCE)
         when (val status = uiState.status) {
             AssistantStatus.Idle -> Unit
             AssistantStatus.Streaming -> SidrStreamingIndicator()
@@ -220,7 +218,7 @@ private fun ChatEnd(uiState: AssistantUiState, canAsk: Boolean, onAnswerAgain: (
 
 /** A question stands in a bubble at the end side, as it was typed; a reply is Markdown. Both can be selected. */
 @Composable
-private fun Turn(turn: ChatTurn, onAnswerAgain: (() -> Unit)?, onEdit: (() -> Unit)?) {
+private fun Turn(turn: ChatTurn, learned: Learned?, onAnswerAgain: (() -> Unit)?, onEdit: (() -> Unit)?) {
     Column(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = if (turn.role == AiRole.USER) Alignment.End else Alignment.Start,
@@ -243,6 +241,12 @@ private fun Turn(turn: ChatTurn, onAnswerAgain: (() -> Unit)?, onEdit: (() -> Un
             ReplyState.CUT -> SidrText(sidrString(R.string.assistant_reply_cut), SidrTextRole.PROVENANCE)
             // Refusal is a *successful* terminal state — calm supporting text, never an error surface (spec §7).
             ReplyState.REFUSED -> SidrText(sidrString(R.string.assistant_refusal_note), SidrTextRole.PROVENANCE)
+        }
+        if (learned != null) {
+            // The words themselves: the model chose them, and they go to the provider with every later question.
+            val (saved, forgotten) = learned
+            if (saved.isNotEmpty()) SidrText(sidrString(R.string.assistant_remembered, saved.joinToString("; ")), SidrTextRole.PROVENANCE)
+            if (forgotten.isNotEmpty()) SidrText(sidrString(R.string.assistant_forgotten, forgotten.joinToString("; ")), SidrTextRole.PROVENANCE)
         }
         Row {
             if (turn.role == AiRole.ASSISTANT && turn.text.isNotBlank()) {

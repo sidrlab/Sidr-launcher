@@ -15,8 +15,8 @@ data class AssistantUiState(
     /** The question of [turns] that is being edited in the composer; sending it replaces it and everything after it. */
     val editing: Int? = null,
     val voice: VoiceState = VoiceState.HIDDEN,
-    /** What the last question has just changed in the memory; said until the next action. */
-    val learned: Learned = Learned(),
+    /** What questions have changed in the memory since this chat was opened, by the question's place in [turns]. */
+    val learned: Map<Int, Learned> = emptyMap(),
     val form: ProviderFormState = ProviderFormState(),
     val localOnly: Boolean = false,
 )

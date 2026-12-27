@@ -71,7 +71,7 @@ import com.sidr.launcher.data.repository.db.entity.SuggestionRankingEntity
         // The assistant's chats, added in schema v6 via Migration5To6. Conversation text, kept until the user deletes it.
         ChatEntity::class,
         ChatTurnEntity::class,
-        // The facts the user asked to remember and their instructions, added in schema v7 via Migration6To7.
+        // The facts the assistant has saved about the user and their instructions, added in schema v7 via Migration6To7.
         ChatFactEntity::class,
         ChatSetupEntity::class,
     ],

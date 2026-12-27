@@ -24,6 +24,7 @@ import com.sidr.launcher.domain.ai.PromptContextBuilder
 import com.sidr.launcher.domain.chat.ChatTurn
 import com.sidr.launcher.domain.chat.ReplyState
 import com.sidr.launcher.domain.memory.chat.LearnFromChatUseCase
+import com.sidr.launcher.domain.memory.chat.Learned
 import com.sidr.launcher.domain.preferences.FeatureFlags
 import com.sidr.launcher.domain.preferences.UserPreferences
 import com.sidr.launcher.domain.result.OperationResult
@@ -160,17 +161,61 @@ class AssistantViewModelTest {
         val vm = buildVm(engine = engine, memoryEngine = engine)
 
         vm.ask("Я Али")
-        assertEquals(listOf("Зовут Али"), vm.uiState.value.learned.saved)
+        assertEquals(mapOf(0 to Learned(saved = listOf("Зовут Али"))), vm.uiState.value.learned)
         assertEquals(listOf("Зовут Али"), memory.state.value.facts.map { it.text })
 
         vm.answerAgain()
         assertEquals("asking again teaches nothing new", 1, engine.asked.size)
-        assertEquals(emptyList<String>(), vm.uiState.value.learned.saved)
+        assertEquals("what was said stays", mapOf(0 to Learned(saved = listOf("Зовут Али"))), vm.uiState.value.learned)
 
         memory.turn(on = false)
         vm.ask("я живу в Казани")
         assertEquals(1, engine.asked.size)
         assertEquals("nothing of the memory's own request reaches the chat", listOf("Я Али", "ok", "я живу в Казани", "ok"), vm.uiState.value.turns.map { it.text })
+    }
+
+    @Test
+    fun `what a question changed is said under it however late, and never in another chat`() = runTest {
+        val gates = mutableListOf<CompletableDeferred<Unit>>()
+        val vm = buildVm(chunks = full("ok"), memoryEngine = object : GenerativeAiEngine {
+            override fun generate(request: AiRequest) = flow {
+                val number = gates.size
+                gates += CompletableDeferred<Unit>()
+                gates[number].await()
+                emitAll(Learning("ADD: факт $number").generate(request))
+            }
+        })
+        vm.ask("q1")
+        vm.ask("q2")
+        gates[0].complete(Unit)
+        assertEquals(mapOf(0 to Learned(saved = listOf("факт 0"))), vm.uiState.value.learned)
+
+        vm.newChat()
+        vm.ask("other")
+        gates[1].complete(Unit)
+        assertEquals(listOf("факт 0", "факт 1"), memory.state.value.facts.map { it.text })
+        assertEquals(emptyMap<Int, Learned>(), vm.uiState.value.learned)
+
+        gates[2].complete(Unit)
+        assertEquals(setOf(0), vm.uiState.value.learned.keys)
+        vm.edit(0)
+        vm.type("edited")
+        vm.send()
+        assertEquals("said of a question that is gone", emptyMap<Int, Learned>(), vm.uiState.value.learned)
+    }
+
+    @Test
+    fun `a question left without a reply is learned from when the screen is opened again and it gets one`() = runTest {
+        val engine = Learning("ADD: Зовут Али")
+        val opened = OpenedChat()
+        buildVm(chunks = listOf(AiChunk.Failed(AiError.Offline)), opened = opened, memoryEngine = engine).ask("Я Али")
+        assertTrue(engine.asked.isEmpty())
+
+        val back = buildVm(chunks = full("ok"), opened = opened, memoryEngine = engine)
+        back.enter(question = null, send = false)
+        back.answerAgain()
+
+        assertEquals(mapOf(0 to Learned(saved = listOf("Зовут Али"))), back.uiState.value.learned)
     }
 
     @Test
@@ -209,7 +254,7 @@ class AssistantViewModelTest {
         answers = learner::generate
         vm.answerAgain()
 
-        assertEquals(listOf("Зовут Али"), vm.uiState.value.learned.saved)
+        assertEquals(mapOf(0 to Learned(saved = listOf("Зовут Али"))), vm.uiState.value.learned)
     }
 
     @Test
