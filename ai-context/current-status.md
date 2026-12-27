@@ -21,10 +21,10 @@
   Assistant chat sends nothing and offers only the way to Settings; an app list that cannot be read no longer erases aliases and learned choices;
   an opened address keeps the case of its path. What the same check found and left open — the last item of
   [known-debt.md](known-debt.md).
-- **Task 12, first slice** `CODE-GREEN` 2026-12-27, not on a phone ([design](../docs/superpowers/specs/2026-12-27-clarify-answer-design.md)):
+- **Task 12, first slice** `DEVICE-ACCEPTED` 2026-12-27 on build `d24817f` ([design](../docs/superpowers/specs/2026-12-27-clarify-answer-design.md)):
   the model's question stays on Home and the answer is appended to the command. Its question is not sent back, so «да»
   means little; leaving Home drops the question.
-- **Next:** the owner's run of that slice; the tail's formal close (`/sidr-close-block`, run by the owner), then the A2/A3 spec (tasks 11–12: a full
+- **Next:** the tail's formal close (`/sidr-close-block`, run by the owner), then the A2/A3 spec (tasks 11–12: a full
   assistant, a dialogue on clarify), `brainstorm → spec → plan → build`.
 - **Open owner questions** live in the four tail ADRs: batch 1 (question 2 answered 2026-11-27 — no host check; the `tr`
   Class B line signed 2026-11-28), batch 2 (four), batch 3 (one — `play_store_search` in the constant set), fix round

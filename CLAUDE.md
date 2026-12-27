@@ -18,7 +18,7 @@ Vision: **Stage 1 — AI Launcher** (closed) → **portable agent core**, two co
   §0 session protocol; `§HANDOFF` at its end is the live part only.
 - **Now:** the A4′ acceptance tail ([plan](docs/superpowers/plans/2026-11-21-a4-acceptance-tail.md)) — batches 1–3, the
   fix round and three fixes, gate **2118**, `DEVICE-ACCEPTED` 2026-12-27. Task 12's first slice (the answer to the model's question)
-  `CODE-GREEN`, gate **2125**. Next: the owner runs it; the tail's formal close (`/sidr-close-block`,
+  `DEVICE-ACCEPTED` 2026-12-27, gate **2125**. Next: the tail's formal close (`/sidr-close-block`,
   the owner runs it), then the A2/A3 spec (tasks 11–12).
 - **Status page:** [ai-context/current-status.md](ai-context/current-status.md) — every stage, what is `CODE-GREEN` /
   `DEVICE-ACCEPTED`, what is next. **Open debt:** [ai-context/known-debt.md](ai-context/known-debt.md) — open it before
