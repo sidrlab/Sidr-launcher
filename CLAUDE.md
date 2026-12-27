@@ -16,10 +16,9 @@ Vision: **Stage 1 — AI Launcher** (closed) → **portable agent core**, two co
 
 - **Active track: agentic.** Plan [2026-08-18-agentic-track-restart.md](docs/superpowers/plans/2026-08-18-agentic-track-restart.md):
   §0 session protocol; `§HANDOFF` at its end is the live part only.
-- **Now:** the A4′ acceptance tail ([plan](docs/superpowers/plans/2026-11-21-a4-acceptance-tail.md)) — batches 1–3, the
-  fix round and three fixes, gate **2118**, `DEVICE-ACCEPTED` 2026-12-27. Task 12's first slice (the answer to the model's question)
-  `DEVICE-ACCEPTED` 2026-12-27, gate **2125**. Next: the tail's formal close (`/sidr-close-block`,
-  the owner runs it), then the A2/A3 spec (tasks 11–12).
+- **Now:** the A4′ acceptance tail is `CLOSED` 2026-12-28, gate **2157** (ADR «2026-12-28 — Хвост приёмки A4′…», the open owner
+  questions in one list). Under way — task 11, the chat ([design](docs/superpowers/specs/2026-12-27-chat-design.md)): slices 1–2
+  `DEVICE-ACCEPTED` 2026-12-27, slice 3 next. Then the A2/A3 spec (tasks 11–12).
 - **Status page:** [ai-context/current-status.md](ai-context/current-status.md) — every stage, what is `CODE-GREEN` /
   `DEVICE-ACCEPTED`, what is next. **Open debt:** [ai-context/known-debt.md](ai-context/known-debt.md) — open it before
   planning a block, before calling a debt closed, at every close.
@@ -35,7 +34,7 @@ Vision: **Stage 1 — AI Launcher** (closed) → **portable agent core**, two co
 | 5 A1′ federated `ToolRegistry` | `CLOSED` 2026-09-10 |
 | 5.5 A1″ tool mass + selection | `CLOSED` 2026-09-20, gate 1439 |
 | 6 A4′ runtime | `CLOSED` 2026-11-21, gate 1914 |
-| 7 A4′ acceptance tail, then A2/A3/A5/A6 | tail `DEVICE-ACCEPTED` 2026-12-27, gate 2118; formal close pending |
+| 7 A4′ acceptance tail, then A2/A3/A5/A6 | tail `CLOSED` 2026-12-28, gate 2157; A2/A3 next |
 
 ## Shipped surface
 

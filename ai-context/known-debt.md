@@ -58,7 +58,7 @@
 - **A4′ (block ADR «2026-11-21 — Этап 6 (A4′)…», `CLOSED` 2026-11-21):** accepted on the phone; items **not run**
   are listed in that ADR («Чего раунд НЕ покрыл»), the **twelve owner rulings** are its task table (not debt).
   3a residuals (`§HANDOFF` «Фаза 3a A4′»): **(1)** orphan `Running` row on a mid-save supersede/cancel (2c too);
-  **(2)** F3a-C — closed in code by the tail's task 3 (step 1a, `CODE-GREEN`, not yet seen); **(3)** learned
+  **(2)** F3a-C — closed by the tail's task 3 (step 1a; seen 2026-11-28, bare «tg»); **(3)** learned
   choices across FastPath/bridge — closed by 3b Task 7 (one key); **(4)** closed (`UrlSort`); **(5)** the bridge
   ceiling is cooperative; **(6)** budget pinned per host (40 s OpenRouter + cap, 50 s elsewhere), corpus labels the
   agent's draft; **(7)** closed. **3b named limits** (archive): a fold-exact name binds with no pick on FastPath
@@ -72,24 +72,31 @@
   defaults on a new phone; **(6)** closed, seen; **(7)** a replayed URL ending «)» is cut (not produced on the phone);
   **(8)** a forgotten row stays in SQLite free pages (A1′ (10)). **Ruled 2026-11-21 (`ADL3: b`):** FastPath answering «найди …»
   confidently with the remainder as query (B15, §A1) is FastPath behaviour, not a `DOC-ADL-3` breach — **task 13**.
-- **A4′ tail, batch 1 (ADR «2026-11-22 — Пачка 1 хвоста A4′: маршрут команды и карточка», `CODE-GREEN`):** its
+- **A4′ tail, batch 1 (ADR «2026-11-22 — Пачка 1 хвоста A4′: маршрут команды и карточка», tail `CLOSED` 2026-12-28):** its
   residuals and owner questions are in that ADR (I12 × K4 no trace; homograph links — answered 2026-11-27,
   host check dropped, named limits there; `tr` signatures — signed 2026-11-28; a partly false
   locked line; alias forms + the dead alias decorator; `DOC-NYH-4` anchor name).
-- **A4′ tail, batch 2 (ADR «2026-11-27 — Пачка 2 хвоста A4′: интерфейс», `CODE-GREEN`):** residuals
+- **A4′ tail, batch 2 (ADR «2026-11-27 — Пачка 2 хвоста A4′: интерфейс», tail `CLOSED` 2026-12-28):** residuals
   (nav-bar gap over the keyboard, favourites writes; the alarm chip removed by the fix round) and four owner questions are in that ADR.
-- **A4′ tail, batch 3 (ADR «2026-11-27 — Пачка 3 хвоста A4′: слот выученной формы по формам слова», `CODE-GREEN`):**
+- **A4′ tail, batch 3 (ADR «2026-11-27 — Пачка 3 хвоста A4′: слот выученной формы по формам слова», tail `CLOSED` 2026-12-28):**
   residuals (`play_store_search` outside the constant set, the set is hand-kept, a model correction taken
   for a form) and one owner question are in that ADR.
 - **A4′ tail fix round (ADR «2026-11-29 — Раунд исправлений хвоста A4′ после приёмки 2026-11-28», `DEVICE-ACCEPTED`
   2026-12-27):** residuals (FastPath-hit latency Ф8, Samsung system apps by the model's English name, an invented alarm
   time set unseen, «Messenger» binding Telegram) and five owner questions are in that ADR.
-- **Context cleanup (ADR «2026-12-24 — Чистка контекста и процесса: закрыта решением владельца без граничного гейта»):** **(1)** no boundary gate since `b5925b70`; after the
-  fix wave `db3f49b1` only `:app` ran (scoped, 99 / 0 / 0) — the boundary run comes with the next code change; **(2)** ~447 re-commented Kotlin files were reviewed without the code
+- **A4′ tail, close (ADR «2026-12-28 — Хвост приёмки A4′: закрыт, команды повторной приёмки прогнаны владельцем по записям телефона», `CLOSED` 2026-12-28):** the tail's
+  thirteen open owner questions are listed there. **(1)** no record on the phone, only the owner's word of 2026-12-27: the two-step
+  «открой клод и поставь таймер…», favourites after launches by command, R6 (calculator, «разбуди меня утром»), the `youtu.be` path;
+  **(2)** the same for the first slice of task 12 (its acceptance precedes the day's first recorded command); **(3)** FastPath-hit
+  latency (Ф8) still unmeasured; **(4)** a form learned from «открой …» before the tail does not replay offline (step 2
+  answers before 2c); **(5)** `ToolPermissionManifestGuardTest` never caught a forgotten permission — a candidate for deletion, the
+  owner decides; **(6)** `decisions-orientation.md` is within 100 bytes of its 24 000 ceiling: the next ADR line needs older
+  lines compressed, or the owner raises the ceiling.
+- **Context cleanup (ADR «2026-12-24 — Чистка контекста и процесса: закрыта решением владельца без граничного гейта»):** **(1)** closed — boundary gates are green since 2026-12-27; **(2)** ~447 re-commented Kotlin files were reviewed without the code
   beside them — a few false comments are likely; **(3)** `tools/comment-only-diff.sh` misses a `$$"…"` nested in a `${…}`
   template (none in the repo); **(4)** history labels in test names and string literals; **(5)** the KDoc of
-  `ToolPermissionManifestGuardTest` points at «Known debt» in `CLAUDE.md` (now this file); **(6)** `/sidr-close-block`
-  never run by the owner.
+  `ToolPermissionManifestGuardTest` points at «Known debt» in `CLAUDE.md` (now this file); **(6)** closed — the owner ran
+  `/sidr-close-block` 2026-12-28.
 - **A0 engine gaps:** the engine stops **waiting** at the budget (phase 2), not the **act**; binder never
   measured; the clock is the dispatcher's, not a port; a persisted `Failed` loses its `CommandFailure`
   variant; `GoalShape` stays at one value (A4′ declined `B1`'s licence, spec §10.2). **Guards D1–D11** (`§HANDOFF`

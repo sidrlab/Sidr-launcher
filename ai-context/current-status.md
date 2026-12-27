@@ -5,37 +5,36 @@
 > with an ADR, the ADR wins. Statuses: `CODE-GREEN` (gate green, no device claim) / `DEVICE-ACCEPTED` (the owner ran it
 > on the phone and signed off; an agent-driven `adb`/`uiautomator` pass does not count) / `CLOSED` (both, every residual
 > named). The file as it stood before 2026-11-29 (1 985 lines, every header entry since 2026-07) is verbatim at
-> `docs-archive-2026-12:ai-context/archive/current-status-2026-11-29.md`. Last re-based: 2026-12-27.
+> `docs-archive-2026-12:ai-context/archive/current-status-2026-11-29.md`. Last re-based: 2026-12-28.
 
 ## Now
 
-- **Active:** the A4′ acceptance tail ([plan](../docs/superpowers/plans/2026-11-21-a4-acceptance-tail.md)). Batches 1–3
-  `CODE-GREEN` (2026-11-23 / -27 / -27); the owner ran them on the SM-A325F 2026-11-28
-  ([checklist](../docs/superpowers/plans/2026-11-28-a4-tail-acceptance.md)) — eight findings Ф1–Ф8;
-  the fix round (ADR «2026-11-29 — Раунд исправлений хвоста A4′ после приёмки 2026-11-28») and the changed items
-  `DEVICE-ACCEPTED` 2026-12-27 on build `cbe2d81` (same checklist, «Повторная приёмка»; the owner's one answer «всё ок»).
-- **Gate:** `GATE GREEN` **2157 / 0 / 0**, 2026-12-27 (branch `task-11-chat`, `af73625`) — `:domain` 705 · `:data:repository` 534
+- **Active:** task 11, the assistant chat (branch `task-11-chat`) — slice 3 is next.
+- **The A4′ acceptance tail is `CLOSED`** 2026-12-28 (ADR «2026-12-28 — Хвост приёмки A4′: закрыт, команды повторной приёмки прогнаны владельцем по записям телефона»): thirteen tasks, the fix round, three fixes. The
+  owner's «всё ок» of 2026-12-27 had left no typed command on the phone, so six commands were run again on build `af73625`
+  and confirmed; what still rests on that one phrase is named in the ADR.
+- **Gate:** `GATE GREEN` **2157 / 0 / 0**, 2026-12-27 (`af73625`; only documents changed since) — `:domain` 705 · `:data:repository` 534
   · `:feature:launcher` 338 · `:core:ui` 131 · `:consumer:jvm` 102 · `:app` 101 · `:feature:assistant` 65 · `:data:ai-cloud` 53
-  · `:feature:settings` 44 · other four 84. Floor (`tools/gate-baseline.tsv`) 2157. Roborazzi and `:app:assembleRelease` last
-  green 2026-12-27.
+  · `:feature:settings` 44 · other four 84. Floor (`tools/gate-baseline.tsv`) 2157. The boundary run of
+  2026-12-28 was red on one timing-sensitive `:data:ai-cloud` test, green when that module ran alone. Roborazzi and
+  `:app:assembleRelease` last green 2026-12-28.
 - **Three fixes 2026-12-27**, `DEVICE-ACCEPTED` the same day (the failed app-list read itself is held by tests only): in local-only mode the
   Assistant chat sends nothing and offers only the way to Settings; an app list that cannot be read no longer erases aliases and learned choices;
   an opened address keeps the case of its path. What the same check found and left open — the last item of
   [known-debt.md](known-debt.md).
 - **Task 12, first slice** `DEVICE-ACCEPTED` 2026-12-27 on build `d24817f` ([design](../docs/superpowers/specs/2026-12-27-clarify-answer-design.md)):
   the model's question stays on Home and the answer is appended to the command. Its question is not sent back, so «да»
-  means little; leaving Home drops the question.
+  means little; leaving Home drops the question. The phone holds no typed command from that acceptance either.
 - **Task 11, slice 1 — the assistant chat** (branch `task-11-chat`, ADR «2026-12-27 — Чат с памятью и постквантовый канал: реплики разговора хранятся и уходят провайдеру»):
   chats kept in Room (schema 6), earlier turns of the same chat go to the provider, post-quantum TLS or no connection. `DEVICE-ACCEPTED`
   2026-12-27 on build `768fb74` (the owner's answer: «всё ок»); the three `ru`/`tr` lines signed the same day.
 - **Task 11, slice 2** `DEVICE-ACCEPTED` 2026-12-27 on build `af73625`: Markdown replies, editing a sent question, search and naming of chats, voice into the
   composer; no schema change. The trial's two findings are fixed and accepted. Slice 3 (facts kept
   on request, custom instructions) is decided, not started — the [design](../docs/superpowers/specs/2026-12-27-chat-design.md).
-- **Next:** the tail's formal close (`/sidr-close-block`, run by the owner), then the A2/A3 spec (tasks 11–12: a full
-  assistant, a dialogue on clarify), `brainstorm → spec → plan → build`.
-- **Open owner questions** live in the four tail ADRs: batch 1 (question 2 answered 2026-11-27 — no host check; the `tr`
-  Class B line signed 2026-11-28), batch 2 (four), batch 3 (one — `play_store_search` in the constant set), fix round
-  (five); the older ones (N3, `secure_delete`, R14-38, E6-R2/R3, the candidate blocks) — `§HANDOFF`, «Открыто у владельца».
+- **Next:** chat slice 3, then slice 4 (the enclave); then the A2/A3 spec (tasks 11–12: a full assistant, a dialogue on
+  clarify), `brainstorm → spec → plan → build`.
+- **Open owner questions:** the tail's thirteen, in one list — the closing ADR; the older ones (N3, `secure_delete`, R14-38,
+  E6-R2/R3, the candidate blocks) — `§HANDOFF`, «Открыто у владельца».
 - **Process:** the context cleanup is closed (ADR «2026-12-24 — Чистка контекста и процесса: закрыта решением владельца без граничного гейта»): `CLAUDE.md` ≤ 16 000 bytes, this page, known debt in its
   own file, three change classes, four project skills.
 - **Beside the track:** `origin/SidrOS` — architecture research, documents only (`docs/research`), no approved architecture;
@@ -55,7 +54,7 @@
 | **5** A1′ federated `ToolRegistry` | ✅ `CLOSED` 2026-09-10 (`ru-RU` only) | ADR «Этап 5 (A1′)» |
 | **5.5 / 5.5b** A1″ tool mass + selection, phases 0–3b | ✅ `CLOSED` 2026-09-20, gate **1439**, `ru`/`tr`/`en`; signed build `db1e75d` **unfixed** | ADR «Этап 5.5 (A1″)» |
 | **6** A4′ runtime, spec [2026-09-21-a4-runtime-design.md](../docs/superpowers/specs/2026-09-21-a4-runtime-design.md) | ✅ `CLOSED` 2026-11-21, gate **1914**, `ru` + `tr`: phases 0 **1463** · 1 **1485** · 2 **1560** · 3a **1673** · 3b **1821** · 4 **1910**, one owner acceptance at the end | block ADR «2026-11-21 — Этап 6 (A4′)…»; phase ADRs 3a (two), 3b, 4, «D3, поправка»; records in the `§HANDOFF` archive |
-| **7** A4′ acceptance tail (twelve tasks), then A2/A3/A5/A6 | tail plan: batch 1 `CODE-GREEN` 2026-11-23, gate **2014** (a host check built and dropped 2026-11-27); batch 2 `CODE-GREEN` 2026-11-27, gate **2073**; batch 3 `CODE-GREEN` 2026-11-27, gate **2078**; acceptance 2026-11-28, fix round 2026-11-29, gate **2110**; three fixes, gate **2118**, and `DEVICE-ACCEPTED` 2026-12-27; formal close pending; A2/A3/A5/A6 their own spec (`brainstorm → spec → plan → build`) | ADRs «Пачка 1 хвоста A4′…», «D1, поправка…», «D3, вторая поправка…», «Пачка 2 хвоста A4′…», «Пачка 3 хвоста A4′…», «Раунд исправлений хвоста A4′…» |
+| **7** A4′ acceptance tail (twelve tasks), then A2/A3/A5/A6 | tail plan: batch 1 `CODE-GREEN` 2026-11-23, gate **2014** (a host check built and dropped 2026-11-27); batch 2 `CODE-GREEN` 2026-11-27, gate **2073**; batch 3 `CODE-GREEN` 2026-11-27, gate **2078**; acceptance 2026-11-28, fix round 2026-11-29, gate **2110**; three fixes, gate **2118**, and `DEVICE-ACCEPTED` 2026-12-27; tail `CLOSED` 2026-12-28, gate **2157**; A2/A3/A5/A6 their own spec (`brainstorm → spec → plan → build`) | ADRs «Пачка 1 хвоста A4′…», «D1, поправка…», «D3, вторая поправка…», «Пачка 2 хвоста A4′…», «Пачка 3 хвоста A4′…», «Раунд исправлений хвоста A4′…», «Хвост приёмки A4′: закрыт…» |
 
 The four strategic ADRs (2026-08-19): **1/4** understanding belongs to the model, execution to the
 deterministic layer — `llmRouterEnabled` inverted onto `localOnlyMode` / `flag_local_only`, default
@@ -91,7 +90,7 @@ are not offered).
 - **`DEVICE-ACCEPTED` on the SM-A325F (Android 13, the owner's own runs):** the launcher core, FastPath (`ru`, `en`),
   BYOK Assistant + the bridge, memory, suggestions, prayer, the design system v1.1, A0, A1′, A1″ (`ru`/`tr`/`en`,
   signed build `db1e75d` unfixed), A4′ (2026-11-21), the A4′ tail (run 2026-11-28, its changed items and the three fixes
-  of 2026-12-27 — 2026-12-27; items marked `[!]` / `[-]` in the checklist stay as marked).
+  of 2026-12-27 — 2026-12-27, six commands run again 2026-12-28; items marked `[!]` / `[-]` in the checklist stay as marked).
 - **`CODE-GREEN` only:** DS-5 (its checklist never run since 2026-07-13); I18N-1 (verified only by agent-driven
   `adb`/`uiautomator` — offline path, live TalkBack, fontScale 2.0, the per-app-language picker untested); DS-6B's MWL
   times (cross-implementation only); FastPath's `tr` forms.
@@ -109,7 +108,7 @@ are not offered).
   bytes (SQLite free pages); memory and settings start from defaults on a new phone.
 - **The fix round** (step 1a by label, the model's usual app name and package tail, the one-card uninstall, a
   device-read duration/time, 2c with no card, launches recorded by the engine, equal widths, the favourite's long
-  press) — accepted 2026-12-27 by one answer, without what R3 and R6 asked to write down; the latency Ф8 never measured; the Home alarm chip removed until A6 (restore from
+  press) — accepted 2026-12-27 by one answer, the six main commands confirmed 2026-12-28; what R6 showed was never written down; the latency Ф8 never measured; the Home alarm chip removed until A6 (restore from
   `494e2383`). Decision 8 is not delivered for search (owner: «Не для шагов наружу»).
 - **Context hygiene** claims bytes (`wc -c`), never tokens; `DecisionsOrientationGuardTest` holds that every heading is
   present, not that its mark is true.
