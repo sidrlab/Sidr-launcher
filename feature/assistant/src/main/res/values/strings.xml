@@ -42,7 +42,7 @@
     <string name="assistant_chats_not_found">Nothing found</string>
     <string name="assistant_rename_chat">Rename chat: %1$s</string>
     <string name="assistant_chat_name">Chat name</string>
-    <string name="assistant_remembered">Remembered</string>
+    <string name="assistant_remembered">Remembered: %1$s</string>
     <string name="assistant_not_remembered_off">Not remembered: memory is off</string>
     <string name="assistant_not_remembered_long">Not remembered: too long</string>
     <string name="assistant_not_remembered_full">Not remembered: memory is full</string>

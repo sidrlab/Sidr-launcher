@@ -158,6 +158,17 @@ class AssistantViewModelTest {
     }
 
     @Test
+    fun `an unreadable memory leaves the chat readable`() = runTest {
+        chats.start("old")
+        memory.failing = true
+        val vm = buildVm()
+        vm.enter(question = null, send = false)
+
+        assertEquals(listOf(question("old")), vm.uiState.value.turns)
+        assertNull(vm.uiState.value.memory)
+    }
+
+    @Test
     fun `entering goes on with the latest chat, and a question opens a new one`() = runTest {
         chats.start("old")
         val back = buildVm()

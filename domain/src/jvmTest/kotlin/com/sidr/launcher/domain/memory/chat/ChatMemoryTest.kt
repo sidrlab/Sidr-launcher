@@ -27,6 +27,9 @@ class ChatMemoryTest {
             "Şunu hatırla: adım Ali" to "adım Ali",
             "Adımın Ali olduğunu unutma" to "Adımın Ali olduğunu",
             "Adım Ali, bunu aklında tut." to "Adım Ali",
+            "Annemin Ankara'da yaşadığını unutma!" to "Annemin Ankara'da yaşadığını",
+            "Remember that I'm vegetarian. What can I cook tonight?" to "I'm vegetarian.",
+            "Запомни, что я не ем мясо! Что приготовить? Или заказать?" to "я не ем мясо!",
         ).forEach { (message, fact) -> assertEquals(message, fact, RememberRequest.factIn(message)) }
     }
 
@@ -36,6 +39,7 @@ class ChatMemoryTest {
             "", "Как запомнить, что угодно?", "Запомнилось, что было жарко", "Запомни", "запомни это", "запомни, что…",
             "Ты помнишь, что я не ем мясо?", "Remember when we met", "Remember that film?", "remember", "remember that",
             "I remember that day", "Hatırlıyor musun?", "unutma", "Bunu unutma!", "Unutmak istiyorum",
+            "Запомни, что я люблю?", "Beni unutma", "Süt almayı unutma", "Bana bir e-posta yaz, konu satırı eklemeyi unutma",
         ).forEach { assertNull(it, RememberRequest.factIn(it)) }
     }
 
@@ -55,6 +59,7 @@ class ChatMemoryTest {
 
         store.turn(on = false)
         assertEquals(RememberOutcome.OFF, ask("запомни, что я живу в Казани"))
+        assertEquals("still kept", RememberOutcome.KEPT, ask("запомни, что я Али"))
         store.turn(on = true)
         assertNull("not kept, and could be", store.state.value.outcome("запомни, что я живу в Казани"))
 

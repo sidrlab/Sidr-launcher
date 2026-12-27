@@ -25,8 +25,8 @@ data class ChatMemory(
     fun outcome(message: String): RememberOutcome? {
         val fact = RememberRequest.factIn(message) ?: return null
         return when {
-            !on -> RememberOutcome.OFF
             facts.any { it.text.equals(fact, ignoreCase = true) } -> RememberOutcome.KEPT
+            !on -> RememberOutcome.OFF
             fact.length > MAX_FACT_CHARS -> RememberOutcome.TOO_LONG
             facts.size >= MAX_FACTS -> RememberOutcome.FULL
             else -> null

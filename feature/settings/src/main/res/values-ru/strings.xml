@@ -89,7 +89,7 @@
     <string name="settings_chat_memory_save">Сохранить</string>
     <string name="settings_chat_memory_cancel">Отмена</string>
     <string name="settings_chat_memory_on">Запоминать факты</string>
-    <string name="settings_chat_memory_on_description">Факты уходят вашему ИИ-провайдеру с каждым вопросом в чате.</string>
+    <string name="settings_chat_memory_on_description">Факты уходят вашему ИИ-провайдеру с каждым вопросом в чате. Инструкции уходят и при выключенной памяти.</string>
     <string name="settings_chat_memory_facts">Факты</string>
     <string name="settings_chat_memory_empty">Пока ничего не запомнено\nСкажите в чате: «Запомни, что…»</string>
     <string name="settings_chat_memory_edit">Изменить: %1$s</string>

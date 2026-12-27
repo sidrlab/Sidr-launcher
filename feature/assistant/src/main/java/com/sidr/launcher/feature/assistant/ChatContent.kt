@@ -75,6 +75,7 @@ import com.sidr.launcher.domain.chat.ChatTurn
 import com.sidr.launcher.domain.chat.ReplyState
 import com.sidr.launcher.domain.memory.chat.ChatMemory
 import com.sidr.launcher.domain.memory.chat.RememberOutcome
+import com.sidr.launcher.domain.memory.chat.RememberRequest
 
 /**
  * One chat, stateless: its turns, the reply that is arriving, and the composer. With no provider or in local-only mode the
@@ -235,12 +236,13 @@ private fun Turn(turn: ChatTurn, memory: ChatMemory?, onAnswerAgain: (() -> Unit
                 }
             }
             when (remember(turn.text, memory) { memory?.outcome(turn.text) }) {
-                RememberOutcome.KEPT -> R.string.assistant_remembered
-                RememberOutcome.OFF -> R.string.assistant_not_remembered_off
-                RememberOutcome.TOO_LONG -> R.string.assistant_not_remembered_long
-                RememberOutcome.FULL -> R.string.assistant_not_remembered_full
+                // The words themselves: everything after the request is the fact, and the user sees what goes to every chat.
+                RememberOutcome.KEPT -> sidrString(R.string.assistant_remembered, RememberRequest.factIn(turn.text).orEmpty())
+                RememberOutcome.OFF -> sidrString(R.string.assistant_not_remembered_off)
+                RememberOutcome.TOO_LONG -> sidrString(R.string.assistant_not_remembered_long)
+                RememberOutcome.FULL -> sidrString(R.string.assistant_not_remembered_full)
                 null -> null
-            }?.let { SidrText(sidrString(it), SidrTextRole.PROVENANCE) }
+            }?.let { SidrText(it, SidrTextRole.PROVENANCE) }
         } else if (turn.text.isNotBlank()) {
             SelectionContainer { Markdown(turn.text) }
         }

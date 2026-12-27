@@ -63,6 +63,8 @@ class ChatMemoryScreenTest {
         compose.onNodeWithContentDescription(edit).performClick()
         compose.onNodeWithContentDescription(edit).performTextReplacement(" ")
         canSave(0)
+        compose.onNodeWithContentDescription(edit).performTextReplacement("x".repeat(ChatMemory.MAX_FACT_CHARS + 1))
+        canSave(0)
         compose.onNodeWithContentDescription(edit).performTextReplacement("I am\nVali")
         save()
         assertEquals(listOf("I am Vali", "I live in Kazan"), memory.facts.map { it.text })
@@ -72,6 +74,12 @@ class ChatMemoryScreenTest {
         tap(R.string.settings_chat_memory_delete_confirm)
         compose.waitForIdle()
         assertEquals(listOf("I live in Kazan"), memory.facts.map { it.text })
+    }
+
+    @Test fun `an unreadable memory is said`() {
+        store.failing = true
+        show(ChatMemory())
+        compose.onNodeWithText(str(R.string.settings_chat_memory_failed)).assertExists()
     }
 
     @Test fun `instructions are saved within their limit, and the memory is switched off`() {

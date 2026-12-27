@@ -34,7 +34,7 @@ class RememberedTest {
         compose.setContent {
             SidrTheme(darkTheme = true) { AssistantContent(state, "", {}, {}, {}, {}, {}, {}, {}, {}, {}) }
         }
-        fun shown(name: String, times: Int) = compose.onAllNodesWithText(AssistantStrings.en(name)).assertCountEquals(times)
+        fun shown(name: String, times: Int) = compose.onAllNodesWithText(AssistantStrings.en(name).replace("%1\$s", "I am Ali")).assertCountEquals(times)
 
         shown("assistant_remembered", 1)
 
@@ -42,6 +42,9 @@ class RememberedTest {
         shown("assistant_remembered", 0)
 
         state = state.copy(memory = kept.copy(on = false))
+        shown("assistant_remembered", 1)
+
+        state = state.copy(memory = ChatMemory(on = false))
         shown("assistant_not_remembered_off", 1)
     }
 }
