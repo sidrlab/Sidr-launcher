@@ -46,7 +46,7 @@ class GenerateReplyUseCaseTest {
         assertFalse("SENTINEL" in engine.lastRequest.toString())
     }
 
-    /** `DOC-AML-1`: what goes is the user's own text for every chat — not a forgotten fact, and no fact while the memory is off. */
+    /** `DOC-AML-1`: what holds for every chat goes — not a forgotten fact, and no fact while the memory is off. */
     @Test
     fun `facts and instructions go with the question, a forgotten fact and a switched-off memory do not`() = runTest {
         val chat = start("hi")
@@ -55,15 +55,15 @@ class GenerateReplyUseCaseTest {
             assertEquals(listOf("hi"), engine.lastRequest!!.messages.map { it.content })
             return engine.lastRequest!!.system!!
         }
-        assertEquals(PromptContextBuilder.DEFAULT_SYSTEM_PROMPT, sent())
+        val ours = PromptContextBuilder.DEFAULT_SYSTEM_PROMPT
+        assertEquals("$ours\n\n${PromptContextBuilder.MEMORY_ON}", sent())
 
         memory.add("SENTINEL-CAT")
         memory.add("SENTINEL-DOG")
         memory.instruct("SENTINEL-RULE")
         assertEquals(
-            PromptContextBuilder.DEFAULT_SYSTEM_PROMPT +
-                "\n\n${PromptContextBuilder.INSTRUCTIONS_HEADING}\nSENTINEL-RULE" +
-                "\n\n${PromptContextBuilder.FACTS_HEADING}\n- SENTINEL-CAT\n- SENTINEL-DOG",
+            "$ours\n\n${PromptContextBuilder.INSTRUCTIONS_HEADING}\nSENTINEL-RULE" +
+                "\n\n${PromptContextBuilder.MEMORY_ON}\n${PromptContextBuilder.FACTS_HEADING}\n- SENTINEL-CAT\n- SENTINEL-DOG",
             sent(),
         )
 
@@ -76,7 +76,7 @@ class GenerateReplyUseCaseTest {
         assertTrue("the instructions do not depend on the memory", "SENTINEL-RULE" in sent())
 
         memory.instruct("")
-        assertEquals(PromptContextBuilder.DEFAULT_SYSTEM_PROMPT, sent())
+        assertEquals("$ours\n\n${PromptContextBuilder.MEMORY_OFF}", sent())
     }
 
     @Test

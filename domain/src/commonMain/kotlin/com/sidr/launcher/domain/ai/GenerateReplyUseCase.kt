@@ -10,8 +10,8 @@ import kotlinx.coroutines.flow.flow
 
 /**
  * The model's reply to the last question of one chat. The turns are read here, by the chat's id, so no caller can hand over
- * another chat's: of the chats, only that one's text can leave (`GenerateReplyUseCaseTest`, `ChatStoreImplTest`). What the user
- * wrote for every chat goes with it; when that cannot be read nothing is asked, rather than asked without it.
+ * another chat's: of the chats, only that one's text can leave (`GenerateReplyUseCaseTest`, `ChatStoreImplTest`). What holds
+ * for every chat goes with it; when that cannot be read nothing is asked, rather than asked without it.
  *
  * Pure `:domain`: the engine is the port — the router at runtime. Matching ≠ generation: nothing here acts.
  */

@@ -31,9 +31,7 @@
     <string name="assistant_rename_chat">Sohbeti yeniden adlandır: %1$s</string>
     <string name="assistant_chat_name">Sohbet adı</string>
     <string name="assistant_remembered">Belleğe kaydedildi: %1$s</string>
-    <string name="assistant_not_remembered_off">Kaydedilmedi: bellek kapalı</string>
-    <string name="assistant_not_remembered_long">Kaydedilmedi: çok uzun</string>
-    <string name="assistant_not_remembered_full">Kaydedilmedi: bellek dolu</string>
+    <string name="assistant_forgotten">Bellekten silindi: %1$s</string>
     <string name="assistant_voice_nothing_heard">Konuşma algılanmadı</string>
     <string name="assistant_voice_failed">Sesli giriş çalışmadı</string>
 

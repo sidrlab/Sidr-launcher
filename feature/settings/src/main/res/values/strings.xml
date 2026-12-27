@@ -99,10 +99,11 @@
     <string name="settings_chat_memory_instructions_hint">How the assistant should answer in every chat</string>
     <string name="settings_chat_memory_save">Save</string>
     <string name="settings_chat_memory_cancel">Cancel</string>
-    <string name="settings_chat_memory_on">Remember facts</string>
-    <string name="settings_chat_memory_on_description">Facts are sent to your AI provider with every question in a chat. Instructions are sent even when this is off.</string>
+    <string name="settings_chat_memory_on">Remember shared context</string>
+    <string name="settings_chat_memory_on_description">The assistant saves what matters about you from your chats and knows it in all of them. Facts are sent to your AI provider with every question; instructions are sent even when this is off.</string>
     <string name="settings_chat_memory_facts">FACTS</string>
-    <string name="settings_chat_memory_empty">Nothing remembered yet\nSay in a chat: “Remember that…”</string>
+    <string name="settings_chat_memory_empty">Nothing remembered yet</string>
+    <string name="settings_chat_memory_full">Memory is full: nothing new is saved until you delete something.</string>
     <string name="settings_chat_memory_edit">Edit: %1$s</string>
     <string name="settings_chat_memory_delete">Delete: %1$s</string>
     <string name="settings_chat_memory_delete_title">Delete this fact?</string>

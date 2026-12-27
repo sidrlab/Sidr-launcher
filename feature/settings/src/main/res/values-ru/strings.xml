@@ -88,10 +88,11 @@
     <string name="settings_chat_memory_instructions_hint">Как ассистенту отвечать во всех чатах</string>
     <string name="settings_chat_memory_save">Сохранить</string>
     <string name="settings_chat_memory_cancel">Отмена</string>
-    <string name="settings_chat_memory_on">Запоминать факты</string>
-    <string name="settings_chat_memory_on_description">Факты уходят вашему ИИ-провайдеру с каждым вопросом в чате. Инструкции уходят и при выключенной памяти.</string>
+    <string name="settings_chat_memory_on">Запоминать общий контекст</string>
+    <string name="settings_chat_memory_on_description">Ассистент сам запоминает из чатов важное о вас и знает это во всех чатах. Факты уходят вашему ИИ-провайдеру с каждым вопросом; инструкции — и при выключенной памяти.</string>
     <string name="settings_chat_memory_facts">Факты</string>
-    <string name="settings_chat_memory_empty">Пока ничего не запомнено\nСкажите в чате: «Запомни, что…»</string>
+    <string name="settings_chat_memory_empty">Пока ничего не запомнено</string>
+    <string name="settings_chat_memory_full">Память заполнена: новое не запоминается, пока вы не удалите лишнее.</string>
     <string name="settings_chat_memory_edit">Изменить: %1$s</string>
     <string name="settings_chat_memory_delete">Удалить: %1$s</string>
     <string name="settings_chat_memory_delete_title">Удалить этот факт?</string>

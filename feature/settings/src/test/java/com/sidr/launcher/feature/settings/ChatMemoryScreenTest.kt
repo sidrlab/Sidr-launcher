@@ -6,10 +6,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.core.app.ApplicationProvider
 import com.sidr.launcher.core.testing.FakeChatMemoryStore
@@ -32,8 +34,8 @@ class ChatMemoryScreenTest {
 
     private val context: Context = ApplicationProvider.getApplicationContext()
     private fun str(id: Int, vararg args: Any) = context.getString(id, *args)
-    private fun tap(id: Int) = compose.onNodeWithText(str(id), ignoreCase = true).performClick()
-    private val save = hasText(str(R.string.settings_chat_memory_save), substring = true, ignoreCase = true) and hasClickAction()
+    private fun tap(id: Int) = compose.onNodeWithText(str(id), ignoreCase = true).performScrollTo().performClick()
+    private val save = hasText(str(R.string.settings_chat_memory_save), substring = true, ignoreCase = true) and hasClickAction() and isToggleable().not()
     private fun canSave(times: Int) = compose.onAllNodes(save).assertCountEquals(times)
     private fun save() {
         canSave(1)

@@ -5,7 +5,7 @@ import com.sidr.launcher.domain.memory.chat.ChatMemory
 
 /**
  * Assembles the outbound chat request from the only context allowed to leave the device (Fork P5-3, fail-closed): the turns
- * of **one** chat **verbatim**, a short static [systemPrompt], what the user wrote for every chat ([ChatMemory]) and the output
+ * of **one** chat **verbatim**, a short static [systemPrompt], what holds for every chat ([ChatMemory]) and the output
  * limit. No device / usage / calendar / location / contacts / clipboard context is assembled — the positive allow-list lives in [OutboundContextPolicy.ALLOWED], and there is
  * no overload that accepts a context bag: adding context is a deliberate edit here.
  *
@@ -47,8 +47,9 @@ class PromptContextBuilder(
     private fun system(memory: ChatMemory): String = buildString {
         append(systemPrompt)
         if (memory.instructions.isNotBlank()) append("\n\n").append(INSTRUCTIONS_HEADING).append('\n').append(memory.instructions.trim())
+        append("\n\n").append(if (memory.on) MEMORY_ON else MEMORY_OFF)
         if (memory.on && memory.facts.isNotEmpty()) {
-            append("\n\n").append(FACTS_HEADING)
+            append('\n').append(FACTS_HEADING)
             memory.facts.forEach { append("\n- ").append(it.text) }
         }
     }
@@ -61,9 +62,17 @@ class PromptContextBuilder(
         const val DEFAULT_SYSTEM_PROMPT: String =
             "You are the Sidr launcher assistant. Answer the user clearly and concisely."
 
+        /** Without these the model says that it remembers nothing between chats, or that it does when it does not. */
+        const val MEMORY_ON: String =
+            "You have a memory shared by all of the user's chats: the app saves lasting facts from what they write by itself, and " +
+                "you will know them in every other chat. Never say that you remember only this chat."
+        const val MEMORY_OFF: String =
+            "Your memory shared between chats is switched off in the app's settings: you know only this chat. Say so if the user " +
+                "asks you to remember something."
+
         /** Our words before the user's; under the same scan as [DEFAULT_SYSTEM_PROMPT]. */
         const val INSTRUCTIONS_HEADING: String = "The user's own instructions for every chat:"
-        const val FACTS_HEADING: String = "What the user asked you to remember. Use it when it matters:"
+        const val FACTS_HEADING: String = "What it holds now; use it when it matters:"
 
         /** Output budget — guidance, not a hard pin. A reply that hits it is kept and marked as cut. */
         const val DEFAULT_MAX_OUTPUT_TOKENS: Int = 2048

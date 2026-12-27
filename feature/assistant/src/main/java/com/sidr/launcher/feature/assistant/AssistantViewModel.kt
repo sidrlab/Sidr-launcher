@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.sidr.launcher.core.common.di.ApplicationScope
 import com.sidr.launcher.core.common.navigation.NavigationEvent
 import com.sidr.launcher.core.common.navigation.Routes
 import com.sidr.launcher.domain.ai.AiChunk
@@ -20,8 +21,8 @@ import com.sidr.launcher.domain.chat.ChatId
 import com.sidr.launcher.domain.chat.ChatStore
 import com.sidr.launcher.domain.chat.ChatTurn
 import com.sidr.launcher.domain.chat.ReplyState
-import com.sidr.launcher.domain.memory.chat.ChatMemoryStore
-import com.sidr.launcher.domain.memory.chat.rememberWhenAsked
+import com.sidr.launcher.domain.memory.chat.LearnFromChatUseCase
+import com.sidr.launcher.domain.memory.chat.Learned
 import com.sidr.launcher.domain.permission.PermissionFeature
 import com.sidr.launcher.domain.preferences.FeatureFlagRepository
 import com.sidr.launcher.domain.preferences.UserPreferences
@@ -33,6 +34,7 @@ import com.sidr.launcher.domain.voice.SpeechInputSource
 import com.sidr.launcher.domain.voice.SpeechRecognitionError
 import com.sidr.launcher.domain.voice.SpeechRecognitionState
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -70,7 +72,8 @@ import javax.inject.Inject
 class AssistantViewModel @Inject constructor(
     private val generateReply: GenerateReplyUseCase,
     private val store: ChatStore,
-    private val memory: ChatMemoryStore,
+    private val learnFromChat: LearnFromChatUseCase,
+    @ApplicationScope private val appScope: CoroutineScope,
     private val providerConfig: AiProviderConfigRepository,
     private val secretStore: SecureSecretStore,
     private val featureFlags: FeatureFlagRepository,
@@ -99,6 +102,9 @@ class AssistantViewModel @Inject constructor(
             opened.last = OpenedChat.Opened(value)
         }
     private var entered = false
+
+    /** The chat whose last question the memory has not seen: each question is learned from once, when it has its reply. */
+    private var toLearn: ChatId? = null
 
     /** What stood in the composer before a question took its place to be edited. */
     private var draftBeforeEdit = ""
@@ -184,7 +190,6 @@ class AssistantViewModel @Inject constructor(
         viewModelScope.launch {
             searches.flatMapLatest { store.observeChats(it).catch { } }.collect { chats -> _uiState.update { it.copy(chats = chats) } }
         }
-        viewModelScope.launch { memory.observe().catch { }.collect { known -> _uiState.update { it.copy(memory = known) } } }
         if (question.isNullOrBlank()) {
             val left = opened.last
             if (left != null) {
@@ -237,8 +242,8 @@ class AssistantViewModel @Inject constructor(
             when (asked) {
                 is OperationResult.Success -> {
                     show(asked.value)
-                    // Before the model is asked: a fact it cannot be told is not one it may say it remembers.
-                    if (memory.rememberWhenAsked(question) is OperationResult.Failure) storageFailed() else answer(asked.value)
+                    toLearn = asked.value
+                    answer(asked.value)
                 }
                 is OperationResult.Failure -> {
                     if (edited != null && edited.first == chat) {
@@ -366,7 +371,7 @@ class AssistantViewModel @Inject constructor(
             is OperationResult.Success -> {
                 chat = id
                 endEdit()
-                _uiState.update { it.copy(turns = turns.value, reply = "", status = AssistantStatus.Idle) }
+                _uiState.update { it.copy(turns = turns.value, reply = "", learned = Learned(), status = AssistantStatus.Idle) }
             }
             is OperationResult.Failure -> storageFailed()
         }
@@ -375,7 +380,7 @@ class AssistantViewModel @Inject constructor(
     private fun showNew() {
         chat = null
         endEdit()
-        _uiState.update { it.copy(turns = emptyList(), reply = "", status = AssistantStatus.Idle) }
+        _uiState.update { it.copy(turns = emptyList(), reply = "", learned = Learned(), status = AssistantStatus.Idle) }
     }
 
     private fun storageFailed() = _uiState.update { it.copy(status = AssistantStatus.Error(AssistantError.Storage, retryable = false)) }
@@ -388,7 +393,7 @@ class AssistantViewModel @Inject constructor(
 
     private suspend fun receive(id: ChatId) {
         _uiState.update { state ->
-            state.copy(turns = state.turns.dropLastWhile { it.role == AiRole.ASSISTANT }, reply = "", status = AssistantStatus.Streaming)
+            state.copy(turns = state.turns.dropLastWhile { it.role == AiRole.ASSISTANT }, reply = "", learned = Learned(), status = AssistantStatus.Streaming)
         }
         var text = ""
         var ending = ReplyState.CUT
@@ -422,6 +427,7 @@ class AssistantViewModel @Inject constructor(
             return
         }
         show(id)
+        if (arrived && error == null && toLearn == id) learn(id)
         if (error != null) {
             _uiState.update {
                 it.copy(
@@ -432,6 +438,16 @@ class AssistantViewModel @Inject constructor(
                     ),
                 )
             }
+        }
+    }
+
+    /** Not in [viewModelScope]: a user who reads the reply and leaves is remembered too. */
+    private fun learn(id: ChatId) {
+        toLearn = null
+        val asked = _uiState.value.turns
+        appScope.launch {
+            val learned = learnFromChat.learn(id)
+            _uiState.update { if (it.turns == asked && it.status is AssistantStatus.Idle) it.copy(learned = learned) else it }
         }
     }
 

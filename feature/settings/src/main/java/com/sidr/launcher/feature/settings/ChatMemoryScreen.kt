@@ -117,6 +117,14 @@ internal fun ChatMemoryContent(
                 }
             }
             val memory = uiState.memory ?: return@LazyColumn
+            item(key = "on") {
+                SidrToggleRow(
+                    title = sidrString(R.string.settings_chat_memory_on),
+                    checked = memory.on,
+                    onCheckedChange = onTurn,
+                    description = sidrString(R.string.settings_chat_memory_on_description),
+                )
+            }
             item(key = "instructions") {
                 SidrSectionHeader(text = sidrString(R.string.settings_chat_memory_instructions))
                 TextEditor(
@@ -129,12 +137,14 @@ internal fun ChatMemoryContent(
             }
             item(key = "facts") {
                 SidrSectionHeader(text = sidrString(R.string.settings_chat_memory_facts))
-                SidrToggleRow(
-                    title = sidrString(R.string.settings_chat_memory_on),
-                    checked = memory.on,
-                    onCheckedChange = onTurn,
-                    description = sidrString(R.string.settings_chat_memory_on_description),
-                )
+                if (memory.facts.size >= ChatMemory.MAX_FACTS) {
+                    SidrText(
+                        text = sidrString(R.string.settings_chat_memory_full),
+                        role = SidrTextRole.PROVENANCE,
+                        color = SidrTheme.colors.caution,
+                        modifier = Modifier.padding(horizontal = Spacing.lg),
+                    )
+                }
                 if (memory.facts.isEmpty()) {
                     EmptyState(message = sidrString(R.string.settings_chat_memory_empty), modifier = Modifier.fillMaxWidth())
                 }

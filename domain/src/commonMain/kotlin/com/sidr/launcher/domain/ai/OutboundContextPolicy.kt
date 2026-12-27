@@ -30,14 +30,14 @@ object OutboundContextPolicy {
 
         /**
          * The turns of the one chat being answered — the user's questions and the replies to them (owner, 2026-12-27). Never
-         * another chat's: `GenerateReplyUseCase` reads them by the chat's id. Only the assistant sends them; the bridge
+         * another chat's: `GenerateReplyUseCase` and `LearnFromChatUseCase` read them by the chat's id. Only the assistant sends them; the bridge
          * does not (`ChatTurnsReadGuardTest`).
          */
         CHAT_TURNS,
 
         /**
-         * The facts the user asked the assistant to remember, while its memory is on, and the instructions they wrote for every
-         * chat (owner, 2026-12-27). Their own words, read through `ChatMemoryStore`; only the assistant sends them, never the
+         * The facts the assistant has saved from the user's chats, while its memory is on (owner, 2026-12-28), and the
+         * instructions the user wrote for every chat. Read through `ChatMemoryStore`; only the assistant sends them, never the
          * bridge (`ChatTurnsReadGuardTest`). The launcher's memory — aliases, learned choices — is not here.
          */
         USER_FACTS,

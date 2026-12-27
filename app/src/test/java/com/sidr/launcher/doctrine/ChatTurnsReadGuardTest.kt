@@ -6,8 +6,8 @@ import java.io.File
 
 /**
  * `DOC-AML-1`: a chat's text leaves the device only as that chat's own request. Turns are read through `ChatStore`, and
- * these are its only holders in production code — the use case that sends one chat, the assistant's screen model, the store
- * itself and its wiring. What the user wrote for every chat goes the same way, through `ChatMemoryStore`. The bridge, the agent
+ * these are its only holders in production code — the use cases that send one chat, the assistant's screen model, the store
+ * itself and its wiring. What holds for every chat goes the same way, through `ChatMemoryStore`. The bridge, the agent
  * and suggestions have no way to either; a new holder is a decision, made here.
  */
 class ChatTurnsReadGuardTest {
@@ -28,23 +28,25 @@ class ChatTurnsReadGuardTest {
         .map { it.name }.toSortedSet()
 
     @Test
-    fun `chats are read only by the assistant and the use case that asks for its reply`() {
+    fun `chats are read only by the assistant and the use cases that ask for its reply and learn from it`() {
         assertEquals(
             sortedSetOf(
                 "AssistantViewModel.kt", "ChatDao.kt", "ChatStore.kt", "ChatStoreImpl.kt", "DatabaseModule.kt",
-                "GenerateReplyUseCase.kt", "GenerationProvidesModule.kt", "MemoryBindsModule.kt", "SidrDatabase.kt",
+                "GenerateReplyUseCase.kt", "GenerationProvidesModule.kt", "LearnFromChatUseCase.kt", "MemoryBindsModule.kt",
+                "SidrDatabase.kt",
             ),
             holders("ChatStore", "ChatStoreImpl", "ChatDao"),
         )
     }
 
-    /** What the user asked the assistant to remember, and their instructions: the same holders, and the screen that shows them. */
+    /** The facts about the user and their instructions: the same two use cases, and the screen that shows them. */
     @Test
-    fun `the chat memory is read only by the assistant, the same use case and its own screen`() {
+    fun `the chat memory is read only by the same use cases and its own screen`() {
         assertEquals(
             sortedSetOf(
-                "AssistantViewModel.kt", "ChatMemoryDao.kt", "ChatMemoryStore.kt", "ChatMemoryStoreImpl.kt", "ChatMemoryViewModel.kt",
-                "DatabaseModule.kt", "GenerateReplyUseCase.kt", "GenerationProvidesModule.kt", "MemoryBindsModule.kt", "SidrDatabase.kt",
+                "ChatMemoryDao.kt", "ChatMemoryStore.kt", "ChatMemoryStoreImpl.kt", "ChatMemoryViewModel.kt",
+                "DatabaseModule.kt", "GenerateReplyUseCase.kt", "GenerationProvidesModule.kt", "LearnFromChatUseCase.kt",
+                "MemoryBindsModule.kt", "SidrDatabase.kt",
             ),
             holders("ChatMemoryStore", "ChatMemoryStoreImpl", "ChatMemoryDao"),
         )

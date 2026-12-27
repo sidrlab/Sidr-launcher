@@ -88,10 +88,11 @@
     <string name="settings_chat_memory_instructions_hint">Asistan tüm sohbetlerde nasıl yanıt versin</string>
     <string name="settings_chat_memory_save">Kaydet</string>
     <string name="settings_chat_memory_cancel">İptal</string>
-    <string name="settings_chat_memory_on">Bilgileri hatırla</string>
-    <string name="settings_chat_memory_on_description">Bilgiler, sohbetteki her soruyla birlikte yapay zekâ sağlayıcınıza gönderilir. Talimatlar bellek kapalıyken de gönderilir.</string>
+    <string name="settings_chat_memory_on">Ortak bağlamı hatırla</string>
+    <string name="settings_chat_memory_on_description">Asistan, sohbetlerinizden sizinle ilgili önemli bilgileri kendisi kaydeder ve hepsinde bilir. Bilgiler her soruyla yapay zekâ sağlayıcınıza gönderilir; talimatlar bellek kapalıyken de gönderilir.</string>
     <string name="settings_chat_memory_facts">Bilgiler</string>
-    <string name="settings_chat_memory_empty">Henüz bir şey kaydedilmedi\nSohbette şöyle deyin: “Unutma ki…”</string>
+    <string name="settings_chat_memory_empty">Henüz bir şey kaydedilmedi</string>
+    <string name="settings_chat_memory_full">Bellek dolu: bir şey silene kadar yeni bilgi kaydedilmez.</string>
     <string name="settings_chat_memory_edit">Düzenle: %1$s</string>
     <string name="settings_chat_memory_delete">Sil: %1$s</string>
     <string name="settings_chat_memory_delete_title">Bu bilgi silinsin mi?</string>

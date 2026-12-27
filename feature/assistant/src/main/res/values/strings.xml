@@ -43,9 +43,7 @@
     <string name="assistant_rename_chat">Rename chat: %1$s</string>
     <string name="assistant_chat_name">Chat name</string>
     <string name="assistant_remembered">Remembered: %1$s</string>
-    <string name="assistant_not_remembered_off">Not remembered: memory is off</string>
-    <string name="assistant_not_remembered_long">Not remembered: too long</string>
-    <string name="assistant_not_remembered_full">Not remembered: memory is full</string>
+    <string name="assistant_forgotten">Forgotten: %1$s</string>
     <string name="assistant_voice_nothing_heard">No speech heard</string>
     <string name="assistant_voice_failed">Voice input did not work</string>
 

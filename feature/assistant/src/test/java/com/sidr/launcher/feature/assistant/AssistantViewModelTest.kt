@@ -23,6 +23,7 @@ import com.sidr.launcher.domain.ai.GenerativeAiEngine
 import com.sidr.launcher.domain.ai.PromptContextBuilder
 import com.sidr.launcher.domain.chat.ChatTurn
 import com.sidr.launcher.domain.chat.ReplyState
+import com.sidr.launcher.domain.memory.chat.LearnFromChatUseCase
 import com.sidr.launcher.domain.preferences.FeatureFlags
 import com.sidr.launcher.domain.preferences.UserPreferences
 import com.sidr.launcher.domain.result.OperationResult
@@ -33,13 +34,16 @@ import com.sidr.launcher.domain.voice.SpeechInputSource
 import com.sidr.launcher.domain.voice.SpeechRecognitionError
 import com.sidr.launcher.domain.voice.SpeechRecognitionState
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -84,8 +88,11 @@ class AssistantViewModelTest {
         flags: FakeFeatureFlagRepository = FakeFeatureFlagRepository(),
         engine: GenerativeAiEngine = FakeGenerativeAiEngine(chunks = chunks, script = script),
         opened: OpenedChat = OpenedChat(),
+        /** What the memory asks; silent, so that [engine] sees the chat's own requests only. */
+        memoryEngine: GenerativeAiEngine = FakeGenerativeAiEngine(chunks = emptyList()),
     ) = AssistantViewModel(
-        GenerateReplyUseCase(engine, chats, memory, PromptContextBuilder()), chats, memory, configRepo, secretStore, flags, preferences, speech, opened,
+        GenerateReplyUseCase(engine, chats, memory, PromptContextBuilder()), chats,
+        LearnFromChatUseCase(memoryEngine, chats, memory), CoroutineScope(testDispatcher), configRepo, secretStore, flags, preferences, speech, opened,
     )
 
     private fun AssistantViewModel.ask(question: String) {
@@ -136,36 +143,73 @@ class AssistantViewModelTest {
         assertEquals("", vm.draft)
     }
 
-    @Test
-    fun `a fact is kept before the model is asked, and only from the user's own message`() = runTest {
-        val requests = mutableListOf<AiRequest>()
-        val vm = buildVm(script = { requests += it; full("Запомни, что модель — не хозяин") })
-        vm.enter(question = null, send = false)
-
-        vm.ask("Запомни, что я Али")
-        assertTrue("я Али" in requests.single().system!!)
-        vm.answerAgain()
-        vm.ask("как меня зовут?")
-
-        assertEquals(listOf("я Али"), memory.state.value.facts.map { it.text })
-        assertEquals(memory.state.value, vm.uiState.value.memory)
-
-        memory.failing = true
-        vm.ask("запомни, что диск сломан")
-        assertEquals("the model is not asked about a fact that was not kept", 3, requests.size)
-        assertEquals(AssistantStatus.Error(AssistantError.Storage, retryable = false), vm.uiState.value.status)
-        assertEquals(question("запомни, что диск сломан"), vm.uiState.value.turns.last())
+    /** Answers a question with «ok», and the memory's own request with [learned]. */
+    private class Learning(private val learned: String) : GenerativeAiEngine {
+        val asked = mutableListOf<String>()
+        override fun generate(request: AiRequest): Flow<AiChunk> = flow {
+            val learning = request.system == LearnFromChatUseCase.INSTRUCTION
+            if (learning) asked += request.messages.single().content
+            emit(AiChunk.Text(if (learning) learned else "ok"))
+            emit(AiChunk.Completed(AiStopReason.COMPLETE))
+        }
     }
 
     @Test
-    fun `an unreadable memory leaves the chat readable`() = runTest {
-        chats.start("old")
-        memory.failing = true
-        val vm = buildVm()
-        vm.enter(question = null, send = false)
+    fun `each answered question is learned from once, and the chat says what was remembered`() = runTest {
+        val engine = Learning("ADD: Зовут Али")
+        val vm = buildVm(engine = engine, memoryEngine = engine)
 
-        assertEquals(listOf(question("old")), vm.uiState.value.turns)
-        assertNull(vm.uiState.value.memory)
+        vm.ask("Я Али")
+        assertEquals(listOf("Зовут Али"), vm.uiState.value.learned.saved)
+        assertEquals(listOf("Зовут Али"), memory.state.value.facts.map { it.text })
+
+        vm.answerAgain()
+        assertEquals("asking again teaches nothing new", 1, engine.asked.size)
+        assertEquals(emptyList<String>(), vm.uiState.value.learned.saved)
+
+        memory.turn(on = false)
+        vm.ask("я живу в Казани")
+        assertEquals(1, engine.asked.size)
+        assertEquals("nothing of the memory's own request reaches the chat", listOf("Я Али", "ok", "я живу в Казани", "ok"), vm.uiState.value.turns.map { it.text })
+    }
+
+    @Test
+    fun `leaving the screen does not end the learning`() = runTest {
+        val gate = CompletableDeferred<Unit>()
+        val learner = Learning("ADD: Зовут Али")
+        val engine = object : GenerativeAiEngine {
+            override fun generate(request: AiRequest) = flow {
+                if (request.system == LearnFromChatUseCase.INSTRUCTION) gate.await()
+                emitAll(learner.generate(request))
+            }
+        }
+        val vm = buildVm(engine = engine, memoryEngine = engine)
+        vm.ask("Я Али")
+
+        vm.viewModelScope.cancel()
+        gate.complete(Unit)
+
+        assertEquals(listOf("Зовут Али"), memory.state.value.facts.map { it.text })
+    }
+
+    @Test
+    fun `a question without a reply is learned from when it gets one`() = runTest {
+        val learner = Learning("ADD: Зовут Али")
+        var answers: (AiRequest) -> Flow<AiChunk> = { flowOf(AiChunk.Failed(AiError.Timeout)) }
+        val engine = object : GenerativeAiEngine {
+            override fun generate(request: AiRequest) = answers(request)
+        }
+        val vm = buildVm(engine = engine, memoryEngine = engine)
+
+        vm.ask("Я Али")
+        answers = { if (it.system == LearnFromChatUseCase.INSTRUCTION) learner.generate(it) else flow { awaitCancellation() } }
+        vm.answerAgain()
+        vm.stop()
+        assertTrue("stopped before a word came", learner.asked.isEmpty())
+        answers = learner::generate
+        vm.answerAgain()
+
+        assertEquals(listOf("Зовут Али"), vm.uiState.value.learned.saved)
     }
 
     @Test
@@ -655,7 +699,8 @@ class AssistantViewModelTest {
         val vm = AssistantViewModel(
             GenerateReplyUseCase(FakeGenerativeAiEngine(chunks = emptyList()), chats, memory, PromptContextBuilder()),
             chats,
-            memory,
+            LearnFromChatUseCase(FakeGenerativeAiEngine(chunks = emptyList()), chats, memory),
+            CoroutineScope(testDispatcher),
             recordingConfig,
             recordingSecrets,
             FakeFeatureFlagRepository(),

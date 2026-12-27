@@ -3,6 +3,7 @@ package com.sidr.launcher.domain.ai
 import com.sidr.launcher.domain.ai.OutboundContextPolicy.AllowedContext
 import com.sidr.launcher.domain.chat.ChatTurn
 import com.sidr.launcher.domain.chat.ReplyState
+import com.sidr.launcher.domain.memory.chat.LearnFromChatUseCase
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -56,7 +57,8 @@ class AiRequestGuardTest {
     @Test
     fun `static system prompt contains no forbidden context term`() {
         // Denylist scanned over the static, builder-injected text ONLY (never user content).
-        val prompt = with(PromptContextBuilder) { DEFAULT_SYSTEM_PROMPT + INSTRUCTIONS_HEADING + FACTS_HEADING }
+        val prompt = with(PromptContextBuilder) { DEFAULT_SYSTEM_PROMPT + MEMORY_ON + MEMORY_OFF + INSTRUCTIONS_HEADING + FACTS_HEADING } +
+            LearnFromChatUseCase.INSTRUCTION
         val hits = OutboundContextPolicy.FORBIDDEN_CONTEXT_TERMS
             .filter { term -> prompt.contains(term, ignoreCase = true) }
         if (hits.isNotEmpty()) {
@@ -75,7 +77,7 @@ class AiRequestGuardTest {
         assertEquals(sentinel, request.messages.single().content)
 
         // Static system prompt, no pinned model, no extra outbound surface.
-        assertEquals(PromptContextBuilder.DEFAULT_SYSTEM_PROMPT, request.system)
+        assertEquals(with(PromptContextBuilder) { "$DEFAULT_SYSTEM_PROMPT\n\n$MEMORY_ON" }, request.system)
         assertNull(request.model)
         assertTrue(request.stopSequences.isEmpty())
         assertEquals(PromptContextBuilder.DEFAULT_MAX_OUTPUT_TOKENS, request.maxOutputTokens)

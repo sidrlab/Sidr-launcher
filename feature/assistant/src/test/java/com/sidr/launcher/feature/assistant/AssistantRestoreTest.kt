@@ -18,6 +18,9 @@ import com.sidr.launcher.domain.ai.AiProviderId
 import com.sidr.launcher.domain.ai.AiStopReason
 import com.sidr.launcher.domain.ai.GenerateReplyUseCase
 import com.sidr.launcher.domain.ai.PromptContextBuilder
+import com.sidr.launcher.domain.memory.chat.LearnFromChatUseCase
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -45,7 +48,8 @@ class AssistantRestoreTest {
     private fun showAndRestore(config: AiProviderConfig?): AssistantViewModel {
         val configs = FakeAiProviderConfigRepository(config)
         fun viewModel() = AssistantViewModel(
-            GenerateReplyUseCase(engine, chats, memory, PromptContextBuilder()), chats, memory, configs, FakeSecureSecretStore(), FakeFeatureFlagRepository(),
+            GenerateReplyUseCase(engine, chats, memory, PromptContextBuilder()), chats, LearnFromChatUseCase(FakeGenerativeAiEngine(chunks = emptyList()), chats, memory),
+            CoroutineScope(Dispatchers.Unconfined), configs, FakeSecureSecretStore(), FakeFeatureFlagRepository(),
             FakeUserPreferencesRepository(), FakeSpeechInputSource(), OpenedChat(),
         )
         shown = viewModel()

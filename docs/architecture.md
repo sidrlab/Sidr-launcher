@@ -251,8 +251,9 @@ call site below the consent checkpoint) over `ToolFederation`'s registry.
 
 The assistant screen drives the generative pipeline via `GenerateReplyUseCase`:
 
-1. User asks in a chat on the `AssistantScreen`; the question is kept in `ChatStore` first. «Запомни, что…» in it
-   (`RememberRequest`, on the device) adds a fact to `ChatMemoryStore` before the model is asked.
+1. User asks in a chat on the `AssistantScreen`; the question is kept in `ChatStore` first. Once it has its reply,
+   `LearnFromChatUseCase` (in `@ApplicationScope`) asks the same provider what in it is worth remembering — the question, the
+   reply before it and the saved facts go — and writes the proposed facts to `ChatMemoryStore` itself; the memory off, nothing is asked.
 2. `GenerateReplyUseCase.generate(chatId)` reads **that chat's** turns and builds the `AiRequest` via
    `PromptContextBuilder` (positive allow-list: those turns, from the end within a ceiling, + a static system
    prompt with the user's instructions and, while the memory is on, their facts; no other chat, calendar / location / device context — fail-closed privacy guard).
@@ -585,7 +586,7 @@ absent).
 | Tool vocabulary — `ToolId`/`ToolIds`, `ToolDescriptor`/`ToolDurability`/`ToolLevel`/`ToolLevels`/`ToolEffect` (provenance, `DOC-ILM-2`), `ToolInvocation`/`ResolvedInvocation`, `ToolOutput`, `ArgSource`, `ToolResult`/`ObservedFact`, `InvocationValidator` | `domain/tool` |
 | Argument sorts (A4′ phase 3b): `ArgSort`/`ArgSorts`, `SortResolver`/`SortResolution`, `ArgumentSorts` port (`CatalogArgumentSorts` in `:data:repository` since Task 3; was `ToolArgumentSorts`), the pure value sorts (`DurationSort`, `ClockTimeSort`, `UrlSort`), `TextFolding` port (`IcuTextFolding` on Android, JDK on JVM) + `AppNameMatcher` (word-form rule B-2), `LearnedChoiceKeys` | `domain/sort`, `domain/text`, `domain/memory/resolution` |
 | Learned-plan cache (A4′ phase 4): `CommandForm`/`FormPart`, `PlanTemplate`/`TemplateStep`/`TemplateArg`, `LearnedPlan`, `LearnedForms` (learn/match/fill), `LearnedPlanStore` port + `Record`/`Forget`/`ObserveLearnedPlansUseCase`, `LearnedPlans`/`DefaultLearnedPlans`/`Replay` (replay through the bridge's validator and binder) | `domain/memory/plan` |
-| The assistant's memory, sent with every chat question: `ChatMemory`/`Fact`, `RememberRequest`, `ChatMemoryStore` port + `rememberWhenAsked` | `domain/memory/chat` |
+| The assistant's memory, sent with every chat question: `ChatMemory`/`Fact`, `ChatMemoryStore` port, `LearnFromChatUseCase`/`Learned` (fills it from the chats) | `domain/memory/chat` |
 | Ports: `ToolRegistry`, `ToolExecutor` (**the only path to the world**; one call site, below the consent checkpoint), `ToolWorker` (per-adapter port, one hop below `ToolExecutor`, its own call-site guard) | `domain/tool` |
 | `ToolAdapter` + `ToolFederation` (one object; `registry`/`all()`/`find()` and the sole `ToolExecutor` implementation read the same adapter list by construction; first-adapter-wins collision; **both faces derived per call since A1″**) | `domain/tool` |
 | Agent engine — `AgentGoal`/`GoalShape`, `ExecutionPlan`/`PlanStep`, `AgentSession`/`ExecutionState`/`ConsentCheckpoint`/`RuntimeBudget`, `AgentExecutor`, `Planner`/`TemplatePlanner`/`CompositePlanner`, `PlanningResult`, the use cases (`Start`/`Run`/`ResolveConsent`/`Cancel`/`Resume`) | `domain/agent` |

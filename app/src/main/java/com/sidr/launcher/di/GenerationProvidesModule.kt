@@ -8,6 +8,7 @@ import com.sidr.launcher.domain.ai.GenerativeRouter
 import com.sidr.launcher.domain.ai.PromptContextBuilder
 import com.sidr.launcher.domain.chat.ChatStore
 import com.sidr.launcher.domain.memory.chat.ChatMemoryStore
+import com.sidr.launcher.domain.memory.chat.LearnFromChatUseCase
 import com.sidr.launcher.domain.connectivity.ConnectivityChecker
 import com.sidr.launcher.domain.preferences.FeatureFlagRepository
 import com.sidr.launcher.domain.security.SecureSecretStore
@@ -67,4 +68,12 @@ object GenerationProvidesModule {
         memory: ChatMemoryStore,
         promptContextBuilder: PromptContextBuilder,
     ): GenerateReplyUseCase = GenerateReplyUseCase(engine, chats, memory, promptContextBuilder)
+
+    @Provides
+    @Singleton
+    fun provideLearnFromChatUseCase(
+        engine: GenerativeAiEngine,
+        chats: ChatStore,
+        memory: ChatMemoryStore,
+    ): LearnFromChatUseCase = LearnFromChatUseCase(engine, chats, memory)
 }

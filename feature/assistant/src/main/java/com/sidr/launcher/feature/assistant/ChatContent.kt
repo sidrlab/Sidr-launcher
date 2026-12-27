@@ -73,9 +73,6 @@ import com.sidr.launcher.domain.chat.Chat
 import com.sidr.launcher.domain.chat.ChatId
 import com.sidr.launcher.domain.chat.ChatTurn
 import com.sidr.launcher.domain.chat.ReplyState
-import com.sidr.launcher.domain.memory.chat.ChatMemory
-import com.sidr.launcher.domain.memory.chat.RememberOutcome
-import com.sidr.launcher.domain.memory.chat.RememberRequest
 
 /**
  * One chat, stateless: its turns, the reply that is arriving, and the composer. With no provider or in local-only mode the
@@ -140,7 +137,6 @@ internal fun AssistantContent(
             itemsIndexed(turns.asReversed(), key = { index, _ -> last - index }) { index, turn ->
                 Turn(
                     turn,
-                    memory = uiState.memory,
                     onAnswerAgain = onAnswerAgain.takeIf { index == 0 && offerAgain },
                     onEdit = { onEdit(last - index) }.takeIf { turn.role == AiRole.USER && canAsk && !streaming && editing == null },
                 )
@@ -194,6 +190,10 @@ internal fun AssistantContent(
 private fun ChatEnd(uiState: AssistantUiState, canAsk: Boolean, onAnswerAgain: () -> Unit, onOpenProvider: () -> Unit) {
     Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
         if (uiState.reply.isNotEmpty()) Markdown(uiState.reply)
+        // The words themselves: the model chose them, and they go to the provider with every later question.
+        val (saved, forgotten) = uiState.learned
+        if (saved.isNotEmpty()) SidrText(sidrString(R.string.assistant_remembered, saved.joinToString("; ")), SidrTextRole.PROVENANCE)
+        if (forgotten.isNotEmpty()) SidrText(sidrString(R.string.assistant_forgotten, forgotten.joinToString("; ")), SidrTextRole.PROVENANCE)
         when (val status = uiState.status) {
             AssistantStatus.Idle -> Unit
             AssistantStatus.Streaming -> SidrStreamingIndicator()
@@ -220,7 +220,7 @@ private fun ChatEnd(uiState: AssistantUiState, canAsk: Boolean, onAnswerAgain: (
 
 /** A question stands in a bubble at the end side, as it was typed; a reply is Markdown. Both can be selected. */
 @Composable
-private fun Turn(turn: ChatTurn, memory: ChatMemory?, onAnswerAgain: (() -> Unit)?, onEdit: (() -> Unit)?) {
+private fun Turn(turn: ChatTurn, onAnswerAgain: (() -> Unit)?, onEdit: (() -> Unit)?) {
     Column(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = if (turn.role == AiRole.USER) Alignment.End else Alignment.Start,
@@ -235,14 +235,6 @@ private fun Turn(turn: ChatTurn, memory: ChatMemory?, onAnswerAgain: (() -> Unit
                     SidrText(turn.text, SidrTextRole.HUMAN_BODY, Modifier.padding(horizontal = Spacing.md, vertical = Spacing.sm))
                 }
             }
-            when (remember(turn.text, memory) { memory?.outcome(turn.text) }) {
-                // The words themselves: everything after the request is the fact, and the user sees what goes to every chat.
-                RememberOutcome.KEPT -> sidrString(R.string.assistant_remembered, RememberRequest.factIn(turn.text).orEmpty())
-                RememberOutcome.OFF -> sidrString(R.string.assistant_not_remembered_off)
-                RememberOutcome.TOO_LONG -> sidrString(R.string.assistant_not_remembered_long)
-                RememberOutcome.FULL -> sidrString(R.string.assistant_not_remembered_full)
-                null -> null
-            }?.let { SidrText(it, SidrTextRole.PROVENANCE) }
         } else if (turn.text.isNotBlank()) {
             SelectionContainer { Markdown(turn.text) }
         }

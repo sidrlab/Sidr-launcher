@@ -20,7 +20,7 @@ import javax.inject.Inject
 /** [memory] is `null` until it is read; [failed] says that the last read or write did not succeed. */
 data class ChatMemoryUiState(val memory: ChatMemory? = null, val failed: Boolean = false)
 
-/** The user's instructions and the facts they asked the assistant to remember: shown, corrected, deleted, switched off. */
+/** The user's instructions and the facts the assistant has saved about them: shown, corrected, deleted, switched off. */
 @HiltViewModel
 class ChatMemoryViewModel @Inject constructor(private val store: ChatMemoryStore) : ViewModel() {
     private val failed = MutableStateFlow(false)
