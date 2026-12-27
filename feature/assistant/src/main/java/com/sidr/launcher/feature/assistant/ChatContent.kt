@@ -73,6 +73,8 @@ import com.sidr.launcher.domain.chat.Chat
 import com.sidr.launcher.domain.chat.ChatId
 import com.sidr.launcher.domain.chat.ChatTurn
 import com.sidr.launcher.domain.chat.ReplyState
+import com.sidr.launcher.domain.memory.chat.ChatMemory
+import com.sidr.launcher.domain.memory.chat.RememberOutcome
 
 /**
  * One chat, stateless: its turns, the reply that is arriving, and the composer. With no provider or in local-only mode the
@@ -137,6 +139,7 @@ internal fun AssistantContent(
             itemsIndexed(turns.asReversed(), key = { index, _ -> last - index }) { index, turn ->
                 Turn(
                     turn,
+                    memory = uiState.memory,
                     onAnswerAgain = onAnswerAgain.takeIf { index == 0 && offerAgain },
                     onEdit = { onEdit(last - index) }.takeIf { turn.role == AiRole.USER && canAsk && !streaming && editing == null },
                 )
@@ -216,7 +219,7 @@ private fun ChatEnd(uiState: AssistantUiState, canAsk: Boolean, onAnswerAgain: (
 
 /** A question stands in a bubble at the end side, as it was typed; a reply is Markdown. Both can be selected. */
 @Composable
-private fun Turn(turn: ChatTurn, onAnswerAgain: (() -> Unit)?, onEdit: (() -> Unit)?) {
+private fun Turn(turn: ChatTurn, memory: ChatMemory?, onAnswerAgain: (() -> Unit)?, onEdit: (() -> Unit)?) {
     Column(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = if (turn.role == AiRole.USER) Alignment.End else Alignment.Start,
@@ -231,6 +234,13 @@ private fun Turn(turn: ChatTurn, onAnswerAgain: (() -> Unit)?, onEdit: (() -> Un
                     SidrText(turn.text, SidrTextRole.HUMAN_BODY, Modifier.padding(horizontal = Spacing.md, vertical = Spacing.sm))
                 }
             }
+            when (remember(turn.text, memory) { memory?.outcome(turn.text) }) {
+                RememberOutcome.KEPT -> R.string.assistant_remembered
+                RememberOutcome.OFF -> R.string.assistant_not_remembered_off
+                RememberOutcome.TOO_LONG -> R.string.assistant_not_remembered_long
+                RememberOutcome.FULL -> R.string.assistant_not_remembered_full
+                null -> null
+            }?.let { SidrText(sidrString(it), SidrTextRole.PROVENANCE) }
         } else if (turn.text.isNotBlank()) {
             SelectionContainer { Markdown(turn.text) }
         }

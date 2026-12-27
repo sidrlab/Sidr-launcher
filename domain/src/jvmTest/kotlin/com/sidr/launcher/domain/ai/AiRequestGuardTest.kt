@@ -31,6 +31,8 @@ class AiRequestGuardTest {
                 AllowedContext.GENERATION_LIMITS,
                 AllowedContext.AUTHORED_TOOL_SCHEMA,
                 AllowedContext.CHAT_TURNS,
+                AllowedContext.USER_FACTS,
+                AllowedContext.USER_INSTRUCTIONS,
             ),
             OutboundContextPolicy.ALLOWED,
         )
@@ -54,11 +56,11 @@ class AiRequestGuardTest {
     @Test
     fun `static system prompt contains no forbidden context term`() {
         // Denylist scanned over the static, builder-injected text ONLY (never user content).
-        val prompt = PromptContextBuilder.DEFAULT_SYSTEM_PROMPT
+        val prompt = with(PromptContextBuilder) { DEFAULT_SYSTEM_PROMPT + INSTRUCTIONS_HEADING + FACTS_HEADING }
         val hits = OutboundContextPolicy.FORBIDDEN_CONTEXT_TERMS
             .filter { term -> prompt.contains(term, ignoreCase = true) }
         if (hits.isNotEmpty()) {
-            fail("DEFAULT_SYSTEM_PROMPT leaks forbidden context term(s): $hits")
+            fail("our static text leaks forbidden context term(s): $hits")
         }
     }
 

@@ -8,6 +8,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.sidr.launcher.data.repository.db.entity.AliasEntity
 import com.sidr.launcher.data.repository.db.entity.LearnedPlanEntity
 import com.sidr.launcher.data.repository.db.migrations.Migration5To6
+import com.sidr.launcher.data.repository.db.migrations.Migration6To7
 import com.sidr.launcher.domain.ai.AiRole
 import com.sidr.launcher.domain.chat.ChatTurn
 import com.sidr.launcher.domain.result.OperationResult
@@ -37,7 +38,7 @@ class Migration5To6Test {
         helper.runMigrationsAndValidate(TEST_DB, 6, true, Migration5To6).close()
 
         val room = Room.databaseBuilder(ApplicationProvider.getApplicationContext<Application>(), SidrDatabase::class.java, TEST_DB)
-            .addMigrations(Migration5To6)
+            .addMigrations(Migration5To6, Migration6To7)
             .allowMainThreadQueries()
             .build()
         helper.closeWhenFinished(room)

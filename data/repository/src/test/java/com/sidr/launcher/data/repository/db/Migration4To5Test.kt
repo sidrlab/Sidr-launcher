@@ -10,6 +10,7 @@ import com.sidr.launcher.data.repository.db.entity.AliasEntity
 import com.sidr.launcher.data.repository.db.entity.ResolutionPreferenceEntity
 import com.sidr.launcher.data.repository.db.migrations.Migration4To5
 import com.sidr.launcher.data.repository.db.migrations.Migration5To6
+import com.sidr.launcher.data.repository.db.migrations.Migration6To7
 import com.sidr.launcher.domain.memory.plan.CommandForm
 import com.sidr.launcher.domain.memory.plan.LearnedPlan
 import com.sidr.launcher.domain.memory.plan.LearnedPlanShape
@@ -77,7 +78,7 @@ class Migration4To5Test {
 
         val context = ApplicationProvider.getApplicationContext<Application>()
         val room = Room.databaseBuilder(context, SidrDatabase::class.java, TEST_DB)
-            .addMigrations(Migration4To5, Migration5To6)
+            .addMigrations(Migration4To5, Migration5To6, Migration6To7)
             .allowMainThreadQueries()
             .build()
         helper.closeWhenFinished(room)

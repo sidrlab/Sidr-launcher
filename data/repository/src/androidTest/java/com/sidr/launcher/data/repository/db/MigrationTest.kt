@@ -8,6 +8,7 @@ import com.sidr.launcher.data.repository.db.migrations.Migration2To3
 import com.sidr.launcher.data.repository.db.migrations.Migration3To4
 import com.sidr.launcher.data.repository.db.migrations.Migration4To5
 import com.sidr.launcher.data.repository.db.migrations.Migration5To6
+import com.sidr.launcher.data.repository.db.migrations.Migration6To7
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -114,13 +115,13 @@ class MigrationTest {
         helper.runMigrationsAndValidate(TEST_DB, 5, true, Migration1To2, Migration2To3, Migration3To4, Migration4To5).close()
     }
 
-    /** The whole runway up to the assistant's chats; the last hop alone runs in the JVM gate (`Migration5To6Test`). */
+    /** The whole runway; the last hop alone runs in the JVM gate (`Migration6To7Test`). */
     @Test
-    fun v1_to_v6_migrationRunway_composes() {
+    fun v1_to_v7_migrationRunway_composes() {
         helper.createDatabase(TEST_DB, 1).close()
 
         helper.runMigrationsAndValidate(
-            TEST_DB, 6, true, Migration1To2, Migration2To3, Migration3To4, Migration4To5, Migration5To6,
+            TEST_DB, 7, true, Migration1To2, Migration2To3, Migration3To4, Migration4To5, Migration5To6, Migration6To7,
         ).close()
     }
 

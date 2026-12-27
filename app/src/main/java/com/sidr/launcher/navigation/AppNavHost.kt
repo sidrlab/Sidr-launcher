@@ -47,6 +47,7 @@ import com.sidr.launcher.feature.prayer.PrayerDetailViewModel
 import com.sidr.launcher.feature.prayer.PrayerSettingsScreen
 import com.sidr.launcher.feature.prayer.PrayerSettingsViewModel
 import com.sidr.launcher.feature.settings.AliasesScreen
+import com.sidr.launcher.feature.settings.ChatMemoryScreen
 import com.sidr.launcher.feature.settings.LearnedChoicesScreen
 import com.sidr.launcher.feature.settings.SettingsScreen
 import com.sidr.launcher.feature.settings.SettingsViewModel
@@ -344,6 +345,10 @@ fun AppNavHost(
                 vm.navigationEvents.collect { handleNavigationEvent(navController, it) }
             }
             AssistantProviderScreen(viewModel = vm)
+        }
+
+        composable(Routes.ChatMemory.ROUTE) {
+            ChatMemoryScreen(onBack = { handleNavigationEvent(navController, NavigationEvent.NavigateBack) })
         }
 
         composable(Routes.LearnedChoices.ROUTE) {

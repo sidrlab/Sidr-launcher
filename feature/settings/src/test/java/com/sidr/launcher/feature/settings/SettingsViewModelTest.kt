@@ -363,6 +363,15 @@ class SettingsViewModelTest {
     }
 
     @Test
+    fun `the chat memory row opens its screen`() = runTest(testDispatcher) {
+        val vm = buildViewModel()
+
+        vm.openChatMemory()
+
+        assertEquals(NavigationEvent.NavigateTo(Routes.ChatMemory.ROUTE), vm.navigationEvents.first())
+    }
+
+    @Test
     fun `aliases entry emits navigation to aliases route`() = runTest(testDispatcher) {
         val vm = buildViewModel()
 

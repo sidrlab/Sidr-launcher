@@ -7,6 +7,7 @@ import com.sidr.launcher.domain.ai.GenerativeAiEngine
 import com.sidr.launcher.domain.ai.GenerativeRouter
 import com.sidr.launcher.domain.ai.PromptContextBuilder
 import com.sidr.launcher.domain.chat.ChatStore
+import com.sidr.launcher.domain.memory.chat.ChatMemoryStore
 import com.sidr.launcher.domain.connectivity.ConnectivityChecker
 import com.sidr.launcher.domain.preferences.FeatureFlagRepository
 import com.sidr.launcher.domain.security.SecureSecretStore
@@ -25,7 +26,7 @@ import javax.inject.Singleton
  *  - unqualified [GenerativeAiEngine] → the [GenerativeRouter] (the only unqualified binding, so
  *    [GenerateReplyUseCase] receives it without ambiguity)
  *  - [PromptContextBuilder] → plain default instance (no Android context needed)
- *  - [GenerateReplyUseCase] → depends on unqualified engine + chat store + builder above
+ *  - [GenerateReplyUseCase] → depends on unqualified engine + chat store + chat memory + builder above
  *
  * Nothing here is on the launcher cold path — all bindings are lazy singletons injected only
  * when the assistant surface is first used.
@@ -63,6 +64,7 @@ object GenerationProvidesModule {
     fun provideGenerateReplyUseCase(
         engine: GenerativeAiEngine,
         chats: ChatStore,
+        memory: ChatMemoryStore,
         promptContextBuilder: PromptContextBuilder,
-    ): GenerateReplyUseCase = GenerateReplyUseCase(engine, chats, promptContextBuilder)
+    ): GenerateReplyUseCase = GenerateReplyUseCase(engine, chats, memory, promptContextBuilder)
 }

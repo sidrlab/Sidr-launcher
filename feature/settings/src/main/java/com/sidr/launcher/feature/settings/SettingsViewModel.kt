@@ -274,6 +274,10 @@ class SettingsViewModel @Inject constructor(
         _navigationEvents.trySend(NavigationEvent.NavigateTo(Routes.Aliases.ROUTE))
     }
 
+    fun openChatMemory() {
+        _navigationEvents.trySend(NavigationEvent.NavigateTo(Routes.ChatMemory.ROUTE))
+    }
+
     /** */
     fun openPrayerSettings() {
         _navigationEvents.trySend(NavigationEvent.NavigateTo(Routes.PrayerSettings.ROUTE))

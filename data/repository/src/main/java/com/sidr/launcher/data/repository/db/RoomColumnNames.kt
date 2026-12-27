@@ -42,6 +42,10 @@ package com.sidr.launcher.data.repository.db
  * reply, whole, kept until the user deletes the chat (owner, 2026-12-27, ADR). No name here says «conversation» or «message»,
  * so the scan passes them — the scan does not know what they hold; this line does. One chat's turns go to the AI provider
  * when that chat is continued, and never another's.
+ *
+ * [CHAT_FACT] and [CHAT_SETUP] (schema v7) are the user's own words too: the facts they asked the assistant to remember, and their
+ * instructions for every chat, kept until the user deletes them. The instructions go to the AI provider with **every** question
+ * asked in a chat, and so do the facts while `memory_on`.
  */
 internal object RoomColumnNames {
 
@@ -160,8 +164,15 @@ internal object RoomColumnNames {
     /** [com.sidr.launcher.data.repository.db.entity.ChatTurnEntity] — table: chat_turn (schema v6); `text` is the turn, whole. */
     val CHAT_TURN: Set<String> = setOf("id", "chat_id", "role", "text", "state")
 
+    /** [com.sidr.launcher.data.repository.db.entity.ChatFactEntity] — table: chat_fact (schema v7); `text` is the fact, whole. */
+    val CHAT_FACT: Set<String> = setOf("id", "text")
+
+    /** [com.sidr.launcher.data.repository.db.entity.ChatSetupEntity] — table: chat_setup (schema v7), one row. */
+    val CHAT_SETUP: Set<String> = setOf("id", "memory_on", "instructions")
+
     val ALL: Set<String> = APP_USAGE + SUGGESTION_RANKING + INTENT_MATCH + RESOLUTION_PREFERENCES +
-        ALIASES + AGENT_SESSION + AGENT_PLAN_STEP + AGENT_TRACE_EVENT + LEARNED_PLANS + CHAT + CHAT_TURN
+        ALIASES + AGENT_SESSION + AGENT_PLAN_STEP + AGENT_TRACE_EVENT + LEARNED_PLANS + CHAT + CHAT_TURN +
+        CHAT_FACT + CHAT_SETUP
 
     /**
      * Every `@Entity(tableName = ...)` in [SidrDatabase]. Kept in sync by hand with the entity
@@ -179,6 +190,8 @@ internal object RoomColumnNames {
         "learned_plans",          // LearnedPlanEntity
         "chat",                   // ChatEntity
         "chat_turn",              // ChatTurnEntity
+        "chat_fact",              // ChatFactEntity
+        "chat_setup",             // ChatSetupEntity
     )
 
     /**
@@ -199,6 +212,8 @@ internal object RoomColumnNames {
         "learned_plans" to LEARNED_PLANS,
         "chat" to CHAT,
         "chat_turn" to CHAT_TURN,
+        "chat_fact" to CHAT_FACT,
+        "chat_setup" to CHAT_SETUP,
     )
 
     /**

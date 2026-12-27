@@ -20,6 +20,8 @@ import com.sidr.launcher.domain.chat.ChatId
 import com.sidr.launcher.domain.chat.ChatStore
 import com.sidr.launcher.domain.chat.ChatTurn
 import com.sidr.launcher.domain.chat.ReplyState
+import com.sidr.launcher.domain.memory.chat.ChatMemoryStore
+import com.sidr.launcher.domain.memory.chat.rememberWhenAsked
 import com.sidr.launcher.domain.permission.PermissionFeature
 import com.sidr.launcher.domain.preferences.FeatureFlagRepository
 import com.sidr.launcher.domain.preferences.UserPreferences
@@ -68,6 +70,7 @@ import javax.inject.Inject
 class AssistantViewModel @Inject constructor(
     private val generateReply: GenerateReplyUseCase,
     private val store: ChatStore,
+    private val memory: ChatMemoryStore,
     private val providerConfig: AiProviderConfigRepository,
     private val secretStore: SecureSecretStore,
     private val featureFlags: FeatureFlagRepository,
@@ -181,6 +184,7 @@ class AssistantViewModel @Inject constructor(
         viewModelScope.launch {
             searches.flatMapLatest { store.observeChats(it).catch { } }.collect { chats -> _uiState.update { it.copy(chats = chats) } }
         }
+        viewModelScope.launch { memory.observe().catch { }.collect { known -> _uiState.update { it.copy(memory = known) } } }
         if (question.isNullOrBlank()) {
             val left = opened.last
             if (left != null) {
@@ -233,7 +237,8 @@ class AssistantViewModel @Inject constructor(
             when (asked) {
                 is OperationResult.Success -> {
                     show(asked.value)
-                    answer(asked.value)
+                    // Before the model is asked: a fact it cannot be told is not one it may say it remembers.
+                    if (memory.rememberWhenAsked(question) is OperationResult.Failure) storageFailed() else answer(asked.value)
                 }
                 is OperationResult.Failure -> {
                     if (edited != null && edited.first == chat) {

@@ -198,9 +198,11 @@ class RoomColumnNamesGuardTest {
     /** Task 11: the chats hold conversation text whatever their columns are called; adding a column is a deliberate edit here. */
     @Test
     fun `chat tables are inventoried`() {
-        assertTrue(RoomColumnNames.TABLE_NAMES.containsAll(listOf("chat", "chat_turn")))
+        assertTrue(RoomColumnNames.TABLE_NAMES.containsAll(listOf("chat", "chat_turn", "chat_fact", "chat_setup")))
         assertEquals(setOf("id", "title", "updated_at"), RoomColumnNames.BY_TABLE["chat"])
         assertEquals(setOf("id", "chat_id", "role", "text", "state"), RoomColumnNames.BY_TABLE["chat_turn"])
+        assertEquals(setOf("id", "text"), RoomColumnNames.BY_TABLE["chat_fact"])
+        assertEquals(setOf("id", "memory_on", "instructions"), RoomColumnNames.BY_TABLE["chat_setup"])
     }
 
     /**

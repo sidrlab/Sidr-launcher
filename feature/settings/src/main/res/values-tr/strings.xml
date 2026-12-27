@@ -81,4 +81,21 @@
 
     <string name="settings_alias_evidence">Kullanıcı tarafından tanımlanan takma ad</string>
     <string name="settings_alias_provenance">Ayarlar</string>
+
+    <!-- What the assistant knows in every chat (ChatMemoryScreen); the title is also its row in Settings. -->
+    <string name="settings_chat_memory_title">Bellek ve talimatlar</string>
+    <string name="settings_chat_memory_instructions">Kendi talimatlarınız</string>
+    <string name="settings_chat_memory_instructions_hint">Asistan tüm sohbetlerde nasıl yanıt versin</string>
+    <string name="settings_chat_memory_save">Kaydet</string>
+    <string name="settings_chat_memory_cancel">İptal</string>
+    <string name="settings_chat_memory_on">Bilgileri hatırla</string>
+    <string name="settings_chat_memory_on_description">Bilgiler, sohbetteki her soruyla birlikte yapay zekâ sağlayıcınıza gönderilir.</string>
+    <string name="settings_chat_memory_facts">Bilgiler</string>
+    <string name="settings_chat_memory_empty">Henüz bir şey kaydedilmedi\nSohbette şöyle deyin: “Unutma ki…”</string>
+    <string name="settings_chat_memory_edit">Düzenle: %1$s</string>
+    <string name="settings_chat_memory_delete">Sil: %1$s</string>
+    <string name="settings_chat_memory_delete_title">Bu bilgi silinsin mi?</string>
+    <string name="settings_chat_memory_delete_confirm">Sil</string>
+    <string name="settings_chat_memory_too_long">Çok uzun: %1$d / %2$d karakter</string>
+    <string name="settings_chat_memory_failed">Bu cihazdaki bellek okunamadı veya kaydedilemedi.</string>
 </resources>

@@ -67,6 +67,11 @@ sealed class Routes {
         const val ROUTE = "assistant_provider"
     }
 
+    /** What the assistant knows in every chat: the user's instructions and the facts they asked it to remember. Reached from Settings. */
+    object ChatMemory : Routes() {
+        const val ROUTE = "chat_memory"
+    }
+
     object LearnedChoices : Routes() {
         const val ROUTE = "learned_choices"
     }

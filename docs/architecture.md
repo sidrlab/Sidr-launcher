@@ -251,10 +251,11 @@ call site below the consent checkpoint) over `ToolFederation`'s registry.
 
 The assistant screen drives the generative pipeline via `GenerateReplyUseCase`:
 
-1. User asks in a chat on the `AssistantScreen`; the question is kept in `ChatStore` first.
+1. User asks in a chat on the `AssistantScreen`; the question is kept in `ChatStore` first. «Запомни, что…» in it
+   (`RememberRequest`, on the device) adds a fact to `ChatMemoryStore` before the model is asked.
 2. `GenerateReplyUseCase.generate(chatId)` reads **that chat's** turns and builds the `AiRequest` via
    `PromptContextBuilder` (positive allow-list: those turns, from the end within a ceiling, + a static system
-   prompt; no other chat, calendar / location / device context — fail-closed privacy guard).
+   prompt with the user's instructions and, while the memory is on, their facts; no other chat, calendar / location / device context — fail-closed privacy guard).
 3. `DefaultGenerativeRouter` asks the engine or says why it cannot:
    - **Local-generation slot** (empty; a future local runtime is LiteRT / LiteRT-LM per ADR 2/4)
    - **Cloud** (`OpenAiCompatibleGenerativeAiEngine`) — if online + provider config present + non-blank
@@ -584,6 +585,7 @@ absent).
 | Tool vocabulary — `ToolId`/`ToolIds`, `ToolDescriptor`/`ToolDurability`/`ToolLevel`/`ToolLevels`/`ToolEffect` (provenance, `DOC-ILM-2`), `ToolInvocation`/`ResolvedInvocation`, `ToolOutput`, `ArgSource`, `ToolResult`/`ObservedFact`, `InvocationValidator` | `domain/tool` |
 | Argument sorts (A4′ phase 3b): `ArgSort`/`ArgSorts`, `SortResolver`/`SortResolution`, `ArgumentSorts` port (`CatalogArgumentSorts` in `:data:repository` since Task 3; was `ToolArgumentSorts`), the pure value sorts (`DurationSort`, `ClockTimeSort`, `UrlSort`), `TextFolding` port (`IcuTextFolding` on Android, JDK on JVM) + `AppNameMatcher` (word-form rule B-2), `LearnedChoiceKeys` | `domain/sort`, `domain/text`, `domain/memory/resolution` |
 | Learned-plan cache (A4′ phase 4): `CommandForm`/`FormPart`, `PlanTemplate`/`TemplateStep`/`TemplateArg`, `LearnedPlan`, `LearnedForms` (learn/match/fill), `LearnedPlanStore` port + `Record`/`Forget`/`ObserveLearnedPlansUseCase`, `LearnedPlans`/`DefaultLearnedPlans`/`Replay` (replay through the bridge's validator and binder) | `domain/memory/plan` |
+| The assistant's memory, sent with every chat question: `ChatMemory`/`Fact`, `RememberRequest`, `ChatMemoryStore` port + `rememberWhenAsked` | `domain/memory/chat` |
 | Ports: `ToolRegistry`, `ToolExecutor` (**the only path to the world**; one call site, below the consent checkpoint), `ToolWorker` (per-adapter port, one hop below `ToolExecutor`, its own call-site guard) | `domain/tool` |
 | `ToolAdapter` + `ToolFederation` (one object; `registry`/`all()`/`find()` and the sole `ToolExecutor` implementation read the same adapter list by construction; first-adapter-wins collision; **both faces derived per call since A1″**) | `domain/tool` |
 | Agent engine — `AgentGoal`/`GoalShape`, `ExecutionPlan`/`PlanStep`, `AgentSession`/`ExecutionState`/`ConsentCheckpoint`/`RuntimeBudget`, `AgentExecutor`, `Planner`/`TemplatePlanner`/`CompositePlanner`, `PlanningResult`, the use cases (`Start`/`Run`/`ResolveConsent`/`Cancel`/`Resume`) | `domain/agent` |
@@ -601,7 +603,7 @@ absent).
 | `MemoryToolSource`/`MemoryToolWorker`/`MemoryToolIds` (level `launcher_memory`, all `SAFE`+`LOCAL`+`TRANSIENT`: `set_app_alias`, `forget_app_alias`, `forget_learned_choice` — thin adapters over `SaveAliasUseCase`/`DeleteAliasUseCase`/`DeleteLearnedChoiceUseCase`) | `data/repository` |
 | `ShortcutToolSource`/`ShortcutToolWorker`/`ShortcutToolIds`/`ShortcutCatalog` (level `app_shortcut`; one tool per Android app shortcut, **name is data not a literal**; availability is the `android.app.role.HOME` **role** — without it the catalog is empty and the source advertises nothing) + `DynamicToolNames`/`DynamicToolName` | `data/repository` |
 | `ToolSelector` (one command → at most one tool over a partly third-party registry: authored beats dynamic, a dynamic candidate must name its app, equal candidates **decline**, every command token must be accounted for) + `AppTargetResolver` (a name → one package or nothing, never a guess; consulted by the planner **above** the consent gate; windows + word forms since 3b) + `ToolPermissionCatalog` (production `ToolId` → manifest permissions; a missing row is **not** consent) | `data/repository` |
-| DataStore impls + `PreferencesMapper`/`PreferencesKeys`; Room entities/DAOs/`SidrDatabase`/migrations/mappers; `LearnedPlanStoreImpl` (`learned_plans`, schema 5); `ChatStoreImpl` (`chat`, `chat_turn`, schema 6) | `data/repository` |
+| DataStore impls + `PreferencesMapper`/`PreferencesKeys`; Room entities/DAOs/`SidrDatabase`/migrations/mappers; `LearnedPlanStoreImpl` (`learned_plans`, schema 5); `ChatStoreImpl` (`chat`, `chat_turn`, schema 6); `ChatMemoryStoreImpl` (`chat_fact`, `chat_setup`, schema 7) | `data/repository` |
 | Suggestion providers + `SuggestionEngineImpl`; `SecureSecretStore` impl + `KeystoreSecretCipher` | `data/repository` |
 | Cloud AI client (Ktor SSE engine, `OpenAiCompatibleBridgeTransport`) | `data/ai-cloud` |
 | Offline prayer calculation (`AdhanPrayerCalculator`), city index, schedule cache DTOs | `data/prayer` |

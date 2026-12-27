@@ -2,6 +2,7 @@ package com.sidr.launcher.feature.assistant
 
 import com.sidr.launcher.domain.chat.Chat
 import com.sidr.launcher.domain.chat.ChatTurn
+import com.sidr.launcher.domain.memory.chat.ChatMemory
 
 data class AssistantUiState(
     /** The kept chats that answer the search, newest first; `null` until they are read. */
@@ -14,6 +15,8 @@ data class AssistantUiState(
     /** The question of [turns] that is being edited in the composer; sending it replaces it and everything after it. */
     val editing: Int? = null,
     val voice: VoiceState = VoiceState.HIDDEN,
+    /** What came of a «remember that…» is said from this; `null` until it is read. */
+    val memory: ChatMemory? = null,
     val form: ProviderFormState = ProviderFormState(),
     val localOnly: Boolean = false,
 )

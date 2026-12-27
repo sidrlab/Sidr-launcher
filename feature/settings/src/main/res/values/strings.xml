@@ -92,4 +92,21 @@
     <!-- Task 9: typed AliasMemoryUiModel evidence/provenance (AliasesScreen.kt) -->
     <string name="settings_alias_evidence">User-declared alias</string>
     <string name="settings_alias_provenance">Settings</string>
+
+    <!-- What the assistant knows in every chat (ChatMemoryScreen); the title is also its row in Settings. -->
+    <string name="settings_chat_memory_title">Memory and instructions</string>
+    <string name="settings_chat_memory_instructions">YOUR INSTRUCTIONS</string>
+    <string name="settings_chat_memory_instructions_hint">How the assistant should answer in every chat</string>
+    <string name="settings_chat_memory_save">Save</string>
+    <string name="settings_chat_memory_cancel">Cancel</string>
+    <string name="settings_chat_memory_on">Remember facts</string>
+    <string name="settings_chat_memory_on_description">Facts are sent to your AI provider with every question in a chat.</string>
+    <string name="settings_chat_memory_facts">FACTS</string>
+    <string name="settings_chat_memory_empty">Nothing remembered yet\nSay in a chat: “Remember that…”</string>
+    <string name="settings_chat_memory_edit">Edit: %1$s</string>
+    <string name="settings_chat_memory_delete">Delete: %1$s</string>
+    <string name="settings_chat_memory_delete_title">Delete this fact?</string>
+    <string name="settings_chat_memory_delete_confirm">Delete</string>
+    <string name="settings_chat_memory_too_long">Too long: %1$d of %2$d characters</string>
+    <string name="settings_chat_memory_failed">Couldn\'t read or save the memory on this device.</string>
 </resources>

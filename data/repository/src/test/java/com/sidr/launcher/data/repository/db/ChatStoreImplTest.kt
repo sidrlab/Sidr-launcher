@@ -3,6 +3,7 @@ package com.sidr.launcher.data.repository.db
 import android.app.Application
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import com.sidr.launcher.core.testing.FakeChatMemoryStore
 import com.sidr.launcher.core.testing.FakeGenerativeAiEngine
 import com.sidr.launcher.domain.ai.AiRole
 import com.sidr.launcher.domain.ai.GenerateReplyUseCase
@@ -72,7 +73,7 @@ class ChatStoreImplTest {
         val chat = start("hi")
         val engine = FakeGenerativeAiEngine()
 
-        GenerateReplyUseCase(engine, store, PromptContextBuilder()).generate(chat).toList()
+        GenerateReplyUseCase(engine, store, FakeChatMemoryStore(), PromptContextBuilder()).generate(chat).toList()
 
         assertEquals(listOf("hi"), engine.lastRequest!!.messages.map { it.content })
         assertFalse("SENTINEL" in engine.lastRequest.toString())

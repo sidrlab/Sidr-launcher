@@ -3,6 +3,7 @@ package com.sidr.launcher.feature.assistant
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createComposeRule
 import com.sidr.launcher.core.testing.FakeAiProviderConfigRepository
+import com.sidr.launcher.core.testing.FakeChatMemoryStore
 import com.sidr.launcher.core.testing.FakeChatStore
 import com.sidr.launcher.core.testing.FakeFeatureFlagRepository
 import com.sidr.launcher.core.testing.FakeGenerativeAiEngine
@@ -32,6 +33,7 @@ class AssistantRestoreTest {
     @get:Rule val compose = createComposeRule()
 
     private val chats = FakeChatStore()
+    private val memory = FakeChatMemoryStore()
     private var requests = 0
     private val engine = FakeGenerativeAiEngine(script = {
         requests++
@@ -43,7 +45,7 @@ class AssistantRestoreTest {
     private fun showAndRestore(config: AiProviderConfig?): AssistantViewModel {
         val configs = FakeAiProviderConfigRepository(config)
         fun viewModel() = AssistantViewModel(
-            GenerateReplyUseCase(engine, chats, PromptContextBuilder()), chats, configs, FakeSecureSecretStore(), FakeFeatureFlagRepository(),
+            GenerateReplyUseCase(engine, chats, memory, PromptContextBuilder()), chats, memory, configs, FakeSecureSecretStore(), FakeFeatureFlagRepository(),
             FakeUserPreferencesRepository(), FakeSpeechInputSource(), OpenedChat(),
         )
         shown = viewModel()

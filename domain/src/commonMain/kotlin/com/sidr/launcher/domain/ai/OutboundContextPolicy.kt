@@ -34,6 +34,14 @@ object OutboundContextPolicy {
          * does not (`ChatTurnsReadGuardTest`).
          */
         CHAT_TURNS,
+
+        /**
+         * The facts the user asked the assistant to remember, while its memory is on, and the instructions they wrote for every
+         * chat (owner, 2026-12-27). Their own words, read through `ChatMemoryStore`; only the assistant sends them, never the
+         * bridge (`ChatTurnsReadGuardTest`). The launcher's memory — aliases, learned choices — is not here.
+         */
+        USER_FACTS,
+        USER_INSTRUCTIONS,
     }
 
     val ALLOWED: Set<AllowedContext> = setOf(
@@ -42,6 +50,8 @@ object OutboundContextPolicy {
         AllowedContext.GENERATION_LIMITS,
         AllowedContext.AUTHORED_TOOL_SCHEMA,
         AllowedContext.CHAT_TURNS,
+        AllowedContext.USER_FACTS,
+        AllowedContext.USER_INSTRUCTIONS,
     )
 
     /**

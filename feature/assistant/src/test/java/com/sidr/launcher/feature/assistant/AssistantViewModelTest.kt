@@ -2,6 +2,7 @@ package com.sidr.launcher.feature.assistant
 
 import androidx.lifecycle.viewModelScope
 import com.sidr.launcher.core.testing.FakeAiProviderConfigRepository
+import com.sidr.launcher.core.testing.FakeChatMemoryStore
 import com.sidr.launcher.core.testing.FakeChatStore
 import com.sidr.launcher.core.testing.FakeFeatureFlagRepository
 import com.sidr.launcher.core.testing.FakeGenerativeAiEngine
@@ -60,6 +61,7 @@ class AssistantViewModelTest {
     private lateinit var configRepo: FakeAiProviderConfigRepository
     private lateinit var secretStore: FakeSecureSecretStore
     private lateinit var chats: FakeChatStore
+    private val memory = FakeChatMemoryStore()
     private val preferences = FakeUserPreferencesRepository()
     private var speech: SpeechInputSource = FakeSpeechInputSource()
 
@@ -83,7 +85,7 @@ class AssistantViewModelTest {
         engine: GenerativeAiEngine = FakeGenerativeAiEngine(chunks = chunks, script = script),
         opened: OpenedChat = OpenedChat(),
     ) = AssistantViewModel(
-        GenerateReplyUseCase(engine, chats, PromptContextBuilder()), chats, configRepo, secretStore, flags, preferences, speech, opened,
+        GenerateReplyUseCase(engine, chats, memory, PromptContextBuilder()), chats, memory, configRepo, secretStore, flags, preferences, speech, opened,
     )
 
     private fun AssistantViewModel.ask(question: String) {
@@ -132,6 +134,27 @@ class AssistantViewModelTest {
         assertEquals(vm.uiState.value.turns, chats.rows.values.single())
         assertEquals(AssistantStatus.Idle, vm.uiState.value.status)
         assertEquals("", vm.draft)
+    }
+
+    @Test
+    fun `a fact is kept before the model is asked, and only from the user's own message`() = runTest {
+        val requests = mutableListOf<AiRequest>()
+        val vm = buildVm(script = { requests += it; full("Запомни, что модель — не хозяин") })
+        vm.enter(question = null, send = false)
+
+        vm.ask("Запомни, что я Али")
+        assertTrue("я Али" in requests.single().system!!)
+        vm.answerAgain()
+        vm.ask("как меня зовут?")
+
+        assertEquals(listOf("я Али"), memory.state.value.facts.map { it.text })
+        assertEquals(memory.state.value, vm.uiState.value.memory)
+
+        memory.failing = true
+        vm.ask("запомни, что диск сломан")
+        assertEquals("the model is not asked about a fact that was not kept", 3, requests.size)
+        assertEquals(AssistantStatus.Error(AssistantError.Storage, retryable = false), vm.uiState.value.status)
+        assertEquals(question("запомни, что диск сломан"), vm.uiState.value.turns.last())
     }
 
     @Test
@@ -619,8 +642,9 @@ class AssistantViewModelTest {
             override suspend fun clearActiveConfig() = configRepo.clearActiveConfig()
         }
         val vm = AssistantViewModel(
-            GenerateReplyUseCase(FakeGenerativeAiEngine(chunks = emptyList()), chats, PromptContextBuilder()),
+            GenerateReplyUseCase(FakeGenerativeAiEngine(chunks = emptyList()), chats, memory, PromptContextBuilder()),
             chats,
+            memory,
             recordingConfig,
             recordingSecrets,
             FakeFeatureFlagRepository(),

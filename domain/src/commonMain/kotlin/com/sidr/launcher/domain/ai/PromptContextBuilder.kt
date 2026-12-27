@@ -1,11 +1,12 @@
 package com.sidr.launcher.domain.ai
 
 import com.sidr.launcher.domain.chat.ChatTurn
+import com.sidr.launcher.domain.memory.chat.ChatMemory
 
 /**
  * Assembles the outbound chat request from the only context allowed to leave the device (Fork P5-3, fail-closed): the turns
- * of **one** chat **verbatim**, a short static [systemPrompt] and the output limit. No device / usage / calendar / location /
- * contacts / clipboard context is assembled — the positive allow-list lives in [OutboundContextPolicy.ALLOWED], and there is
+ * of **one** chat **verbatim**, a short static [systemPrompt], what the user wrote for every chat ([ChatMemory]) and the output
+ * limit. No device / usage / calendar / location / contacts / clipboard context is assembled — the positive allow-list lives in [OutboundContextPolicy.ALLOWED], and there is
  * no overload that accepts a context bag: adding context is a deliberate edit here.
  *
  * Pure: stdlib only.
@@ -21,7 +22,7 @@ class PromptContextBuilder(
      * [maxChatChars]; the last question always goes. Neighbouring turns of one role (a question that got no reply, then
      * another) go as one message, because some providers refuse two in a row. The model is left `null`: the configured one.
      */
-    fun build(turns: List<ChatTurn>): AiRequest? {
+    fun build(turns: List<ChatTurn>, memory: ChatMemory = ChatMemory()): AiRequest? {
         val asked = turns.filter { it.text.isNotBlank() }.dropLastWhile { it.role == AiRole.ASSISTANT }
         if (asked.isEmpty()) return null
 
@@ -40,7 +41,16 @@ class PromptContextBuilder(
                 messages += AiMessage(turn.role, turn.text)
             }
         }
-        return AiRequest(messages = messages, system = systemPrompt, maxOutputTokens = maxOutputTokens)
+        return AiRequest(messages = messages, system = system(memory), maxOutputTokens = maxOutputTokens)
+    }
+
+    private fun system(memory: ChatMemory): String = buildString {
+        append(systemPrompt)
+        if (memory.instructions.isNotBlank()) append("\n\n").append(INSTRUCTIONS_HEADING).append('\n').append(memory.instructions.trim())
+        if (memory.on && memory.facts.isNotEmpty()) {
+            append("\n\n").append(FACTS_HEADING)
+            memory.facts.forEach { append("\n- ").append(it.text) }
+        }
     }
 
     companion object {
@@ -50,6 +60,10 @@ class PromptContextBuilder(
          */
         const val DEFAULT_SYSTEM_PROMPT: String =
             "You are the Sidr launcher assistant. Answer the user clearly and concisely."
+
+        /** Our words before the user's; under the same scan as [DEFAULT_SYSTEM_PROMPT]. */
+        const val INSTRUCTIONS_HEADING: String = "The user's own instructions for every chat:"
+        const val FACTS_HEADING: String = "What the user asked you to remember. Use it when it matters:"
 
         /** Output budget — guidance, not a hard pin. A reply that hits it is kept and marked as cut. */
         const val DEFAULT_MAX_OUTPUT_TOKENS: Int = 2048

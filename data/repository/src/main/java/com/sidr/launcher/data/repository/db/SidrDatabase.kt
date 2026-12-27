@@ -8,6 +8,7 @@ import com.sidr.launcher.data.repository.db.dao.AgentSessionDao
 import com.sidr.launcher.data.repository.db.dao.AliasDao
 import com.sidr.launcher.data.repository.db.dao.AppUsageDao
 import com.sidr.launcher.data.repository.db.dao.ChatDao
+import com.sidr.launcher.data.repository.db.dao.ChatMemoryDao
 import com.sidr.launcher.data.repository.db.dao.IntentMatchDao
 import com.sidr.launcher.data.repository.db.dao.LearnedPlanDao
 import com.sidr.launcher.data.repository.db.dao.ResolutionPreferenceDao
@@ -18,6 +19,8 @@ import com.sidr.launcher.data.repository.db.entity.AgentTraceEventEntity
 import com.sidr.launcher.data.repository.db.entity.AliasEntity
 import com.sidr.launcher.data.repository.db.entity.AppUsageEntity
 import com.sidr.launcher.data.repository.db.entity.ChatEntity
+import com.sidr.launcher.data.repository.db.entity.ChatFactEntity
+import com.sidr.launcher.data.repository.db.entity.ChatSetupEntity
 import com.sidr.launcher.data.repository.db.entity.ChatTurnEntity
 import com.sidr.launcher.data.repository.db.entity.IntentMatchEntity
 import com.sidr.launcher.data.repository.db.entity.LearnedPlanEntity
@@ -27,17 +30,18 @@ import com.sidr.launcher.data.repository.db.entity.SuggestionRankingEntity
 /**
  * Room database for the history tables (Fork 2), the `resolution_preferences`
  * table, the `aliases` table, the agentic-track A0 session tables, the
- * `learned_plans` table, and the assistant's chats.
+ * `learned_plans` table, the assistant's chats, and what it knows in every chat.
  *
- * - `version = 6`, `exportSchema = true` → schema JSON committed under `data/repository/schemas/`.
+ * - `version = 7`, `exportSchema = true` → schema JSON committed under `data/repository/schemas/`.
  *   `1.json` is the frozen historical 3-entity shape; `2.json` adds `resolution_preferences`
  *   via `Migration1To2`; `3.json` adds `aliases` via `Migration2To3`; `4.json` adds the
  *   three `agent_*` tables via `Migration3To4`; `5.json` adds `learned_plans` via
  *   `Migration4To5`, which is also proved inside the JVM gate (`Migration4To5Test`, Robolectric); `6.json` adds
- *   `chat` and `chat_turn` via `Migration5To6` (`Migration5To6Test`).
+ *   `chat` and `chat_turn` via `Migration5To6` (`Migration5To6Test`); `7.json` adds `chat_fact` and `chat_setup` via
+ *   `Migration6To7` (`Migration6To7Test`).
  * - Recreatable learning/cache tables: `app_usage`, `suggestion_ranking`, `intent_match`. **User state, not
- *   recreatable:** `resolution_preferences`, `aliases`, `learned_plans` and the chats (visible and
- *   deletable); the three `agent_*` tables are an in-flight recovery record, empty at rest. `fallbackToDestructiveMigration`
+ *   recreatable:** `resolution_preferences`, `aliases`, `learned_plans`, the chats and `chat_fact` / `chat_setup` (visible
+ *   and deletable); the three `agent_*` tables are an in-flight recovery record, empty at rest. `fallbackToDestructiveMigration`
  *   may be enabled by the DI builder (F7) **only for debug builds**; release builds get no destructive
  *   fallback, so a missing migration fails loudly instead of silently wiping data.
  * - When an entity changes: bump `version`, add a `Migration` under `db/migrations/`, commit the new
@@ -67,8 +71,11 @@ import com.sidr.launcher.data.repository.db.entity.SuggestionRankingEntity
         // The assistant's chats, added in schema v6 via Migration5To6. Conversation text, kept until the user deletes it.
         ChatEntity::class,
         ChatTurnEntity::class,
+        // The facts the user asked to remember and their instructions, added in schema v7 via Migration6To7.
+        ChatFactEntity::class,
+        ChatSetupEntity::class,
     ],
-    version = 6,
+    version = 7,
     exportSchema = true,
 )
 @TypeConverters(IntentMatchTypeConverter::class)
@@ -81,6 +88,7 @@ abstract class SidrDatabase : RoomDatabase() {
     abstract fun agentSessionDao(): AgentSessionDao
     abstract fun learnedPlanDao(): LearnedPlanDao
     abstract fun chatDao(): ChatDao
+    abstract fun chatMemoryDao(): ChatMemoryDao
 
     companion object {
         const val DATABASE_NAME = "sidr_history.db"

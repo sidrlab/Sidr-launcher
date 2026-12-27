@@ -1,5 +1,6 @@
 package com.sidr.launcher.domain.ai
 
+import com.sidr.launcher.core.testing.FakeChatMemoryStore
 import com.sidr.launcher.core.testing.FakeChatStore
 import com.sidr.launcher.core.testing.FakeGenerativeAiEngine
 import com.sidr.launcher.domain.chat.ChatId
@@ -17,7 +18,8 @@ class GenerateReplyUseCaseTest {
     private val scripted = listOf(AiChunk.Text("Hello!"), AiChunk.Completed(AiStopReason.COMPLETE))
     private val engine = FakeGenerativeAiEngine(chunks = scripted)
     private val chats = FakeChatStore()
-    private val useCase = GenerateReplyUseCase(engine, chats, PromptContextBuilder())
+    private val memory = FakeChatMemoryStore()
+    private val useCase = GenerateReplyUseCase(engine, chats, memory, PromptContextBuilder())
 
     private suspend fun start(question: String): ChatId = (chats.start(question) as OperationResult.Success).value
 
@@ -42,6 +44,47 @@ class GenerateReplyUseCaseTest {
         useCase.generate(chat).toList()
 
         assertFalse("SENTINEL" in engine.lastRequest.toString())
+    }
+
+    /** `DOC-AML-1`: what goes is the user's own text for every chat — not a forgotten fact, and no fact while the memory is off. */
+    @Test
+    fun `facts and instructions go with the question, a forgotten fact and a switched-off memory do not`() = runTest {
+        val chat = start("hi")
+        suspend fun sent(): String {
+            useCase.generate(chat).toList()
+            assertEquals(listOf("hi"), engine.lastRequest!!.messages.map { it.content })
+            return engine.lastRequest!!.system!!
+        }
+        assertEquals(PromptContextBuilder.DEFAULT_SYSTEM_PROMPT, sent())
+
+        memory.add("SENTINEL-CAT")
+        memory.add("SENTINEL-DOG")
+        memory.instruct("SENTINEL-RULE")
+        assertEquals(
+            PromptContextBuilder.DEFAULT_SYSTEM_PROMPT +
+                "\n\n${PromptContextBuilder.INSTRUCTIONS_HEADING}\nSENTINEL-RULE" +
+                "\n\n${PromptContextBuilder.FACTS_HEADING}\n- SENTINEL-CAT\n- SENTINEL-DOG",
+            sent(),
+        )
+
+        memory.forget(memory.state.value.facts.first().id)
+        assertFalse("SENTINEL-CAT" in sent())
+        assertTrue("SENTINEL-DOG" in sent())
+
+        memory.turn(on = false)
+        assertFalse("SENTINEL-DOG" in sent())
+        assertTrue("the instructions do not depend on the memory", "SENTINEL-RULE" in sent())
+
+        memory.instruct("")
+        assertEquals(PromptContextBuilder.DEFAULT_SYSTEM_PROMPT, sent())
+    }
+
+    @Test
+    fun `an unreadable memory asks nothing`() = runTest {
+        val chat = start("hi")
+        memory.failing = true
+        assertTrue(useCase.generate(chat).toList().single() is AiChunk.Failed)
+        assertNull(engine.lastRequest)
     }
 
     @Test

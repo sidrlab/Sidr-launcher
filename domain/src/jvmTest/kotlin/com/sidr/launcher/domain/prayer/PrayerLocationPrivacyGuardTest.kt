@@ -58,6 +58,8 @@ class PrayerLocationPrivacyGuardTest {
                 AllowedContext.GENERATION_LIMITS,
                 AllowedContext.AUTHORED_TOOL_SCHEMA,
                 AllowedContext.CHAT_TURNS,
+                AllowedContext.USER_FACTS,
+                AllowedContext.USER_INSTRUCTIONS,
             ),
             OutboundContextPolicy.ALLOWED,
         )
