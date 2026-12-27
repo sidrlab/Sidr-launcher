@@ -54,6 +54,9 @@ sealed interface AssistantError {
     /** Offline and transport failures alike: the user-visible outcome is the same. */
     data object Network : AssistantError
     data object Unknown : AssistantError
+
+    /** No post-quantum connection could be agreed; nothing was sent. */
+    data object InsecureTransport : AssistantError
 }
 
 /**

@@ -228,6 +228,7 @@ internal fun AiError.toAssistantError(): AssistantError = when (this) {
     is AiError.ServerError -> AssistantError.ServerError(statusCode)
     is AiError.InvalidRequest -> AssistantError.InvalidRequest(detail)
     is AiError.Unknown -> AssistantError.Unknown
+    is AiError.InsecureTransport -> AssistantError.InsecureTransport
 }
 
 internal fun AiError.isButtonRetryable(): Boolean = when (this) {
@@ -240,9 +241,10 @@ internal fun AiError.isButtonRetryable(): Boolean = when (this) {
 
     is AiError.MissingCredentials,
     is AiError.Unauthorized,
+    is AiError.InsecureTransport,
     is AiError.InvalidRequest -> false
 }
 
 /** True for errors where the fix is updating provider settings, not just retrying. */
 internal fun AiError.needsProviderSetup(): Boolean =
-    this is AiError.MissingCredentials || this is AiError.Unauthorized
+    this is AiError.MissingCredentials || this is AiError.Unauthorized || this is AiError.InsecureTransport

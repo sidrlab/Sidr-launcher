@@ -21,6 +21,7 @@
     <string name="assistant_error_why_missing_credentials">Ключ API не настроен. Настройте провайдера.</string>
     <string name="assistant_error_why_unauthorized">Провайдер отклонил ключ API. Обновите настройки.</string>
     <string name="assistant_error_why_rate_limited">Превышен лимит запросов. Подождите и повторите попытку.</string>
+    <string name="assistant_error_why_insecure">Провайдер не установил постквантовое защищённое соединение. Ничего не отправлено.</string>
     <string name="assistant_error_why_timeout">Истекло время ожидания запроса.</string>
     <string name="assistant_error_why_server">Ошибка сервера (%1$s). Повторите попытку.</string>
     <string name="assistant_error_why_server_no_code">Ошибка сервера (неизвестно). Повторите попытку.</string>

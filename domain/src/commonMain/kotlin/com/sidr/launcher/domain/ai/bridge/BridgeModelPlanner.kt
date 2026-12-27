@@ -82,7 +82,7 @@ class BridgeModelPlanner(
         /** The assistant's transport vocabulary, folded to what the user can act on. */
         fun reasonOf(error: AiError): ModelUnavailableReason = when (error) {
             AiError.MissingCredentials, AiError.Unauthorized -> ModelUnavailableReason.CREDENTIALS
-            is AiError.InvalidRequest -> ModelUnavailableReason.REQUEST_REJECTED
+            is AiError.InvalidRequest, AiError.InsecureTransport -> ModelUnavailableReason.REQUEST_REJECTED
             is AiError.RateLimited, is AiError.ServerError, is AiError.Unknown -> ModelUnavailableReason.PROVIDER_FAILING
             AiError.Timeout -> ModelUnavailableReason.TIMED_OUT
             AiError.Offline, is AiError.Network -> ModelUnavailableReason.NETWORK

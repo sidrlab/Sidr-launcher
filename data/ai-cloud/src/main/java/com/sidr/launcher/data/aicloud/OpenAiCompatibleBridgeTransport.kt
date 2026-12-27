@@ -14,8 +14,6 @@ import com.sidr.launcher.domain.result.OperationResult
 import com.sidr.launcher.domain.security.SecretKeys
 import com.sidr.launcher.domain.security.SecureSecretStore
 import io.ktor.client.HttpClient
-import io.ktor.client.engine.android.Android
-import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.request.accept
 import io.ktor.client.request.header
 import io.ktor.client.request.post
@@ -62,12 +60,7 @@ enum class BridgeTransportMode { PROMPT_ONLY, RESPONSE_FORMAT, FORCED_TOOL }
  * therefore the LONGEST per-host ceiling in production (`BridgeBudget.longestCeilingMs`, `BridgeProvidesModule`) —
  * never the capped 40 s, which would cut another host's 50 s wait — and the measurement's cap in the harness.
  */
-fun bridgeHttpClient(socketTimeoutMs: Long): HttpClient = HttpClient(Android) {
-    install(HttpTimeout) {
-        connectTimeoutMillis = 15_000
-        socketTimeoutMillis = socketTimeoutMs
-    }
-}
+fun bridgeHttpClient(socketTimeoutMs: Long): HttpClient = aiHttpClient(socketTimeoutMs)
 
 /**
  * The bridge's [BridgeTransport] over any OpenAI-compatible `chat/completions` endpoint — its OWN
@@ -110,6 +103,7 @@ class OpenAiCompatibleBridgeTransport(
             TransportReply.Failed(
                 when {
                     name.contains("Timeout") -> AiError.Timeout
+                    e is javax.net.ssl.SSLHandshakeException -> AiError.InsecureTransport
                     e is java.io.IOException -> AiError.Network(detail = name)
                     else -> AiError.Unknown(detail = name)
                 },

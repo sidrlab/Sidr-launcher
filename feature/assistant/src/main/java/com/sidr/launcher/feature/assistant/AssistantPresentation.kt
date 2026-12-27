@@ -90,6 +90,7 @@ private fun AssistantError.whyRes(): Int = when (this) {
     AssistantError.MissingCredentials -> R.string.assistant_error_why_missing_credentials
     AssistantError.Unauthorized -> R.string.assistant_error_why_unauthorized
     AssistantError.RateLimited -> R.string.assistant_error_why_rate_limited
+    AssistantError.InsecureTransport -> R.string.assistant_error_why_insecure
     AssistantError.Timeout -> R.string.assistant_error_why_timeout
     is AssistantError.ServerError ->
         if (statusCode != null) R.string.assistant_error_why_server else R.string.assistant_error_why_server_no_code

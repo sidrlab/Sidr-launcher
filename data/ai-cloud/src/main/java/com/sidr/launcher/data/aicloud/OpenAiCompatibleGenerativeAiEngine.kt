@@ -37,6 +37,7 @@ import kotlinx.serialization.json.Json
 import java.io.IOException
 import java.net.ConnectException
 import java.net.UnknownHostException
+import javax.net.ssl.SSLHandshakeException
 
 /**
  * [GenerativeAiEngine] for any **OpenAI-compatible** `chat/completions` endpoint (OpenRouter,
@@ -126,6 +127,8 @@ class OpenAiCompatibleGenerativeAiEngine(
             emit(AiChunk.Failed(AiError.Offline))
         } catch (e: ConnectException) {
             emit(AiChunk.Failed(AiError.Offline))
+        } catch (e: SSLHandshakeException) {
+            emit(AiChunk.Failed(AiError.InsecureTransport))
         } catch (e: IOException) {
             emit(AiChunk.Failed(AiError.Network(detail = e::class.simpleName)))
         } catch (e: Exception) {

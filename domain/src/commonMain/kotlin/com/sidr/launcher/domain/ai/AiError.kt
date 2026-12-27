@@ -12,7 +12,7 @@ package com.sidr.launcher.domain.ai
  * Intended mapping to UI (`UiState.Error(retryable)`-style), documented here, not implemented in `:domain`:
  * [Offline] / [Network] / [Timeout] / [RateLimited] / [ServerError] / [Unknown] are
  * retryable; [MissingCredentials] / [Unauthorized] are not button-retryable (resolved by entering or
- * fixing a key); [InvalidRequest] is not retryable.
+ * fixing a key); [InvalidRequest] and [InsecureTransport] are not retryable.
  */
 sealed interface AiError {
     /** No network connectivity — the request was not attempted. */
@@ -32,6 +32,12 @@ sealed interface AiError {
 
     /** Connection/transport failure; [detail] is a short safe string (no user content). */
     data class Network(val detail: String? = null) : AiError
+
+    /**
+     * No secure connection could be agreed, so nothing was sent: the server offers no post-quantum key exchange, or its
+     * certificate was not accepted. Asking again changes nothing; another provider does.
+     */
+    data object InsecureTransport : AiError
 
     /** Provider server error (HTTP 5xx). */
     data class ServerError(val statusCode: Int? = null) : AiError
