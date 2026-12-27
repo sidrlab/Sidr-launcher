@@ -26,8 +26,14 @@ class ChatStoreImpl @Inject constructor(
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : ChatStore {
 
-    override fun observeChats(): Flow<List<Chat>> =
-        dao.observeChats().map { rows -> rows.map { Chat(ChatId(it.id), it.title) } }.flowOn(ioDispatcher)
+    // Compared here and not by SQLite, whose LIKE ignores the case of ASCII letters only. One chat's text at a time.
+    override fun observeChats(query: String): Flow<List<Chat>> = dao.observeChats().map { rows ->
+        val sought = query.trim()
+        rows.filter { row ->
+            sought.isEmpty() || row.title.contains(sought, ignoreCase = true) ||
+                dao.texts(row.id).any { it.contains(sought, ignoreCase = true) }
+        }.map { Chat(ChatId(it.id), it.title) }
+    }.flowOn(ioDispatcher)
 
     override suspend fun latest(): OperationResult<ChatId?> = io { dao.latest()?.let(::ChatId) }
 
@@ -50,9 +56,16 @@ class ChatStoreImpl @Inject constructor(
         dao.ask(row(chat.value, USER, question, ReplyState.COMPLETE), now = System.currentTimeMillis())
     }
 
+    override suspend fun reask(chat: ChatId, index: Int, question: String): OperationResult<Unit> = io {
+        val row = row(chat.value, USER, question, ReplyState.COMPLETE)
+        dao.reask(row, index, now = System.currentTimeMillis()) { it.title() }
+    }
+
     override suspend fun putReply(chat: ChatId, text: String, state: ReplyState): OperationResult<Unit> = io {
         dao.putReply(row(chat.value, ASSISTANT, text, state))
     }
+
+    override suspend fun rename(chat: ChatId, title: String): OperationResult<Unit> = io { dao.rename(chat.value, title.title()) }
 
     override suspend fun delete(chat: ChatId): OperationResult<Unit> = io { dao.delete(chat.value) }
 

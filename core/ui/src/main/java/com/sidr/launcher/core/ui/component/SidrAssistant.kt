@@ -1,5 +1,6 @@
 package com.sidr.launcher.core.ui.component
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,15 +17,22 @@ import androidx.compose.material.icons.materialPath
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.tooling.preview.Preview
 import com.sidr.launcher.core.ui.R
 import com.sidr.launcher.core.ui.i18n.sidrString
@@ -67,6 +75,7 @@ internal fun sendDescription(hasText: Boolean, sending: Boolean): String = when 
  *
  * @param sending true while a reply is streaming — blocks send without hiding the field.
  * @param onStop when given, the button stops the reply while [sending] instead of being disabled.
+ * @param onVoice when given, a mic stands before the send button, except while [sending]; a tap starts and ends [listening].
  */
 @Composable
 fun SidrAssistantComposer(
@@ -77,8 +86,13 @@ fun SidrAssistantComposer(
     placeholder: String = sidrString(R.string.ui_assistant_composer_placeholder),
     sending: Boolean = false,
     onStop: (() -> Unit)? = null,
+    onVoice: (() -> Unit)? = null,
+    listening: Boolean = false,
 ) {
     val colors = SidrTheme.colors
+    // Text that came from outside — dictated, or a question to be edited — leaves the cursor at its end.
+    var edited by remember { mutableStateOf(TextFieldValue()) }
+    val field = if (edited.text == value) edited else TextFieldValue(value, TextRange(value.length))
     val canSend = value.isNotBlank() && !sending
 
     SidrSurface(
@@ -98,8 +112,11 @@ fun SidrAssistantComposer(
                     SidrText(text = placeholder, role = SidrTextRole.HUMAN_BODY, color = colors.faint)
                 }
                 BasicTextField(
-                    value = value,
-                    onValueChange = onValueChange,
+                    value = field,
+                    onValueChange = {
+                        edited = it
+                        onValueChange(it.text)
+                    },
                     maxLines = MAX_LINES,
                     textStyle = LocalTextStyle.current.merge(
                         SidrTheme.textStyles.command.copy(color = colors.text),
@@ -113,6 +130,17 @@ fun SidrAssistantComposer(
                 )
             }
 
+            if (onVoice != null && !sending) {
+                SidrIconButton(
+                    painter = painterResource(R.drawable.ic_mic_24),
+                    contentDescription = sidrString(
+                        if (listening) R.string.ui_voice_input_listening_content_description else R.string.ui_voice_input_content_description,
+                    ),
+                    onClick = onVoice,
+                    tint = if (listening) colors.accent else colors.dim,
+                    modifier = if (listening) Modifier.background(colors.accent.copy(alpha = 0.15f), SidrShapes.small) else Modifier,
+                )
+            }
             if (sending && onStop != null) {
                 SidrIconButton(
                     icon = StopIcon,

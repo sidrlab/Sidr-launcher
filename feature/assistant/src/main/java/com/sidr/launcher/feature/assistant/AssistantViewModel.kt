@@ -20,12 +20,19 @@ import com.sidr.launcher.domain.chat.ChatId
 import com.sidr.launcher.domain.chat.ChatStore
 import com.sidr.launcher.domain.chat.ChatTurn
 import com.sidr.launcher.domain.chat.ReplyState
+import com.sidr.launcher.domain.permission.PermissionFeature
 import com.sidr.launcher.domain.preferences.FeatureFlagRepository
+import com.sidr.launcher.domain.preferences.UserPreferences
+import com.sidr.launcher.domain.preferences.UserPreferencesRepository
 import com.sidr.launcher.domain.result.OperationResult
 import com.sidr.launcher.domain.security.SecretKeys
 import com.sidr.launcher.domain.security.SecureSecretStore
+import com.sidr.launcher.domain.voice.SpeechInputSource
+import com.sidr.launcher.domain.voice.SpeechRecognitionError
+import com.sidr.launcher.domain.voice.SpeechRecognitionState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.Channel
@@ -35,7 +42,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -61,6 +71,8 @@ class AssistantViewModel @Inject constructor(
     private val providerConfig: AiProviderConfigRepository,
     private val secretStore: SecureSecretStore,
     private val featureFlags: FeatureFlagRepository,
+    private val preferences: UserPreferencesRepository,
+    private val speech: SpeechInputSource,
 ) : ViewModel() {
 
     private val _navigationEvents = Channel<NavigationEvent>(Channel.BUFFERED)
@@ -79,6 +91,15 @@ class AssistantViewModel @Inject constructor(
     private var reply: Job? = null
     private var chat: ChatId? = null
     private var entered = false
+
+    /** What stood in the composer before a question took its place to be edited. */
+    private var draftBeforeEdit = ""
+    private var listening: Job? = null
+
+    /** The search in the list of chats; Compose state for the same reason as [draft]. */
+    var search by mutableStateOf("")
+        private set
+    private val searches = MutableStateFlow("")
 
     init {
         // Observe active provider config → reflect base URL + model + keySet boolean in form state.
@@ -112,6 +133,17 @@ class AssistantViewModel @Inject constructor(
         }
     }
 
+    init {
+        viewModelScope.launch {
+            // Any write to the preferences file emits again; only a change of this one may touch a dictation that is going on.
+            preferences.getPreferences().catch { emit(UserPreferences()) }.map { it.micInputEnabled }.distinctUntilChanged().collect { enabled ->
+                val on = enabled && speech.isAvailable()
+                if (!on) stopListening()
+                _uiState.update { it.copy(voice = if (on) VoiceState.READY else VoiceState.HIDDEN) }
+            }
+        }
+    }
+
     fun openSettings() {
         _navigationEvents.trySend(NavigationEvent.NavigateTo(Routes.Settings.ROUTE))
     }
@@ -125,15 +157,23 @@ class AssistantViewModel @Inject constructor(
         _navigationEvents.trySend(NavigationEvent.NavigateTo(Routes.AssistantProvider.ROUTE))
     }
 
+    /** The microphone is not granted yet: the permission screen explains and asks. */
+    fun askForMicrophone() {
+        _navigationEvents.trySend(
+            NavigationEvent.NavigateTo(Routes.PermissionEducation.routeFor(PermissionFeature.VOICE_INPUT.name)),
+        )
+    }
+
     /**
      * The screen is shown. With a [question] it is a new chat: sent at once if [send] — the user typed it and asked to — and
      * the assistant can send, otherwise left in the composer. Without one the latest chat goes on. Only the first call counts.
      */
+    @OptIn(ExperimentalCoroutinesApi::class)
     fun enter(question: String?, send: Boolean) {
         if (entered) return
         entered = true
         viewModelScope.launch {
-            store.observeChats().catch { }.collect { chats -> _uiState.update { it.copy(chats = chats) } }
+            searches.flatMapLatest { store.observeChats(it).catch { } }.collect { chats -> _uiState.update { it.copy(chats = chats) } }
         }
         if (question.isNullOrBlank()) {
             exclusive {
@@ -152,17 +192,30 @@ class AssistantViewModel @Inject constructor(
         }
     }
 
-    /** Sends [draft] as the open chat's next question, or as the first one of a new chat. */
+    /** The user's own edit of [draft]; it ends the dictation, which would overwrite it. */
+    fun type(text: String) {
+        if (text == draft) return
+        stopListening()
+        draft = text
+    }
+
+    /** Sends [draft] as the open chat's next question, as the first one of a new chat, or in place of the edited one. */
     fun send() {
         val question = draft
         if (question.isBlank()) return
+        // The chat is the one on the screen now: an action still waiting may open another.
+        val edited = _uiState.value.editing?.let { index -> chat?.let { it to index } }
         draft = ""
+        endEdit()
         exclusive {
-            val asked = when (val open = chat) {
-                null -> store.start(question)
-                else -> when (val result = store.ask(open, question)) {
+            val open = edited?.first ?: chat
+            val asked = if (open == null) {
+                store.start(question)
+            } else {
+                val kept = if (edited != null) store.reask(open, edited.second, question) else store.ask(open, question)
+                when (kept) {
                     is OperationResult.Success -> OperationResult.Success(open)
-                    is OperationResult.Failure -> result
+                    is OperationResult.Failure -> kept
                 }
             }
             when (asked) {
@@ -171,11 +224,85 @@ class AssistantViewModel @Inject constructor(
                     answer(asked.value)
                 }
                 is OperationResult.Failure -> {
-                    if (draft.isEmpty()) draft = question
+                    if (edited != null && edited.first == chat) {
+                        edit(edited.second)
+                        draft = question
+                    } else if (draft.isEmpty()) {
+                        draft = question
+                    }
                     storageFailed()
                 }
             }
         }
+    }
+
+    /** Puts the question at [index] of the open chat into the composer. Nothing is replaced until it is sent. */
+    fun edit(index: Int) {
+        val state = _uiState.value
+        val question = state.turns.getOrNull(index)?.takeIf { it.role == AiRole.USER } ?: return
+        if (state.status is AssistantStatus.Streaming) return
+        stopListening()
+        if (state.editing == null) draftBeforeEdit = draft
+        draft = question.text
+        _uiState.update { it.copy(editing = index) }
+    }
+
+    fun cancelEdit() {
+        stopListening()
+        endEdit()
+    }
+
+    private fun endEdit() {
+        if (_uiState.value.editing == null) return
+        draft = draftBeforeEdit
+        _uiState.update { it.copy(editing = null) }
+    }
+
+    /** Starts dictating after what is in the composer, or ends it; what was heard stays there. */
+    fun toggleVoice() {
+        if (listening != null) return stopListening()
+        if (_uiState.value.voice == VoiceState.HIDDEN) return
+        val before = draft.trimEnd()
+        fun hear(text: String) {
+            draft = if (before.isEmpty()) text else "$before $text"
+        }
+        _uiState.update { it.copy(voice = VoiceState.LISTENING) }
+        // Lazy, so that `listening` is already this job if it ends at once.
+        val job = viewModelScope.launch(start = CoroutineStart.LAZY) {
+            var ending = VoiceState.READY
+            speech.listen().collect { heard ->
+                when (heard) {
+                    is SpeechRecognitionState.Partial -> hear(heard.text)
+                    is SpeechRecognitionState.Final -> hear(heard.text)
+                    is SpeechRecognitionState.Error -> ending = when (heard.error) {
+                        SpeechRecognitionError.NO_MATCH, SpeechRecognitionError.TIMEOUT -> VoiceState.NOTHING_HEARD
+                        else -> VoiceState.FAILED
+                    }
+                    SpeechRecognitionState.Ready, SpeechRecognitionState.Ended -> Unit
+                }
+            }
+            listening = null
+            _uiState.update { it.copy(voice = ending) }
+        }
+        listening = job
+        job.start()
+    }
+
+    /** Ends the dictation and clears what its last attempt reported. */
+    fun stopListening() {
+        listening?.cancel()
+        listening = null
+        _uiState.update { if (it.voice == VoiceState.HIDDEN) it else it.copy(voice = VoiceState.READY) }
+    }
+
+    fun searchChats(query: String) {
+        search = query
+        searches.value = query
+    }
+
+    fun renameChat(id: ChatId, title: String) {
+        if (title.isBlank()) return
+        viewModelScope.launch { if (store.rename(id, title) is OperationResult.Failure) storageFailed() }
     }
 
     /** Asks for the reply to the last question again; a reply that arrives takes the place of the earlier one. */
@@ -207,6 +334,7 @@ class AssistantViewModel @Inject constructor(
     private fun exclusive(block: suspend () -> Unit) {
         val previous = action
         reply?.cancel()
+        stopListening()
         // Lazy, so that `action` is already this job when the block runs and asks whether it is the last.
         val next = viewModelScope.launch(start = CoroutineStart.LAZY) {
             previous?.join()
@@ -220,6 +348,7 @@ class AssistantViewModel @Inject constructor(
         when (val turns = store.turns(id)) {
             is OperationResult.Success -> {
                 chat = id
+                endEdit()
                 _uiState.update { it.copy(turns = turns.value, reply = "", status = AssistantStatus.Idle) }
             }
             is OperationResult.Failure -> storageFailed()
@@ -228,6 +357,7 @@ class AssistantViewModel @Inject constructor(
 
     private fun showNew() {
         chat = null
+        endEdit()
         _uiState.update { it.copy(turns = emptyList(), reply = "", status = AssistantStatus.Idle) }
     }
 

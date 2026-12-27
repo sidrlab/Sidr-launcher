@@ -21,6 +21,12 @@ abstract class ChatDao {
     @Query("SELECT * FROM chat_turn WHERE chat_id = :chat ORDER BY id")
     abstract suspend fun turns(chat: Long): List<ChatTurnEntity>
 
+    @Query("SELECT text FROM chat_turn WHERE chat_id = :chat")
+    abstract suspend fun texts(chat: Long): List<String>
+
+    @Query("UPDATE chat SET title = :title WHERE id = :chat")
+    abstract suspend fun rename(chat: Long, title: String)
+
     @Query("DELETE FROM chat WHERE id = :chat")
     abstract suspend fun delete(chat: Long)
 
@@ -32,6 +38,15 @@ abstract class ChatDao {
 
     @Query("UPDATE chat SET updated_at = :now WHERE id = :chat")
     protected abstract suspend fun touch(chat: Long, now: Long)
+
+    @Query("SELECT * FROM chat_turn WHERE chat_id = :chat ORDER BY id LIMIT 1 OFFSET :index")
+    protected abstract suspend fun turnAt(chat: Long, index: Int): ChatTurnEntity?
+
+    @Query("DELETE FROM chat_turn WHERE chat_id = :chat AND id >= :first")
+    protected abstract suspend fun deleteFrom(chat: Long, first: Long)
+
+    @Query("UPDATE chat SET title = :to WHERE id = :chat AND title = :from")
+    protected abstract suspend fun retitle(chat: Long, from: String, to: String)
 
     @Query(
         "DELETE FROM chat_turn WHERE chat_id = :chat AND role = 'assistant' " +
@@ -47,6 +62,16 @@ abstract class ChatDao {
     open suspend fun ask(question: ChatTurnEntity, now: Long) {
         insert(question)
         touch(question.chatId, now)
+    }
+
+    /** The chat's title follows its first question unless the user has named the chat. */
+    @Transaction
+    open suspend fun reask(question: ChatTurnEntity, index: Int, now: Long, title: (String) -> String) {
+        val earlier = turnAt(question.chatId, index)
+        check(earlier?.role == question.role) { "no question at $index" }
+        deleteFrom(question.chatId, earlier!!.id)
+        if (index == 0) retitle(question.chatId, from = title(earlier.text), to = title(question.text))
+        ask(question, now)
     }
 
     @Transaction

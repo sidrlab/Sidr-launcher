@@ -12,13 +12,14 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
 
 /** In-memory [ChatStore]; the last entry of [rows] is the newest chat. With [failing] every operation is a Failure. As
  * with the Room store, a cancelled caller gets nothing done; [beforeReply] can hold a reply's write open. */
 class FakeChatStore(var failing: Boolean = false) : ChatStore {
     var beforeReply: suspend () -> Unit = {}
     private val state = MutableStateFlow<Map<ChatId, List<ChatTurn>>>(linkedMapOf())
+    private val names = MutableStateFlow<Map<ChatId, String>>(emptyMap())
     private var nextId = 1L
 
     val rows: Map<ChatId, List<ChatTurn>> get() = state.value
@@ -32,8 +33,11 @@ class FakeChatStore(var failing: Boolean = false) : ChatStore {
         state.value = state.value - chat + (chat to turns)
     }
 
-    override fun observeChats(): Flow<List<Chat>> =
-        state.map { rows -> rows.map { (id, turns) -> Chat(id, turns.first().text) }.reversed() }
+    override fun observeChats(query: String): Flow<List<Chat>> = combine(state, names) { rows, names ->
+        rows.map { (id, turns) -> Chat(id, names[id] ?: turns.first().text) to turns }
+            .filter { (chat, turns) -> (turns.map { it.text } + chat.title).any { it.contains(query, ignoreCase = true) } }
+            .map { it.first }.reversed()
+    }
 
     override suspend fun latest() = result { state.value.keys.lastOrNull() }
 
@@ -46,6 +50,13 @@ class FakeChatStore(var failing: Boolean = false) : ChatStore {
     override suspend fun ask(chat: ChatId, question: String) = result {
         write(chat, state.value.getValue(chat) + ChatTurn(AiRole.USER, question))
     }
+
+    override suspend fun reask(chat: ChatId, index: Int, question: String) = result {
+        check(rows.getValue(chat)[index].role == AiRole.USER)
+        write(chat, rows.getValue(chat).take(index) + ChatTurn(AiRole.USER, question))
+    }
+
+    override suspend fun rename(chat: ChatId, title: String) = result { names.value += chat to title }
 
     override suspend fun putReply(chat: ChatId, text: String, state: ReplyState): OperationResult<Unit> {
         beforeReply()

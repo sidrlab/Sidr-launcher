@@ -6,7 +6,7 @@ import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 
-/** One chat with the assistant (schema v6). [title] is the beginning of its first question. */
+/** One chat with the assistant (schema v6). [title] is the beginning of its first question until the user names it. */
 @Entity(tableName = "chat")
 data class ChatEntity(
     @PrimaryKey(autoGenerate = true) @ColumnInfo(name = "id") val id: Long = 0,

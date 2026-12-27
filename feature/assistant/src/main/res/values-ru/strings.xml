@@ -22,6 +22,16 @@
     <string name="assistant_copy">Копировать</string>
     <string name="assistant_again">Ответить заново</string>
     <string name="assistant_reply_cut">Ответ оборван</string>
+    <string name="assistant_edit">Изменить</string>
+    <string name="assistant_editing">Правка сообщения</string>
+    <string name="assistant_cancel">Отмена</string>
+    <string name="assistant_search_chats">Поиск по чатам</string>
+    <string name="assistant_search_clear">Очистить поиск</string>
+    <string name="assistant_chats_not_found">Ничего не найдено</string>
+    <string name="assistant_rename_chat">Переименовать чат: %1$s</string>
+    <string name="assistant_chat_name">Название чата</string>
+    <string name="assistant_voice_nothing_heard">Речь не распознана</string>
+    <string name="assistant_voice_failed">Голосовой ввод не сработал</string>
 
     <string name="assistant_error_title">Ассистент не смог ответить</string>
     <string name="assistant_error_what_failed">Ответ не был завершён.</string>

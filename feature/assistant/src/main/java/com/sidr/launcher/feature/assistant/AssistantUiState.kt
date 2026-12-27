@@ -4,16 +4,31 @@ import com.sidr.launcher.domain.chat.Chat
 import com.sidr.launcher.domain.chat.ChatTurn
 
 data class AssistantUiState(
-    /** Every kept chat, newest first; `null` until they are read. */
+    /** The kept chats that answer the search, newest first; `null` until they are read. */
     val chats: List<Chat>? = null,
     /** The open chat; empty for a new one. */
     val turns: List<ChatTurn> = emptyList(),
     /** The reply that is arriving, not in [turns] yet. */
     val reply: String = "",
     val status: AssistantStatus = AssistantStatus.Idle,
+    /** The question of [turns] that is being edited in the composer; sending it replaces it and everything after it. */
+    val editing: Int? = null,
+    val voice: VoiceState = VoiceState.HIDDEN,
     val form: ProviderFormState = ProviderFormState(),
     val localOnly: Boolean = false,
 )
+
+/** Voice input: it fills the composer and never sends. */
+enum class VoiceState {
+    /** No recognizer on this device, or voice input is off in Settings. */
+    HIDDEN,
+    READY,
+    LISTENING,
+
+    /** The last attempt heard no speech. */
+    NOTHING_HEARD,
+    FAILED,
+}
 
 sealed interface AssistantStatus {
     data object Idle : AssistantStatus

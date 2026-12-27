@@ -38,6 +38,9 @@ class AssistantLocalOnlyTest {
                     onSend = {},
                     onStop = {},
                     onAnswerAgain = {},
+                    onEdit = {},
+                    onCancelEdit = {},
+                    onVoice = {},
                     onOpenProvider = {},
                     onOpenSettings = { settingsOpened++ },
                 )

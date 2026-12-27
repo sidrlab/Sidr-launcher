@@ -22,6 +22,16 @@
     <string name="assistant_copy">Kopyala</string>
     <string name="assistant_again">Yeniden yanıtla</string>
     <string name="assistant_reply_cut">Yanıt yarıda kesildi</string>
+    <string name="assistant_edit">Düzenle</string>
+    <string name="assistant_editing">Mesaj düzenleniyor</string>
+    <string name="assistant_cancel">İptal</string>
+    <string name="assistant_search_chats">Sohbetlerde ara</string>
+    <string name="assistant_search_clear">Aramayı temizle</string>
+    <string name="assistant_chats_not_found">Hiçbir şey bulunamadı</string>
+    <string name="assistant_rename_chat">Sohbeti yeniden adlandır: %1$s</string>
+    <string name="assistant_chat_name">Sohbet adı</string>
+    <string name="assistant_voice_nothing_heard">Konuşma algılanmadı</string>
+    <string name="assistant_voice_failed">Sesli giriş çalışmadı</string>
 
     <string name="assistant_error_title">Asistan yanıt veremedi</string>
     <string name="assistant_error_what_failed">Yanıt tamamlanmadı.</string>

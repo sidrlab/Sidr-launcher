@@ -91,6 +91,57 @@ class ChatStoreImplTest {
     }
 
     @Test
+    fun `an edited question takes the place of the old one and of all that followed, in its chat only`() = runTest {
+        val other = start("other")
+        store.putReply(other, "kept", ReplyState.COMPLETE)
+        val chat = start("q1")
+        store.putReply(chat, "a1", ReplyState.COMPLETE)
+        store.ask(chat, "q2")
+        store.putReply(chat, "a2", ReplyState.COMPLETE)
+        store.ask(chat, "q3")
+        store.ask(other, "asked later")
+        val before = turns(chat)
+
+        assertTrue("a reply is not a question", store.reask(chat, 1, "x") is OperationResult.Failure)
+        assertTrue("nothing stands there", store.reask(chat, 9, "x") is OperationResult.Failure)
+        assertEquals(before, turns(chat))
+
+        assertEquals(OperationResult.Success(Unit), store.reask(chat, 2, "q2 edited"))
+        assertEquals(listOf("q1", "a1", "q2 edited"), turns(chat).map { it.text })
+        assertEquals(listOf("other", "kept", "asked later"), turns(other).map { it.text })
+    }
+
+    @Test
+    fun `the title follows the first question until the user names the chat`() = runTest {
+        suspend fun titles() = store.observeChats().first().map { it.title }
+        val chat = start("frist question")
+        store.reask(chat, 0, "first question")
+        assertEquals(listOf("first question"), titles())
+
+        store.rename(chat, "  Mine\n")
+        store.reask(chat, 0, "another question")
+        assertEquals(listOf("Mine"), titles())
+        assertTrue("a chat always has a name", store.rename(chat, " ") is OperationResult.Failure)
+    }
+
+    @Test
+    fun `search reads titles, questions and replies in any case, Cyrillic too`() = runTest {
+        suspend fun found(query: String) = store.observeChats(query).first().map { it.id }
+        val soup = start("Рецепт БОРЩА")
+        store.putReply(soup, "Возьмите Свёклу, 100%", ReplyState.COMPLETE)
+        val trip = start("Trip")
+        store.rename(trip, "Стамбул")
+
+        assertEquals(listOf(soup), found(" борща "))
+        assertEquals(listOf(soup), found("свёклу"))
+        assertEquals(listOf(trip), found("стамбул"))
+        assertEquals(listOf(trip), found("trip"))
+        assertEquals("not a wildcard", listOf(soup), found("%"))
+        assertEquals(emptyList<ChatId>(), found("пицца"))
+        assertEquals(listOf(trip, soup), found(""))
+    }
+
+    @Test
     fun `deleting a chat deletes its turns, and a late reply does not bring it back`() = runTest {
         val kept = start("kept")
         val chat = start("q")

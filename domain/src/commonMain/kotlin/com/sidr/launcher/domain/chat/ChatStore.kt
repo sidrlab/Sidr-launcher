@@ -8,7 +8,7 @@ import kotlin.jvm.JvmInline
 @JvmInline
 value class ChatId(val value: Long)
 
-/** A chat in the list; [title] is the beginning of its first question. */
+/** A chat in the list; [title] is the beginning of its first question until the user names it. */
 data class Chat(val id: ChatId, val title: String)
 
 /** How a reply ended. A question is always [COMPLETE]. */
@@ -30,8 +30,11 @@ data class ChatTurn(val role: AiRole, val text: String, val state: ReplyState = 
  * (`ChatTurnsReadGuardTest`).
  */
 interface ChatStore {
-    /** Newest activity first. A read failure is the flow's exception. */
-    fun observeChats(): Flow<List<Chat>>
+    /**
+     * Newest activity first; with a [query], only the chats whose title or turns contain it, whatever its case. A read failure
+     * is the flow's exception.
+     */
+    fun observeChats(query: String = ""): Flow<List<Chat>>
 
     suspend fun latest(): OperationResult<ChatId?>
 
@@ -43,8 +46,16 @@ interface ChatStore {
 
     suspend fun ask(chat: ChatId, question: String): OperationResult<Unit>
 
+    /**
+     * Puts [question] in place of the question at [index] in [turns]; every turn after it is deleted. A Failure, with nothing
+     * changed, when no question stands there.
+     */
+    suspend fun reask(chat: ChatId, index: Int, question: String): OperationResult<Unit>
+
     /** The reply to the chat's last question, in place of an earlier one. */
     suspend fun putReply(chat: ChatId, text: String, state: ReplyState): OperationResult<Unit>
+
+    suspend fun rename(chat: ChatId, title: String): OperationResult<Unit>
 
     suspend fun delete(chat: ChatId): OperationResult<Unit>
 }

@@ -264,7 +264,10 @@ The assistant screen drives the generative pipeline via `GenerateReplyUseCase`:
    - Otherwise `Failed(reason)`: offline, or no provider / key. Never a canned reply.
 4. `Flow<AiChunk>` is collected in `AssistantViewModel` (inside `viewModelScope` — survives rotation,
    cut on screen-leave); what arrived is kept as the reply, marked if it was cut.
-5. `AssistantScreen` renders streaming text from `StateFlow<AssistantUiState>`.
+5. `AssistantScreen` renders the reply as Markdown (`Markdown.kt`, commonmark-java) from `StateFlow<AssistantUiState>`: nothing
+   in it loads by itself, and only a tap opens a link (`http` / `https` only).
+6. Editing a sent question replaces it and everything after it (`ChatStore.reask`). Voice (`SpeechInputSource`) fills the
+   composer and never sends.
 
 Terminal events are **values, not exceptions**: `Completed(stopReason)` or `Failed(AiError)`;
 `REFUSAL` is a success terminal (the model declined), not an error. All `AiError` subtypes are

@@ -6,6 +6,8 @@ import com.sidr.launcher.core.testing.FakeChatStore
 import com.sidr.launcher.core.testing.FakeFeatureFlagRepository
 import com.sidr.launcher.core.testing.FakeGenerativeAiEngine
 import com.sidr.launcher.core.testing.FakeSecureSecretStore
+import com.sidr.launcher.core.testing.FakeSpeechInputSource
+import com.sidr.launcher.core.testing.FakeUserPreferencesRepository
 import com.sidr.launcher.domain.ai.AiChunk
 import com.sidr.launcher.domain.ai.AiError
 import com.sidr.launcher.domain.ai.AiModelId
@@ -21,16 +23,21 @@ import com.sidr.launcher.domain.ai.PromptContextBuilder
 import com.sidr.launcher.domain.chat.ChatTurn
 import com.sidr.launcher.domain.chat.ReplyState
 import com.sidr.launcher.domain.preferences.FeatureFlags
+import com.sidr.launcher.domain.preferences.UserPreferences
 import com.sidr.launcher.domain.result.OperationResult
 import com.sidr.launcher.domain.security.SecretKey
 import com.sidr.launcher.domain.security.SecretKeys
 import com.sidr.launcher.domain.security.SecureSecretStore
+import com.sidr.launcher.domain.voice.SpeechInputSource
+import com.sidr.launcher.domain.voice.SpeechRecognitionError
+import com.sidr.launcher.domain.voice.SpeechRecognitionState
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -53,6 +60,8 @@ class AssistantViewModelTest {
     private lateinit var configRepo: FakeAiProviderConfigRepository
     private lateinit var secretStore: FakeSecureSecretStore
     private lateinit var chats: FakeChatStore
+    private val preferences = FakeUserPreferencesRepository()
+    private var speech: SpeechInputSource = FakeSpeechInputSource()
 
     @Before
     fun setUp() {
@@ -72,7 +81,9 @@ class AssistantViewModelTest {
         script: ((AiRequest) -> List<AiChunk>)? = null,
         flags: FakeFeatureFlagRepository = FakeFeatureFlagRepository(),
         engine: GenerativeAiEngine = FakeGenerativeAiEngine(chunks = chunks, script = script),
-    ) = AssistantViewModel(GenerateReplyUseCase(engine, chats, PromptContextBuilder()), chats, configRepo, secretStore, flags)
+    ) = AssistantViewModel(
+        GenerateReplyUseCase(engine, chats, PromptContextBuilder()), chats, configRepo, secretStore, flags, preferences, speech,
+    )
 
     private fun AssistantViewModel.ask(question: String) {
         draft = question
@@ -274,6 +285,138 @@ class AssistantViewModelTest {
         assertEquals(AssistantError.Storage, (vm.uiState.value.status as AssistantStatus.Error).error)
     }
 
+    // ── editing, search, voice ────────────────────────────────────────────────────────────────────
+
+    @Test
+    fun `an edited question replaces itself and what followed, only once it is sent`() = runTest {
+        val requests = mutableListOf<AiRequest>()
+        val vm = buildVm(script = { requests += it; full("a${requests.size}") })
+        vm.ask("q1")
+        vm.ask("q2")
+        val before = vm.uiState.value.turns
+        vm.draft = "unsent"
+
+        vm.edit(1) // a reply
+        assertNull(vm.uiState.value.editing)
+        vm.edit(0)
+        assertEquals("q1", vm.draft)
+        vm.type("q1 edited")
+        vm.cancelEdit()
+        assertEquals("unsent", vm.draft)
+        assertEquals(before, chats.rows.values.single())
+
+        vm.edit(0)
+        vm.type("q1 edited")
+        vm.send()
+        assertEquals(listOf("q1 edited"), requests.last().messages.map { it.content })
+        assertEquals(listOf(question("q1 edited"), reply("a3")), chats.rows.values.single())
+        assertEquals(chats.rows.values.single(), vm.uiState.value.turns)
+        assertNull(vm.uiState.value.editing)
+        assertEquals("unsent", vm.draft)
+    }
+
+    @Test
+    fun `an edit that could not be kept goes on with its text`() = runTest {
+        val vm = buildVm(chunks = full("a"))
+        vm.ask("q1")
+        vm.draft = "unsent"
+        vm.edit(0)
+        vm.type("q1 edited")
+        chats.failing = true
+        vm.send()
+        assertEquals("q1 edited", vm.draft)
+        assertEquals(0, vm.uiState.value.editing)
+
+        chats.failing = false
+        vm.send()
+        assertEquals(listOf(question("q1 edited"), reply("a")), chats.rows.values.single())
+        assertEquals("unsent", vm.draft)
+    }
+
+    @Test
+    fun `leaving the chat ends the edit, and the next question replaces nothing`() = runTest {
+        val vm = buildVm(chunks = full("a"))
+        vm.ask("q1")
+        vm.edit(0)
+        vm.newChat()
+        assertNull(vm.uiState.value.editing)
+        assertEquals("", vm.draft)
+
+        vm.ask("q2")
+        assertEquals(listOf(listOf(question("q1"), reply("a")), listOf(question("q2"), reply("a"))), chats.rows.values.toList())
+    }
+
+    @Test
+    fun `the list follows the search`() = runTest {
+        chats.start("soup")
+        chats.start("trip")
+        val vm = buildVm()
+        vm.enter(question = null, send = false)
+        vm.searchChats("SOUP")
+        assertEquals(listOf("soup"), vm.uiState.value.chats?.map { it.title })
+        vm.renameChat(vm.uiState.value.chats!!.single().id, "borscht soup")
+        assertEquals(listOf("borscht soup"), vm.uiState.value.chats?.map { it.title })
+        vm.searchChats("")
+        assertEquals(2, vm.uiState.value.chats?.size)
+    }
+
+    @Test
+    fun `speech goes after what is typed and waits to be sent`() = runTest {
+        speech = FakeSpeechInputSource().apply { scriptSuccess(listOf("the"), "the weather") }
+        val vm = buildVm(chunks = full("a"))
+        vm.draft = "tell me "
+        vm.toggleVoice()
+        assertEquals("tell me the weather", vm.draft)
+        assertEquals(VoiceState.READY, vm.uiState.value.voice)
+        assertTrue(chats.rows.isEmpty())
+
+        speech = FakeSpeechInputSource().apply { scriptError(SpeechRecognitionError.NO_MATCH) }
+        val silent = buildVm()
+        silent.toggleVoice()
+        assertEquals(VoiceState.NOTHING_HEARD, silent.uiState.value.voice)
+    }
+
+    @Test
+    fun `typing, sending, another tap and leaving end the dictation`() = runTest {
+        val heard = MutableSharedFlow<SpeechRecognitionState>()
+        speech = object : SpeechInputSource {
+            override fun isAvailable() = true
+            override fun listen(languageTag: String?) = heard
+        }
+        val ends = listOf<(AssistantViewModel) -> Unit>(
+            { it.type("typed") }, { it.send() }, { it.toggleVoice() }, { it.stopListening() }, { it.newChat() },
+        )
+        ends.forEachIndexed { index, end ->
+            val vm = buildVm(chunks = full("a"))
+            vm.toggleVoice()
+            heard.emit(SpeechRecognitionState.Partial("heard"))
+            assertEquals("heard", vm.draft)
+            preferences.updatePreferences(UserPreferences(favoritesCount = 3 + index))
+            assertEquals(VoiceState.LISTENING, vm.uiState.value.voice)
+
+            end(vm)
+            val draft = vm.draft
+            assertEquals("end $index", 0, heard.subscriptionCount.value)
+            assertEquals(VoiceState.READY, vm.uiState.value.voice)
+            heard.emit(SpeechRecognitionState.Final("late"))
+            assertEquals(draft, vm.draft)
+        }
+    }
+
+    @Test
+    fun `no microphone when voice input is off or there is no recognizer`() = runTest {
+        speech = FakeSpeechInputSource(available = false)
+        assertEquals(VoiceState.HIDDEN, buildVm().uiState.value.voice)
+
+        speech = FakeSpeechInputSource().apply { scriptSuccess(emptyList(), "x") }
+        val vm = buildVm()
+        assertEquals(VoiceState.READY, vm.uiState.value.voice)
+        preferences.updatePreferences(UserPreferences(micInputEnabled = false))
+        assertEquals(VoiceState.HIDDEN, vm.uiState.value.voice)
+        vm.toggleVoice()
+        assertEquals("", vm.draft)
+    }
+
     // ── failure mapping ───────────────────────────────────────────────────────────────────────────
 
     @Test
@@ -454,6 +597,8 @@ class AssistantViewModelTest {
             recordingConfig,
             recordingSecrets,
             FakeFeatureFlagRepository(),
+            preferences,
+            speech,
         )
 
         vm.saveProvider("https://openrouter.ai/api/v1", "gpt-4o-mini", "secret-key")

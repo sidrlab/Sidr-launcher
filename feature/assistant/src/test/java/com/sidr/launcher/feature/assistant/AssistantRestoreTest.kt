@@ -7,6 +7,8 @@ import com.sidr.launcher.core.testing.FakeChatStore
 import com.sidr.launcher.core.testing.FakeFeatureFlagRepository
 import com.sidr.launcher.core.testing.FakeGenerativeAiEngine
 import com.sidr.launcher.core.testing.FakeSecureSecretStore
+import com.sidr.launcher.core.testing.FakeSpeechInputSource
+import com.sidr.launcher.core.testing.FakeUserPreferencesRepository
 import com.sidr.launcher.core.ui.theme.SidrTheme
 import com.sidr.launcher.domain.ai.AiChunk
 import com.sidr.launcher.domain.ai.AiModelId
@@ -42,6 +44,7 @@ class AssistantRestoreTest {
         val configs = FakeAiProviderConfigRepository(config)
         fun viewModel() = AssistantViewModel(
             GenerateReplyUseCase(engine, chats, PromptContextBuilder()), chats, configs, FakeSecureSecretStore(), FakeFeatureFlagRepository(),
+            FakeUserPreferencesRepository(), FakeSpeechInputSource(),
         )
         shown = viewModel()
         val restoration = StateRestorationTester(compose)

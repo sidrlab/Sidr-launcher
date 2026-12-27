@@ -34,6 +34,16 @@
     <string name="assistant_copy">Copy</string>
     <string name="assistant_again">Answer again</string>
     <string name="assistant_reply_cut">Reply cut short</string>
+    <string name="assistant_edit">Edit</string>
+    <string name="assistant_editing">Editing the message</string>
+    <string name="assistant_cancel">Cancel</string>
+    <string name="assistant_search_chats">Search chats</string>
+    <string name="assistant_search_clear">Clear search</string>
+    <string name="assistant_chats_not_found">Nothing found</string>
+    <string name="assistant_rename_chat">Rename chat: %1$s</string>
+    <string name="assistant_chat_name">Chat name</string>
+    <string name="assistant_voice_nothing_heard">No speech heard</string>
+    <string name="assistant_voice_failed">Voice input did not work</string>
 
     <!-- Error surface (DS-5 what / why / next + at most one action) -->
     <string name="assistant_error_title">Assistant could not reply</string>

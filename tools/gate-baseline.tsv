@@ -5,9 +5,9 @@ core/android	12
 core/ui	131
 data/ai-cloud	53
 data/prayer	38
-data/repository	531
+data/repository	534
 domain	705
-feature/assistant	51
+feature/assistant	62
 feature/launcher	338
 feature/permission_education	15
 feature/prayer	19

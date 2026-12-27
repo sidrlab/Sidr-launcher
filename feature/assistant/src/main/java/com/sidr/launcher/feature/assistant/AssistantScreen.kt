@@ -1,5 +1,7 @@
 package com.sidr.launcher.feature.assistant
 
+import android.Manifest
+import android.content.pm.PackageManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -34,12 +36,15 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.password
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sidr.launcher.core.ui.component.SidrIconButton
 import com.sidr.launcher.core.ui.component.SidrPrimaryButton
@@ -87,18 +92,34 @@ fun AssistantScreen(
         snapshotFlow { viewModel.draft }.first { it != question }
         mayCome = false
     }
-    BackHandler(enabled = showChats) { showChats = false }
+    // The microphone never stays on behind another screen.
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.stopListening() }
+
+    val context = LocalContext.current
+    val onVoice = {
+        val granted = context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+        if (granted) viewModel.toggleVoice() else viewModel.askForMicrophone()
+    }
+    val closeChats = {
+        showChats = false
+        viewModel.searchChats("")
+    }
+    BackHandler(enabled = uiState.editing != null) { viewModel.cancelEdit() }
+    BackHandler(enabled = showChats) { closeChats() }
 
     AssistantShell(
         title = sidrString(if (showChats) R.string.assistant_chats else R.string.assistant_title),
-        onBack = { if (showChats) showChats = false else viewModel.navigateBack() },
+        onBack = { if (showChats) closeChats() else viewModel.navigateBack() },
         modifier = modifier,
         actions = {
             if (!showChats) {
                 SidrIconButton(
                     icon = Icons.Filled.Menu,
                     contentDescription = sidrString(R.string.assistant_chats),
-                    onClick = { showChats = true },
+                    onClick = {
+                        viewModel.stopListening()
+                        showChats = true
+                    },
                 )
             }
             SidrIconButton(
@@ -106,7 +127,7 @@ fun AssistantScreen(
                 contentDescription = sidrString(R.string.assistant_new_chat),
                 onClick = {
                     viewModel.newChat()
-                    showChats = false
+                    closeChats()
                 },
             )
         },
@@ -114,10 +135,13 @@ fun AssistantScreen(
         if (showChats) {
             ChatList(
                 chats = uiState.chats,
+                search = viewModel.search,
+                onSearch = viewModel::searchChats,
                 onOpen = {
                     viewModel.openChat(it)
-                    showChats = false
+                    closeChats()
                 },
+                onRename = viewModel::renameChat,
                 onDelete = viewModel::deleteChat,
                 modifier = contentModifier,
             )
@@ -125,10 +149,13 @@ fun AssistantScreen(
             AssistantContent(
                 uiState = uiState,
                 draft = viewModel.draft,
-                onDraftChange = { viewModel.draft = it },
+                onDraftChange = viewModel::type,
                 onSend = viewModel::send,
                 onStop = viewModel::stop,
                 onAnswerAgain = viewModel::answerAgain,
+                onEdit = viewModel::edit,
+                onCancelEdit = viewModel::cancelEdit,
+                onVoice = onVoice,
                 onOpenProvider = viewModel::openProviderSettings,
                 onOpenSettings = viewModel::openSettings,
                 modifier = contentModifier,
