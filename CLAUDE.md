@@ -16,9 +16,9 @@ Vision: **Stage 1 — AI Launcher** (closed) → **portable agent core**, two co
 
 - **Active track: agentic.** Plan [2026-08-18-agentic-track-restart.md](docs/superpowers/plans/2026-08-18-agentic-track-restart.md):
   §0 session protocol; `§HANDOFF` at its end is the live part only.
-- **Now:** the A4′ acceptance tail ([plan](docs/superpowers/plans/2026-11-21-a4-acceptance-tail.md)) — batches 1–3 and
-  the fix round `CODE-GREEN`, three fixes 2026-12-27, gate **2118**. Next: re-acceptance of the changed items on the phone (closes task 14),
-  then the A2/A3 spec (tasks 11–12).
+- **Now:** the A4′ acceptance tail ([plan](docs/superpowers/plans/2026-11-21-a4-acceptance-tail.md)) — batches 1–3, the
+  fix round and three fixes, gate **2118**, `DEVICE-ACCEPTED` 2026-12-27. Next: its formal close (`/sidr-close-block`,
+  the owner runs it), then the A2/A3 spec (tasks 11–12).
 - **Status page:** [ai-context/current-status.md](ai-context/current-status.md) — every stage, what is `CODE-GREEN` /
   `DEVICE-ACCEPTED`, what is next. **Open debt:** [ai-context/known-debt.md](ai-context/known-debt.md) — open it before
   planning a block, before calling a debt closed, at every close.
@@ -34,14 +34,14 @@ Vision: **Stage 1 — AI Launcher** (closed) → **portable agent core**, two co
 | 5 A1′ federated `ToolRegistry` | `CLOSED` 2026-09-10 |
 | 5.5 A1″ tool mass + selection | `CLOSED` 2026-09-20, gate 1439 |
 | 6 A4′ runtime | `CLOSED` 2026-11-21, gate 1914 |
-| 7 A4′ acceptance tail, then A2/A3/A5/A6 | tail batches 1–3 + fix round `CODE-GREEN`, gate 2118 |
+| 7 A4′ acceptance tail, then A2/A3/A5/A6 | tail `DEVICE-ACCEPTED` 2026-12-27, gate 2118; formal close pending |
 
 ## Shipped surface
 
 Status vocabulary: `CODE-GREEN` (gate green, no device claim) / `DEVICE-ACCEPTED` (the owner ran on-device verification
 and signed off — an agent-driven `adb`/`uiautomator` pass does not count) / `CLOSED` (both, plus every residual
 limitation named, not implied absent). Most of the below is `DEVICE-ACCEPTED` on the SM-A325F; `CODE-GREEN` only:
-DS-5, I18N-1, FastPath's `tr` forms, the A4′ tail and its fix round. Detail: `docs/architecture.md` § «Shipped surface — detail».
+DS-5, I18N-1, FastPath's `tr` forms. Detail: `docs/architecture.md` § «Shipped surface — detail».
 
 - **Launcher core** — home, drawer, settings, launch; fully offline.
 - **FastPath** — `RuleBasedIntentMatcher`, `en`/`ru`/`tr`; trigger matching is locale-blind.

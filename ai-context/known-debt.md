@@ -81,8 +81,8 @@
 - **A4′ tail, batch 3 (ADR «2026-11-27 — Пачка 3 хвоста A4′: слот выученной формы по формам слова», `CODE-GREEN`):**
   residuals (`play_store_search` outside the constant set, the set is hand-kept, a model correction taken
   for a form) and one owner question are in that ADR.
-- **A4′ tail fix round (ADR «2026-11-29 — Раунд исправлений хвоста A4′ после приёмки 2026-11-28», `CODE-GREEN`, not on
-  the phone):** residuals (FastPath-hit latency Ф8, Samsung system apps by the model's English name, an invented alarm
+- **A4′ tail fix round (ADR «2026-11-29 — Раунд исправлений хвоста A4′ после приёмки 2026-11-28», `DEVICE-ACCEPTED`
+  2026-12-27):** residuals (FastPath-hit latency Ф8, Samsung system apps by the model's English name, an invented alarm
   time set unseen, «Messenger» binding Telegram) and five owner questions are in that ADR.
 - **Context cleanup (ADR «2026-12-24 — Чистка контекста и процесса: закрыта решением владельца без граничного гейта»):** **(1)** no boundary gate since `b5925b70`; after the
   fix wave `db3f49b1` only `:app` ran (scoped, 99 / 0 / 0) — the boundary run comes with the next code change; **(2)** ~447 re-commented Kotlin files were reviewed without the code
@@ -106,7 +106,7 @@
 - **Not owned by any block:** `RoomColumnNames` is hand-written and its guard scans **it**, not the
   entities or the exported schema (a forgotten column passes; matters since `goal_text` is raw command
   text; agrees with `schemas/…/5.json` today).
-- **Found by the 2026-12-24 check of `origin/SidrOS` against the code** (three more, fixed 2026-12-27, `CODE-GREEN`: the
+- **Found by the 2026-12-24 check of `origin/SidrOS` against the code** (three more, fixed and `DEVICE-ACCEPTED` 2026-12-27: the
   chat ignored local-only mode; an unread app list erased aliases and learned choices; an opened address lost its case).
   Open: **(1)** `FeatureFlagRepositoryImpl` answers a DataStore read failure with the defaults, so `localOnlyMode` reads
   `false` for that moment; **(2)** `CancelAgentSessionUseCase` does not stop a `run()` already going (its KDoc says it

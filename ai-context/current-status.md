@@ -11,19 +11,18 @@
 
 - **Active:** the A4′ acceptance tail ([plan](../docs/superpowers/plans/2026-11-21-a4-acceptance-tail.md)). Batches 1–3
   `CODE-GREEN` (2026-11-23 / -27 / -27); the owner ran them on the SM-A325F 2026-11-28
-  ([checklist](../docs/superpowers/plans/2026-11-28-a4-tail-acceptance.md)) — eight findings Ф1–Ф8, nothing signed off;
-  the fix round `CODE-GREEN` 2026-11-29, not on a phone (ADR «2026-11-29 — Раунд исправлений хвоста A4′ после приёмки
-  2026-11-28»).
+  ([checklist](../docs/superpowers/plans/2026-11-28-a4-tail-acceptance.md)) — eight findings Ф1–Ф8;
+  the fix round (ADR «2026-11-29 — Раунд исправлений хвоста A4′ после приёмки 2026-11-28») and the changed items
+  `DEVICE-ACCEPTED` 2026-12-27 on build `cbe2d81` (same checklist, «Повторная приёмка»; the owner's one answer «всё ок»).
 - **Gate:** `GATE GREEN` **2118 / 0 / 0**, 2026-12-27 — `:domain` 707 · `:data:repository` 529 · `:feature:launcher` 331
   · `:core:ui` 131 · `:consumer:jvm` 102 · `:app` 99 · `:feature:settings` 44 · `:feature:assistant` 42 · `:core:android`
   12 · other four 121. Floor (`tools/gate-baseline.tsv`) 2118. Roborazzi and `:app:assembleRelease` last green 2026-11-29.
-- **Three fixes 2026-12-27**, `CODE-GREEN`, not on a phone — to be seen in the same re-acceptance: in local-only mode the
+- **Three fixes 2026-12-27**, `DEVICE-ACCEPTED` the same day (the failed app-list read itself is held by tests only): in local-only mode the
   Assistant chat sends nothing and offers only the way to Settings; an app list that cannot be read no longer erases aliases and learned choices;
   an opened address keeps the case of its path. What the same check found and left open — the last item of
   [known-debt.md](known-debt.md).
-- **Next:** the re-acceptance of the changed items (section «Повторная приёмка» of the 2026-11-28 checklist) — it closes
-  tail task 14; then the A2/A3 spec (tasks 11–12: a full assistant, a dialogue on clarify), `brainstorm → spec → plan →
-  build`.
+- **Next:** the tail's formal close (`/sidr-close-block`, run by the owner), then the A2/A3 spec (tasks 11–12: a full
+  assistant, a dialogue on clarify), `brainstorm → spec → plan → build`.
 - **Open owner questions** live in the four tail ADRs: batch 1 (question 2 answered 2026-11-27 — no host check; the `tr`
   Class B line signed 2026-11-28), batch 2 (four), batch 3 (one — `play_store_search` in the constant set), fix round
   (five); the older ones (N3, `secure_delete`, R14-38, E6-R2/R3, the candidate blocks) — `§HANDOFF`, «Открыто у владельца».
@@ -46,7 +45,7 @@
 | **5** A1′ federated `ToolRegistry` | ✅ `CLOSED` 2026-09-10 (`ru-RU` only) | ADR «Этап 5 (A1′)» |
 | **5.5 / 5.5b** A1″ tool mass + selection, phases 0–3b | ✅ `CLOSED` 2026-09-20, gate **1439**, `ru`/`tr`/`en`; signed build `db1e75d` **unfixed** | ADR «Этап 5.5 (A1″)» |
 | **6** A4′ runtime, spec [2026-09-21-a4-runtime-design.md](../docs/superpowers/specs/2026-09-21-a4-runtime-design.md) | ✅ `CLOSED` 2026-11-21, gate **1914**, `ru` + `tr`: phases 0 **1463** · 1 **1485** · 2 **1560** · 3a **1673** · 3b **1821** · 4 **1910**, one owner acceptance at the end | block ADR «2026-11-21 — Этап 6 (A4′)…»; phase ADRs 3a (two), 3b, 4, «D3, поправка»; records in the `§HANDOFF` archive |
-| **7** A4′ acceptance tail (twelve tasks), then A2/A3/A5/A6 | tail plan: batch 1 `CODE-GREEN` 2026-11-23, gate **2014** (a host check built and dropped 2026-11-27); batch 2 `CODE-GREEN` 2026-11-27, gate **2073**; batch 3 `CODE-GREEN` 2026-11-27, gate **2078**; acceptance 2026-11-28, fix round `CODE-GREEN` 2026-11-29, gate **2110**; A2/A3/A5/A6 their own spec (`brainstorm → spec → plan → build`) | ADRs «Пачка 1 хвоста A4′…», «D1, поправка…», «D3, вторая поправка…», «Пачка 2 хвоста A4′…», «Пачка 3 хвоста A4′…», «Раунд исправлений хвоста A4′…» |
+| **7** A4′ acceptance tail (twelve tasks), then A2/A3/A5/A6 | tail plan: batch 1 `CODE-GREEN` 2026-11-23, gate **2014** (a host check built and dropped 2026-11-27); batch 2 `CODE-GREEN` 2026-11-27, gate **2073**; batch 3 `CODE-GREEN` 2026-11-27, gate **2078**; acceptance 2026-11-28, fix round 2026-11-29, gate **2110**; three fixes, gate **2118**, and `DEVICE-ACCEPTED` 2026-12-27; formal close pending; A2/A3/A5/A6 their own spec (`brainstorm → spec → plan → build`) | ADRs «Пачка 1 хвоста A4′…», «D1, поправка…», «D3, вторая поправка…», «Пачка 2 хвоста A4′…», «Пачка 3 хвоста A4′…», «Раунд исправлений хвоста A4′…» |
 
 The four strategic ADRs (2026-08-19): **1/4** understanding belongs to the model, execution to the
 deterministic layer — `llmRouterEnabled` inverted onto `localOnlyMode` / `flag_local_only`, default
@@ -81,11 +80,11 @@ are not offered).
 
 - **`DEVICE-ACCEPTED` on the SM-A325F (Android 13, the owner's own runs):** the launcher core, FastPath (`ru`, `en`),
   BYOK Assistant + the bridge, memory, suggestions, prayer, the design system v1.1, A0, A1′, A1″ (`ru`/`tr`/`en`,
-  signed build `db1e75d` unfixed), A4′ (2026-11-21).
+  signed build `db1e75d` unfixed), A4′ (2026-11-21), the A4′ tail (run 2026-11-28, its changed items and the three fixes
+  of 2026-12-27 — 2026-12-27; items marked `[!]` / `[-]` in the checklist stay as marked).
 - **`CODE-GREEN` only:** DS-5 (its checklist never run since 2026-07-13); I18N-1 (verified only by agent-driven
   `adb`/`uiautomator` — offline path, live TalkBack, fontScale 2.0, the per-app-language picker untested); DS-6B's MWL
-  times (cross-implementation only); FastPath's `tr` forms; the A4′ tail — batches 1–3 run by the owner 2026-11-28 but
-  not signed off, the fix round not on a phone.
+  times (cross-implementation only); FastPath's `tr` forms.
 - **Not applicable:** A0.5's device acceptance (`:consumer:jvm` has no device).
 
 ## Not claimed
@@ -100,7 +99,7 @@ are not offered).
   bytes (SQLite free pages); memory and settings start from defaults on a new phone.
 - **The fix round** (step 1a by label, the model's usual app name and package tail, the one-card uninstall, a
   device-read duration/time, 2c with no card, launches recorded by the engine, equal widths, the favourite's long
-  press) — not seen on a phone; the latency Ф8 never measured; the Home alarm chip removed until A6 (restore from
+  press) — accepted 2026-12-27 by one answer, without what R3 and R6 asked to write down; the latency Ф8 never measured; the Home alarm chip removed until A6 (restore from
   `494e2383`). Decision 8 is not delivered for search (owner: «Не для шагов наружу»).
 - **Context hygiene** claims bytes (`wc -c`), never tokens; `DecisionsOrientationGuardTest` holds that every heading is
   present, not that its mark is true.
