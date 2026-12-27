@@ -117,9 +117,9 @@ class AiRequestGuardTest {
      * [AiError::class.java.declaredClasses] only enumerates classes nested *inside* [AiError]'s own
      * `.class` file — it would silently miss a variant declared as a top-level sibling elsewhere in the
      * package (Kotlin sealed interfaces permit same-module subtypes, not just nested ones). The subtype
-     * **count** is pinned below as a second, independent check: today all 9 variants
+     * **count** is pinned below as a second, independent check: today all 10 variants
      * (`Offline`/`MissingCredentials`/`Unauthorized`/`RateLimited`/`Timeout`/`Network`/`ServerError`/
-     * `InvalidRequest`/`Unknown`) are nested in `AiError.kt` (verified by `grep ": AiError"` repo-wide —
+     * `InvalidRequest`/`InsecureTransport`/`Unknown`) are nested in `AiError.kt` (verified by `grep ": AiError"` repo-wide —
      * the only non-nested hits are the `AiChunk.Failed(error: AiError)` field-type reference and a
      * `mapHttpError(...): AiError` return-type annotation, neither a class declaration). If a future
      * variant were added outside the nested set, this count assertion fails even though the field-name
@@ -131,7 +131,7 @@ class AiRequestGuardTest {
         assertEquals(
             "AiError's nested-subtype count drifted — a variant may have been added outside declaredClasses' " +
                 "reach (a top-level sibling), which would make the field-name scan below silently incomplete",
-            9,
+            10,
             subtypes.size,
         )
 
