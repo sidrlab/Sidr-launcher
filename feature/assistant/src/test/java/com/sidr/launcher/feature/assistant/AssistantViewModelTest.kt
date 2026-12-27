@@ -81,8 +81,9 @@ class AssistantViewModelTest {
         script: ((AiRequest) -> List<AiChunk>)? = null,
         flags: FakeFeatureFlagRepository = FakeFeatureFlagRepository(),
         engine: GenerativeAiEngine = FakeGenerativeAiEngine(chunks = chunks, script = script),
+        opened: OpenedChat = OpenedChat(),
     ) = AssistantViewModel(
-        GenerateReplyUseCase(engine, chats, PromptContextBuilder()), chats, configRepo, secretStore, flags, preferences, speech,
+        GenerateReplyUseCase(engine, chats, PromptContextBuilder()), chats, configRepo, secretStore, flags, preferences, speech, opened,
     )
 
     private fun AssistantViewModel.ask(question: String) {
@@ -148,6 +149,32 @@ class AssistantViewModelTest {
         assertEquals(listOf("new"), requests.single().messages.map { it.content })
         assertEquals(listOf(question("new"), reply("a")), asked.uiState.value.turns)
         assertEquals(listOf("new", "old"), asked.uiState.value.chats?.map { it.title })
+    }
+
+    @Test
+    fun `coming back goes on with the chat that was left, a new one or an older one`() = runTest {
+        val old = (chats.start("old") as OperationResult.Success).value
+        chats.start("latest")
+        val opened = OpenedChat()
+        fun come() = buildVm(chunks = full("a"), opened = opened).apply { enter(question = null, send = false) }
+
+        come().run {
+            assertEquals(listOf(question("latest")), uiState.value.turns)
+            newChat()
+        }
+        come().run {
+            assertTrue("the new chat, not the latest one", uiState.value.turns.isEmpty())
+            openChat(old)
+        }
+        come().run {
+            assertEquals(listOf(question("old")), uiState.value.turns)
+            deleteChat(old)
+        }
+        come().run {
+            assertTrue(uiState.value.turns.isEmpty())
+            ask("asked")
+        }
+        assertEquals(listOf(question("asked"), reply("a")), come().uiState.value.turns)
     }
 
     @Test
@@ -599,6 +626,7 @@ class AssistantViewModelTest {
             FakeFeatureFlagRepository(),
             preferences,
             speech,
+            OpenedChat(),
         )
 
         vm.saveProvider("https://openrouter.ai/api/v1", "gpt-4o-mini", "secret-key")

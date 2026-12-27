@@ -373,6 +373,7 @@ private fun LineField(
     // A name to be typed over is entered at its end.
     var edited by remember { mutableStateOf(TextFieldValue()) }
     val field = if (edited.text == value) edited else TextFieldValue(value, TextRange(value.length))
+    var reported by remember(value) { mutableStateOf(value) }
     SidrSurface(tone = SidrSurfaceTone.SURFACE, shape = SidrShapes.medium, modifier = modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.heightIn(min = LINE_FIELD_HEIGHT).padding(start = Spacing.md),
@@ -384,7 +385,10 @@ private fun LineField(
                     value = field,
                     onValueChange = {
                         edited = it
-                        onValueChange(it.text)
+                        if (it.text != reported) {
+                            reported = it.text
+                            onValueChange(it.text)
+                        }
                     },
                     singleLine = true,
                     textStyle = MaterialTheme.typography.bodyMedium.copy(color = SidrTheme.colors.text),

@@ -93,6 +93,8 @@ fun SidrAssistantComposer(
     // Text that came from outside — dictated, or a question to be edited — leaves the cursor at its end.
     var edited by remember { mutableStateOf(TextFieldValue()) }
     val field = if (edited.text == value) edited else TextFieldValue(value, TextRange(value.length))
+    // The keyboard reports the same text again when a word ends, after sending too: only a change is an edit.
+    var reported by remember(value) { mutableStateOf(value) }
     val canSend = value.isNotBlank() && !sending
 
     SidrSurface(
@@ -115,7 +117,10 @@ fun SidrAssistantComposer(
                     value = field,
                     onValueChange = {
                         edited = it
-                        onValueChange(it.text)
+                        if (it.text != reported) {
+                            reported = it.text
+                            onValueChange(it.text)
+                        }
                     },
                     maxLines = MAX_LINES,
                     textStyle = LocalTextStyle.current.merge(

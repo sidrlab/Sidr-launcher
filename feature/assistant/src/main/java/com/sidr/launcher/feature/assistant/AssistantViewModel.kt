@@ -73,6 +73,7 @@ class AssistantViewModel @Inject constructor(
     private val featureFlags: FeatureFlagRepository,
     private val preferences: UserPreferencesRepository,
     private val speech: SpeechInputSource,
+    private val opened: OpenedChat,
 ) : ViewModel() {
 
     private val _navigationEvents = Channel<NavigationEvent>(Channel.BUFFERED)
@@ -90,6 +91,10 @@ class AssistantViewModel @Inject constructor(
     /** The reply that is arriving. */
     private var reply: Job? = null
     private var chat: ChatId? = null
+        set(value) {
+            field = value
+            opened.last = OpenedChat.Opened(value)
+        }
     private var entered = false
 
     /** What stood in the composer before a question took its place to be edited. */
@@ -166,7 +171,8 @@ class AssistantViewModel @Inject constructor(
 
     /**
      * The screen is shown. With a [question] it is a new chat: sent at once if [send] — the user typed it and asked to — and
-     * the assistant can send, otherwise left in the composer. Without one the latest chat goes on. Only the first call counts.
+     * the assistant can send, otherwise left in the composer. Without one the chat that was left goes on ([OpenedChat]), or
+     * else the latest one. Only the first call counts.
      */
     @OptIn(ExperimentalCoroutinesApi::class)
     fun enter(question: String?, send: Boolean) {
@@ -176,6 +182,11 @@ class AssistantViewModel @Inject constructor(
             searches.flatMapLatest { store.observeChats(it).catch { } }.collect { chats -> _uiState.update { it.copy(chats = chats) } }
         }
         if (question.isNullOrBlank()) {
+            val left = opened.last
+            if (left != null) {
+                exclusive { if (left.id == null) showNew() else show(left.id) }
+                return
+            }
             exclusive {
                 when (val latest = store.latest()) {
                     is OperationResult.Success -> latest.value?.let { show(it) }
@@ -184,6 +195,7 @@ class AssistantViewModel @Inject constructor(
             }
             return
         }
+        chat = null
         draft = question
         if (send) {
             viewModelScope.launch {

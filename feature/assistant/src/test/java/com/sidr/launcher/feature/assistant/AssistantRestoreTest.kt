@@ -44,7 +44,7 @@ class AssistantRestoreTest {
         val configs = FakeAiProviderConfigRepository(config)
         fun viewModel() = AssistantViewModel(
             GenerateReplyUseCase(engine, chats, PromptContextBuilder()), chats, configs, FakeSecureSecretStore(), FakeFeatureFlagRepository(),
-            FakeUserPreferencesRepository(), FakeSpeechInputSource(),
+            FakeUserPreferencesRepository(), FakeSpeechInputSource(), OpenedChat(),
         )
         shown = viewModel()
         val restoration = StateRestorationTester(compose)
