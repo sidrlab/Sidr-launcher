@@ -8,6 +8,7 @@ import com.sidr.launcher.domain.ai.GenerativeAiEngine
 import com.sidr.launcher.domain.ai.GenerativeRouter
 import com.sidr.launcher.domain.ai.PromptContextBuilder
 import com.sidr.launcher.domain.connectivity.ConnectivityChecker
+import com.sidr.launcher.domain.preferences.FeatureFlagRepository
 import com.sidr.launcher.domain.security.SecureSecretStore
 import dagger.Module
 import dagger.Provides
@@ -47,12 +48,14 @@ object GenerationProvidesModule {
         connectivity: ConnectivityChecker,
         secretStore: SecureSecretStore,
         configRepo: AiProviderConfigRepository,
+        featureFlags: FeatureFlagRepository,
     ): GenerativeRouter = DefaultGenerativeRouter(
         cloud = cloud,
         fallback = fallback,
         connectivity = connectivity,
         secretStore = secretStore,
         configRepo = configRepo,
+        featureFlags = featureFlags,
     )
 
     @Provides

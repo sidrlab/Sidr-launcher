@@ -6,11 +6,13 @@ import com.sidr.launcher.domain.ai.AiRequest
 import com.sidr.launcher.domain.ai.GenerativeAiEngine
 import com.sidr.launcher.domain.ai.GenerativeRouter
 import com.sidr.launcher.domain.connectivity.ConnectivityChecker
+import com.sidr.launcher.domain.preferences.FeatureFlagRepository
 import com.sidr.launcher.domain.result.OperationResult
 import com.sidr.launcher.domain.security.SecretKeys
 import com.sidr.launcher.domain.security.SecureSecretStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flow
 
@@ -19,10 +21,10 @@ import kotlinx.coroutines.flow.flow
  *
  * Selection order at each collection:
  *   1. Ph6 ONNX slot (reserved — no impl yet; insert here with no edit to cloud/static branches)
- *   2. Cloud [cloud] — iff online **and** provider config present **and** non-blank key stored
+ *   2. Cloud [cloud] — iff local-only mode is off **and** online **and** provider config present **and** non-blank key stored
  *   3. Static fallback [fallback] — always eligible, never fails
  *
- * Selection runs inside the cold [flow] so connectivity/key/config changes between calls are
+ * Selection runs inside the cold [flow] so local-only/connectivity/key/config changes between calls are
  * respected (latest-wins). [canUseCloud] never throws: [SecureSecretStore.get] returns
  * [OperationResult] by contract; [firstOrNull] handles a non-emitting [activeConfig] flow
  * defensively. A [OperationResult.Failure] from the store is treated as "no usable key → static".
@@ -38,6 +40,7 @@ class DefaultGenerativeRouter(
     private val connectivity: ConnectivityChecker,
     private val secretStore: SecureSecretStore,
     private val configRepo: AiProviderConfigRepository,
+    private val featureFlags: FeatureFlagRepository,
 ) : GenerativeRouter {
 
     override fun generate(request: AiRequest): Flow<AiChunk> = flow {
@@ -51,6 +54,7 @@ class DefaultGenerativeRouter(
     }
 
     private suspend fun canUseCloud(): Boolean {
+        if (featureFlags.getFlags().first().localOnlyMode) return false
         if (!connectivity.isOnline()) return false
         val config = configRepo.activeConfig().firstOrNull() ?: return false
         val result = secretStore.get(SecretKeys.apiKey(config.providerId))

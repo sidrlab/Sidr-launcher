@@ -91,7 +91,7 @@ class HandleUserCommandUseCase(
         if (normalized.isEmpty()) return FastPathAnswer(CommandOutcome.Empty)
 
         val match = matcher.match(normalized)
-        val intent = match.best.intent
+        val intent = match.best.intent.withPathAsTyped(rawInput)
 
         // Forks F1-2, F1-3: a launch the matcher claimed is RESOLVED
         // before its confidence is believed. "открой gmail и проверь новые письма" is claimed at 0.90
@@ -163,6 +163,21 @@ class HandleUserCommandUseCase(
                 is OperationResult.Success -> routeAction(resolved.value)
             },
         )
+    }
+
+    /**
+     * The matcher reads lowercased text, but a URL's path is case-sensitive (`youtu.be/dQw…`): the opened address takes
+     * its path back from the word the user typed. Scheme and host stay as the matcher judged them.
+     */
+    private fun LauncherIntent.withPathAsTyped(rawInput: String): LauncherIntent {
+        if (this !is LauncherIntent.OpenUrlIntent) return this
+        val pathStart = url.indexOf('/', startIndex = url.indexOf("://") + 3)
+        if (pathStart < 0) return this
+        val typed = rawInput.split(WHITESPACE).firstOrNull { word ->
+            val lower = CommandNormalizer.normalize(word)
+            lower == url || "https://$lower" == url
+        } ?: return this
+        return copy(url = url.substring(0, pathStart) + "/" + typed.substringAfter("://").substringAfter('/'))
     }
 
     /**

@@ -12,6 +12,7 @@ import com.sidr.launcher.domain.ai.AiProviderConfigRepository
 import com.sidr.launcher.domain.ai.AiProviderId
 import com.sidr.launcher.domain.ai.AiStopReason
 import com.sidr.launcher.domain.ai.GenerateReplyUseCase
+import com.sidr.launcher.domain.preferences.FeatureFlagRepository
 import com.sidr.launcher.domain.result.OperationResult
 import com.sidr.launcher.domain.security.SecretKeys
 import com.sidr.launcher.domain.security.SecureSecretStore
@@ -47,6 +48,7 @@ class AssistantViewModel @Inject constructor(
     private val generateReply: GenerateReplyUseCase,
     private val providerConfig: AiProviderConfigRepository,
     private val secretStore: SecureSecretStore,
+    private val featureFlags: FeatureFlagRepository,
 ) : ViewModel() {
 
     private val _navigationEvents = Channel<NavigationEvent>(Channel.BUFFERED)
@@ -82,6 +84,16 @@ class AssistantViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+    init {
+        viewModelScope.launch {
+            featureFlags.getFlags().collect { flags -> _uiState.update { it.copy(localOnly = flags.localOnlyMode) } }
+        }
+    }
+
+    fun openSettings() {
+        _navigationEvents.trySend(NavigationEvent.NavigateTo(Routes.Settings.ROUTE))
     }
 
     fun navigateBack() {

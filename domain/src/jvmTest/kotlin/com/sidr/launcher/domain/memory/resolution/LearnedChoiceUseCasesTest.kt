@@ -4,6 +4,8 @@ import com.sidr.launcher.core.testing.FakeInstalledAppsRepository
 import com.sidr.launcher.core.testing.FakeResolutionPreferenceStore
 import com.sidr.launcher.domain.action.ActionId
 import com.sidr.launcher.domain.model.InstalledApp
+import com.sidr.launcher.domain.result.OperationError
+import com.sidr.launcher.domain.result.OperationResult
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -48,6 +50,13 @@ class LearnedChoiceUseCasesTest {
         store.upsert(pref("bank", "com.a", streak = 1))
         DeleteLearnedChoiceUseCase(store).delete(key("bank"), ResolutionContext.None)
         assertTrue(store.observeAll().first().isEmpty())
+    }
+
+    @Test fun `prune deletes nothing when the app list cannot be read`() = runTest {
+        apps.errorToReturn = OperationError.UnknownError()
+        store.upsert(pref("bank", "com.a", streak = 1))
+        assertTrue(PruneUnavailableLearnedChoicesUseCase(store, apps).prune() is OperationResult.Failure)
+        assertEquals(1, store.observeAll().first().size)
     }
 
     @Test fun `prune deletes rows whose target is not installed`() = runTest {

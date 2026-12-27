@@ -5,7 +5,7 @@
 > with an ADR, the ADR wins. Statuses: `CODE-GREEN` (gate green, no device claim) / `DEVICE-ACCEPTED` (the owner ran it
 > on the phone and signed off; an agent-driven `adb`/`uiautomator` pass does not count) / `CLOSED` (both, every residual
 > named). The file as it stood before 2026-11-29 (1 985 lines, every header entry since 2026-07) is verbatim at
-> `docs-archive-2026-12:ai-context/archive/current-status-2026-11-29.md`. Last re-based: 2026-12-24.
+> `docs-archive-2026-12:ai-context/archive/current-status-2026-11-29.md`. Last re-based: 2026-12-27.
 
 ## Now
 
@@ -14,13 +14,13 @@
   ([checklist](../docs/superpowers/plans/2026-11-28-a4-tail-acceptance.md)) — eight findings Ф1–Ф8, nothing signed off;
   the fix round `CODE-GREEN` 2026-11-29, not on a phone (ADR «2026-11-29 — Раунд исправлений хвоста A4′ после приёмки
   2026-11-28»).
-- **Gate:** `GATE GREEN` **2110 / 0 / 0**, 575 executed — `:domain` 705 · `:data:repository` 527 · `:feature:launcher` 331
-  · `:core:ui` 131 · `:consumer:jvm` 102 · `:app` 99 · `:feature:settings` 42 · `:feature:assistant` 40 · `:core:android`
-  12 · other four 121. Floor (`tools/gate-baseline.tsv`) 2110. Roborazzi and `:app:assembleRelease` green.
-  Last boundary run: `b5925b70`, 2026-11-29. **None since:** later commits change comments, documents and
-  `tools/comment-only-diff.sh` only;
-  the cleanup was closed without a gate by the owner's decision (2026-12-24), scoped
-  `:app` 99 / 0 / 0 on the closing text. The next boundary run is due with the next code change, not before the re-acceptance.
+- **Gate:** `GATE GREEN` **2118 / 0 / 0**, 2026-12-27 — `:domain` 707 · `:data:repository` 529 · `:feature:launcher` 331
+  · `:core:ui` 131 · `:consumer:jvm` 102 · `:app` 99 · `:feature:settings` 44 · `:feature:assistant` 42 · `:core:android`
+  12 · other four 121. Floor (`tools/gate-baseline.tsv`) 2118. Roborazzi and `:app:assembleRelease` last green 2026-11-29.
+- **Three fixes 2026-12-27**, `CODE-GREEN`, not on a phone — to be seen in the same re-acceptance: in local-only mode the
+  Assistant chat sends nothing and offers only the way to Settings; an app list that cannot be read no longer erases aliases and learned choices;
+  an opened address keeps the case of its path. What the same check found and left open — the last item of
+  [known-debt.md](known-debt.md).
 - **Next:** the re-acceptance of the changed items (section «Повторная приёмка» of the 2026-11-28 checklist) — it closes
   tail task 14; then the A2/A3 spec (tasks 11–12: a full assistant, a dialogue on clarify), `brainstorm → spec → plan →
   build`.

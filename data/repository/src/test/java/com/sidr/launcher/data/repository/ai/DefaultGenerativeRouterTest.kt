@@ -2,6 +2,7 @@ package com.sidr.launcher.data.repository.ai
 
 import com.sidr.launcher.core.testing.FakeAiProviderConfigRepository
 import com.sidr.launcher.core.testing.FakeConnectivityChecker
+import com.sidr.launcher.core.testing.FakeFeatureFlagRepository
 import com.sidr.launcher.core.testing.FakeGenerativeAiEngine
 import com.sidr.launcher.core.testing.FakeSecureSecretStore
 import com.sidr.launcher.domain.ai.AiChunk
@@ -12,6 +13,7 @@ import com.sidr.launcher.domain.ai.AiProviderId
 import com.sidr.launcher.domain.ai.AiRequest
 import com.sidr.launcher.domain.ai.AiRole
 import com.sidr.launcher.domain.ai.AiStopReason
+import com.sidr.launcher.domain.preferences.FeatureFlags
 import com.sidr.launcher.domain.result.OperationError
 import com.sidr.launcher.domain.security.SecretKeys
 import kotlinx.coroutines.flow.toList
@@ -43,13 +45,23 @@ class DefaultGenerativeRouterTest {
         connectivity: FakeConnectivityChecker = FakeConnectivityChecker(initiallyOnline = true),
         secretStore: FakeSecureSecretStore = FakeSecureSecretStore(),
         configRepo: FakeAiProviderConfigRepository = FakeAiProviderConfigRepository(config),
+        localOnly: Boolean = false,
     ) = DefaultGenerativeRouter(
         cloud = cloud,
         fallback = fallback,
         connectivity = connectivity,
         secretStore = secretStore,
         configRepo = configRepo,
+        featureFlags = FakeFeatureFlagRepository(FeatureFlags(localOnlyMode = localOnly)),
     )
+
+    @Test
+    fun `local-only on - the cloud engine is never asked`() = runTest {
+        val cloud = FakeGenerativeAiEngine(cloudChunks)
+        val store = FakeSecureSecretStore().also { it.put(SecretKeys.apiKey(providerId), "key123") }
+        router(cloud = cloud, secretStore = store, localOnly = true).generate(request).toList()
+        assertNull(cloud.lastRequest)
+    }
 
     // ── Offline → static ────────────────────────────────────────────────────
 

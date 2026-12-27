@@ -9,7 +9,9 @@ import com.sidr.launcher.domain.memory.resolution.LearnedChoiceView
 import com.sidr.launcher.domain.memory.resolution.ObserveLearnedChoicesUseCase
 import com.sidr.launcher.domain.memory.resolution.PruneUnavailableLearnedChoicesUseCase
 import com.sidr.launcher.domain.memory.resolution.ResolutionContext
+import com.sidr.launcher.domain.result.OperationResult
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -24,7 +26,6 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 data class LearnedChoicesUiState(
     val choices: List<LearnedChoiceMemoryUiModel> = emptyList(),
@@ -72,7 +73,10 @@ class LearnedChoicesViewModel @Inject constructor(
 
     private fun observeChoices(): Flow<LearnedChoicesUiState> = flow {
         emit(LearnedChoicesUiState(isLoading = true))
-        pruneUnavailableBestEffort()
+        if (!pruneUnavailableBestEffort()) {
+            emit(LearnedChoicesUiState(isLoading = false, errorMessage = LOAD_ERROR, canRetry = true))
+            return@flow
+        }
         emitAll(
             observeLearnedChoices.observe().map { choices ->
                 val mapped = choices.mapNotNull(::safeChoiceOrNull)
@@ -94,15 +98,15 @@ class LearnedChoicesViewModel @Inject constructor(
         )
     }
 
-    private suspend fun pruneUnavailableBestEffort() {
+    private suspend fun pruneUnavailableBestEffort(): Boolean =
         try {
-            pruneUnavailableLearnedChoices.prune()
+            pruneUnavailableLearnedChoices.prune() is OperationResult.Success
         } catch (e: CancellationException) {
             throw e
         } catch (_: RuntimeException) {
             // Display-time prune is best-effort; the guarded observe path still drives the screen.
+            true
         }
-    }
 
     private fun safeChoiceOrNull(choice: LearnedChoiceView): LearnedChoiceMemoryUiModel? =
         try {

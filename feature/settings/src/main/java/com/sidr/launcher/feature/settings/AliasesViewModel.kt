@@ -87,7 +87,10 @@ class AliasesViewModel @Inject constructor(
 
     private fun observeState(): Flow<AliasesUiState> = flow {
         emit(AliasesUiState(isLoading = true))
-        pruneUnavailableBestEffort()
+        if (!pruneUnavailableBestEffort()) {
+            emit(AliasesUiState(isLoading = false, errorMessage = LOAD_ERROR, canRetry = true))
+            return@flow
+        }
         val pickerApps = (installedApps.getInstalledApps() as? OperationResult.Success)
             ?.value
             .orEmpty()
@@ -113,15 +116,15 @@ class AliasesViewModel @Inject constructor(
         )
     }
 
-    private suspend fun pruneUnavailableBestEffort() {
+    private suspend fun pruneUnavailableBestEffort(): Boolean =
         try {
-            pruneUnavailableAliases.prune()
+            pruneUnavailableAliases.prune() is OperationResult.Success
         } catch (e: CancellationException) {
             throw e
         } catch (_: RuntimeException) {
             // Display-time prune is best-effort; observe still drives the visible list.
+            true
         }
-    }
 
     private companion object {
         const val LOAD_ERROR = "couldn't load aliases - retry"

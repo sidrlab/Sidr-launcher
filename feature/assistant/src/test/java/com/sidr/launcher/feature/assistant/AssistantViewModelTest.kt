@@ -1,6 +1,7 @@
 package com.sidr.launcher.feature.assistant
 
 import com.sidr.launcher.core.testing.FakeAiProviderConfigRepository
+import com.sidr.launcher.core.testing.FakeFeatureFlagRepository
 import com.sidr.launcher.core.testing.FakeGenerativeAiEngine
 import com.sidr.launcher.core.testing.FakeSecureSecretStore
 import com.sidr.launcher.domain.ai.AiChunk
@@ -13,10 +14,11 @@ import com.sidr.launcher.domain.ai.AiRequest
 import com.sidr.launcher.domain.ai.AiStopReason
 import com.sidr.launcher.domain.ai.GenerateReplyUseCase
 import com.sidr.launcher.domain.ai.PromptContextBuilder
+import com.sidr.launcher.domain.preferences.FeatureFlags
 import com.sidr.launcher.domain.result.OperationResult
+import com.sidr.launcher.domain.security.SecretKey
 import com.sidr.launcher.domain.security.SecretKeys
 import com.sidr.launcher.domain.security.SecureSecretStore
-import com.sidr.launcher.domain.security.SecretKey
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -55,10 +57,21 @@ class AssistantViewModelTest {
     private fun buildVm(
         chunks: List<AiChunk> = emptyList(),
         script: ((AiRequest) -> List<AiChunk>)? = null,
+        flags: FakeFeatureFlagRepository = FakeFeatureFlagRepository(),
     ): AssistantViewModel {
         val engine = FakeGenerativeAiEngine(chunks = chunks, script = script)
         val useCase = GenerateReplyUseCase(engine, PromptContextBuilder())
-        return AssistantViewModel(useCase, configRepo, secretStore)
+        return AssistantViewModel(useCase, configRepo, secretStore, flags)
+    }
+
+    @Test
+    fun `local-only mode reaches the state and follows the switch`() = runTest {
+        val flags = FakeFeatureFlagRepository(FeatureFlags(localOnlyMode = true))
+        val vm = buildVm(flags = flags)
+        assertTrue(vm.uiState.value.localOnly)
+
+        flags.updateFlags(FeatureFlags(localOnlyMode = false))
+        assertFalse(vm.uiState.value.localOnly)
     }
 
     // ── send / stream ──────────────────────────────────────────────────────────────────────────────
@@ -309,6 +322,7 @@ class AssistantViewModelTest {
             GenerateReplyUseCase(FakeGenerativeAiEngine(chunks = emptyList()), PromptContextBuilder()),
             recordingConfig,
             recordingSecrets,
+            FakeFeatureFlagRepository(),
         )
 
         vm.saveProvider("https://openrouter.ai/api/v1", "gpt-4o-mini", "secret-key")

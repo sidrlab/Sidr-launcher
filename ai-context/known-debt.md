@@ -106,4 +106,9 @@
 - **Not owned by any block:** `RoomColumnNames` is hand-written and its guard scans **it**, not the
   entities or the exported schema (a forgotten column passes; matters since `goal_text` is raw command
   text; agrees with `schemas/…/5.json` today).
-
+- **Found by the 2026-12-24 check of `origin/SidrOS` against the code** (three more, fixed 2026-12-27, `CODE-GREEN`: the
+  chat ignored local-only mode; an unread app list erased aliases and learned choices; an opened address lost its case).
+  Open: **(1)** `FeatureFlagRepositoryImpl` answers a DataStore read failure with the defaults, so `localOnlyMode` reads
+  `false` for that moment; **(2)** `CancelAgentSessionUseCase` does not stop a `run()` already going (its KDoc says it
+  does; barely reachable today, matters for longer plans); **(3)** 239 groups of same-named cities cannot be told apart in
+  the prayer city picker (two Ereğli 476 km apart); **(4)** a chat reply cut at 512 tokens carries no mark.

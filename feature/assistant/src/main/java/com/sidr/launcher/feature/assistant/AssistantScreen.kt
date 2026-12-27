@@ -64,7 +64,7 @@ import com.sidr.launcher.core.ui.theme.Spacing
  *
  * Chat only: the provider-settings form lives on the separate [AssistantProviderScreen] (reached from
  * Settings), so this surface never hosts the key-bearing form or an "Edit provider" control. When no
- * provider is configured it discloses that nothing is sent anywhere and points at that surface.
+ * provider is configured it discloses that nothing is sent anywhere and points at that surface. In local-only mode it offers only the way to Settings, no composer (owner, 2026-12-27: no explaining text).
  *
  * Streaming, latest-wins cancellation, retry, BYOK/Keystore handling and the prefill-only initial prompt
  * live in the [AssistantViewModel]; every callback goes straight to it.
@@ -88,6 +88,7 @@ fun AssistantScreen(
             onSend = viewModel::send,
             onRetry = viewModel::retry,
             onOpenProvider = viewModel::openProviderSettings,
+            onOpenSettings = viewModel::openSettings,
             modifier = contentModifier,
         )
     }
@@ -185,6 +186,7 @@ internal fun AssistantContent(
     onSend: (String) -> Unit,
     onRetry: () -> Unit,
     onOpenProvider: () -> Unit,
+    onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
     initialPrompt: String? = null,
 ) {
@@ -213,7 +215,9 @@ internal fun AssistantContent(
                 modifier = Modifier.padding(vertical = Spacing.md),
                 verticalArrangement = Arrangement.spacedBy(Spacing.md),
             ) {
-                if (isConfigured) {
+                if (uiState.localOnly) {
+                    SidrPrimaryButton(text = sidrString(R.string.assistant_open_settings), onClick = onOpenSettings)
+                } else if (isConfigured) {
                     AssistantMessage(
                         uiState = uiState,
                         onRetry = onRetry,
@@ -225,7 +229,7 @@ internal fun AssistantContent(
             }
         }
 
-        if (isConfigured) {
+        if (isConfigured && !uiState.localOnly) {
             AssistantStatusLine(form = uiState.form)
             SidrDivider()
             AssistantComposer(

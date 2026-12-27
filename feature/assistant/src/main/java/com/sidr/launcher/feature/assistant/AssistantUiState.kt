@@ -4,6 +4,7 @@ data class AssistantUiState(
     val reply: String = "",
     val status: AssistantStatus = AssistantStatus.Idle,
     val form: ProviderFormState = ProviderFormState(),
+    val localOnly: Boolean = false,
 )
 
 sealed interface AssistantStatus {

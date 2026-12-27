@@ -19,6 +19,7 @@ import com.sidr.launcher.domain.memory.resolution.ResolutionPreferenceStore
 import com.sidr.launcher.domain.memory.resolution.ResolvedTarget
 import com.sidr.launcher.domain.memory.resolution.fingerprintOf
 import com.sidr.launcher.domain.model.InstalledApp
+import com.sidr.launcher.domain.result.OperationError
 import com.sidr.launcher.domain.result.OperationResult
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -58,6 +59,19 @@ class LearnedChoicesViewModelTest {
         advanceUntilIdle()
 
         assertTrue(vm.uiState.value.choices.isEmpty())
+        assertEquals("couldn't load learned choices · retry", vm.uiState.value.errorMessage)
+        assertTrue(vm.uiState.value.canRetry)
+    }
+
+    @Test
+    fun `unreadable app list keeps every choice and offers a retry`() = runTest(testDispatcher) {
+        val store = FakeResolutionPreferenceStore()
+        store.upsert(pref(query = "bank", target = "com.a", streak = 1))
+        val apps = installedApps("com.a" to "MyBank").apply { errorToReturn = OperationError.UnknownError() }
+        val vm = buildViewModel(store = store, apps = apps)
+        advanceUntilIdle()
+
+        assertEquals(1, store.observeAll().first().size)
         assertEquals("couldn't load learned choices · retry", vm.uiState.value.errorMessage)
         assertTrue(vm.uiState.value.canRetry)
     }

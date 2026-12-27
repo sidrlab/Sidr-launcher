@@ -8,7 +8,7 @@ data class FeatureFlags(
      * Explicit "understanding never leaves this device" opt-out (ADR 1/4). **Off by
      * default** — understanding belongs to the model, so a FastPath miss reaches the planner whenever
      * a provider is configured and the device is online. On, the planner is never consulted and
-     * routing is byte-for-byte the FastPath-only launcher.
+     * routing is byte-for-byte the FastPath-only launcher; the Assistant chat sends nothing either.
      *
      * It is the inverse of the former `llmRouterEnabled` (key `flag_llm_router_enabled`), which gated
      * understanding itself. It lives on a **new** DataStore key (`flag_local_only`) rather than

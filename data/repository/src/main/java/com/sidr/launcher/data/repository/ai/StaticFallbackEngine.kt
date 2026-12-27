@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.flow
  *
  * Emits a single static [AiChunk.Text] followed by [AiChunk.Completed] — never echoes request
  * content, never emits [AiChunk.Failed]. The [DefaultGenerativeRouter] routes here when the cloud
- * engine is ineligible (offline / no config / no key / key-read failure).
+ * engine is ineligible (local-only mode / offline / no config / no key / key-read failure).
  */
 class StaticFallbackEngine : GenerativeAiEngine {
 

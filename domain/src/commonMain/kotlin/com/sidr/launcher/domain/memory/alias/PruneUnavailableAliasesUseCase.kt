@@ -9,14 +9,13 @@ class PruneUnavailableAliasesUseCase(
     private val store: AliasStore,
     private val installedApps: InstalledAppsRepository,
 ) {
-    /** Best-effort: delete aliases whose target app is no longer installed. Never throws. */
-    suspend fun prune(): OperationResult<Unit> =
-        try {
-            val installed = (installedApps.getInstalledApps() as? OperationResult.Success)
-                ?.value
-                .orEmpty()
-                .map { it.packageName }
-                .toSet()
+    /** Best-effort: delete aliases whose target app is no longer installed. An unread app list deletes nothing. Never throws. */
+    suspend fun prune(): OperationResult<Unit> {
+        return try {
+            val installed = when (val apps = installedApps.getInstalledApps()) {
+                is OperationResult.Failure -> return apps
+                is OperationResult.Success -> apps.value.map { it.packageName }.toSet()
+            }
             store.observeAll().first().forEach { alias ->
                 val packageName = alias.target.appPackageOrNull() ?: return@forEach
                 if (packageName !in installed) store.delete(alias.phrase)
@@ -27,4 +26,5 @@ class PruneUnavailableAliasesUseCase(
         } catch (_: Exception) {
             OperationResult.Success(Unit)
         }
+    }
 }
