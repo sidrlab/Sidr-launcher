@@ -40,6 +40,9 @@ task that did not execute as `SCOPED NOT RUN :: <task> — did not execute` (on 
 `SCOPED NOT RUN` when a green run has such a task, prints each failing test as a `FAILED ::` line, and labels itself
 `SCOPED GREEN … — NOT a boundary gate`. A scoped result is never quoted as the gate.
 
+It is enough on its own for a small edit made **after** the batch's green boundary run: one module, not class В, not
+`domain` — run `tools/gate.sh --scoped :<module>:testDebugUnitTest :app:testDebugUnitTest` (rule: `CLAUDE.md` § «How we work»).
+
 `tools/gate-test.sh` checks these verdicts against a fake gradlew (no Gradle) — run it after any edit of `tools/gate.sh`.
 
 ## Gotchas (each one produced a false result here once)

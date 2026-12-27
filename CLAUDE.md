@@ -113,7 +113,9 @@ Every change has a class; every plan task carries a line `Класс: А/Б/В`.
 | **Б — behaviour** | UI, logic outside consent / egress | `implementer` | **one** review per batch |
 | **В — dangerous** | card, consent, egress, doctrine, migrations, deleting guarded code, lifecycle / coroutines, a closed sum with exhaustive `when`s in several modules, the gate itself | `implementer-critical` | `reviewer-deep` per task + mutations in one batch |
 
-- Always, for every class: the final branch review and a boundary gate. Small findings from a review go in one wave at
+- Always, for every class: the final branch review and a boundary gate — **one per batch, before the commit**. After a
+  green one, a later edit inside one module that is not class В and does not touch `domain` needs only
+  `tools/gate.sh --scoped` of that module and `:app` (owner, 2026-12-27); anything wider reruns the boundary gate. Small findings from a review go in one wave at
   the end, with no re-review. This overrides the SDD skill's «review every task and every fix round».
 - Owner questions are asked before the plan is executed. Tasks are grouped by file, not by finding.
 - A mechanical violation gets a check, not a rule.
