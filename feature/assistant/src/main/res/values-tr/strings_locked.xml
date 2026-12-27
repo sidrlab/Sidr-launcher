@@ -8,14 +8,14 @@
   The Class A keys (unknown-host sentinel, provenance tokens, field placeholders) are deliberately
   absent from this folder - LocaleCompletenessGuardTest fails the build if they appear here.
 
-  The Turkish values below were agent-drafted and were owner-reviewed on 2026-08-19 (see the
+  The Turkish values below were agent-drafted and were owner-reviewed on 2026-08-19 and 2026-12-27 (see the
   OWNER-REVIEWED block below).
 -->
 <!--
-  OWNER-REVIEWED 2026-11-21 sha256:f972c9695ebaa133 - the owner has read and approved this file's Russian/Turkish text
+  OWNER-REVIEWED 2026-12-27 sha256:e7360e2e51e631b3 - the owner has read and approved this file's Russian/Turkish text
   against docs/superpowers/specs/2026-08-11-i18n-1-owner-review.md (Class B, spec §7.2).
   Provenance, recorded deliberately: the review was performed by the owner; this token was typed
-  by the agent on the owner's explicit instruction in the 2026-08-19 session. The gate cannot tell
+  by the agent on the owner's explicit instruction in the 2026-12-27 session (three keys left, their text unchanged). The gate cannot tell
   the two apart, so the file says which it was.
 -->
 <resources>
