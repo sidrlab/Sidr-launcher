@@ -14,9 +14,10 @@
   ([checklist](../docs/superpowers/plans/2026-11-28-a4-tail-acceptance.md)) — eight findings Ф1–Ф8;
   the fix round (ADR «2026-11-29 — Раунд исправлений хвоста A4′ после приёмки 2026-11-28») and the changed items
   `DEVICE-ACCEPTED` 2026-12-27 on build `cbe2d81` (same checklist, «Повторная приёмка»; the owner's one answer «всё ок»).
-- **Gate:** `GATE GREEN` **2125 / 0 / 0**, 2026-12-27 — `:domain` 707 · `:data:repository` 529 · `:feature:launcher` 338
-  · `:core:ui` 131 · `:consumer:jvm` 102 · `:app` 99 · `:feature:settings` 44 · `:feature:assistant` 42 · `:core:android`
-  12 · other four 121. Floor (`tools/gate-baseline.tsv`) 2125. Roborazzi and `:app:assembleRelease` last green 2026-11-29.
+- **Gate:** `GATE GREEN` **2140 / 0 / 0**, 2026-12-27 (branch `task-11-chat`, `768fb74`) — `:domain` 705 · `:data:repository` 531
+  · `:feature:launcher` 338 · `:core:ui` 131 · `:consumer:jvm` 102 · `:app` 101 · `:data:ai-cloud` 53 · `:feature:assistant` 51
+  · `:feature:settings` 44 · other four 84. Floor (`tools/gate-baseline.tsv`) 2140. Roborazzi last green 2026-12-27,
+  `:app:assembleRelease` 2026-11-29.
 - **Three fixes 2026-12-27**, `DEVICE-ACCEPTED` the same day (the failed app-list read itself is held by tests only): in local-only mode the
   Assistant chat sends nothing and offers only the way to Settings; an app list that cannot be read no longer erases aliases and learned choices;
   an opened address keeps the case of its path. What the same check found and left open — the last item of
@@ -25,7 +26,7 @@
   the model's question stays on Home and the answer is appended to the command. Its question is not sent back, so «да»
   means little; leaving Home drops the question.
 - **Task 11, slice 1 — the assistant chat** (branch `task-11-chat`, ADR «2026-12-27 — Чат с памятью и постквантовый канал: реплики разговора хранятся и уходят провайдеру»):
-  chats kept in Room (schema 6), earlier turns of the same chat go to the provider, post-quantum TLS or no connection. Not yet
+  chats kept in Room (schema 6), earlier turns of the same chat go to the provider, post-quantum TLS or no connection. `CODE-GREEN`, not yet
   accepted on the phone; the `ru`/`tr` signature of `feature/assistant` `strings_locked.xml` is stale, so `:app:assembleRelease`
   is blocked until the owner signs. Next slices — the [design](../docs/superpowers/specs/2026-12-27-chat-design.md).
 - **Next:** the tail's formal close (`/sidr-close-block`, run by the owner), then the A2/A3 spec (tasks 11–12: a full
