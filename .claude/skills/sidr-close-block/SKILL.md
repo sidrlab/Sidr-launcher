@@ -1,18 +1,35 @@
 ---
 name: sidr-close-block
-description: Close a Sidr block or phase — gate, ADR, status sync, handoff, commit and push.
+description: Close a Sidr slice, block or phase — gate, ADR, status sync, handoff, commit and push.
 disable-model-invocation: true
 ---
 
-# Closing a block
+# Closing a slice or a block
 
-Run by the owner as `/sidr-close-block`; any agent closing a block may read this file. Each step ends on its check.
+Run by the owner as `/sidr-close-block`; any agent closing one may read this file. Each step ends on its check. A slice
+takes the short path; a block or a phase — the nine steps.
+
+## A slice
+
+1. **Gate.** The one boundary run, after the owner's acceptance (skill `sidr-gate`, «Which run is owed»). Check:
+   `GATE GREEN` at or above the floor on the accepted code, the floor raised if tests were added.
+2. **Acceptance.** The owner's words as said, the build's sha, and the phone's own records of the trial where the
+   feature leaves any (`tools/device/pull-agent-db.sh`). Check: a claim with no record behind it is named as one.
+3. **Record.** The slice's section of its design (what was found, what stays open); the slice's line on
+   `ai-context/current-status.md`; the «где мы» lines in `CLAUDE.md`; an open remainder → `ai-context/known-debt.md`. An
+   ADR (steps 5–6 below) only for a decision that binds later work. Check: no line still calls the slice «next».
+4. **Handoff.** `§HANDOFF` names the next action and the 5–10 files the next slice starts from. Check: one screen, every
+   path exists.
+5. **Commit and push** — step 9 below, after a scoped `:app` run on the final text of the documents.
+
+## A block or a phase
 
 1. **Scope.** Done exactly as the block's section of the plan says, nothing widened. Check: every plan task has a
    ledger line `complete` or a named ruling.
-2. **Gate.** A boundary `tools/gate.sh` under JDK 17 (skill `sidr-gate`), plus `:app:assembleRelease` for
-   release-affecting work. Check: `GATE GREEN` at or above the floor, per-module counts compared with the prediction,
-   the floor raised if tests were added.
+2. **Gate.** The code as it stands has a green boundary run (skill `sidr-gate`, «Which run is owed»): run one only if code
+   changed since the last green one, otherwise quote that run and its sha. Plus `:app:assembleRelease` if release-affecting
+   work has not had one. Check: `GATE GREEN` at or above the floor, per-module counts compared with the prediction, the
+   floor raised if tests were added.
 3. **Triage the ledger** (`.superpowers/sdd/<plan>/progress.md` is git-ignored and dies with `git clean -fdx`).
    Rulings and the mutation table → the ADR; addresses for the next session → `§HANDOFF`; debt →
    `ai-context/known-debt.md`; a process rule paid for by a case → §0 «Механика SDD-блока» of the track plan. Check:
@@ -24,7 +41,7 @@ Run by the owner as `/sidr-close-block`; any agent closing a block may read this
 6. **Orientation.** The ADR heading verbatim as a line of `ai-context/decisions-orientation.md` with its mark; lines of
    ADRs it replaced re-marked («заменён → …»); the «в силе сейчас» block corrected. Check:
    `DecisionsOrientationGuardTest` green (it catches a missing line, not a false mark — the mark is yours to get right).
-7. **Status.** The stage line in `CLAUDE.md` § «Current goal»; `ai-context/current-status.md` re-read whole and true
+7. **Status.** The «где мы» lines in `CLAUDE.md` § «Current goal», in plain words; `ai-context/current-status.md` re-read whole and true
    as a whole — a status page with one false claim is worse than none; `ai-context/known-debt.md` carries the block's
    residuals and marks what it closed. Check: `ClaudeMdSizeGuardTest` green; no sentence of the status page
    contradicts the new ADR.

@@ -1,8 +1,7 @@
 # CLAUDE.md — Sidr Launcher
 
 > Read-first for every session: current state, rules, pointers; history lives in the ADR log. Ceiling 16 000 bytes
-> (`ClaudeMdSizeGuardTest`): a red guard means «move text out», never «raise the ceiling». Text before the 2026-11-29
-> cleanup: `a6f74be5:CLAUDE.md`.
+> (`ClaudeMdSizeGuardTest`): a red guard means «move text out», never «raise the ceiling».
 
 ## What this is
 
@@ -14,48 +13,32 @@ Vision: **Stage 1 — AI Launcher** (closed) → **portable agent core**, two co
 
 ## Current goal
 
-- **Active track: agentic.** Plan [2026-08-18-agentic-track-restart.md](docs/superpowers/plans/2026-08-18-agentic-track-restart.md):
-  §0 session protocol; `§HANDOFF` at its end is the live part only.
-- **Now:** the A4′ acceptance tail is `CLOSED` 2026-12-28, gate **2157** (ADR «2026-12-28 — Хвост приёмки A4′…», the open owner
-  questions in one list). Under way — task 11, the chat ([design](docs/superpowers/specs/2026-12-27-chat-design.md)): slices 1–2
-  `DEVICE-ACCEPTED` 2026-12-27, slice 3 next. Then the A2/A3 spec (tasks 11–12).
-- **Status page:** [ai-context/current-status.md](ai-context/current-status.md) — every stage, what is `CODE-GREEN` /
-  `DEVICE-ACCEPTED`, what is next. **Open debt:** [ai-context/known-debt.md](ai-context/known-debt.md) — open it before
-  planning a block, before calling a debt closed, at every close.
+> **Где мы, простыми словами:** делаем чат с ассистентом. Срезы 1–2 приняты на телефоне; следующий — срез 3: память по
+> просьбе «запомни, что…» и «Свои инструкции»; потом срез 4 — шифрование до анклава. Это задача 11, этап 7: A4′ закрыт,
+> A2/A3 ещё не начат — его спека идёт после чата.
+
+Answer the owner's «где мы» with these lines; keep them true at every slice close.
+
+- **Next action:** `§HANDOFF`, the live end of the
+  [track plan](docs/superpowers/plans/2026-08-18-agentic-track-restart.md); the slices — the
+  [chat design](docs/superpowers/specs/2026-12-27-chat-design.md). Branch `task-11-chat`.
+- **Every stage and gate number:** [ai-context/current-status.md](ai-context/current-status.md). **Open debt:**
+  [ai-context/known-debt.md](ai-context/known-debt.md) — open it before planning a block, before calling a debt closed,
+  at every block close.
 - **In force beside the plan:** two consumers from the start; two principles — the command set is unbounded and grows
   by registering sources, the gate set is finite and the same for every command; whatever can run on the device runs
   there, the cloud is an accelerator. The Master Plan governs how blocks run; the doctrine matrix holds 31 `DOC-*`
   rules — cite a rule by ID, never paraphrase.
 - **Tool count is reported split, always:** 22 authored tools, 19 offered to the model (`launcher_memory`'s three are not).
 
-| Stage | State · gate |
-|---|---|
-| 4.5 A0.5 second consumer | `CODE-GREEN` 2026-08-26; device acceptance not applicable |
-| 5 A1′ federated `ToolRegistry` | `CLOSED` 2026-09-10 |
-| 5.5 A1″ tool mass + selection | `CLOSED` 2026-09-20, gate 1439 |
-| 6 A4′ runtime | `CLOSED` 2026-11-21, gate 1914 |
-| 7 A4′ acceptance tail, then A2/A3/A5/A6 | tail `CLOSED` 2026-12-28, gate 2157; A2/A3 next |
-
 ## Shipped surface
 
-Status vocabulary: `CODE-GREEN` (gate green, no device claim) / `DEVICE-ACCEPTED` (the owner ran on-device verification
-and signed off — an agent-driven `adb`/`uiautomator` pass does not count) / `CLOSED` (both, plus every residual
-limitation named, not implied absent). Most of the below is `DEVICE-ACCEPTED` on the SM-A325F; `CODE-GREEN` only:
-DS-5, I18N-1, FastPath's `tr` forms. Detail: `docs/architecture.md` § «Shipped surface — detail».
+What is built, capability by capability: `docs/architecture.md` § «Shipped surface — detail». How far each is proven:
+`ai-context/current-status.md` § «What is proven how far». PREVIEW surfaces (Tasks / Agents / Activity / Terminal) are
+badged mock-ups with zero fabricated data; they stay.
 
-- **Launcher core** — home, drawer, settings, launch; fully offline.
-- **FastPath** — `RuleBasedIntentMatcher`, `en`/`ru`/`tr`; trigger matching is locale-blind.
-- **BYOK cloud AI** — Assistant (SSE, chats kept in Room, key in Keystore; post-quantum TLS or no connection) + **the bridge**, the one model path: a command goes out with our
-  tool descriptions, an interpretation card comes back; it runs only as the hard rules below allow.
-- **Memory** (learned resolutions, aliases; on-device) · **Suggestions** · **Prayer** (offline `adhan2`).
-- **Design system v1.1** (`core/ui`, Roborazzi) · **i18n** `en`/`ru`/`tr` via `sidrString`.
-- **Agent engine (A0)** — `ToolExecutor` the only path to the world; `TemplatePlanner`; session in Room (schema 6).
-- **Second consumer (A0.5)** — `:consumer:jvm`: zero Android artifacts, same engine contracts, sandboxed file tools.
-- **Federated registry (A1′)** — `ToolFederation`; `requiresConsent(risk)` is the one gate predicate (`DOC-ADL-1`).
-- **Tool mass + selection (A1″)** — acting tools, settings screens, app shortcuts as tools; `ToolSelector`;
-  `AppTargetResolver` resolves above the consent gate.
-- **Learned-plan cache (A4′)** — a reading confirmed three times replays on the device (step 2c), in every network state.
-- **PREVIEW surfaces** (Tasks / Agents / Activity / Terminal) — badged mock-ups, zero fabricated data; they stay.
+`CODE-GREEN` / `DEVICE-ACCEPTED` / `CLOSED` are defined at the top of the status page; only the owner's own run on the
+phone makes `DEVICE-ACCEPTED`.
 
 ## Hard rules
 
@@ -105,18 +88,41 @@ DS-5, I18N-1, FastPath's `tr` forms. Detail: `docs/architecture.md` § «Shipped
 
 ## How we work
 
+### The slice — the unit of work (owner, 2026-12-28)
+
+One slice, one session; an unrelated question or a research goes to its own session. In order:
+
+1. **Read** `§HANDOFF`, the slice's section of the design, then the code to be changed with its tests and contracts, as
+   the work reaches it — located with `codegraph explore`. An ADR is read by its address.
+2. **Code**, then `tools/gate.sh --scoped` of every changed module **and `:app:testDebugUnitTest`** — the guards over
+   strings, wiring and documents live in `:app`. Commit on `SCOPED GREEN`.
+3. **One review** of that commit. Every Important finding is fixed; a Minor one only when a user would really meet its
+   scenario — the rest are named in the report. One wave of fixes, scoped again, no re-review.
+4. **The phone.** The owner tries the debug build; each finding gets a test and a fix, scoped again. A slice that changes
+   the schema first has its migration tests green and a copy of the phone's database taken.
+5. **One boundary gate**, after the owner's acceptance — the only one of the slice. Red: fix and rerun; a fix that
+   changes behaviour goes back to the phone. Then push. A session that ends earlier pushes its commits and writes in
+   `§HANDOFF` that the gate is owed.
+6. **Record:** the status page, the «где мы» lines above, `§HANDOFF` with the 5–10 files the next slice starts from. An
+   ADR only for a decision that binds later work.
+
+`:app:assembleRelease` runs for a new or updated library, an R8 / manifest / build change, and before a branch is merged.
+
+### Change classes
+
 Every change has a class; every plan task carries a line `Класс: А/Б/В`. A disputed case takes the higher class.
 
 | Class | What | Executor | Check |
 |---|---|---|---|
-| **А — small** | comments, KDoc, doc prose, imports, pin tests, renames | `implementer` (sonnet) or the controller | gate + mechanical check (`tools/comment-only-diff.sh` for `.kt`, doc guards, same test count); **no review** |
-| **Б — behaviour** | UI, logic outside consent / egress | `implementer` | **one** review per batch |
-| **В — dangerous** | card, consent, egress, doctrine, migrations, deleting guarded code, lifecycle / coroutines, a closed sum with exhaustive `when`s in several modules, the gate itself | `implementer-critical` | `reviewer-deep` per task + mutations in one batch |
+| **А — small** | comments, KDoc, doc prose, imports, pin tests, renames | `implementer` (sonnet) or the controller | scoped run + mechanical check (`tools/comment-only-diff.sh` for `.kt`, doc guards, same test count); **no review** |
+| **Б — behaviour** | UI, logic outside consent / egress | `implementer` | **one** review per slice or batch |
+| **В — dangerous** | card, consent, egress, doctrine, migrations, deleting guarded code, lifecycle / coroutines, a closed sum with exhaustive `when`s in several modules, the gate itself | `implementer-critical` | `reviewer-deep` (per slice; per task in an SDD block) + mutations in one batch |
 
-- Always, for every class: the final branch review and a boundary gate — **one per batch, before the commit**. After a
-  green one, a later edit inside one module that is not class В and does not touch `domain` needs only
-  `tools/gate.sh --scoped` of that module and `:app` (owner, 2026-12-27); anything wider reruns the boundary gate. Small findings from a review go in one wave at
-  the end, with no re-review. This overrides the SDD skill's «review every task and every fix round».
+- **The boundary gate is owed again only when code changed since the last green one.** Then an edit inside one module
+  that is not class В and does not touch `domain` needs only the scoped run of that module and `:app`; anything wider
+  reruns the gate. Documents only → scoped `:app`.
+- An SDD block of several tasks also ends with a final branch review; for a single slice, step 3 is that review. This
+  overrides the SDD skill's «review every task and every fix round».
 - Owner questions are asked before the plan is executed. Tasks are grouped by file, not by finding.
 - A mechanical violation gets a check, not a rule.
 - A rendering assertion whose expected values share substrings proves nothing; realistic fixtures are the dangerous ones.
@@ -127,20 +133,20 @@ Every change has a class; every plan task carries a line `Класс: А/Б/В`.
 - **JDK 17** (`SIDR_JDK17=/usr/lib/jvm/java-17-openjdk` on this machine): the default JDK is newer and Gradle cannot
   parse it.
 - Gate: `./gradlew :domain:jvmTest testDebugUnitTest assembleDebug :consumer:jvm:test` — plus
-  `:core:ui:verifyRoborazziDebug` when `core/ui` is touched and `:app:assembleRelease` for release work — **run through
-  `tools/gate.sh`**: no arguments = the boundary run (`GATE GREEN` only at or above the floor — the sum of `tools/gate-baseline.tsv`);
+  `:core:ui:verifyRoborazziDebug` when `core/ui` is touched — **run through `tools/gate.sh`**: no arguments = the boundary run (`GATE GREEN` only at or above the floor — the sum of `tools/gate-baseline.tsv`);
   `--scoped :module:task …` for a TDD step or a mutation (`SCOPED GREEN` is not a boundary gate).
 - **Never pipe `gradlew` through `tail`** (it masked a red gate as exit 0; `tools/claude/guard-bash.sh` refuses it).
   **`--rerun-tasks`, never `--rerun`** (a silent all-`UP-TO-DATE` false green). Counts come from the JUnit XML only.
-- How to run and read a gate — the floor, the per-module breakdown, the two environmental false reds, `gradlew --stop`
-  before a boundary run that follows mutations: skill `sidr-gate`.
+- How to run and read a gate — the floor, the per-module breakdown, false reds, when to stop the daemons: skill
+  `sidr-gate`.
 - Phone: read agent tables only with `tools/device/pull-agent-db.sh` (a bare read misses the WAL); instrumented tests on
   the owner's phone are run only by the owner.
 
-## Closing a block
+## Closing a slice or a block
 
-Closed = boundary gate green · ADR appended to `ai-context/decisions.md`, its heading in `decisions-orientation.md` ·
-its stage line here · `ai-context/current-status.md` true as a whole · `§HANDOFF` live part ≤ one screen · committed
+A slice closes by steps 5–6 above. A block closes on: a green boundary gate of the code as it stands · ADR appended to
+`ai-context/decisions.md`, its heading in `decisions-orientation.md` · the «где мы» lines here ·
+`ai-context/current-status.md` true as a whole · `§HANDOFF` live part ≤ one screen. Both end committed
 **and pushed** by the agent (`git push origin <branch>`, `origin` = GitHub; never a force push — a diverged branch is
 fetched and merged). Checklist and ADR template: `.claude/skills/sidr-close-block/SKILL.md` (the owner runs
 `/sidr-close-block`; any agent may read the file).
@@ -154,26 +160,21 @@ fetched and merged). Checklist and ADR template: `.claude/skills/sidr-close-bloc
 - Don't resurrect the deleted ONNX stack (`LayeredIntentMatcher`, `LocalInferenceGate`, `ModelStore`,
   `TextEmbedder`, `:data:ai-local`). A future local runtime is a **new design** on LiteRT/LiteRT-LM,
   not a restoration (ADR 2/4).
-- Don't widen `ActionIds` or change its seven string values (ADR 3/4).
-- Don't unify the `Failed`/`Completed` divergence of A0.5 §6.3. The same reality — "the thing you asked
-  about is not there" — ends `Failed` on `:consumer:jvm` and `Completed` on Android, because the
-  observation vocabulary is a closed two-value enum. That is a **recorded finding owned by A1′**, not a
-  defect awaiting repair (owner instruction 2026-08-23), and it is held mechanically by
-  `CoreVocabularyFreezeGuardTest` and by `AgentLoopTest`'s named divergence test. A diff that touches
-  either to make the two agree is a revert, not a result.
+- Don't unify the `Failed`/`Completed` divergence of A0.5 §6.3: "the thing you asked about is not there" ends `Failed`
+  on `:consumer:jvm` and `Completed` on Android. It is a **recorded finding**, not a defect (owner, 2026-08-23), held by
+  `CoreVocabularyFreezeGuardTest` and `AgentLoopTest`; a diff that makes the two agree is a revert.
 - Don't add autonomy without consent, and don't route around the risk/permission gates.
 - Don't put history back into this file.
 
 ## Source of truth
 
+The status page, the open debt and the track plan are linked in «Current goal».
+
 | What | Where |
 |---|---|
 | Architecture, module layout, contract → owner module, shipped surface in detail | [docs/architecture.md](docs/architecture.md) |
-| Open debt — what is not `CLOSED`, with addresses | [ai-context/known-debt.md](ai-context/known-debt.md) |
 | ADR log — an archive by address (appended, never cut) | [ai-context/decisions.md](ai-context/decisions.md) |
-| What is in force; every ADR heading verbatim — **read whole** | [ai-context/decisions-orientation.md](ai-context/decisions-orientation.md) |
-| Status page | [ai-context/current-status.md](ai-context/current-status.md) |
-| Track plan (§0 protocol, live `§HANDOFF`) | [plan](docs/superpowers/plans/2026-08-18-agentic-track-restart.md) |
+| What is in force; every ADR heading verbatim — **read whole** before an architectural decision, a spec or a block close; for a slice, search it by topic | [ai-context/decisions-orientation.md](ai-context/decisions-orientation.md) |
 | Doctrine — `DOC-*` rules, the test per rule | [docs/governing/sidr-doctrine-matrix-v1.0.md](docs/governing/sidr-doctrine-matrix-v1.0.md) |
 | Master Plan — blocks A0…A6, DoD, change-control | [docs/governing/sidr-agentic-master-plan-v1.0.md](docs/governing/sidr-agentic-master-plan-v1.0.md) |
 | Agentic target architecture A1–A6 · roadmap | [docs/agentic-os-architecture.md](docs/agentic-os-architecture.md) · [docs/roadmap.md](docs/roadmap.md) |
@@ -181,4 +182,3 @@ fetched and merged). Checklist and ADR template: `.claude/skills/sidr-close-bloc
 | Ontology v0.1 — **a draft for discussion, not a decision** | [docs/governing/sidr-ontology-v0.1.md](docs/governing/sidr-ontology-v0.1.md) |
 | Live specs and task plans | `docs/superpowers/specs/` · `docs/superpowers/plans/` |
 | Closed plans and specs, the `§HANDOFF` archive, the old status page — deleted 2026-12-24; open one only when an address leads there | `git show docs-archive-2026-12:<path>` (list: `git ls-tree -r --name-only docs-archive-2026-12 docs/superpowers ai-context/archive`) |
-| Project skills: `sidr-gate`, `sidr-mutation-batch`, `sidr-subagent-routing` (load on their own); `sidr-close-block` (the owner runs it) | `.claude/skills/` |

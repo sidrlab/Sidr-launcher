@@ -25,6 +25,7 @@ invocation per plant, `trap … EXIT` revert, assert the plant landed, read the 
    tree matches step 1's commit and the legitimate edits are still there.
 6. **Judge each row:** observed = predicted → proved; a green plant → a finding about the guard, never a retry until
    red; a compile error → the plant proved nothing, redesign it so the scan fails.
-7. **Finish with a clean run:** `gradlew --stop`, then a boundary `tools/gate.sh` from a cleared tree — the last action of
-   any mutation-proving task. Done at `GATE GREEN` at the floor. The table (plant · predicted · observed · verdict) goes
-   into the block's ADR.
+7. **Finish with a clean run** from a cleared tree — the last action of any mutation-proving task. Inside a slice:
+   `tools/gate.sh --scoped` of every mutated module and `:app`, done at `SCOPED GREEN`; the slice's own boundary gate
+   comes after the phone. Closing a block: `gradlew --stop`, then the boundary run, done at `GATE GREEN` at the floor.
+   The table (plant · predicted · observed · verdict) goes into the block's ADR, or the slice's section of its design.

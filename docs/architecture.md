@@ -508,7 +508,7 @@ Release readiness requires validation on Android 9, 11, 13, and 14, plus memory 
 ## Shipped surface — detail
 
 > Moved out of `CLAUDE.md` verbatim on 2026-11-29 (its heading there was «Shipped surface (2026-11-21)»); `CLAUDE.md`
-> keeps one line per capability. Statuses: `CODE-GREEN` / `DEVICE-ACCEPTED` / `CLOSED` (vocabulary in `CLAUDE.md`).
+> only points here. Statuses: `CODE-GREEN` / `DEVICE-ACCEPTED` / `CLOSED` (defined at the top of `ai-context/current-status.md`).
 
 
 Everything below is on `launcher--7` and `CODE-GREEN`; most of it `DEVICE-ACCEPTED` on the SM-A325F

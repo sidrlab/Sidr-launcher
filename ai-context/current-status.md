@@ -13,10 +13,11 @@
 - **The A4′ acceptance tail is `CLOSED`** 2026-12-28 (ADR «2026-12-28 — Хвост приёмки A4′: закрыт, команды повторной приёмки прогнаны владельцем по записям телефона»): thirteen tasks, the fix round, three fixes. The
   owner's «всё ок» of 2026-12-27 had left no typed command on the phone, so six commands were run again on build `af73625`
   and confirmed; what still rests on that one phrase is named in the ADR.
-- **Gate:** `GATE GREEN` **2157 / 0 / 0**, 2026-12-27 (`af73625`; only documents changed since) — `:domain` 705 · `:data:repository` 534
+- **Gate:** `GATE GREEN` **2157 / 0 / 0**, 2026-12-27 (`af73625`; since then documents and one test's deadline, `db139f93`) — `:domain` 705 · `:data:repository` 534
   · `:feature:launcher` 338 · `:core:ui` 131 · `:consumer:jvm` 102 · `:app` 101 · `:feature:assistant` 65 · `:data:ai-cloud` 53
   · `:feature:settings` 44 · other four 84. Floor (`tools/gate-baseline.tsv`) 2157. The boundary run of
-  2026-12-28 was red on one timing-sensitive `:data:ai-cloud` test, green when that module ran alone. Roborazzi and
+  2026-12-28 was red on one timing-sensitive `:data:ai-cloud` test, green when that module ran alone; its deadline is now
+  10 s, scoped `:data:ai-cloud` + `:app` green the same day. Roborazzi and
   `:app:assembleRelease` last green 2026-12-28.
 - **Three fixes 2026-12-27**, `DEVICE-ACCEPTED` the same day (the failed app-list read itself is held by tests only): in local-only mode the
   Assistant chat sends nothing and offers only the way to Settings; an app list that cannot be read no longer erases aliases and learned choices;
@@ -35,7 +36,8 @@
   clarify), `brainstorm → spec → plan → build`.
 - **Open owner questions:** the tail's thirteen, in one list — the closing ADR; the older ones (N3, `secure_delete`, R14-38,
   E6-R2/R3, the candidate blocks) — `§HANDOFF`, «Открыто у владельца».
-- **Process:** the context cleanup is closed (ADR «2026-12-24 — Чистка контекста и процесса: закрыта решением владельца без граничного гейта»): `CLAUDE.md` ≤ 16 000 bytes, this page, known debt in its
+- **Process:** since 2026-12-28 (owner) the slice is the unit of work — one review, the phone, then one boundary gate:
+  `CLAUDE.md` § «The slice»; chat slice 3 is its first run. The context cleanup is closed (ADR «2026-12-24 — Чистка контекста и процесса: закрыта решением владельца без граничного гейта»): `CLAUDE.md` ≤ 16 000 bytes, this page, known debt in its
   own file, three change classes, four project skills.
 - **Beside the track:** `origin/SidrOS` — architecture research, documents only (`docs/research`), no approved architecture;
   whether the A2/A3 spec waits for it is an open owner question (same ADR).
@@ -116,7 +118,8 @@ are not offered).
 
 ## Where to look
 
-Rules and the gate — `CLAUDE.md`; what is in force — [decisions-orientation.md](decisions-orientation.md), read whole;
+Rules and the gate — `CLAUDE.md`; what is in force — [decisions-orientation.md](decisions-orientation.md), read whole
+before an architectural decision, a spec or a block close;
 the ADR log (archive by address) — [decisions.md](decisions.md); the next session — `§HANDOFF` at the end of the
 [track plan](../docs/superpowers/plans/2026-08-18-agentic-track-restart.md); architecture and module ownership —
 [docs/architecture.md](../docs/architecture.md).
