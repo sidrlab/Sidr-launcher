@@ -14,9 +14,9 @@
   ([checklist](../docs/superpowers/plans/2026-11-28-a4-tail-acceptance.md)) — eight findings Ф1–Ф8;
   the fix round (ADR «2026-11-29 — Раунд исправлений хвоста A4′ после приёмки 2026-11-28») and the changed items
   `DEVICE-ACCEPTED` 2026-12-27 on build `cbe2d81` (same checklist, «Повторная приёмка»; the owner's one answer «всё ок»).
-- **Gate:** `GATE GREEN` **2154 / 0 / 0**, 2026-12-27 (branch `task-11-chat`, slice 2) — `:domain` 705 · `:data:repository` 534
-  · `:feature:launcher` 338 · `:core:ui` 131 · `:consumer:jvm` 102 · `:app` 101 · `:feature:assistant` 62 · `:data:ai-cloud` 53
-  · `:feature:settings` 44 · other four 84. Floor (`tools/gate-baseline.tsv`) 2154. Roborazzi and `:app:assembleRelease` last
+- **Gate:** `GATE GREEN` **2157 / 0 / 0**, 2026-12-27 (branch `task-11-chat`, `af73625`) — `:domain` 705 · `:data:repository` 534
+  · `:feature:launcher` 338 · `:core:ui` 131 · `:consumer:jvm` 102 · `:app` 101 · `:feature:assistant` 65 · `:data:ai-cloud` 53
+  · `:feature:settings` 44 · other four 84. Floor (`tools/gate-baseline.tsv`) 2157. Roborazzi and `:app:assembleRelease` last
   green 2026-12-27.
 - **Three fixes 2026-12-27**, `DEVICE-ACCEPTED` the same day (the failed app-list read itself is held by tests only): in local-only mode the
   Assistant chat sends nothing and offers only the way to Settings; an app list that cannot be read no longer erases aliases and learned choices;
@@ -28,8 +28,8 @@
 - **Task 11, slice 1 — the assistant chat** (branch `task-11-chat`, ADR «2026-12-27 — Чат с памятью и постквантовый канал: реплики разговора хранятся и уходят провайдеру»):
   chats kept in Room (schema 6), earlier turns of the same chat go to the provider, post-quantum TLS or no connection. `DEVICE-ACCEPTED`
   2026-12-27 on build `768fb74` (the owner's answer: «всё ок»); the three `ru`/`tr` lines signed the same day.
-- **Task 11, slice 2** `CODE-GREEN` 2026-12-27: Markdown replies, editing a sent question, search and naming of chats, voice into the
-  composer; no schema change, not run on the phone yet. What to try there, and the next slices — the [design](../docs/superpowers/specs/2026-12-27-chat-design.md).
+- **Task 11, slice 2** `DEVICE-ACCEPTED` 2026-12-27 on build `af73625`: Markdown replies, editing a sent question, search and naming of chats, voice into the
+  composer; no schema change. The trial's two findings are fixed and accepted. Next slices — the [design](../docs/superpowers/specs/2026-12-27-chat-design.md).
 - **Next:** the tail's formal close (`/sidr-close-block`, run by the owner), then the A2/A3 spec (tasks 11–12: a full
   assistant, a dialogue on clarify), `brainstorm → spec → plan → build`.
 - **Open owner questions** live in the four tail ADRs: batch 1 (question 2 answered 2026-11-27 — no host check; the `tr`
