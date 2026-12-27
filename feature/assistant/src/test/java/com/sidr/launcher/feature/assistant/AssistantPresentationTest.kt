@@ -15,8 +15,7 @@ import org.junit.Test
  * only what the mapper adds: the DS-5 what/why/next copy and which single action appears.
  *
  * The mapper returns `@StringRes` ids plus at most one argument, so an assertion
- * that pinned a sentence pins the exact id instead — and, where the *words* were the point (the cloud
- * disclosure, the "unknown" fallback, the provenance vocabulary), it pins the shipped English resource
+ * that pinned a sentence pins the exact id instead — and, where the *words* were the point (the "unknown" fallback, the provenance vocabulary), it pins the shipped English resource
  * value via [AssistantStrings] so the guarantee is not weakened to "some id was returned".
  */
 class AssistantPresentationTest {
@@ -70,6 +69,7 @@ class AssistantPresentationTest {
             AiError.MissingCredentials,
             AiError.Unauthorized,
             AiError.InvalidRequest("bad model"),
+            AiError.InsecureTransport,
         )
 
         errors.forEach { error ->
@@ -83,7 +83,7 @@ class AssistantPresentationTest {
         // Offline and Network deliberately share one sentence; every other failure keeps its own. This also
         // proves the ids are real, distinct resources rather than a collapsed placeholder.
         val whyIds = errors.map { errorStatus(it).toPresentation().why }
-        assertEquals("Offline and Network share one why; the other seven are distinct", 8, whyIds.toSet().size)
+        assertEquals("Offline and Network share one why; the other eight are distinct", 9, whyIds.toSet().size)
 
         // An id is only as good as the copy behind it: every string this module ships must be non-blank.
         // Deliberately the whole `assistant_` namespace, not just `assistant_error_`: the action-button
@@ -145,6 +145,14 @@ class AssistantPresentationTest {
         assertEquals(R.string.assistant_action_retry, presentation.primaryLabel)
     }
 
+    @Test fun `a storage failure says so and offers no button`() {
+        val presentation = AssistantStatus.Error(AssistantError.Storage, retryable = false).toPresentation()
+
+        assertEquals(R.string.assistant_error_why_storage, presentation.why)
+        assertEquals(R.string.assistant_error_next_retry, presentation.next)
+        assertNull(presentation.primaryLabel)
+    }
+
     @Test fun `provider save failures are typed, and each one has its own message`() {
         val ids = ProviderSaveError.entries.map { it.messageRes() }
 
@@ -180,15 +188,6 @@ class AssistantPresentationTest {
 
         assertEquals(listOf("(unknown host)", "no key set"), details)
         assertFalse(details.any { it.contains("https://") })
-    }
-
-    @Test fun `cloud disclosure names the provider hand-off and the keystore, and promises nothing else is sent`() {
-        val body = AssistantStrings.en("assistant_cloud_disclosure_body")
-
-        assertTrue(body.contains("Send"))
-        assertTrue(body.contains("Keystore"))
-        assertTrue(body.contains("no history"))
-        assertTrue(body.contains("no memory"))
     }
 
     @Test fun `no-provider copy promises nothing is sent yet`() {

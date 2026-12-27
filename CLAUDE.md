@@ -46,11 +46,11 @@ DS-5, I18N-1, FastPath's `tr` forms. Detail: `docs/architecture.md` § «Shipped
 
 - **Launcher core** — home, drawer, settings, launch; fully offline.
 - **FastPath** — `RuleBasedIntentMatcher`, `en`/`ru`/`tr`; trigger matching is locale-blind.
-- **BYOK cloud AI** — Assistant (SSE, key in Keystore) + **the bridge**, the one model path: a command goes out with our
+- **BYOK cloud AI** — Assistant (SSE, chats kept in Room, key in Keystore; post-quantum TLS or no connection) + **the bridge**, the one model path: a command goes out with our
   tool descriptions, an interpretation card comes back; it runs only as the hard rules below allow.
 - **Memory** (learned resolutions, aliases; on-device) · **Suggestions** · **Prayer** (offline `adhan2`).
 - **Design system v1.1** (`core/ui`, Roborazzi) · **i18n** `en`/`ru`/`tr` via `sidrString`.
-- **Agent engine (A0)** — `ToolExecutor` the only path to the world; `TemplatePlanner`; session in Room (schema 5).
+- **Agent engine (A0)** — `ToolExecutor` the only path to the world; `TemplatePlanner`; session in Room (schema 6).
 - **Second consumer (A0.5)** — `:consumer:jvm`: zero Android artifacts, same engine contracts, sandboxed file tools.
 - **Federated registry (A1′)** — `ToolFederation`; `requiresConsent(risk)` is the one gate predicate (`DOC-ADL-1`).
 - **Tool mass + selection (A1″)** — acting tools, settings screens, app shortcuts as tools; `ToolSelector`;

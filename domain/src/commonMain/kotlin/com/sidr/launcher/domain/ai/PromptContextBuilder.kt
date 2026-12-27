@@ -1,37 +1,47 @@
 package com.sidr.launcher.domain.ai
 
+import com.sidr.launcher.domain.chat.ChatTurn
+
 /**
- * Assembles the **minimal** outbound generation request (the [AiRequest] contract) from the
- * only context allowed to leave the device (Fork P5-3, fail-closed).
+ * Assembles the outbound chat request from the only context allowed to leave the device (Fork P5-3, fail-closed): the turns
+ * of **one** chat **verbatim**, a short static [systemPrompt] and the output limit. No device / usage / calendar / location /
+ * contacts / clipboard context is assembled — the positive allow-list lives in [OutboundContextPolicy.ALLOWED], and there is
+ * no overload that accepts a context bag: adding context is a deliberate edit here.
  *
- * Today the assistant input is essentially the user's typed command, and this builder keeps it that
- * way: a single [AiRole.USER] message holding the command **verbatim**, a short static, context-free
- * [systemPrompt], and generation limits. **No device / usage / calendar / location / history /
- * contacts / clipboard context is assembled** — the positive allow-list lives in
- * [OutboundContextPolicy.ALLOWED], and adding a context category is a deliberate, reviewed change
- * (anything not allow-listed cannot reach an [AiRequest]).
- *
- * Pure: stdlib only, no Android / Ktor / serialization / reflection. The public surface is
- * intentionally tiny — [build] takes only the user command. There is **no overload that accepts a
- * context bag**: adding context must be a deliberate edit here, not an open door.
+ * Pure: stdlib only.
  */
 class PromptContextBuilder(
     private val systemPrompt: String = DEFAULT_SYSTEM_PROMPT,
     private val maxOutputTokens: Int = DEFAULT_MAX_OUTPUT_TOKENS,
+    private val maxChatChars: Int = DEFAULT_MAX_CHAT_CHARS,
 ) {
     /**
-     * Assembles the minimal outbound request: one [AiRole.USER] message whose content is
-     * [userCommand] **unmodified**, plus the static [systemPrompt] and [maxOutputTokens]. [model] is
-     * left `null` so the engine/router uses its configured default (the free-text model is provider
-     * config, never pinned here). [userCommand] is the ONLY user-controlled content that
-     * leaves the device.
+     * The request that asks for a reply to the last question in [turns]; `null` when there is none. An existing reply to that
+     * question is left out — it is the one being replaced. A long chat goes from its end, whole turns only, within
+     * [maxChatChars]; the last question always goes. Neighbouring turns of one role (a question that got no reply, then
+     * another) go as one message, because some providers refuse two in a row. The model is left `null`: the configured one.
      */
-    fun build(userCommand: String): AiRequest =
-        AiRequest(
-            messages = listOf(AiMessage(AiRole.USER, userCommand)),
-            system = systemPrompt,
-            maxOutputTokens = maxOutputTokens,
-        )
+    fun build(turns: List<ChatTurn>): AiRequest? {
+        val asked = turns.filter { it.text.isNotBlank() }.dropLastWhile { it.role == AiRole.ASSISTANT }
+        if (asked.isEmpty()) return null
+
+        var chars = asked.last().text.length
+        val recent = asked.dropLast(1).takeLastWhile { turn ->
+            chars += turn.text.length
+            chars <= maxChatChars
+        } + asked.last()
+
+        val messages = mutableListOf<AiMessage>()
+        recent.dropWhile { it.role == AiRole.ASSISTANT }.forEach { turn ->
+            val previous = messages.lastOrNull()
+            if (previous?.role == turn.role) {
+                messages[messages.lastIndex] = previous.copy(content = previous.content + "\n\n" + turn.text)
+            } else {
+                messages += AiMessage(turn.role, turn.text)
+            }
+        }
+        return AiRequest(messages = messages, system = systemPrompt, maxOutputTokens = maxOutputTokens)
+    }
 
     companion object {
         /**
@@ -41,7 +51,10 @@ class PromptContextBuilder(
         const val DEFAULT_SYSTEM_PROMPT: String =
             "You are the Sidr launcher assistant. Answer the user clearly and concisely."
 
-        /** Phone-reasonable output budget — guidance, not a hard pin. */
-        const val DEFAULT_MAX_OUTPUT_TOKENS: Int = 512
+        /** Output budget — guidance, not a hard pin. A reply that hits it is kept and marked as cut. */
+        const val DEFAULT_MAX_OUTPUT_TOKENS: Int = 2048
+
+        /** About 10–16 thousand tokens: fits common context windows and bounds what one question costs the user. */
+        const val DEFAULT_MAX_CHAT_CHARS: Int = 40_000
     }
 }

@@ -232,7 +232,7 @@ fun LauncherScreen(
                         hasSiteRoute = inputResults.chips.contains(RouteChipKind.SITE),
                         onWeb = { viewModel.submitWebSearch(commandInput) },
                         onAsk = {
-                            viewModel.navigateByUser(Routes.Assistant.routeFor(Uri.encode(commandInput.trim())))
+                            viewModel.navigateByUser(Routes.Assistant.routeToAsk(Uri.encode(commandInput.trim())))
                         },
                         onSite = { viewModel.submitSite(commandInput) },
                     )

@@ -1,6 +1,8 @@
 package com.sidr.launcher.feature.assistant
 
+import androidx.lifecycle.viewModelScope
 import com.sidr.launcher.core.testing.FakeAiProviderConfigRepository
+import com.sidr.launcher.core.testing.FakeChatStore
 import com.sidr.launcher.core.testing.FakeFeatureFlagRepository
 import com.sidr.launcher.core.testing.FakeGenerativeAiEngine
 import com.sidr.launcher.core.testing.FakeSecureSecretStore
@@ -11,9 +13,13 @@ import com.sidr.launcher.domain.ai.AiProviderConfig
 import com.sidr.launcher.domain.ai.AiProviderConfigRepository
 import com.sidr.launcher.domain.ai.AiProviderId
 import com.sidr.launcher.domain.ai.AiRequest
+import com.sidr.launcher.domain.ai.AiRole
 import com.sidr.launcher.domain.ai.AiStopReason
 import com.sidr.launcher.domain.ai.GenerateReplyUseCase
+import com.sidr.launcher.domain.ai.GenerativeAiEngine
 import com.sidr.launcher.domain.ai.PromptContextBuilder
+import com.sidr.launcher.domain.chat.ChatTurn
+import com.sidr.launcher.domain.chat.ReplyState
 import com.sidr.launcher.domain.preferences.FeatureFlags
 import com.sidr.launcher.domain.result.OperationResult
 import com.sidr.launcher.domain.security.SecretKey
@@ -21,6 +27,10 @@ import com.sidr.launcher.domain.security.SecretKeys
 import com.sidr.launcher.domain.security.SecureSecretStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -41,12 +51,14 @@ class AssistantViewModelTest {
     private val testDispatcher = UnconfinedTestDispatcher()
     private lateinit var configRepo: FakeAiProviderConfigRepository
     private lateinit var secretStore: FakeSecureSecretStore
+    private lateinit var chats: FakeChatStore
 
     @Before
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
         configRepo = FakeAiProviderConfigRepository()
         secretStore = FakeSecureSecretStore()
+        chats = FakeChatStore()
     }
 
     @After
@@ -58,11 +70,29 @@ class AssistantViewModelTest {
         chunks: List<AiChunk> = emptyList(),
         script: ((AiRequest) -> List<AiChunk>)? = null,
         flags: FakeFeatureFlagRepository = FakeFeatureFlagRepository(),
-    ): AssistantViewModel {
-        val engine = FakeGenerativeAiEngine(chunks = chunks, script = script)
-        val useCase = GenerateReplyUseCase(engine, PromptContextBuilder())
-        return AssistantViewModel(useCase, configRepo, secretStore, flags)
+        engine: GenerativeAiEngine = FakeGenerativeAiEngine(chunks = chunks, script = script),
+    ) = AssistantViewModel(GenerateReplyUseCase(engine, chats, PromptContextBuilder()), chats, configRepo, secretStore, flags)
+
+    private fun AssistantViewModel.ask(question: String) {
+        draft = question
+        send()
     }
+
+    private fun question(text: String) = ChatTurn(AiRole.USER, text)
+    private fun reply(text: String, state: ReplyState = ReplyState.COMPLETE) = ChatTurn(AiRole.ASSISTANT, text, state)
+    private fun full(text: String) = listOf(AiChunk.Text(text), AiChunk.Completed(AiStopReason.COMPLETE))
+
+    /** Sends [text] and then stays silent until cancelled, like a stream that is still going. */
+    private class SilentAfter(private val text: String) : GenerativeAiEngine {
+        override fun generate(request: AiRequest): Flow<AiChunk> = flow {
+            emit(AiChunk.Text(text))
+            awaitCancellation()
+        }
+    }
+
+    private suspend fun configure() = configRepo.setActiveConfig(
+        AiProviderConfig(AiProviderId("example.com"), baseUrl = "https://example.com", modelId = AiModelId("m")),
+    )
 
     @Test
     fun `local-only mode reaches the state and follows the switch`() = runTest {
@@ -74,48 +104,142 @@ class AssistantViewModelTest {
         assertFalse(vm.uiState.value.localOnly)
     }
 
-    // ── send / stream ──────────────────────────────────────────────────────────────────────────────
+    // ── chat ──────────────────────────────────────────────────────────────────────────────────────
 
     @Test
-    fun `send accumulates Text deltas in order and ends Done on Completed COMPLETE`() = runTest {
-        val vm = buildVm(
-            chunks = listOf(
-                AiChunk.Text("Hello "),
-                AiChunk.Text("world"),
-                AiChunk.Completed(AiStopReason.COMPLETE),
-            ),
-        )
-        vm.send("hi")
-        val state = vm.uiState.value
-        assertEquals("Hello world", state.reply)
-        assertEquals(AssistantStatus.Done(refused = false), state.status)
+    fun `a second question goes with the first one and its reply`() = runTest {
+        val requests = mutableListOf<AiRequest>()
+        val vm = buildVm(script = { requests += it; listOf(AiChunk.Text("a"), AiChunk.Text("${requests.size}"), AiChunk.Completed(AiStopReason.COMPLETE)) })
+
+        vm.ask("q1")
+        vm.ask("q2")
+
+        assertEquals(listOf("q1", "a1", "q2"), requests.last().messages.map { it.content })
+        assertEquals(listOf(question("q1"), reply("a1"), question("q2"), reply("a2")), vm.uiState.value.turns)
+        assertEquals(vm.uiState.value.turns, chats.rows.values.single())
+        assertEquals(AssistantStatus.Idle, vm.uiState.value.status)
+        assertEquals("", vm.draft)
     }
 
     @Test
-    fun `send with no terminal chunk leaves stream in Streaming status`() = runTest {
-        val vm = buildVm(
-            chunks = listOf(AiChunk.Text("partial")),
-        )
-        vm.send("hi")
-        val state = vm.uiState.value
-        assertEquals("partial", state.reply)
-        assertEquals(AssistantStatus.Streaming, state.status)
+    fun `entering goes on with the latest chat, and a question opens a new one`() = runTest {
+        chats.start("old")
+        val back = buildVm()
+        back.enter(question = null, send = false)
+        assertEquals(listOf(question("old")), back.uiState.value.turns)
+
+        val requests = mutableListOf<AiRequest>()
+        configure()
+        val asked = buildVm(script = { requests += it; full("a") })
+        asked.enter(question = "new", send = true)
+        asked.enter(question = "new", send = true) // a rotation shows the screen again
+        assertEquals(listOf("new"), requests.single().messages.map { it.content })
+        assertEquals(listOf(question("new"), reply("a")), asked.uiState.value.turns)
+        assertEquals(listOf("new", "old"), asked.uiState.value.chats?.map { it.title })
     }
 
-    // ── refusal ───────────────────────────────────────────────────────────────────────────────────
+    @Test
+    fun `a question not to be sent, or that cannot be, waits in the composer`() = runTest {
+        val unconfigured = buildVm()
+        unconfigured.enter(question = "hi", send = true)
+        configure()
+        val fromTheModel = buildVm()
+        fromTheModel.enter(question = "hi", send = false)
+        val localOnly = buildVm(flags = FakeFeatureFlagRepository(FeatureFlags(localOnlyMode = true)))
+        localOnly.enter(question = "hi", send = true)
+
+        listOf(unconfigured, fromTheModel, localOnly).forEach { assertEquals("hi", it.draft) }
+        assertTrue(chats.rows.isEmpty())
+    }
 
     @Test
-    fun `refusal emits Done(refused=true), NOT Error`() = runTest {
-        val vm = buildVm(
-            chunks = listOf(
-                AiChunk.Text("I cannot help with that."),
-                AiChunk.Completed(AiStopReason.REFUSAL),
-            ),
+    fun `what arrived before stop is kept as cut, and the next question waits for it`() = runTest {
+        val vm = buildVm(engine = SilentAfter("part"))
+        vm.ask("q1")
+        assertEquals("part", vm.uiState.value.reply)
+        assertEquals(AssistantStatus.Streaming, vm.uiState.value.status)
+
+        vm.stop()
+        assertEquals(listOf(question("q1"), reply("part", ReplyState.CUT)), vm.uiState.value.turns)
+        assertEquals(AssistantStatus.Idle, vm.uiState.value.status)
+
+        vm.ask("q2")
+        vm.newChat() // instead of stop: the reply in flight is still kept, in its own chat
+        assertEquals(
+            listOf(question("q1"), reply("part", ReplyState.CUT), question("q2"), reply("part", ReplyState.CUT)),
+            chats.rows.values.single(),
         )
-        vm.send("harmful request")
-        val status = vm.uiState.value.status
-        assertEquals(AssistantStatus.Done(refused = true), status)
-        assertFalse("refusal must not be Error", status is AssistantStatus.Error)
+        assertTrue(vm.uiState.value.turns.isEmpty())
+    }
+
+    @Test
+    fun `leaving the screen keeps what arrived`() = runTest {
+        val vm = buildVm(engine = SilentAfter("part"))
+        vm.ask("q")
+        vm.viewModelScope.cancel()
+        assertEquals(listOf(question("q"), reply("part", ReplyState.CUT)), chats.rows.values.single())
+    }
+
+    @Test
+    fun `a refusal and the length limit are marked, a failure keeps the question`() = runTest {
+        val refused = buildVm(chunks = listOf(AiChunk.Completed(AiStopReason.REFUSAL)))
+        refused.ask("q")
+        assertEquals(reply("", ReplyState.REFUSED), refused.uiState.value.turns.last())
+        assertEquals(AssistantStatus.Idle, refused.uiState.value.status)
+
+        val limited = buildVm(chunks = listOf(AiChunk.Text("long"), AiChunk.Completed(AiStopReason.MAX_TOKENS)))
+        limited.ask("q")
+        assertEquals(reply("long", ReplyState.CUT), limited.uiState.value.turns.last())
+
+        val failed = buildVm(chunks = listOf(AiChunk.Failed(AiError.Timeout)))
+        failed.ask("q")
+        assertEquals(listOf(question("q")), failed.uiState.value.turns)
+        assertTrue(failed.uiState.value.status is AssistantStatus.Error)
+
+        val empty = buildVm(chunks = listOf(AiChunk.Completed(AiStopReason.COMPLETE)))
+        empty.ask("q")
+        assertEquals(listOf(question("q")), empty.uiState.value.turns)
+        assertTrue(empty.uiState.value.status is AssistantStatus.Error)
+    }
+
+    @Test
+    fun `answering again replaces the reply, and a failed attempt leaves the earlier one`() = runTest {
+        val answers = ArrayDeque(listOf(full("first"), full("second"), listOf(AiChunk.Failed(AiError.Offline))))
+        val requests = mutableListOf<AiRequest>()
+        val vm = buildVm(script = { requests += it; answers.removeFirst() })
+        vm.ask("q")
+
+        vm.answerAgain()
+        assertEquals(listOf(question("q"), reply("second")), vm.uiState.value.turns)
+        assertEquals(listOf("q"), requests.last().messages.map { it.content })
+
+        vm.answerAgain()
+        assertEquals(listOf(question("q"), reply("second")), vm.uiState.value.turns)
+        assertTrue(vm.uiState.value.status is AssistantStatus.Error)
+    }
+
+    @Test
+    fun `deleting the open chat, even while it is being answered, leaves nothing of it`() = runTest {
+        val vm = buildVm(engine = SilentAfter("part"))
+        vm.enter(question = null, send = false)
+        vm.ask("q")
+
+        vm.deleteChat(vm.uiState.value.chats!!.single().id)
+
+        assertTrue(chats.rows.isEmpty())
+        assertTrue(vm.uiState.value.turns.isEmpty())
+        assertEquals(AssistantStatus.Idle, vm.uiState.value.status)
+    }
+
+    @Test
+    fun `a question that could not be kept is not sent and returns to the composer`() = runTest {
+        val engine = FakeGenerativeAiEngine(full("a"))
+        val vm = buildVm(engine = engine)
+        chats.failing = true
+        vm.ask("q")
+        assertNull(engine.lastRequest)
+        assertEquals("q", vm.draft)
+        assertEquals(AssistantError.Storage, (vm.uiState.value.status as AssistantStatus.Error).error)
     }
 
     // ── failure mapping ───────────────────────────────────────────────────────────────────────────
@@ -123,7 +247,7 @@ class AssistantViewModelTest {
     @Test
     fun `failure Unauthorized emits Error retryable=false showProviderCta=true`() = runTest {
         val vm = buildVm(chunks = listOf(AiChunk.Failed(AiError.Unauthorized)))
-        vm.send("hi")
+        vm.ask("hi")
         val status = vm.uiState.value.status as AssistantStatus.Error
         assertFalse("Unauthorized must not be button-retryable", status.retryable)
         assertTrue("Unauthorized must surface provider CTA", status.showProviderCta)
@@ -132,7 +256,7 @@ class AssistantViewModelTest {
     @Test
     fun `failure MissingCredentials emits Error retryable=false showProviderCta=true`() = runTest {
         val vm = buildVm(chunks = listOf(AiChunk.Failed(AiError.MissingCredentials)))
-        vm.send("hi")
+        vm.ask("hi")
         val status = vm.uiState.value.status as AssistantStatus.Error
         assertFalse(status.retryable)
         assertTrue(status.showProviderCta)
@@ -141,7 +265,7 @@ class AssistantViewModelTest {
     @Test
     fun `failure Network emits Error retryable=true showProviderCta=false`() = runTest {
         val vm = buildVm(chunks = listOf(AiChunk.Failed(AiError.Network("connection refused"))))
-        vm.send("hi")
+        vm.ask("hi")
         val status = vm.uiState.value.status as AssistantStatus.Error
         assertTrue("Network must be button-retryable", status.retryable)
         assertFalse(status.showProviderCta)
@@ -150,7 +274,7 @@ class AssistantViewModelTest {
     @Test
     fun `failure InvalidRequest emits Error retryable=false showProviderCta=false`() = runTest {
         val vm = buildVm(chunks = listOf(AiChunk.Failed(AiError.InvalidRequest("bad model"))))
-        vm.send("hi")
+        vm.ask("hi")
         val status = vm.uiState.value.status as AssistantStatus.Error
         assertFalse(status.retryable)
         assertFalse(status.showProviderCta)
@@ -167,6 +291,7 @@ class AssistantViewModelTest {
             AiError.Network("connection reset") to (true to false),
             AiError.ServerError(statusCode = 500) to (true to false),
             AiError.InvalidRequest("bad model") to (false to false),
+            AiError.InsecureTransport to (false to true),
             AiError.Unknown("unmapped") to (true to false),
         )
 
@@ -187,33 +312,6 @@ class AssistantViewModelTest {
 
         assertEquals("Rate limited. Please wait and retry.", message)
         assertFalse("RateLimited message must not contain old typo", message.contains("retray"))
-    }
-
-    // ── retry latest-wins ─────────────────────────────────────────────────────────────────────────
-
-    @Test
-    fun `retry re-sends with same prompt and resets reply`() = runTest {
-        var callCount = 0
-        val vm = buildVm(script = { _ ->
-            callCount++
-            listOf(
-                AiChunk.Text("call$callCount"),
-                AiChunk.Completed(AiStopReason.COMPLETE),
-            )
-        })
-        vm.send("question")
-        assertEquals("call1", vm.uiState.value.reply)
-
-        vm.retry()
-        assertEquals("call2", vm.uiState.value.reply)
-        assertEquals(AssistantStatus.Done(refused = false), vm.uiState.value.status)
-    }
-
-    @Test
-    fun `retry when no prior send does nothing`() = runTest {
-        val vm = buildVm()
-        vm.retry() // no lastPrompt — must not crash
-        assertEquals(AssistantStatus.Idle, vm.uiState.value.status)
     }
 
     // ── saveProvider ──────────────────────────────────────────────────────────────────────────────
@@ -319,7 +417,8 @@ class AssistantViewModelTest {
             override suspend fun clearActiveConfig() = configRepo.clearActiveConfig()
         }
         val vm = AssistantViewModel(
-            GenerateReplyUseCase(FakeGenerativeAiEngine(chunks = emptyList()), PromptContextBuilder()),
+            GenerateReplyUseCase(FakeGenerativeAiEngine(chunks = emptyList()), chats, PromptContextBuilder()),
+            chats,
             recordingConfig,
             recordingSecrets,
             FakeFeatureFlagRepository(),

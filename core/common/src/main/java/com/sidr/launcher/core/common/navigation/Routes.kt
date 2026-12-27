@@ -13,19 +13,24 @@ sealed class Routes {
     object Assistant : Routes() {
         const val ROUTE = "assistant"
 
-        /** Optional nav arg carrying an initial prompt to prefill the assistant input. */
+        /** Optional nav arg carrying a question: it opens a new chat, typed into the input. */
         const val ARG_PROMPT = "prompt"
 
-        /** Full pattern registered in the NavHost; the arg is optional (bare `assistant` still matches). */
-        const val ROUTE_WITH_ARG = "$ROUTE?$ARG_PROMPT={$ARG_PROMPT}"
+        /** Optional nav arg: `true` sends the question at once. Only for text the user typed and asked to send. */
+        const val ARG_SEND = "send"
+
+        /** Full pattern registered in the NavHost; the args are optional (bare `assistant` still matches). */
+        const val ROUTE_WITH_ARG = "$ROUTE?$ARG_PROMPT={$ARG_PROMPT}&$ARG_SEND={$ARG_SEND}"
 
         /**
          * Build a concrete route carrying an initial prompt. [encodedPrompt] must already be
          * URL-encoded by the caller (Android `Uri.encode`), so spaces/`?`/`&` survive the route parse
-         * and are decoded back by Navigation. The prompt is consumed once on entry and NEVER persisted
-         * (the assistant deliberately holds no SavedStateHandle — key/prompt stay transient).
+         * and are decoded back by Navigation. The question is typed in and NOT sent: the model may have written it.
          */
         fun routeFor(encodedPrompt: String): String = "$ROUTE?$ARG_PROMPT=$encodedPrompt"
+
+        /** [routeFor] that also sends: the user typed this text and tapped «ask the assistant». */
+        fun routeToAsk(encodedPrompt: String): String = "${routeFor(encodedPrompt)}&$ARG_SEND=true"
 
         /**
          * [routeFor] with the encoding done here. The model's question for the assistant

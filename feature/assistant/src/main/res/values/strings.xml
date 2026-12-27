@@ -3,8 +3,7 @@
   I18N-1 Task 10: English source for feature/assistant (Assistant chat + AI provider setup screens).
 
   Class A (locked machine vocabulary/data: the unknown-host sentinel, the SidrProvenanceLine tokens,
-  and the three field placeholders) and Class B (consent/data-handling copy: the cloud disclosure, the
-  no-provider disclosure, both "Nothing was saved." sentences, and the Keystore note) live in
+  and the three field placeholders) and Class B (data-handling copy: the no-provider disclosure and the Keystore note) live in
   strings_locked.xml - see that file's header. Everything remaining here is ordinary/translatable.
 
   Field labels (assistant_field_*) render through SidrSectionHeader -> SidrSystemLabel, which applies
@@ -26,12 +25,22 @@
     <!-- Chat -->
     <string name="assistant_refusal_note">The assistant declined to answer this one. Nothing went wrong; you can reword the message and send it again.</string>
     <string name="assistant_open_provider_settings">Open provider settings</string>
+    <string name="assistant_new_chat">New chat</string>
+    <string name="assistant_chats">Chats</string>
+    <string name="assistant_chats_empty">No chats yet</string>
+    <string name="assistant_delete_chat">Delete chat: %1$s</string>
+    <string name="assistant_delete_chat_title">Delete this chat?</string>
+    <string name="assistant_delete">Delete</string>
+    <string name="assistant_copy">Copy</string>
+    <string name="assistant_again">Answer again</string>
+    <string name="assistant_reply_cut">Reply cut short</string>
 
     <!-- Error surface (DS-5 what / why / next + at most one action) -->
     <string name="assistant_error_title">Assistant could not reply</string>
     <string name="assistant_error_what_failed">The reply did not finish.</string>
     <string name="assistant_error_why_network">No network connection.</string>
     <string name="assistant_error_why_unknown">Something went wrong.</string>
+    <string name="assistant_error_why_storage">The chats on this device could not be read or saved.</string>
     <string name="assistant_error_why_missing_credentials">No API key configured. Set up a provider.</string>
     <string name="assistant_error_why_unauthorized">API key rejected by provider. Update your settings.</string>
     <string name="assistant_error_why_rate_limited">Rate limited. Please wait and retry.</string>
@@ -42,6 +51,8 @@
     <string name="assistant_error_why_invalid_request">Invalid request: %1$s.</string>
     <string name="assistant_error_why_invalid_request_no_detail">Invalid request: check model / settings.</string>
     <string name="assistant_error_next_provider">Open provider settings and check the base URL, model, and API key.</string>
+    <string name="assistant_error_next_retry">Try again when you are ready.</string>
+    <string name="assistant_error_next_reword">Rewording the message usually helps.</string>
     <string name="assistant_action_retry">Retry</string>
     <string name="assistant_action_fix_provider">Fix provider settings</string>
 

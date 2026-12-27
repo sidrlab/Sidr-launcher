@@ -19,11 +19,7 @@
   the two apart, so the file says which it was.
 -->
 <resources>
-    <string name="assistant_cloud_disclosure_title">Yanıtlar sağlayıcınızdan gelir</string>
-    <string name="assistant_cloud_disclosure_body">Mesaj gönder\'e dokunduğunuzda, yazdığınız mesaj yapılandırdığınız yapay zekâ sağlayıcısına gönderilir. Bununla birlikte başka hiçbir şey gönderilmez — uygulamalar, geçmiş, konum ve bellek gönderilmez. API anahtarınız bu cihazın Keystore\'unda kalır; asla gösterilmez veya başka bir yere gönderilmez.</string>
     <string name="assistant_no_provider_title">Yapay zekâ sağlayıcısı yapılandırılmadı</string>
     <string name="assistant_no_provider_body">Asistanın, sizin yapılandırdığınız ve ücretini ödediğiniz bir sağlayıcıya ihtiyacı var. O zamana kadar hiçbir yere hiçbir şey gönderilmez ve başlatıcının geri kalanı çevrimdışı çalışmaya devam eder.</string>
-    <string name="assistant_error_next_retry">Hiçbir şey kaydedilmedi. Hazır olduğunuzda aynı mesajı tekrar gönderin.</string>
-    <string name="assistant_error_next_reword">Hiçbir şey kaydedilmedi. Mesajı yeniden ifade etmek genellikle yardımcı olur.</string>
     <string name="assistant_key_set_note">Anahtar ayarlandı — bu cihazın Keystore\'unda saklanıyor. Değiştirmek için yenisini girin.</string>
 </resources>

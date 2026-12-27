@@ -251,18 +251,19 @@ call site below the consent checkpoint) over `ToolFederation`'s registry.
 
 The assistant screen drives the generative pipeline via `GenerateReplyUseCase`:
 
-1. User enters a prompt on the `AssistantScreen`.
-2. `GenerateReplyUseCase.generate(command)` builds a minimal `AiRequest` via `PromptContextBuilder`
-   (positive allow-list: only the verbatim user command + a static system prompt; no calendar /
-   location / history / device context assembled — fail-closed privacy guard).
-3. `DefaultGenerativeRouter` selects the engine in order:
+1. User asks in a chat on the `AssistantScreen`; the question is kept in `ChatStore` first.
+2. `GenerateReplyUseCase.generate(chatId)` reads **that chat's** turns and builds the `AiRequest` via
+   `PromptContextBuilder` (positive allow-list: those turns, from the end within a ceiling, + a static system
+   prompt; no other chat, calendar / location / device context — fail-closed privacy guard).
+3. `DefaultGenerativeRouter` asks the engine or says why it cannot:
    - **Local-generation slot** (empty; a future local runtime is LiteRT / LiteRT-LM per ADR 2/4)
    - **Cloud** (`OpenAiCompatibleGenerativeAiEngine`) — if online + provider config present + non-blank
      key in Keystore. Sends `POST {baseUrl}/chat/completions` (configurable base URL, free-text model,
-     `Authorization: Bearer <key>`, `stream: true`). Parses SSE `choices[].delta.content` deltas.
-   - **Static fallback** (`StaticFallbackEngine`) — always available, canned conversational reply.
+     `Authorization: Bearer <key>`, `stream: true`). Parses SSE `choices[].delta.content` deltas. The
+     connection is TLS 1.3 with X25519MLKEM768 or none (`PostQuantumTls`), for the bridge too.
+   - Otherwise `Failed(reason)`: offline, or no provider / key. Never a canned reply.
 4. `Flow<AiChunk>` is collected in `AssistantViewModel` (inside `viewModelScope` — survives rotation,
-   aborted on screen-leave, latest-wins `retry()`).
+   cut on screen-leave); what arrived is kept as the reply, marked if it was cut.
 5. `AssistantScreen` renders streaming text from `StateFlow<AssistantUiState>`.
 
 Terminal events are **values, not exceptions**: `Completed(stopReason)` or `Failed(AiError)`;
@@ -281,7 +282,7 @@ When the primary path fails, fallback order is:
 rule matcher (offline, always)
   -> local-generation slot (empty; LiteRT per ADR 2/4)
   -> cloud AI (if online + config + key present)
-  -> static conversational fallback (always available)
+  -> the reason, said honestly
 ```
 
 Each step must fail gracefully without crashing or blocking launcher functionality.
@@ -392,7 +393,7 @@ Phase-7 `refreshStatus()` work discharged the original dangerous-permission debt
 - Device profile cache.
 - Last known suggestions.
 
-`Room` stores (`SidrDatabase`, schema 5):
+`Room` stores (`SidrDatabase`, schema 6):
 
 - App usage history (`app_usage`).
 - Suggestion ranking history (`suggestion_ranking`).
@@ -401,6 +402,7 @@ Phase-7 `refreshStatus()` work discharged the original dangerous-permission debt
 - The one in-flight agent session (`agent_session`, `agent_plan_step`, `agent_trace_event`, A0) — empty at
   rest: every terminal state deletes it by cascade.
 - The learned-plan cache (`learned_plans`, A4′ phase 4).
+- The assistant's chats (`chat`, `chat_turn`, task 11): conversation text, kept until the user deletes the chat.
 
 Every database and DataStore file is **left out of Auto Backup and device transfer**
 (`android:fullBackupContent` / `android:dataExtractionRules` in the manifest, held by `BackupRulesGuardTest`,
@@ -408,7 +410,6 @@ Every database and DataStore file is **left out of Auto Backup and device transf
 
 No persistence:
 
-- AI conversation history.
 - Location history.
 - Raw voice input.
 
@@ -517,7 +518,7 @@ absent).
 - **Launcher core** — home, drawer, settings, launch; fully offline. **FastPath** —
   `RuleBasedIntentMatcher`, `en`/`ru`/`tr` vocabulary (`FastPathLocaleGuardTest`); trigger matching is
   **locale-blind**, only rendered strings need a locale switch.
-- **BYOK cloud AI** — Assistant (SSE, OpenAI-compatible, key in Keystore) + **the bridge**, the one model
+- **BYOK cloud AI** — Assistant (SSE, OpenAI-compatible, chats kept in Room, key in Keystore; TLS 1.3 with X25519MLKEM768 or no connection) + **the bridge**, the one model
   path: a FastPath miss past the local-only / provider / connectivity gates (each blocked state says which) —
   and, online, FastPath's own confident search or missing app (tail batch 1) unless a whitespace word of it is an
   address `UrlDetector` only searches (an address glued to a word, a homograph in the TLD and undecided text still
@@ -597,7 +598,7 @@ absent).
 | `MemoryToolSource`/`MemoryToolWorker`/`MemoryToolIds` (level `launcher_memory`, all `SAFE`+`LOCAL`+`TRANSIENT`: `set_app_alias`, `forget_app_alias`, `forget_learned_choice` — thin adapters over `SaveAliasUseCase`/`DeleteAliasUseCase`/`DeleteLearnedChoiceUseCase`) | `data/repository` |
 | `ShortcutToolSource`/`ShortcutToolWorker`/`ShortcutToolIds`/`ShortcutCatalog` (level `app_shortcut`; one tool per Android app shortcut, **name is data not a literal**; availability is the `android.app.role.HOME` **role** — without it the catalog is empty and the source advertises nothing) + `DynamicToolNames`/`DynamicToolName` | `data/repository` |
 | `ToolSelector` (one command → at most one tool over a partly third-party registry: authored beats dynamic, a dynamic candidate must name its app, equal candidates **decline**, every command token must be accounted for) + `AppTargetResolver` (a name → one package or nothing, never a guess; consulted by the planner **above** the consent gate; windows + word forms since 3b) + `ToolPermissionCatalog` (production `ToolId` → manifest permissions; a missing row is **not** consent) | `data/repository` |
-| DataStore impls + `PreferencesMapper`/`PreferencesKeys`; Room entities/DAOs/`SidrDatabase`/migrations/mappers; `LearnedPlanStoreImpl` (`learned_plans`, schema 5) | `data/repository` |
+| DataStore impls + `PreferencesMapper`/`PreferencesKeys`; Room entities/DAOs/`SidrDatabase`/migrations/mappers; `LearnedPlanStoreImpl` (`learned_plans`, schema 5); `ChatStoreImpl` (`chat`, `chat_turn`, schema 6) | `data/repository` |
 | Suggestion providers + `SuggestionEngineImpl`; `SecureSecretStore` impl + `KeystoreSecretCipher` | `data/repository` |
 | Cloud AI client (Ktor SSE engine, `OpenAiCompatibleBridgeTransport`) | `data/ai-cloud` |
 | Offline prayer calculation (`AdhanPrayerCalculator`), city index, schedule cache DTOs | `data/prayer` |

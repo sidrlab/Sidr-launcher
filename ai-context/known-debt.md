@@ -111,4 +111,4 @@
   Open: **(1)** `FeatureFlagRepositoryImpl` answers a DataStore read failure with the defaults, so `localOnlyMode` reads
   `false` for that moment; **(2)** `CancelAgentSessionUseCase` does not stop a `run()` already going (its KDoc says it
   does; barely reachable today, matters for longer plans); **(3)** 239 groups of same-named cities cannot be told apart in
-  the prayer city picker (two Ereğli 476 km apart); **(4)** a chat reply cut at 512 tokens carries no mark.
+  the prayer city picker (two Ereğli 476 km apart).

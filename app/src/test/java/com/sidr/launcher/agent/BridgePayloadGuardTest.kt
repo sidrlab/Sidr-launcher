@@ -439,6 +439,7 @@ class BridgePayloadGuardTest {
                 AllowedContext.STATIC_SYSTEM_PROMPT,
                 AllowedContext.GENERATION_LIMITS,
                 AllowedContext.AUTHORED_TOOL_SCHEMA,
+                AllowedContext.CHAT_TURNS,
             ),
             OutboundContextPolicy.ALLOWED,
         )

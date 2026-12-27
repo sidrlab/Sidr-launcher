@@ -22,7 +22,8 @@ import org.junit.Test
  * unrelated table's same-named `query` column is still flagged. The table-name scan is unchanged
  * (no exemption applies there).
  *
- * Forbidden categories (per architecture.md + Fork 1): conversation/AI history, location, raw
+ * Forbidden categories (per architecture.md + Fork 1; the assistant's chats are kept by the owner's decision of
+ * 2026-12-27, see [RoomColumnNames]): conversation/AI history, location, raw
  * voice, free-text queries/searches, and secrets/keys/tokens. "history" is in the denylist because
  * no column or table should carry that semantic.
  */
@@ -192,6 +193,14 @@ class RoomColumnNamesGuardTest {
             setOf("resolution_preferences.query"),
             RoomColumnNames.APPROVED_SENSITIVE_COLUMNS,
         )
+    }
+
+    /** Task 11: the chats hold conversation text whatever their columns are called; adding a column is a deliberate edit here. */
+    @Test
+    fun `chat tables are inventoried`() {
+        assertTrue(RoomColumnNames.TABLE_NAMES.containsAll(listOf("chat", "chat_turn")))
+        assertEquals(setOf("id", "title", "updated_at"), RoomColumnNames.BY_TABLE["chat"])
+        assertEquals(setOf("id", "chat_id", "role", "text", "state"), RoomColumnNames.BY_TABLE["chat_turn"])
     }
 
     /**

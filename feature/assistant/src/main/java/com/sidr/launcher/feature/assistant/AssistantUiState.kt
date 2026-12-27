@@ -1,6 +1,14 @@
 package com.sidr.launcher.feature.assistant
 
+import com.sidr.launcher.domain.chat.Chat
+import com.sidr.launcher.domain.chat.ChatTurn
+
 data class AssistantUiState(
+    /** Every kept chat, newest first; `null` until they are read. */
+    val chats: List<Chat>? = null,
+    /** The open chat; empty for a new one. */
+    val turns: List<ChatTurn> = emptyList(),
+    /** The reply that is arriving, not in [turns] yet. */
     val reply: String = "",
     val status: AssistantStatus = AssistantStatus.Idle,
     val form: ProviderFormState = ProviderFormState(),
@@ -10,9 +18,6 @@ data class AssistantUiState(
 sealed interface AssistantStatus {
     data object Idle : AssistantStatus
     data object Streaming : AssistantStatus
-
-    /** Generation finished. [refused] = true when the model declined (REFUSAL stop reason). */
-    data class Done(val refused: Boolean) : AssistantStatus
 
     /**
      * Generation failed. [retryable] drives the Retry button. [showProviderCta] is true for
@@ -54,6 +59,9 @@ sealed interface AssistantError {
     /** Offline and transport failures alike: the user-visible outcome is the same. */
     data object Network : AssistantError
     data object Unknown : AssistantError
+
+    /** The chats on this device could not be read or written. */
+    data object Storage : AssistantError
 
     /** No post-quantum connection could be agreed; nothing was sent. */
     data object InsecureTransport : AssistantError

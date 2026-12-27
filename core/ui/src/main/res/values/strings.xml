@@ -17,6 +17,7 @@
     <string name="ui_assistant_send_ready">Send message</string>
     <string name="ui_assistant_send_empty">Send message, unavailable until you type a message</string>
     <string name="ui_assistant_send_busy">Send message, unavailable while the assistant is replying</string>
+    <string name="ui_assistant_stop">Stop reply</string>
 
     <!-- Safety surfaces -->
     <string name="ui_error_label_what">WHAT</string>

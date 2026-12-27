@@ -1,6 +1,7 @@
 package com.sidr.launcher.data.repository.ai
 
 import com.sidr.launcher.domain.ai.AiChunk
+import com.sidr.launcher.domain.ai.AiError
 import com.sidr.launcher.domain.ai.AiProviderConfigRepository
 import com.sidr.launcher.domain.ai.AiRequest
 import com.sidr.launcher.domain.ai.GenerativeAiEngine
@@ -17,26 +18,14 @@ import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flow
 
 /**
- * Ordered composite engine.
+ * Decides at each collection whether the cloud engine may be asked: local-only mode off, a network, a provider and its key.
+ * If not, the reason is the terminal [AiChunk.Failed] — never a canned sentence, which the chat would keep as the model's
+ * reply. A future local engine takes its place here, ahead of the cloud (Ph6 slot).
  *
- * Selection order at each collection:
- *   1. Ph6 ONNX slot (reserved — no impl yet; insert here with no edit to cloud/static branches)
- *   2. Cloud [cloud] — iff local-only mode is off **and** online **and** provider config present **and** non-blank key stored
- *   3. Static fallback [fallback] — always eligible, never fails
- *
- * Selection runs inside the cold [flow] so local-only/connectivity/key/config changes between calls are
- * respected (latest-wins). [canUseCloud] never throws: [SecureSecretStore.get] returns
- * [OperationResult] by contract; [firstOrNull] handles a non-emitting [activeConfig] flow
- * defensively. A [OperationResult.Failure] from the store is treated as "no usable key → static".
- *
- * Constructor takes plain [GenerativeAiEngine] params (no qualifier annotations); `:app`'s
- * [GenerationProvidesModule] supplies the qualified bindings positionally, keeping this class
- * `:domain`-port-only with no data→data edge (the cloud engine and future ONNX engine are injected
- * as the port type, never as concrete implementations).
+ * Constructor takes the port ([GenerativeAiEngine]) without a qualifier; `:app`'s `GenerationProvidesModule` supplies it.
  */
 class DefaultGenerativeRouter(
     private val cloud: GenerativeAiEngine,
-    private val fallback: GenerativeAiEngine,
     private val connectivity: ConnectivityChecker,
     private val secretStore: SecureSecretStore,
     private val configRepo: AiProviderConfigRepository,
@@ -44,21 +33,18 @@ class DefaultGenerativeRouter(
 ) : GenerativeRouter {
 
     override fun generate(request: AiRequest): Flow<AiChunk> = flow {
-        emitAll(selectEngine().generate(request))
+        when (val refusal = refusal()) {
+            null -> emitAll(cloud.generate(request))
+            else -> emit(AiChunk.Failed(refusal))
+        }
     }
 
-    private suspend fun selectEngine(): GenerativeAiEngine {
-        // Ph6 ONNX slot — ahead of cloud so a local engine inserts here with no rewrite of
-        // the cloud/static branches. Today there is no ONNX impl; this comment is the slot.
-        return if (canUseCloud()) cloud else fallback
-    }
-
-    private suspend fun canUseCloud(): Boolean {
-        if (featureFlags.getFlags().first().localOnlyMode) return false
-        if (!connectivity.isOnline()) return false
-        val config = configRepo.activeConfig().firstOrNull() ?: return false
-        val result = secretStore.get(SecretKeys.apiKey(config.providerId))
-        val key = (result as? OperationResult.Success)?.value
-        return !key.isNullOrBlank()
+    private suspend fun refusal(): AiError? {
+        // The assistant offers no way to send in local-only mode, so this reason is not one the screen words.
+        if (featureFlags.getFlags().first().localOnlyMode) return AiError.InvalidRequest(detail = "local_only_mode")
+        val config = configRepo.activeConfig().firstOrNull() ?: return AiError.MissingCredentials
+        val key = (secretStore.get(SecretKeys.apiKey(config.providerId)) as? OperationResult.Success)?.value
+        if (key.isNullOrBlank()) return AiError.MissingCredentials
+        return if (connectivity.isOnline()) null else AiError.Offline
     }
 }

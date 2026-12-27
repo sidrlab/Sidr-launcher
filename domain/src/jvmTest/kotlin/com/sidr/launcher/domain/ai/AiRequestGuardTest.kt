@@ -1,6 +1,8 @@
 package com.sidr.launcher.domain.ai
 
 import com.sidr.launcher.domain.ai.OutboundContextPolicy.AllowedContext
+import com.sidr.launcher.domain.chat.ChatTurn
+import com.sidr.launcher.domain.chat.ReplyState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -21,13 +23,14 @@ class AiRequestGuardTest {
     fun `allow-list holds exactly the vetted categories`() {
         // Positive allow-list: adding a category is a deliberate, reviewed change. If a new context
         // source is wired in without being allow-listed here, this fails closed. A4′ phase 3a replaced
-        // the router's schema category with AUTHORED_TOOL_SCHEMA (ADR 1 of the phase) — the set stays four.
+        // the router's schema category with AUTHORED_TOOL_SCHEMA (ADR 1 of the phase) — the assistant's own CHAT_TURNS came with task 11.
         assertEquals(
             setOf(
                 AllowedContext.USER_COMMAND,
                 AllowedContext.STATIC_SYSTEM_PROMPT,
                 AllowedContext.GENERATION_LIMITS,
                 AllowedContext.AUTHORED_TOOL_SCHEMA,
+                AllowedContext.CHAT_TURNS,
             ),
             OutboundContextPolicy.ALLOWED,
         )
@@ -62,7 +65,7 @@ class AiRequestGuardTest {
     @Test
     fun `build adds no hidden context - exactly one verbatim USER message, static system, null model`() {
         val sentinel = "<<SENTINEL_CMD>>"
-        val request = PromptContextBuilder().build(sentinel)
+        val request = PromptContextBuilder().build(listOf(ChatTurn(AiRole.USER, sentinel)))!!
 
         // Exactly one message, USER role, content verbatim — no ASSISTANT or system-as-message smuggling.
         assertEquals(1, request.messages.size)
@@ -76,13 +79,34 @@ class AiRequestGuardTest {
         assertEquals(PromptContextBuilder.DEFAULT_MAX_OUTPUT_TOKENS, request.maxOutputTokens)
     }
 
+    /** One chat's turns, verbatim and in order; the reply being replaced, blank turns and what is past the ceiling stay. */
+    @Test
+    fun `a chat goes as its own turns, ending with the last question`() {
+        fun ask(text: String) = ChatTurn(AiRole.USER, text)
+        fun reply(text: String, state: ReplyState = ReplyState.COMPLETE) = ChatTurn(AiRole.ASSISTANT, text, state)
+        fun sent(vararg turns: ChatTurn, ceiling: Int = 1_000) =
+            PromptContextBuilder(maxChatChars = ceiling).build(turns.toList())?.messages?.map { it.role to it.content }
+
+        assertEquals(
+            listOf(AiRole.USER to "q1", AiRole.ASSISTANT to "a1", AiRole.USER to "q2"),
+            sent(ask("q1"), reply("a1", ReplyState.CUT), ask("q2"), reply("the reply being replaced")),
+        )
+        // A question that got no reply, and a refusal with no text: no two messages of one role in a row.
+        assertEquals(listOf(AiRole.USER to "q1\n\nq2"), sent(ask("q1"), reply("", ReplyState.REFUSED), ask("q2")))
+        // From the end, whole turns, never starting with a reply; the last question goes whatever its length.
+        assertEquals(listOf(AiRole.USER to "q2222"), sent(ask("q1111"), reply("a1111"), ask("q2222"), ceiling = 12))
+        assertEquals(listOf(AiRole.USER to "q2222"), sent(ask("q1111"), ask("q2222"), ceiling = 1))
+        assertNull(sent())
+        assertNull(sent(reply("a reply with no question")))
+    }
+
     @Test
     fun `user content is passed through unfiltered - a denylist word in the command survives`() {
         // Regression guard against an over-eager filter that would corrupt legitimate commands:
         // the denylist must NEVER be applied to user content. "calendar" is a FORBIDDEN_CONTEXT_TERM
         // yet is perfectly legal inside a user's typed command.
         val command = "open my calendar"
-        val request = PromptContextBuilder().build(command)
+        val request = PromptContextBuilder().build(listOf(ChatTurn(AiRole.USER, command)))!!
         assertEquals(command, request.messages.single().content)
         assertTrue(
             "user command must be preserved verbatim, denylist not applied to it",

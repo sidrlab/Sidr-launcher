@@ -1,5 +1,6 @@
 package com.sidr.launcher.domain.ai
 
+import com.sidr.launcher.domain.chat.ChatTurn
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.fail
@@ -82,7 +83,7 @@ class OutboundSecretLeakGuardTest {
     fun `AiRequest built from a sentinel command never renders an unplaced key`() {
         // The key is never passed to the builder, so it has no field to live in: toString cannot
         // surface it. Proves the outbound request type cannot carry a credential.
-        val request = PromptContextBuilder().build("<<SENTINEL_CMD>>")
+        val request = PromptContextBuilder().build(listOf(ChatTurn(AiRole.USER, "<<SENTINEL_CMD>>")))!!
         assertFalse(
             "AiRequest.toString() must not contain a key that was never placed in it",
             request.toString().contains(secretSentinel),

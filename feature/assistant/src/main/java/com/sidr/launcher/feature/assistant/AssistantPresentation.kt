@@ -7,7 +7,7 @@ import java.net.URI
  * Feature-local presentation mapping (spec §4, §7).
  *
  * Pure Kotlin, no Compose: the Assistant's *wording* — what failed, why, what to do next, which
- * action button appears, and what the cloud disclosure says — is decided here so it can be unit
+ * and which action button appears — is decided here so it can be unit
  * tested without a screenshot or a Robolectric host, and so `AssistantScreen` stays a render.
  *
  * This mapper decides **which string**, not **what text** — it returns
@@ -66,7 +66,7 @@ internal fun AssistantStatus.Error.toPresentation(): AssistantErrorPresentation 
         why = err.whyRes(),
         whyArg = err.whyArg(),
         next = when {
-            retryable -> R.string.assistant_error_next_retry
+            retryable || err == AssistantError.Storage -> R.string.assistant_error_next_retry
             showProviderCta -> R.string.assistant_error_next_provider
             else -> R.string.assistant_error_next_reword
         },
@@ -87,6 +87,7 @@ internal fun AssistantStatus.Error.toPresentation(): AssistantErrorPresentation 
 private fun AssistantError.whyRes(): Int = when (this) {
     AssistantError.Network -> R.string.assistant_error_why_network
     AssistantError.Unknown -> R.string.assistant_error_why_unknown
+    AssistantError.Storage -> R.string.assistant_error_why_storage
     AssistantError.MissingCredentials -> R.string.assistant_error_why_missing_credentials
     AssistantError.Unauthorized -> R.string.assistant_error_why_unauthorized
     AssistantError.RateLimited -> R.string.assistant_error_why_rate_limited
@@ -117,11 +118,9 @@ internal fun ProviderSaveError.messageRes(): Int = when (this) {
     ProviderSaveError.CONFIG_SAVE_FAILED -> R.string.assistant_save_error_config_failed
 }
 
-// ── Cloud disclosure (spec §6) ───────────────────────────────────────────────────────────────────
-// Assistant is the one surface that leaves the device, so it says so plainly and near Send. The
-// disclosure carries the host and model only — never the base URL's scheme/path and never the key.
-// Its wording is Class B locked copy (assistant_cloud_disclosure_* / assistant_no_provider_* in
-// strings_locked.xml), read by AssistantScreen through the sidrString seam.
+// ── Cloud provenance (spec §6) ───────────────────────────────────────────────────────────────────
+// The line above the composer says where the words go: the host and model only — never the base URL's
+// scheme/path and never the key.
 
 /**
  * Provenance segments for the configured-provider line: `CLOUD · <host> · <model> · KEY IN KEYSTORE`.

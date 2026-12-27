@@ -37,6 +37,11 @@ package com.sidr.launcher.data.repository.db
  * the session ends (until forgotten or evicted, cap 200). Its columns collide with no forbidden term — `form`
  * passes the column-name scan — so this block adds **no** entry to [APPROVED_SENSITIVE_COLUMNS]; the honesty
  * is here, beside the `resolution_preferences.query` precedent, not in the scan.
+ *
+ * [CHAT] and [CHAT_TURN] (schema v6) **are the text of conversations**: every question the user asked the assistant and every
+ * reply, whole, kept until the user deletes the chat (owner, 2026-12-27, ADR). No name here says «conversation» or «message»,
+ * so the scan passes them — the scan does not know what they hold; this line does. One chat's turns go to the AI provider
+ * when that chat is continued, and never another's.
  */
 internal object RoomColumnNames {
 
@@ -149,8 +154,14 @@ internal object RoomColumnNames {
         "confirmed_at",
     )
 
+    /** [com.sidr.launcher.data.repository.db.entity.ChatEntity] — table: chat (schema v6); `title` begins the first question. */
+    val CHAT: Set<String> = setOf("id", "title", "updated_at")
+
+    /** [com.sidr.launcher.data.repository.db.entity.ChatTurnEntity] — table: chat_turn (schema v6); `text` is the turn, whole. */
+    val CHAT_TURN: Set<String> = setOf("id", "chat_id", "role", "text", "state")
+
     val ALL: Set<String> = APP_USAGE + SUGGESTION_RANKING + INTENT_MATCH + RESOLUTION_PREFERENCES +
-        ALIASES + AGENT_SESSION + AGENT_PLAN_STEP + AGENT_TRACE_EVENT + LEARNED_PLANS
+        ALIASES + AGENT_SESSION + AGENT_PLAN_STEP + AGENT_TRACE_EVENT + LEARNED_PLANS + CHAT + CHAT_TURN
 
     /**
      * Every `@Entity(tableName = ...)` in [SidrDatabase]. Kept in sync by hand with the entity
@@ -166,6 +177,8 @@ internal object RoomColumnNames {
         "agent_plan_step",        // AgentPlanStepEntity
         "agent_trace_event",      // AgentTraceEventEntity
         "learned_plans",          // LearnedPlanEntity
+        "chat",                   // ChatEntity
+        "chat_turn",              // ChatTurnEntity
     )
 
     /**
@@ -184,6 +197,8 @@ internal object RoomColumnNames {
         "agent_plan_step" to AGENT_PLAN_STEP,
         "agent_trace_event" to AGENT_TRACE_EVENT,
         "learned_plans" to LEARNED_PLANS,
+        "chat" to CHAT,
+        "chat_turn" to CHAT_TURN,
     )
 
     /**

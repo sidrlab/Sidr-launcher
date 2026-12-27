@@ -301,9 +301,8 @@ fun AppNavHost(
             )
         }
 
-        // Assistant (with an optional prompt prefill). The `prompt` arg is
-        // optional (bare `assistant` still matches), read here from the back-stack entry and passed
-        // to the screen as a one-shot initial value — it never enters the VM's (absent) SavedStateHandle.
+        // Assistant, with an optional question (`prompt`) and whether to send it at once (`send`). Both are
+        // read from the back-stack entry, which outlives the process: the screen remembers it has used them.
         composable(
             route = Routes.Assistant.ROUTE_WITH_ARG,
             arguments = listOf(
@@ -312,14 +311,21 @@ fun AppNavHost(
                     nullable = true
                     defaultValue = null
                 },
+                navArgument(Routes.Assistant.ARG_SEND) {
+                    type = NavType.BoolType
+                    defaultValue = false
+                },
             ),
         ) { backStackEntry ->
             val vm: AssistantViewModel = hiltViewModel()
-            val initialPrompt = backStackEntry.arguments?.getString(Routes.Assistant.ARG_PROMPT)
             LaunchedEffect(vm.navigationEvents) {
                 vm.navigationEvents.collect { handleNavigationEvent(navController, it) }
             }
-            AssistantScreen(viewModel = vm, initialPrompt = initialPrompt)
+            AssistantScreen(
+                viewModel = vm,
+                question = backStackEntry.arguments?.getString(Routes.Assistant.ARG_PROMPT),
+                sendQuestion = backStackEntry.arguments?.getBoolean(Routes.Assistant.ARG_SEND) == true,
+            )
         }
 
         composable(Routes.Settings.ROUTE) {

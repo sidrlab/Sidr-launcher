@@ -24,9 +24,16 @@ object OutboundContextPolicy {
          * argument names — never a third party's text: the dynamic tier and the launcher's memory are not offered
          * (`BridgeFilter`), and nothing the device knows (apps, aliases, learned choices, prayer,
          * calendar, usage) has a path here (`BridgePayloadGuardTest`, which reads the PAYLOAD). It
-         * REPLACES the router's `ACTION_CATALOG_SCHEMA`, whose producer is gone — the set stays four.
+         * replaced the router's `ACTION_CATALOG_SCHEMA`, whose producer is gone.
          */
         AUTHORED_TOOL_SCHEMA,
+
+        /**
+         * The turns of the one chat being answered — the user's questions and the replies to them (owner, 2026-12-27). Never
+         * another chat's: `GenerateReplyUseCase` reads them by the chat's id. Only the assistant sends them; the bridge
+         * does not (`ChatTurnsReadGuardTest`).
+         */
+        CHAT_TURNS,
     }
 
     val ALLOWED: Set<AllowedContext> = setOf(
@@ -34,6 +41,7 @@ object OutboundContextPolicy {
         AllowedContext.STATIC_SYSTEM_PROMPT,
         AllowedContext.GENERATION_LIMITS,
         AllowedContext.AUTHORED_TOOL_SCHEMA,
+        AllowedContext.CHAT_TURNS,
     )
 
     /**

@@ -7,6 +7,7 @@ import com.sidr.launcher.data.repository.db.converter.IntentMatchTypeConverter
 import com.sidr.launcher.data.repository.db.dao.AgentSessionDao
 import com.sidr.launcher.data.repository.db.dao.AliasDao
 import com.sidr.launcher.data.repository.db.dao.AppUsageDao
+import com.sidr.launcher.data.repository.db.dao.ChatDao
 import com.sidr.launcher.data.repository.db.dao.IntentMatchDao
 import com.sidr.launcher.data.repository.db.dao.LearnedPlanDao
 import com.sidr.launcher.data.repository.db.dao.ResolutionPreferenceDao
@@ -16,6 +17,8 @@ import com.sidr.launcher.data.repository.db.entity.AgentSessionEntity
 import com.sidr.launcher.data.repository.db.entity.AgentTraceEventEntity
 import com.sidr.launcher.data.repository.db.entity.AliasEntity
 import com.sidr.launcher.data.repository.db.entity.AppUsageEntity
+import com.sidr.launcher.data.repository.db.entity.ChatEntity
+import com.sidr.launcher.data.repository.db.entity.ChatTurnEntity
 import com.sidr.launcher.data.repository.db.entity.IntentMatchEntity
 import com.sidr.launcher.data.repository.db.entity.LearnedPlanEntity
 import com.sidr.launcher.data.repository.db.entity.ResolutionPreferenceEntity
@@ -23,16 +26,17 @@ import com.sidr.launcher.data.repository.db.entity.SuggestionRankingEntity
 
 /**
  * Room database for the history tables (Fork 2), the `resolution_preferences`
- * table, the `aliases` table, the agentic-track A0 session tables, and the
- * `learned_plans` table.
+ * table, the `aliases` table, the agentic-track A0 session tables, the
+ * `learned_plans` table, and the assistant's chats.
  *
- * - `version = 5`, `exportSchema = true` → schema JSON committed under `data/repository/schemas/`.
+ * - `version = 6`, `exportSchema = true` → schema JSON committed under `data/repository/schemas/`.
  *   `1.json` is the frozen historical 3-entity shape; `2.json` adds `resolution_preferences`
  *   via `Migration1To2`; `3.json` adds `aliases` via `Migration2To3`; `4.json` adds the
  *   three `agent_*` tables via `Migration3To4`; `5.json` adds `learned_plans` via
- *   `Migration4To5`, which is also proved inside the JVM gate (`Migration4To5Test`, Robolectric).
+ *   `Migration4To5`, which is also proved inside the JVM gate (`Migration4To5Test`, Robolectric); `6.json` adds
+ *   `chat` and `chat_turn` via `Migration5To6` (`Migration5To6Test`).
  * - Recreatable learning/cache tables: `app_usage`, `suggestion_ranking`, `intent_match`. **User state, not
- *   recreatable:** `resolution_preferences`, `aliases` and `learned_plans` (taught by the user, visible and
+ *   recreatable:** `resolution_preferences`, `aliases`, `learned_plans` and the chats (visible and
  *   deletable); the three `agent_*` tables are an in-flight recovery record, empty at rest. `fallbackToDestructiveMigration`
  *   may be enabled by the DI builder (F7) **only for debug builds**; release builds get no destructive
  *   fallback, so a missing migration fails loudly instead of silently wiping data.
@@ -60,8 +64,11 @@ import com.sidr.launcher.data.repository.db.entity.SuggestionRankingEntity
         // state kept at rest (visible and deletable, DOC-AML-5) — like `resolution_preferences` and `aliases`,
         // not a recreatable cache — so it gets a real migration, never the debug-only destructive path.
         LearnedPlanEntity::class,
+        // The assistant's chats, added in schema v6 via Migration5To6. Conversation text, kept until the user deletes it.
+        ChatEntity::class,
+        ChatTurnEntity::class,
     ],
-    version = 5,
+    version = 6,
     exportSchema = true,
 )
 @TypeConverters(IntentMatchTypeConverter::class)
@@ -73,6 +80,7 @@ abstract class SidrDatabase : RoomDatabase() {
     abstract fun aliasDao(): AliasDao
     abstract fun agentSessionDao(): AgentSessionDao
     abstract fun learnedPlanDao(): LearnedPlanDao
+    abstract fun chatDao(): ChatDao
 
     companion object {
         const val DATABASE_NAME = "sidr_history.db"

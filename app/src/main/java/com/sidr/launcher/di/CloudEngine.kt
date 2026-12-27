@@ -7,7 +7,7 @@ import javax.inject.Qualifier
  *
  * The cloud engine is tagged rather than bound as the unqualified [GenerativeAiEngine] so the
  * ordered `GenerativeRouter` can take the **unqualified** slot while composing the qualified cloud
- * engine + static fallback (`GenerationProvidesModule`).
+ * engine (`GenerationProvidesModule`).
  */
 @Qualifier
 @Retention(AnnotationRetention.BINARY)

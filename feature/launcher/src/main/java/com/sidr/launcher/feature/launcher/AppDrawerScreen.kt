@@ -127,13 +127,12 @@ fun AppDrawerScreen(
             )
 
             // "Ask assistant" affordance: when the user has typed something, offer to
-            // send it to the assistant with the text prefilled (never auto-sent). The route carries
-            // the URL-encoded query; the assistant consumes it once and never persists it.
+            // ask the assistant: the tap opens a new chat and sends the text. The route carries the URL-encoded query.
             if (query.isNotBlank()) {
                 SidrTerminalAction(
                     text = sidrString(R.string.launcher_drawer_ask_assistant, query),
                     onClick = {
-                        viewModel.navigateTo(Routes.Assistant.routeFor(Uri.encode(query)))
+                        viewModel.navigateTo(Routes.Assistant.routeToAsk(Uri.encode(query)))
                     },
                     modifier = Modifier
                         .align(Alignment.Start)

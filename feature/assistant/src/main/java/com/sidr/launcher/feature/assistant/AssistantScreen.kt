@@ -1,35 +1,38 @@
 package com.sidr.launcher.feature.assistant
 
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.password
 import androidx.compose.ui.semantics.semantics
@@ -37,19 +40,13 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import kotlinx.coroutines.launch
-import com.sidr.launcher.core.ui.component.SidrAssistantComposer
-import com.sidr.launcher.core.ui.component.SidrErrorSurface
 import com.sidr.launcher.core.ui.component.SidrIconButton
 import com.sidr.launcher.core.ui.component.SidrPrimaryButton
 import com.sidr.launcher.core.ui.component.SidrPrivacyNotice
 import com.sidr.launcher.core.ui.component.SidrScaffold
 import com.sidr.launcher.core.ui.component.SidrSectionHeader
-import com.sidr.launcher.core.ui.component.SidrStreamingIndicator
-import com.sidr.launcher.core.ui.component.SidrSurfaceAction
 import com.sidr.launcher.core.ui.component.SidrTopBar
 import com.sidr.launcher.core.ui.i18n.sidrString
-import com.sidr.launcher.core.ui.primitive.SidrDivider
 import com.sidr.launcher.core.ui.primitive.SidrProvenanceLine
 import com.sidr.launcher.core.ui.primitive.SidrSurface
 import com.sidr.launcher.core.ui.primitive.SidrSurfaceTone
@@ -58,39 +55,80 @@ import com.sidr.launcher.core.ui.primitive.SidrTextRole
 import com.sidr.launcher.core.ui.theme.SidrShapes
 import com.sidr.launcher.core.ui.theme.SidrTheme
 import com.sidr.launcher.core.ui.theme.Spacing
+import kotlinx.coroutines.launch
 
 /**
- * Assistant screen — pure render, no business logic.
+ * The assistant: one chat, and the list of chats in its place while [showChats]. Pure render, no business logic: every callback
+ * goes straight to [AssistantViewModel].
  *
- * Chat only: the provider-settings form lives on the separate [AssistantProviderScreen] (reached from
- * Settings), so this surface never hosts the key-bearing form or an "Edit provider" control. When no
- * provider is configured it discloses that nothing is sent anywhere and points at that surface. In local-only mode it offers only the way to Settings, no composer (owner, 2026-12-27: no explaining text).
+ * The provider form lives on the separate [AssistantProviderScreen]. In local-only mode the only control is the way to
+ * Settings (owner, 2026-12-27: no explaining text).
  *
- * Streaming, latest-wins cancellation, retry, BYOK/Keystore handling and the prefill-only initial prompt
- * live in the [AssistantViewModel]; every callback goes straight to it.
+ * [question] and [sendQuestion] come from the route, which is restored with the process: [asked] is restored with it, so a
+ * question is never sent twice.
  */
 @Composable
 fun AssistantScreen(
     viewModel: AssistantViewModel,
     modifier: Modifier = Modifier,
-    initialPrompt: String? = null,
+    question: String? = null,
+    sendQuestion: Boolean = false,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    var asked by rememberSaveable { mutableStateOf(false) }
+    var showChats by rememberSaveable { mutableStateOf(false) }
+
+    LaunchedEffect(viewModel) {
+        viewModel.enter(question.takeUnless { asked }, sendQuestion)
+        asked = true
+    }
+    BackHandler(enabled = showChats) { showChats = false }
 
     AssistantShell(
-        title = sidrString(R.string.assistant_title),
-        onBack = viewModel::navigateBack,
+        title = sidrString(if (showChats) R.string.assistant_chats else R.string.assistant_title),
+        onBack = { if (showChats) showChats = false else viewModel.navigateBack() },
         modifier = modifier,
+        actions = {
+            if (!showChats) {
+                SidrIconButton(
+                    icon = Icons.Filled.Menu,
+                    contentDescription = sidrString(R.string.assistant_chats),
+                    onClick = { showChats = true },
+                )
+            }
+            SidrIconButton(
+                icon = Icons.Filled.Add,
+                contentDescription = sidrString(R.string.assistant_new_chat),
+                onClick = {
+                    viewModel.newChat()
+                    showChats = false
+                },
+            )
+        },
     ) { contentModifier ->
-        AssistantContent(
-            uiState = uiState,
-            initialPrompt = initialPrompt,
-            onSend = viewModel::send,
-            onRetry = viewModel::retry,
-            onOpenProvider = viewModel::openProviderSettings,
-            onOpenSettings = viewModel::openSettings,
-            modifier = contentModifier,
-        )
+        if (showChats) {
+            ChatList(
+                chats = uiState.chats,
+                onOpen = {
+                    viewModel.openChat(it)
+                    showChats = false
+                },
+                onDelete = viewModel::deleteChat,
+                modifier = contentModifier,
+            )
+        } else {
+            AssistantContent(
+                uiState = uiState,
+                draft = viewModel.draft,
+                onDraftChange = { viewModel.draft = it },
+                onSend = viewModel::send,
+                onStop = viewModel::stop,
+                onAnswerAgain = viewModel::answerAgain,
+                onOpenProvider = viewModel::openProviderSettings,
+                onOpenSettings = viewModel::openSettings,
+                modifier = contentModifier,
+            )
+        }
     }
 }
 
@@ -148,6 +186,7 @@ private fun AssistantShell(
     title: String,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    actions: @Composable RowScope.() -> Unit = {},
     content: @Composable (Modifier) -> Unit,
 ) {
     SidrScaffold(
@@ -162,6 +201,7 @@ private fun AssistantShell(
                         onClick = onBack,
                     )
                 },
+                actions = actions,
             )
         },
     ) { inner ->
@@ -174,146 +214,7 @@ private fun AssistantShell(
     }
 }
 
-// ── Chat ─────────────────────────────────────────────────────────────────────────────────────────
-
-/**
- * Stateless chat body. Holds exactly one piece of local state — the composer text — seeded once per
- * navigation from the one-shot `initialPrompt` nav arg.
- */
-@Composable
-internal fun AssistantContent(
-    uiState: AssistantUiState,
-    onSend: (String) -> Unit,
-    onRetry: () -> Unit,
-    onOpenProvider: () -> Unit,
-    onOpenSettings: () -> Unit,
-    modifier: Modifier = Modifier,
-    initialPrompt: String? = null,
-) {
-    // Seed the input from the one-shot nav-arg prompt (keyed on it so it initialises once
-    // per navigation and never clobbers subsequent user edits). Prefill only — never auto-sent, and
-    // it never touches SavedStateHandle (the assistant holds none by design).
-    var prompt by remember(initialPrompt) { mutableStateOf(initialPrompt ?: "") }
-    val scrollState = rememberScrollState()
-    val focusManager = LocalFocusManager.current
-    val isConfigured = uiState.form.baseUrl.isNotBlank()
-
-    Column(
-        modifier = modifier.pointerInput(Unit) {
-            // Tap outside the composer to dismiss the soft keyboard — taps on the
-            // field/buttons are consumed by them; only taps on the empty chat area reach this.
-            detectTapGestures(onTap = { focusManager.clearFocus() })
-        },
-    ) {
-        Box(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .verticalScroll(scrollState),
-        ) {
-            Column(
-                modifier = Modifier.padding(vertical = Spacing.md),
-                verticalArrangement = Arrangement.spacedBy(Spacing.md),
-            ) {
-                if (uiState.localOnly) {
-                    SidrPrimaryButton(text = sidrString(R.string.assistant_open_settings), onClick = onOpenSettings)
-                } else if (isConfigured) {
-                    AssistantMessage(
-                        uiState = uiState,
-                        onRetry = onRetry,
-                        onOpenProvider = onOpenProvider,
-                    )
-                } else {
-                    AssistantNoProviderPanel(onOpenProvider = onOpenProvider)
-                }
-            }
-        }
-
-        if (isConfigured && !uiState.localOnly) {
-            AssistantStatusLine(form = uiState.form)
-            SidrDivider()
-            AssistantComposer(
-                value = prompt,
-                onValueChange = { prompt = it },
-                sending = uiState.status is AssistantStatus.Streaming,
-                onSend = {
-                    onSend(prompt)
-                    prompt = ""
-                    focusManager.clearFocus()
-                },
-            )
-        }
-    }
-}
-
-/**
- * Reply / status area. Prose answers render in Interface Sans ([SidrTextRole.HUMAN_BODY]); the
- * cloud disclosure, refusal note, and provenance stay in mono (spec §5).
- */
-@Composable
-private fun AssistantMessage(
-    uiState: AssistantUiState,
-    onRetry: () -> Unit,
-    onOpenProvider: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Column(
-        modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(Spacing.sm),
-    ) {
-        when (val status = uiState.status) {
-            AssistantStatus.Idle -> {
-                if (uiState.reply.isNotEmpty()) {
-                    SidrText(text = uiState.reply, role = SidrTextRole.HUMAN_BODY)
-                } else {
-                    // Nothing said yet: the calm state is the cloud disclosure itself, so the user
-                    // reads where their words will go *before* the first Send (spec §6).
-                    SidrPrivacyNotice(
-                        title = sidrString(R.string.assistant_cloud_disclosure_title),
-                        body = sidrString(R.string.assistant_cloud_disclosure_body),
-                    )
-                }
-            }
-
-            AssistantStatus.Streaming -> {
-                if (uiState.reply.isNotEmpty()) {
-                    SidrText(text = uiState.reply, role = SidrTextRole.HUMAN_BODY)
-                }
-                SidrStreamingIndicator()
-            }
-
-            is AssistantStatus.Done -> {
-                SidrText(text = uiState.reply, role = SidrTextRole.HUMAN_BODY)
-                if (status.refused) {
-                    // Refusal is a *successful* terminal state — calm supporting text, never an
-                    // error surface (spec §7).
-                    SidrText(
-                        text = sidrString(R.string.assistant_refusal_note),
-                        role = SidrTextRole.PROVENANCE,
-                    )
-                }
-            }
-
-            is AssistantStatus.Error -> {
-                val presentation = status.toPresentation()
-                val whyArg = presentation.whyArg
-                SidrErrorSurface(
-                    title = sidrString(presentation.title),
-                    whatFailed = sidrString(presentation.whatFailed),
-                    // The mapper already picked the value-present / value-absent key, so this passes
-                    // at most one runtime argument and never nests one resource inside another.
-                    why = if (whyArg != null) sidrString(presentation.why, whyArg) else sidrString(presentation.why),
-                    next = sidrString(presentation.next),
-                    primaryAction = presentation.primaryLabel?.let { label ->
-                        SidrSurfaceAction(sidrString(label)) {
-                            if (status.retryable) onRetry() else onOpenProvider()
-                        }
-                    },
-                )
-            }
-        }
-    }
-}
+// ── Provenance ───────────────────────────────────────────────────────────────────────────────────
 
 /**
  * The always-visible provenance line, pinned directly above the composer so cloud use is legible at
@@ -321,7 +222,7 @@ private fun AssistantMessage(
  * never the key itself.
  */
 @Composable
-private fun AssistantStatusLine(
+internal fun AssistantStatusLine(
     form: ProviderFormState,
     modifier: Modifier = Modifier,
 ) {
@@ -372,29 +273,9 @@ private fun LocalOnlyProvenanceLine(modifier: Modifier = Modifier) {
     )
 }
 
-/** DS-3 composer wrapper: the feature owns the text and the post-send reset; core/ui owns the look. */
-@Composable
-private fun AssistantComposer(
-    value: String,
-    onValueChange: (String) -> Unit,
-    onSend: () -> Unit,
-    sending: Boolean,
-    modifier: Modifier = Modifier,
-) {
-    SidrAssistantComposer(
-        value = value,
-        onValueChange = onValueChange,
-        onSend = onSend,
-        sending = sending,
-        modifier = modifier
-            .imePadding()
-            .padding(vertical = Spacing.sm),
-    )
-}
-
 /** Unconfigured state: disclose that nothing leaves the device yet, then point at the setup surface. */
 @Composable
-private fun AssistantNoProviderPanel(
+internal fun AssistantNoProviderPanel(
     onOpenProvider: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -442,27 +323,8 @@ internal fun AssistantProviderPanel(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(Spacing.md),
     ) {
-        SidrPrivacyNotice(
-            title = sidrString(R.string.assistant_cloud_disclosure_title),
-            body = sidrString(R.string.assistant_cloud_disclosure_body),
-            provenance = {
-                // Never claim "CLOUD" before a provider exists — an empty form is still local-only.
-                if (form.baseUrl.isNotBlank()) {
-                    SidrProvenanceLine(
-                        source = sidrString(R.string.assistant_provenance_cloud),
-                        details = providerProvenanceDetails(
-                            providerProvenance(
-                                baseUrl = form.baseUrl,
-                                modelId = form.modelId,
-                                keySet = form.keySet,
-                            ),
-                        ),
-                    )
-                } else {
-                    LocalOnlyProvenanceLine()
-                }
-            },
-        )
+        // Never claim "CLOUD" before a provider exists — an empty form is still local-only.
+        if (form.baseUrl.isNotBlank()) AssistantStatusLine(form) else LocalOnlyProvenanceLine()
 
         ProviderField(
             label = sidrString(R.string.assistant_field_base_url),

@@ -1,5 +1,8 @@
 package com.sidr.launcher.feature.assistant
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.sidr.launcher.core.common.navigation.NavigationEvent
@@ -10,42 +13,50 @@ import com.sidr.launcher.domain.ai.AiModelId
 import com.sidr.launcher.domain.ai.AiProviderConfig
 import com.sidr.launcher.domain.ai.AiProviderConfigRepository
 import com.sidr.launcher.domain.ai.AiProviderId
+import com.sidr.launcher.domain.ai.AiRole
 import com.sidr.launcher.domain.ai.AiStopReason
 import com.sidr.launcher.domain.ai.GenerateReplyUseCase
+import com.sidr.launcher.domain.chat.ChatId
+import com.sidr.launcher.domain.chat.ChatStore
+import com.sidr.launcher.domain.chat.ChatTurn
+import com.sidr.launcher.domain.chat.ReplyState
 import com.sidr.launcher.domain.preferences.FeatureFlagRepository
 import com.sidr.launcher.domain.result.OperationResult
 import com.sidr.launcher.domain.security.SecretKeys
 import com.sidr.launcher.domain.security.SecureSecretStore
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.net.URI
 import javax.inject.Inject
 
 /**
- * ViewModel for the assistant streaming screen.
+ * ViewModel for the assistant: the open chat, the list of chats, and the provider form ([AssistantProviderScreen] holds its
+ * own instance and never calls [enter], so it reads no chat).
  *
- * Deps are all domain interfaces — no `:data` / `:core:android` edge from this feature.
+ * Deps are all domain interfaces — no `:data` / `:core:android` edge from this feature. **No SavedStateHandle (deliberate):**
+ * chats live in the store, the API key must never touch saved state, and [draft] is not worth keeping past the process.
  *
- * **No SavedStateHandle (deliberate).** Unlike [LauncherViewModel], the assistant does NOT
- * persist prompt / reply across process death — [lastPrompt] is transient by design, and the API
- * key must never touch SavedStateHandle. This is intentional, not an oversight.
- *
- * **VM-collected streaming.** The stream is collected in [viewModelScope]
- * so: (a) rotation does NOT restart the request — the VM and its StateFlow outlive config-change;
- * (b) screen-leave aborts the request — `onCleared` cancels `viewModelScope` → the cold Ktor flow
- * tears down. [retry] cancels the in-flight job before relaunching.
+ * **One job at a time.** Asking, answering again, opening, starting and deleting a chat all go through [exclusive], which first ends
+ * the reply that is arriving and waits until what has arrived is kept. The reply is collected in [viewModelScope]: rotation
+ * does not restart it; leaving the screen ends it, and its text stays in the chat marked as cut.
  */
 @HiltViewModel
 class AssistantViewModel @Inject constructor(
     private val generateReply: GenerateReplyUseCase,
+    private val store: ChatStore,
     private val providerConfig: AiProviderConfigRepository,
     private val secretStore: SecureSecretStore,
     private val featureFlags: FeatureFlagRepository,
@@ -57,8 +68,12 @@ class AssistantViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(AssistantUiState())
     val uiState: StateFlow<AssistantUiState> = _uiState.asStateFlow()
 
-    private var streamJob: Job? = null
-    private var lastPrompt: String? = null
+    /** The composer's text. Compose state, not part of [uiState]: a text field must see its own edit at once. */
+    var draft by mutableStateOf("")
+
+    private var job: Job? = null
+    private var chat: ChatId? = null
+    private var entered = false
 
     init {
         // Observe active provider config → reflect base URL + model + keySet boolean in form state.
@@ -105,38 +120,152 @@ class AssistantViewModel @Inject constructor(
         _navigationEvents.trySend(NavigationEvent.NavigateTo(Routes.AssistantProvider.ROUTE))
     }
 
-    fun send(prompt: String) {
-        streamJob?.cancel()
-        lastPrompt = prompt
-        _uiState.update { it.copy(reply = "", status = AssistantStatus.Streaming) }
-        streamJob = viewModelScope.launch {
-            try {
-                generateReply.generate(prompt).collect { chunk ->
-                    when (chunk) {
-                        is AiChunk.Text -> _uiState.update { it.copy(reply = it.reply + chunk.delta) }
-                        is AiChunk.Completed -> _uiState.update {
-                            it.copy(status = AssistantStatus.Done(refused = chunk.stopReason == AiStopReason.REFUSAL))
-                        }
-                        is AiChunk.Failed -> _uiState.update {
-                            it.copy(
-                                status = AssistantStatus.Error(
-                                    error = chunk.error.toAssistantError(),
-                                    retryable = chunk.error.isButtonRetryable(),
-                                    showProviderCta = chunk.error.needsProviderSetup(),
-                                ),
-                            )
-                        }
-                    }
+    /**
+     * The screen is shown. With a [question] it is a new chat: sent at once if [send] — the user typed it and asked to — and
+     * the assistant can send, otherwise left in the composer. Without one the latest chat goes on. Only the first call counts.
+     */
+    fun enter(question: String?, send: Boolean) {
+        if (entered) return
+        entered = true
+        viewModelScope.launch {
+            store.observeChats().catch { }.collect { chats -> _uiState.update { it.copy(chats = chats) } }
+        }
+        if (question.isNullOrBlank()) {
+            exclusive {
+                when (val latest = store.latest()) {
+                    is OperationResult.Success -> latest.value?.let { show(it) }
+                    is OperationResult.Failure -> storageFailed()
                 }
-            } catch (e: CancellationException) {
-                throw e
+            }
+            return
+        }
+        draft = question
+        if (send) {
+            viewModelScope.launch {
+                if (!featureFlags.getFlags().first().localOnlyMode && providerConfig.activeConfig().first() != null) send()
             }
         }
     }
 
-    /** Latest-wins retry — cancels the in-flight stream job via [send] before relaunching. */
-    fun retry() {
-        lastPrompt?.let { send(it) }
+    /** Sends [draft] as the open chat's next question, or as the first one of a new chat. */
+    fun send() {
+        val question = draft
+        if (question.isBlank()) return
+        draft = ""
+        exclusive {
+            val asked = when (val open = chat) {
+                null -> store.start(question)
+                else -> when (val result = store.ask(open, question)) {
+                    is OperationResult.Success -> OperationResult.Success(open)
+                    is OperationResult.Failure -> result
+                }
+            }
+            when (asked) {
+                is OperationResult.Success -> {
+                    show(asked.value)
+                    answer(asked.value)
+                }
+                is OperationResult.Failure -> {
+                    if (draft.isEmpty()) draft = question
+                    storageFailed()
+                }
+            }
+        }
+    }
+
+    /** Asks for the reply to the last question again; a reply that arrives takes the place of the earlier one. */
+    fun answerAgain() = exclusive { chat?.let { answer(it) } }
+
+    /** Ends the reply that is arriving; its text stays, marked as cut. */
+    fun stop() {
+        job?.cancel()
+    }
+
+    fun openChat(id: ChatId) = exclusive { show(id) }
+
+    fun newChat() = exclusive { showNew() }
+
+    fun deleteChat(id: ChatId) = exclusive {
+        when (store.delete(id)) {
+            is OperationResult.Success -> if (id == chat) showNew()
+            is OperationResult.Failure -> storageFailed()
+        }
+    }
+
+    private fun exclusive(block: suspend () -> Unit) {
+        val previous = job
+        job = viewModelScope.launch {
+            // Not cancellable: a third action must also wait until the first one's reply is kept.
+            withContext(NonCancellable) { previous?.cancelAndJoin() }
+            ensureActive()
+            block()
+        }
+    }
+
+    private suspend fun show(id: ChatId) {
+        when (val turns = store.turns(id)) {
+            is OperationResult.Success -> {
+                chat = id
+                _uiState.update { it.copy(turns = turns.value, reply = "", status = AssistantStatus.Idle) }
+            }
+            is OperationResult.Failure -> storageFailed()
+        }
+    }
+
+    private fun showNew() {
+        chat = null
+        _uiState.update { it.copy(turns = emptyList(), reply = "", status = AssistantStatus.Idle) }
+    }
+
+    private fun storageFailed() = _uiState.update { it.copy(status = AssistantStatus.Error(AssistantError.Storage, retryable = false)) }
+
+    private suspend fun answer(id: ChatId) {
+        _uiState.update { state ->
+            state.copy(turns = state.turns.dropLastWhile { it.role == AiRole.ASSISTANT }, reply = "", status = AssistantStatus.Streaming)
+        }
+        var text = ""
+        var ending = ReplyState.CUT
+        var error: AiError? = null
+        try {
+            generateReply.generate(id).collect { chunk ->
+                when (chunk) {
+                    is AiChunk.Text -> {
+                        text += chunk.delta
+                        _uiState.update { it.copy(reply = text) }
+                    }
+                    is AiChunk.Completed -> {
+                        ending = chunk.stopReason.toReplyState()
+                        if (text.isBlank() && ending != ReplyState.REFUSED) error = AiError.Unknown(detail = "empty_reply")
+                    }
+                    is AiChunk.Failed -> error = chunk.error
+                }
+            }
+        } finally {
+            withContext(NonCancellable) { finish(id, text, ending, error) }
+        }
+    }
+
+    /** Keeps what arrived. A reply with no text is not kept: the question stands without one, or with its earlier one. */
+    private suspend fun finish(id: ChatId, text: String, ending: ReplyState, error: AiError?) {
+        val arrived = text.isNotBlank() || ending == ReplyState.REFUSED
+        if (arrived && store.putReply(id, text, ending) is OperationResult.Failure) {
+            // Not in the store, but the user has read it: it stays on the screen.
+            _uiState.update { it.copy(turns = it.turns + ChatTurn(AiRole.ASSISTANT, text, ending), reply = "") }
+            storageFailed()
+            return
+        }
+        show(id)
+        if (error != null) {
+            _uiState.update {
+                it.copy(
+                    status = AssistantStatus.Error(
+                        error = error.toAssistantError(),
+                        retryable = error.isButtonRetryable(),
+                        showProviderCta = error.needsProviderSetup(),
+                    ),
+                )
+            }
+        }
     }
 
     /**
@@ -217,6 +346,12 @@ class AssistantViewModel @Inject constructor(
 // Retryability table:
 //   Retryable:     Offline / Network / Timeout / RateLimited / ServerError / Unknown
 //   Not-retryable: MissingCredentials / Unauthorized / InvalidRequest
+
+private fun AiStopReason.toReplyState(): ReplyState = when (this) {
+    AiStopReason.REFUSAL -> ReplyState.REFUSED
+    AiStopReason.MAX_TOKENS -> ReplyState.CUT
+    AiStopReason.COMPLETE, AiStopReason.STOP_SEQUENCE, AiStopReason.OTHER -> ReplyState.COMPLETE
+}
 
 internal fun AiError.toAssistantError(): AssistantError = when (this) {
     is AiError.Offline -> AssistantError.Network

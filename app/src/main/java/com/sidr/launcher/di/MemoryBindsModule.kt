@@ -1,8 +1,10 @@
 package com.sidr.launcher.di
 
 import com.sidr.launcher.data.repository.db.AliasStoreImpl
+import com.sidr.launcher.data.repository.db.ChatStoreImpl
 import com.sidr.launcher.data.repository.db.LearnedPlanStoreImpl
 import com.sidr.launcher.data.repository.db.ResolutionPreferenceStoreImpl
+import com.sidr.launcher.domain.chat.ChatStore
 import com.sidr.launcher.domain.memory.alias.AliasStore
 import com.sidr.launcher.domain.memory.plan.LearnedPlanStore
 import com.sidr.launcher.domain.memory.resolution.ResolutionPreferenceStore
@@ -39,4 +41,8 @@ abstract class MemoryBindsModule {
     abstract fun bindLearnedPlanStore(
         impl: LearnedPlanStoreImpl,
     ): LearnedPlanStore
+
+    @Binds
+    @Singleton
+    abstract fun bindChatStore(impl: ChatStoreImpl): ChatStore
 }

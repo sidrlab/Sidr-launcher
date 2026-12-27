@@ -6,7 +6,7 @@ Package: `com.sidr.launcher.data.repository.db.migrations`
 the seeded runway (Fork 2). **Stage-2 S2-1 Task 9** bumped the database to **version 2** and added
 `Migration1To2` (adds the `resolution_preferences` table); `Migration2To3` (S2-2) adds `aliases`;
 `Migration3To4` (agentic A0 Task 10) adds the three `agent_*` tables; `Migration4To5` (A4′ phase 4,
-Task 5) adds `learned_plans`. The database is at **version 5**. When an entity changes again:
+Task 5) adds `learned_plans`; `Migration5To6` (task 11) adds `chat` and `chat_turn`. The database is at **version 6**. When an entity changes again:
 
 1. Bump `SidrDatabase` `version`.
 2. Add a `Migration(from, to)` here (prefer `@AutoMigration` where Room can derive it; a manual

@@ -7,6 +7,7 @@ import com.sidr.launcher.data.repository.db.SidrDatabase
 import com.sidr.launcher.data.repository.db.dao.AgentSessionDao
 import com.sidr.launcher.data.repository.db.dao.AliasDao
 import com.sidr.launcher.data.repository.db.dao.AppUsageDao
+import com.sidr.launcher.data.repository.db.dao.ChatDao
 import com.sidr.launcher.data.repository.db.dao.IntentMatchDao
 import com.sidr.launcher.data.repository.db.dao.LearnedPlanDao
 import com.sidr.launcher.data.repository.db.dao.ResolutionPreferenceDao
@@ -15,6 +16,7 @@ import com.sidr.launcher.data.repository.db.migrations.Migration1To2
 import com.sidr.launcher.data.repository.db.migrations.Migration2To3
 import com.sidr.launcher.data.repository.db.migrations.Migration3To4
 import com.sidr.launcher.data.repository.db.migrations.Migration4To5
+import com.sidr.launcher.data.repository.db.migrations.Migration5To6
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -32,7 +34,8 @@ import javax.inject.Singleton
  * on the debug-only destructive path. The A0 `agent_*` tables (see [Migration3To4]) hold at most one
  * in-flight session and are empty at rest, but they get a real migration for the same reason: a
  * destructive fallback that only exists in debug is not a migration strategy. The
- * `learned_plans` table (see [Migration4To5]) is user-taught state, so it too has a real migration.
+ * `learned_plans` table (see [Migration4To5]) is user-taught state, so it too has a real migration,
+ * and so do the user's chats (see [Migration5To6]).
  * Release builds get no destructive fallback: a missing
      * migration will crash loudly (expected — signals that a Migration object and schema bump are
      * required).
@@ -51,7 +54,7 @@ object DatabaseModule {
             context,
             SidrDatabase::class.java,
             SidrDatabase.DATABASE_NAME,
-        ).addMigrations(Migration1To2, Migration2To3, Migration3To4, Migration4To5)
+        ).addMigrations(Migration1To2, Migration2To3, Migration3To4, Migration4To5, Migration5To6)
         if (BuildConfig.DEBUG) {
             builder.fallbackToDestructiveMigration()
         }
@@ -81,4 +84,7 @@ object DatabaseModule {
     /** The learned-plan cache's table (schema v5), behind `LearnedPlanStoreImpl`. */
     @Provides
     fun provideLearnedPlanDao(db: SidrDatabase): LearnedPlanDao = db.learnedPlanDao()
+
+    @Provides
+    fun provideChatDao(db: SidrDatabase): ChatDao = db.chatDao()
 }

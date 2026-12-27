@@ -11,12 +11,15 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.materialIcon
+import androidx.compose.material.icons.materialPath
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
@@ -52,7 +55,7 @@ internal fun sendDescription(hasText: Boolean, sending: Boolean): String = when 
 }
 
 /**
- * The assistant composer (DS-10): one mono field plus a send affordance inside a single
+ * The assistant composer (DS-10): one mono field, growing to [MAX_LINES], plus a send affordance inside a single
  * [SidrSurface], matching the App Drawer's search-field idiom (no card-inside-card).
  *
  * Send is dispatched from **both** the IME `Send` action and the button, and only when
@@ -63,6 +66,7 @@ internal fun sendDescription(hasText: Boolean, sending: Boolean): String = when 
  * disabled reason instead of a bare "disabled" (spec §8).
  *
  * @param sending true while a reply is streaming — blocks send without hiding the field.
+ * @param onStop when given, the button stops the reply while [sending] instead of being disabled.
  */
 @Composable
 fun SidrAssistantComposer(
@@ -72,6 +76,7 @@ fun SidrAssistantComposer(
     modifier: Modifier = Modifier,
     placeholder: String = sidrString(R.string.ui_assistant_composer_placeholder),
     sending: Boolean = false,
+    onStop: (() -> Unit)? = null,
 ) {
     val colors = SidrTheme.colors
     val canSend = value.isNotBlank() && !sending
@@ -95,7 +100,7 @@ fun SidrAssistantComposer(
                 BasicTextField(
                     value = value,
                     onValueChange = onValueChange,
-                    singleLine = true,
+                    maxLines = MAX_LINES,
                     textStyle = LocalTextStyle.current.merge(
                         SidrTheme.textStyles.command.copy(color = colors.text),
                     ),
@@ -108,13 +113,37 @@ fun SidrAssistantComposer(
                 )
             }
 
-            SidrIconButton(
-                icon = Icons.AutoMirrored.Filled.Send,
-                contentDescription = sendDescription(hasText = value.isNotBlank(), sending = sending),
-                onClick = { if (canSend) onSend() },
-                enabled = canSend,
-                tint = if (canSend) colors.accent else colors.faint,
-            )
+            if (sending && onStop != null) {
+                SidrIconButton(
+                    icon = StopIcon,
+                    contentDescription = sidrString(R.string.ui_assistant_stop),
+                    onClick = onStop,
+                    tint = colors.accent,
+                )
+            } else {
+                SidrIconButton(
+                    icon = Icons.AutoMirrored.Filled.Send,
+                    contentDescription = sendDescription(hasText = value.isNotBlank(), sending = sending),
+                    onClick = { if (canSend) onSend() },
+                    enabled = canSend,
+                    tint = if (canSend) colors.accent else colors.faint,
+                )
+            }
+        }
+    }
+}
+
+private const val MAX_LINES = 6
+
+/** A filled square: `material-icons-core` has no Stop. */
+private val StopIcon: ImageVector by lazy {
+    materialIcon(name = "Filled.Stop") {
+        materialPath {
+            moveTo(6f, 6f)
+            horizontalLineToRelative(12f)
+            verticalLineToRelative(12f)
+            horizontalLineTo(6f)
+            close()
         }
     }
 }
