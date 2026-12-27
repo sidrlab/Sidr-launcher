@@ -55,7 +55,7 @@ internal data class AssistantErrorPresentation(
  * Maps a failed generation to DS-5 error copy.
  *
  * Retryable and credential errors are mutually exclusive by construction in `AssistantViewModel`
- * (`needsProviderSetup()` is true only for `MissingCredentials`/`Unauthorized`, which
+ * (`needsProviderSetup()` is true only for `MissingCredentials`/`Unauthorized`/`InsecureTransport`, which
  * `isButtonRetryable()` rejects), so at most one action ever appears.
  */
 internal fun AssistantStatus.Error.toPresentation(): AssistantErrorPresentation {

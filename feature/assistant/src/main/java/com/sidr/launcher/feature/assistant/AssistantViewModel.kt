@@ -25,11 +25,12 @@ import com.sidr.launcher.domain.result.OperationResult
 import com.sidr.launcher.domain.security.SecretKeys
 import com.sidr.launcher.domain.security.SecureSecretStore
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -49,8 +50,8 @@ import javax.inject.Inject
  * Deps are all domain interfaces — no `:data` / `:core:android` edge from this feature. **No SavedStateHandle (deliberate):**
  * chats live in the store, the API key must never touch saved state, and [draft] is not worth keeping past the process.
  *
- * **One job at a time.** Asking, answering again, opening, starting and deleting a chat all go through [exclusive], which first ends
- * the reply that is arriving and waits until what has arrived is kept. The reply is collected in [viewModelScope]: rotation
+ * **One job at a time.** Asking, answering again, opening and starting a chat, and deleting the open one all go through [exclusive], which ends
+ * the reply that is arriving, waits until what has arrived is kept, and loses no action: only a reply is ever cancelled. The reply is collected in [viewModelScope]: rotation
  * does not restart it; leaving the screen ends it, and its text stays in the chat marked as cut.
  */
 @HiltViewModel
@@ -71,7 +72,11 @@ class AssistantViewModel @Inject constructor(
     /** The composer's text. Compose state, not part of [uiState]: a text field must see its own edit at once. */
     var draft by mutableStateOf("")
 
-    private var job: Job? = null
+    /** The last action asked for; it runs after every earlier one. */
+    private var action: Job? = null
+
+    /** The reply that is arriving. */
+    private var reply: Job? = null
     private var chat: ChatId? = null
     private var entered = false
 
@@ -178,14 +183,21 @@ class AssistantViewModel @Inject constructor(
 
     /** Ends the reply that is arriving; its text stays, marked as cut. */
     fun stop() {
-        job?.cancel()
+        reply?.cancel()
     }
 
-    fun openChat(id: ChatId) = exclusive { show(id) }
+    fun openChat(id: ChatId) {
+        if (id != chat) exclusive { show(id) }
+    }
 
     fun newChat() = exclusive { showNew() }
 
-    fun deleteChat(id: ChatId) = exclusive {
+    /** Only the open chat's own deletion ends the reply that is arriving. */
+    fun deleteChat(id: ChatId) {
+        if (id == chat) exclusive { delete(id) } else viewModelScope.launch { delete(id) }
+    }
+
+    private suspend fun delete(id: ChatId) {
         when (store.delete(id)) {
             is OperationResult.Success -> if (id == chat) showNew()
             is OperationResult.Failure -> storageFailed()
@@ -193,13 +205,15 @@ class AssistantViewModel @Inject constructor(
     }
 
     private fun exclusive(block: suspend () -> Unit) {
-        val previous = job
-        job = viewModelScope.launch {
-            // Not cancellable: a third action must also wait until the first one's reply is kept.
-            withContext(NonCancellable) { previous?.cancelAndJoin() }
-            ensureActive()
+        val previous = action
+        reply?.cancel()
+        // Lazy, so that `action` is already this job when the block runs and asks whether it is the last.
+        val next = viewModelScope.launch(start = CoroutineStart.LAZY) {
+            previous?.join()
             block()
         }
+        action = next
+        next.start()
     }
 
     private suspend fun show(id: ChatId) {
@@ -219,7 +233,13 @@ class AssistantViewModel @Inject constructor(
 
     private fun storageFailed() = _uiState.update { it.copy(status = AssistantStatus.Error(AssistantError.Storage, retryable = false)) }
 
+    /** Ends when the reply does. Not begun if another action already waits: the question stands without a reply. */
     private suspend fun answer(id: ChatId) {
+        if (action !== currentCoroutineContext()[Job]) return
+        coroutineScope { reply = launch { receive(id) } }
+    }
+
+    private suspend fun receive(id: ChatId) {
         _uiState.update { state ->
             state.copy(turns = state.turns.dropLastWhile { it.role == AiRole.ASSISTANT }, reply = "", status = AssistantStatus.Streaming)
         }
@@ -345,7 +365,7 @@ class AssistantViewModel @Inject constructor(
 // produce the same single rendered sentence.
 // Retryability table:
 //   Retryable:     Offline / Network / Timeout / RateLimited / ServerError / Unknown
-//   Not-retryable: MissingCredentials / Unauthorized / InvalidRequest
+//   Not-retryable: MissingCredentials / Unauthorized / InvalidRequest / InsecureTransport
 
 private fun AiStopReason.toReplyState(): ReplyState = when (this) {
     AiStopReason.REFUSAL -> ReplyState.REFUSED

@@ -81,8 +81,9 @@ internal fun AssistantContent(
     }
     val list = rememberLazyListState()
 
-    // The list is laid out from its end, so a growing reply stays in view by itself; a new turn needs a push.
-    LaunchedEffect(uiState.turns.size, streaming) { list.scrollToItem(0) }
+    // The list is laid out from its end, so a growing reply stays in view by itself. Only asking goes to the end: a reply
+    // that finishes must not take the user away from what they are reading.
+    LaunchedEffect(streaming) { if (streaming) list.scrollToItem(0) }
 
     Column(
         modifier = modifier.pointerInput(Unit) {

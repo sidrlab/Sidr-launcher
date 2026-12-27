@@ -21,7 +21,7 @@ sealed interface AssistantStatus {
 
     /**
      * Generation failed. [retryable] drives the Retry button. [showProviderCta] is true for
-     * credential errors (MissingCredentials / Unauthorized) — the fix is updating provider settings,
+     * MissingCredentials / Unauthorized / InsecureTransport — the fix is updating provider settings,
      * not retrying with the same config.
      */
     data class Error(

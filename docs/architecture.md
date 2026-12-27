@@ -329,7 +329,7 @@ data class LauncherUiState(
 
 Generative AI (Ph5) is **built and lives on the assistant screen**, NOT folded into `LauncherUiState`
 (`aiState` was never added): `AssistantViewModel` holds its own `StateFlow<AssistantUiState>` with
-`reply`, `status` (`Streaming`/`Done`/`Error`), and `form` (provider config); `LauncherViewModel`
+`reply`, `status` (`Idle`/`Streaming`/`Error`), the open chat's `turns`, the list of `chats`, and `form` (provider config); `LauncherViewModel`
 is not touched by the generative pipeline. `suggestions` is now built and stays single-owner on the
 host `LauncherViewModel`: first paint comes from `SuggestionsCacheRepository` (display cache), then a
 fresh `SuggestionEngine` result supersedes the cached repaint — never merged.
@@ -421,7 +421,7 @@ Rules:
 - Sensitive data is **excluded from persistence entirely** in Phase 4. Secret storage is deferred to
   Phase 5 (Fork 1) — `EncryptedSharedPreferences` is deprecated and not used. Intent-match history
   redacts arbitrary-content match types (SEARCH/UNKNOWN store a placeholder, never the query — Block F).
-- Retention is enforced in the repository on write (row-count caps) and complemented by periodic
+- Retention is enforced in the repository on write (row-count caps; the user's chats have none) and complemented by periodic
   WorkManager cleanup for stale usage-history rows.
 
 ## Background processing
@@ -535,7 +535,7 @@ absent).
 - **Agent engine (A0)** — `domain/tool` + `domain/agent` + `domain/trace`; `ToolExecutor` the only path to
   the world (**one** call site below the consent checkpoint, `ToolExecutorCallSiteGuardTest` +
   `AgentExecutorTest`); deterministic `TemplatePlanner` over `GoalShape`, runs in every network state (a
-  FastPath «no such app» → launch → offer the store); session in Room (schema 5), cascade-deleted on any
+  FastPath «no such app» → launch → offer the store); session in Room (schema 6), cascade-deleted on any
   terminal state (`AgentAtRestGuardTest`).
 - **Second consumer (A0.5)** — `:consumer:jvm`, zero Android artifacts, same engine contracts, sandboxed
   file tools, `FilePlanner`, JSON session store, console harness walking both process-death shapes;

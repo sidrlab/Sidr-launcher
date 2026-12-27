@@ -104,6 +104,11 @@ kapt {
     correctErrorTypes = true
 }
 
+// As in :data:ai-cloud: a JVM cannot load Conscrypt's Android library (`BridgeTransportMeasurement` makes real calls).
+configurations.matching { it.name.endsWith("UnitTestRuntimeClasspath") }.configureEach {
+    exclude(group = "org.conscrypt", module = "conscrypt-android")
+}
+
 dependencies {
     implementation(project(":core:common"))
     implementation(project(":core:ui"))
@@ -155,6 +160,7 @@ dependencies {
     // A4′ phase 3a: the bridge's payload guard drives the real transport over a MockEngine and reads
     // the JSON it sent. Test-only.
     testImplementation(libs.ktor.client.mock)
+    testRuntimeOnly(libs.conscrypt.openjdk.uber)
     testImplementation(libs.serialization.json)
 
     androidTestImplementation(libs.androidx.test.ext.junit)

@@ -12,7 +12,7 @@ import java.io.File
  */
 class PostQuantumEgressGuardTest {
     private val root = File("..").canonicalFile
-    private val waysOut = listOf("HttpClient(", "openConnection(", "OkHttpClient", "SSLSocketFactory.getDefault", "createSocket(")
+    private val waysOut = listOf("HttpClient(", "HttpClient {", "openStream(", "openConnection(", "OkHttpClient", "SSLSocketFactory.getDefault", "createSocket(")
 
     @Test
     fun `the only network client is built in aiHttpClient, over PostQuantumTls`() {

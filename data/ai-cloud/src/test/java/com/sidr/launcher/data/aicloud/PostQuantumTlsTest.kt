@@ -1,17 +1,20 @@
 package com.sidr.launcher.data.aicloud
 
+import com.sidr.launcher.domain.ai.AiError
 import org.conscrypt.Conscrypt
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Test
+import java.io.EOFException
 import java.security.KeyStore
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
 import javax.net.ssl.KeyManagerFactory
 import javax.net.ssl.SSLContext
 import javax.net.ssl.SSLHandshakeException
+import javax.net.ssl.SSLPeerUnverifiedException
 import javax.net.ssl.SSLServerSocket
 import javax.net.ssl.SSLSocket
 import javax.net.ssl.TrustManagerFactory
@@ -72,5 +75,12 @@ class PostQuantumTlsTest {
         val (port, received) = server("X25519", protocol = "TLSv1.2")
         connect(port).use { socket -> assertThrows(SSLHandshakeException::class.java) { socket.startHandshake() } }
         assertFalse(runCatching { received.get(10, TimeUnit.SECONDS) }.isSuccess)
+    }
+
+    @Test fun `a refused connection is insecure, a broken one is the network`() {
+        val broken = SSLHandshakeException("Connection closed by peer").apply { initCause(EOFException()) }
+        assertEquals(AiError.InsecureTransport, SSLHandshakeException("HANDSHAKE_FAILURE").toAiError())
+        assertEquals(AiError.InsecureTransport, SSLPeerUnverifiedException("Hostname not verified").toAiError())
+        assertEquals(AiError.Network("SSLHandshakeException"), broken.toAiError())
     }
 }

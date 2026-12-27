@@ -30,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
@@ -55,6 +56,7 @@ import com.sidr.launcher.core.ui.primitive.SidrTextRole
 import com.sidr.launcher.core.ui.theme.SidrShapes
 import com.sidr.launcher.core.ui.theme.SidrTheme
 import com.sidr.launcher.core.ui.theme.Spacing
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /**
@@ -64,8 +66,8 @@ import kotlinx.coroutines.launch
  * The provider form lives on the separate [AssistantProviderScreen]. In local-only mode the only control is the way to
  * Settings (owner, 2026-12-27: no explaining text).
  *
- * [question] and [sendQuestion] come from the route, which is restored with the process: [asked] is restored with it, so a
- * question is never sent twice.
+ * [question] and [sendQuestion] come from the route, which is restored with the process, and what became of them is restored
+ * too: it is offered for sending once, and returns to the composer until it was sent or edited.
  */
 @Composable
 fun AssistantScreen(
@@ -75,12 +77,15 @@ fun AssistantScreen(
     sendQuestion: Boolean = false,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    var asked by rememberSaveable { mutableStateOf(false) }
+    var mayCome by rememberSaveable { mutableStateOf(true) }
+    var maySend by rememberSaveable { mutableStateOf(sendQuestion) }
     var showChats by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(viewModel) {
-        viewModel.enter(question.takeUnless { asked }, sendQuestion)
-        asked = true
+        viewModel.enter(question.takeIf { mayCome }, maySend)
+        maySend = false
+        snapshotFlow { viewModel.draft }.first { it != question }
+        mayCome = false
     }
     BackHandler(enabled = showChats) { showChats = false }
 

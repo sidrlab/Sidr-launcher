@@ -25,6 +25,7 @@ import com.sidr.launcher.domain.result.OperationResult
 import com.sidr.launcher.domain.security.SecretKey
 import com.sidr.launcher.domain.security.SecretKeys
 import com.sidr.launcher.domain.security.SecureSecretStore
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
@@ -178,6 +179,37 @@ class AssistantViewModelTest {
         vm.ask("q")
         vm.viewModelScope.cancel()
         assertEquals(listOf(question("q"), reply("part", ReplyState.CUT)), chats.rows.values.single())
+    }
+
+    @Test
+    fun `a third action waits until the first one's reply is kept`() = runTest {
+        val written = CompletableDeferred<Unit>()
+        chats.beforeReply = { written.await() }
+        val vm = buildVm(engine = SilentAfter("part"))
+        vm.ask("q1")
+
+        vm.newChat()
+        vm.ask("q2")
+        assertEquals("q2 is not asked before q1's reply is written", listOf(listOf(question("q1"))), chats.rows.values.toList())
+
+        written.complete(Unit)
+        assertEquals(listOf(question("q1"), reply("part", ReplyState.CUT)), chats.rows.values.first())
+        assertEquals(listOf(question("q2")), chats.rows.values.last())
+    }
+
+    @Test
+    fun `looking at the list and deleting another chat do not end the reply`() = runTest {
+        chats.start("old")
+        val vm = buildVm(engine = SilentAfter("part"))
+        vm.enter(question = "q", send = false)
+        vm.send()
+        val (open, old) = vm.uiState.value.chats!!.map { it.id }
+
+        vm.openChat(open)
+        vm.deleteChat(old)
+
+        assertEquals(AssistantStatus.Streaming, vm.uiState.value.status)
+        assertEquals(listOf(open), chats.rows.keys.toList())
     }
 
     @Test

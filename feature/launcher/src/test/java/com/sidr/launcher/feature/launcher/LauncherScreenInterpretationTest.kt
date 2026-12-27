@@ -304,7 +304,7 @@ class LauncherScreenInterpretationTest {
 
         assertEquals(
             "only the chip's own navigation",
-            listOf<NavigationEvent>(NavigationEvent.NavigateTo(Routes.Assistant.routeFor(Uri.encode("почему небо синее")))),
+            listOf<NavigationEvent>(NavigationEvent.NavigateTo(Routes.Assistant.routeToAsk(Uri.encode("почему небо синее")))),
             navigations,
         )
         assertFalse("the model call itself was cancelled, not merely ignored", answered)

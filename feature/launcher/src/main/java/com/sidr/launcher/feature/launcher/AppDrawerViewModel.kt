@@ -55,7 +55,7 @@ class AppDrawerViewModel @Inject constructor(
 
     /**
      * Navigate to a prebuilt route (the drawer "Ask assistant" affordance passes the
-     * assistant route with the typed query prefilled). The VM stays free of Android/route-encoding —
+     * assistant route that sends the typed query). The VM stays free of Android/route-encoding —
      * the screen builds the encoded route, the VM only emits the [NavigationEvent].
      */
     fun navigateTo(route: String) {

@@ -103,8 +103,7 @@ class OpenAiCompatibleBridgeTransport(
             TransportReply.Failed(
                 when {
                     name.contains("Timeout") -> AiError.Timeout
-                    e is javax.net.ssl.SSLHandshakeException -> AiError.InsecureTransport
-                    e is java.io.IOException -> AiError.Network(detail = name)
+                    e is java.io.IOException -> e.toAiError()
                     else -> AiError.Unknown(detail = name)
                 },
             )
