@@ -24,6 +24,10 @@
 - **Task 12, first slice** `DEVICE-ACCEPTED` 2026-12-27 on build `d24817f` ([design](../docs/superpowers/specs/2026-12-27-clarify-answer-design.md)):
   the model's question stays on Home and the answer is appended to the command. Its question is not sent back, so «да»
   means little; leaving Home drops the question.
+- **Task 11, slice 1 — the assistant chat** (branch `task-11-chat`, ADR «2026-12-27 — Чат с памятью и постквантовый канал: реплики разговора хранятся и уходят провайдеру»):
+  chats kept in Room (schema 6), earlier turns of the same chat go to the provider, post-quantum TLS or no connection. Not yet
+  accepted on the phone; the `ru`/`tr` signature of `feature/assistant` `strings_locked.xml` is stale, so `:app:assembleRelease`
+  is blocked until the owner signs. Next slices — the [design](../docs/superpowers/specs/2026-12-27-chat-design.md).
 - **Next:** the tail's formal close (`/sidr-close-block`, run by the owner), then the A2/A3 spec (tasks 11–12: a full
   assistant, a dialogue on clarify), `brainstorm → spec → plan → build`.
 - **Open owner questions** live in the four tail ADRs: batch 1 (question 2 answered 2026-11-27 — no host check; the `tr`
