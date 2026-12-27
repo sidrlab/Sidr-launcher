@@ -1,5 +1,8 @@
 package com.sidr.launcher.feature.launcher
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import com.sidr.launcher.domain.memory.plan.ForgetLearnedPlanUseCase
 import com.sidr.launcher.domain.memory.plan.RecordLearnedPlanUseCase
 import android.net.Uri
@@ -237,6 +240,29 @@ class LauncherScreenInterpretationTest {
         compose.waitForIdle()
 
         compose.onNodeWithText("The model asks: почему небо синее").assertExists()
+
+        // It stays, with the command it is about, while the answer is typed; «Cancel» takes it down.
+        vm.onCommandChanged("ostravel")
+        compose.waitForIdle()
+        compose.onNodeWithText("The model asks: почему небо синее").assertExists()
+        compose.onNodeWithText("kelmora goal").assertExists()
+        compose.onNodeWithText("Cancel").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("The model asks: почему небо синее").assertDoesNotExist()
+    }
+
+    @Test
+    fun `leaving Home drops the model's question`() {
+        val vm = buildViewModel(CommandRouteStep { CommandOutcome.Message(CommandMessage.Verbatim("почему небо синее")) })
+        var home by mutableStateOf(true)
+        compose.setContent { SidrTheme(darkTheme = true) { if (home) LauncherScreen(viewModel = vm) } }
+        vm.onCommandSubmitted("kelmora goal")
+        compose.waitForIdle()
+        assertEquals("kelmora goal", vm.clarification.value?.command)
+
+        home = false
+        compose.waitForIdle()
+        assertEquals(null, vm.clarification.value)
     }
 
     /**

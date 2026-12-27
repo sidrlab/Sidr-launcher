@@ -1990,6 +1990,119 @@ class LauncherViewModelTest {
         assertEquals("github.com", fakeMatcher.receivedInputs.last())
     }
 
+    // ── The model's question and its answer ───────────────
+
+    /** Asks [questions] times, then answers `Executed`; [routed] is every command the route was given. */
+    private fun askingRoute(routed: MutableList<String>, questions: Int) = CommandRouteStep { raw ->
+        routed += raw
+        if (routed.size <= questions) CommandOutcome.Message(CommandMessage.Verbatim("q${routed.size}?")) else CommandOutcome.Executed
+    }
+
+    @Test
+    fun `an answer is appended to the command the model asked about, and a second question keeps both`() =
+        runTest(testDispatcher) {
+            val routed = mutableListOf<String>()
+            val vm = buildViewModel(route = askingRoute(routed, questions = 2))
+            vm.onCommandChanged("wake me")
+            vm.onCommandSubmitted("wake me")
+            advanceUntilIdle()
+            assertEquals(Clarification("wake me", CommandMessage.Verbatim("q1?")), vm.clarification.value)
+            assertEquals("the field is free for the answer", "", vm.commandInput.value)
+
+            vm.onCommandChanged("tomorrow")
+            assertEquals("typing keeps the question", "q1?", vm.clarification.value?.question?.text)
+            vm.onCommandSubmitted("  ")
+            vm.onCommandSubmitted(" tomorrow ")
+            advanceUntilIdle()
+            assertEquals(Clarification("wake me tomorrow", CommandMessage.Verbatim("q2?")), vm.clarification.value)
+
+            vm.onCommandSubmitted("at seven")
+            advanceUntilIdle()
+            assertEquals(listOf("wake me", "wake me tomorrow", "wake me tomorrow at seven"), routed)
+            assertNull(vm.clarification.value)
+        }
+
+    @Test
+    fun `a spoken answer is appended too`() = runTest(testDispatcher) {
+        val routed = mutableListOf<String>()
+        val vm = buildViewModel(route = askingRoute(routed, questions = 1))
+        vm.onCommandSubmitted("wake me")
+        advanceUntilIdle()
+        fakeSpeech.available = true
+        fakeSpeech.scriptSuccess(partials = listOf("at"), finalText = "at seven")
+        vm.startVoiceInput()
+        advanceUntilIdle()
+        assertEquals(listOf("wake me", "wake me at seven"), routed)
+    }
+
+    @Test
+    fun `starting the mic abandons a waiting command, so its late question cannot take the new phrase`() =
+        runTest(testDispatcher) {
+            val vm = buildViewModel(
+                route = CommandRouteStep {
+                    delay(1_000)
+                    CommandOutcome.Message(CommandMessage.Verbatim("when?"))
+                },
+            )
+            advanceUntilIdle()
+            vm.onCommandSubmitted("wake me")
+            runCurrent()
+            fakeSpeech.available = true
+            fakeSpeech.scriptedStates = listOf(SpeechRecognitionState.Ready) // listening, nothing said yet
+            vm.startVoiceInput()
+            advanceUntilIdle()
+            assertNull(vm.clarification.value)
+        }
+
+    @Test
+    fun `an answer that fails leaves the whole command in the field`() = runTest(testDispatcher) {
+        val vm = buildViewModel(
+            route = CommandRouteStep { raw ->
+                if (raw == "wake me") CommandOutcome.Message(CommandMessage.Verbatim("when?"))
+                else CommandOutcome.Failed(CommandFailure.Generic)
+            },
+        )
+        vm.onCommandSubmitted("wake me")
+        advanceUntilIdle()
+        vm.onCommandSubmitted("at seven")
+        advanceUntilIdle()
+        assertEquals("wake me at seven", vm.commandInput.value)
+    }
+
+    @Test
+    fun `cancel, an app tap and a chosen route drop the question, and the next command stands alone`() =
+        runTest(testDispatcher) {
+            val leaving = listOf<(LauncherViewModel) -> Unit>(
+                { it.dismissClarification() },
+                { it.onAppClicked(InstalledApp("com.a", "Maps")) },
+                { it.submitWebSearch("maps") },
+            )
+            leaving.forEachIndexed { i, leave ->
+                val routed = mutableListOf<String>()
+                val vm = buildViewModel(route = askingRoute(routed, questions = 1))
+                vm.onCommandSubmitted("wake me")
+                advanceUntilIdle()
+                leave(vm)
+                advanceUntilIdle()
+                assertNull("gesture $i", vm.clarification.value)
+                vm.onCommandSubmitted("open maps")
+                advanceUntilIdle()
+                assertEquals("gesture $i", listOf("wake me", "open maps"), routed)
+            }
+        }
+
+    @Test
+    fun `the site chip is a destination, not an answer`() = runTest(testDispatcher) {
+        val routed = mutableListOf<String>()
+        val vm = buildViewModel(route = askingRoute(routed, questions = 1))
+        vm.onCommandSubmitted("wake me")
+        advanceUntilIdle()
+        vm.submitSite("github.com")
+        advanceUntilIdle()
+        assertEquals(listOf("wake me", "github.com"), routed)
+        assertNull(vm.clarification.value)
+    }
+
     // ── Dev-mode Command console ───────────────────────────
 
     @Test

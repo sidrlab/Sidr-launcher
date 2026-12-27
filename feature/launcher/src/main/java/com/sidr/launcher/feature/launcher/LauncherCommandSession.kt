@@ -18,6 +18,7 @@ import com.sidr.launcher.domain.ai.router.toCommandOutcome
 import com.sidr.launcher.domain.input.InputIntent
 import com.sidr.launcher.domain.input.UniversalInputRouter
 import com.sidr.launcher.domain.intent.CommandFailure
+import com.sidr.launcher.domain.intent.CommandMessage
 import com.sidr.launcher.domain.intent.CommandOutcome
 import com.sidr.launcher.domain.intent.ExecuteActionUseCase
 import com.sidr.launcher.domain.intent.LauncherIntent
@@ -169,6 +170,11 @@ internal class LauncherCommandSession(
     private val _targetPick = MutableStateFlow<UnresolvedTarget?>(null)
     val targetPick: StateFlow<UnresolvedTarget?> = _targetPick
 
+    // ── The model's question about a command, waiting on the user's answer — transient, never saved. It stands while
+    // the answer is typed ([onChanged] leaves it), and goes with any new outcome or a gesture that does something else.
+    private val _clarification = MutableStateFlow<Clarification?>(null)
+    val clarification: StateFlow<Clarification?> = _clarification
+
     fun onChanged(text: String) {
         setCommandInput(text)
         // Editing a new command clears stale feedback and any interpretation card standing for the old one.
@@ -192,6 +198,27 @@ internal class LauncherCommandSession(
         appLaunch.rememberLearningToken(null)
     }
 
+    /**
+     * What the user typed or said. While the model's question stands it is the ANSWER: appended to the command it asks
+     * about, and the whole goes through the ordinary route from the start — every gate included. Only the user's own
+     * words are joined; the question is not sent back. The joined command goes into the field, so a failure leaves it
+     * there to correct. With no question standing this is [submit].
+     */
+    fun answerOrSubmit(text: String) {
+        val asked = _clarification.value ?: return submit(text)
+        if (universalInputRouter.classify(text) is InputIntent.DevSentinel) return submit(text)
+        val answer = text.trim()
+        if (answer.isEmpty()) return
+        val whole = "${asked.command} $answer"
+        setCommandInput(whole)
+        submit(whole)
+    }
+
+    /** «Отмена» on the model's question: the command it asked about is dropped. */
+    fun dismissClarification() {
+        _clarification.value = null
+    }
+
     fun submit(text: String) {
         // Additive AIL-3 pre-check: an ARMED "//dev-mode" toggles the console and is consumed here so it
         // never reaches HandleUserCommandUseCase. Un-armed, it falls through unchanged (Unknown), so the
@@ -205,6 +232,7 @@ internal class LauncherCommandSession(
             return
         }
         pending?.cancel()
+        _clarification.value = null
         // The wait belongs to the command now pending: the one replaced takes its wait
         // with it here, and its own end — however late it comes — does not touch the wait (the `finally` below).
         _thinking.value = false
@@ -230,6 +258,11 @@ internal class LauncherCommandSession(
                         // NeedsConfirmation, unchanged, plus a token for a later candidate tap to record.
                         appLaunch.rememberLearningToken(resolved.learningToken)
                         applyOutcome(resolved.outcome)
+                        questionOf(resolved.outcome)?.let { question ->
+                            _feedback.value = CommandFeedback.None
+                            _clarification.value = Clarification(command = text.trim(), question = question)
+                            setCommandInput("")
+                        }
                         if (devConsole.consoleOn.value) {
                             devConsole.append(text, outcomeSummary(resolved.outcome))
                         }
@@ -377,6 +410,7 @@ internal class LauncherCommandSession(
      * and a navigation it carries fires when Home collects its events again.
      */
     internal fun supersedeWaitingCommand() {
+        _clarification.value = null
         pending?.cancel()
         pending = null
         _thinking.value = false
@@ -407,6 +441,7 @@ internal class LauncherCommandSession(
         picks.clear()
         clearLearnedBesideCard()
         _targetPick.value = null
+        _clarification.value = null
         when (outcome) {
             CommandOutcome.Empty ->
                 _feedback.value = CommandFeedback.EmptyInput
@@ -502,6 +537,9 @@ internal class LauncherCommandSession(
             }
         }
     }
+
+    private fun questionOf(outcome: CommandOutcome): CommandMessage.Verbatim? =
+        (outcome as? CommandOutcome.Message)?.message as? CommandMessage.Verbatim
 
     /** «Отмена» on the wait (spec §7.12.2): the command's coroutine — the model call with it — is cancelled. */
     fun cancelThinking() {

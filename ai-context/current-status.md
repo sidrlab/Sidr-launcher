@@ -14,14 +14,17 @@
   ([checklist](../docs/superpowers/plans/2026-11-28-a4-tail-acceptance.md)) — eight findings Ф1–Ф8;
   the fix round (ADR «2026-11-29 — Раунд исправлений хвоста A4′ после приёмки 2026-11-28») and the changed items
   `DEVICE-ACCEPTED` 2026-12-27 on build `cbe2d81` (same checklist, «Повторная приёмка»; the owner's one answer «всё ок»).
-- **Gate:** `GATE GREEN` **2118 / 0 / 0**, 2026-12-27 — `:domain` 707 · `:data:repository` 529 · `:feature:launcher` 331
+- **Gate:** `GATE GREEN` **2125 / 0 / 0**, 2026-12-27 — `:domain` 707 · `:data:repository` 529 · `:feature:launcher` 338
   · `:core:ui` 131 · `:consumer:jvm` 102 · `:app` 99 · `:feature:settings` 44 · `:feature:assistant` 42 · `:core:android`
-  12 · other four 121. Floor (`tools/gate-baseline.tsv`) 2118. Roborazzi and `:app:assembleRelease` last green 2026-11-29.
+  12 · other four 121. Floor (`tools/gate-baseline.tsv`) 2125. Roborazzi and `:app:assembleRelease` last green 2026-11-29.
 - **Three fixes 2026-12-27**, `DEVICE-ACCEPTED` the same day (the failed app-list read itself is held by tests only): in local-only mode the
   Assistant chat sends nothing and offers only the way to Settings; an app list that cannot be read no longer erases aliases and learned choices;
   an opened address keeps the case of its path. What the same check found and left open — the last item of
   [known-debt.md](known-debt.md).
-- **Next:** the tail's formal close (`/sidr-close-block`, run by the owner), then the A2/A3 spec (tasks 11–12: a full
+- **Task 12, first slice** `CODE-GREEN` 2026-12-27, not on a phone ([design](../docs/superpowers/specs/2026-12-27-clarify-answer-design.md)):
+  the model's question stays on Home and the answer is appended to the command. Its question is not sent back, so «да»
+  means little; leaving Home drops the question.
+- **Next:** the owner's run of that slice; the tail's formal close (`/sidr-close-block`, run by the owner), then the A2/A3 spec (tasks 11–12: a full
   assistant, a dialogue on clarify), `brainstorm → spec → plan → build`.
 - **Open owner questions** live in the four tail ADRs: batch 1 (question 2 answered 2026-11-27 — no host check; the `tr`
   Class B line signed 2026-11-28), batch 2 (four), batch 3 (one — `play_store_search` in the constant set), fix round

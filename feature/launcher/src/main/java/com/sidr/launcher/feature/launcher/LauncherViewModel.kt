@@ -414,6 +414,9 @@ class LauncherViewModel @Inject constructor(
      */
     val thinking: StateFlow<Boolean> get() = commandSession.thinking
 
+    /** The model's question about a command, waiting on the user's answer. */
+    val clarification: StateFlow<Clarification?> get() = commandSession.clarification
+
     /** B-7: a target step 2b claimed, waiting on the user's pick — not an interpretation card. */
     val targetPick: StateFlow<UnresolvedTarget?> get() = commandSession.targetPick
 
@@ -433,7 +436,7 @@ class LauncherViewModel @Inject constructor(
             // answer lands. The edit runs BEFORE the submit, so it cancels only what was already waiting.
             commandSession.onChanged(text)
             // Same entry point as the keyboard's IME "Done" / submit.
-            commandSession.submit(text)
+            commandSession.answerOrSubmit(text)
         },
         onError = { error -> commandSession.showFeedback(CommandFeedback.VoiceError(error)) },
     )
@@ -472,7 +475,7 @@ class LauncherViewModel @Inject constructor(
     }
 
     fun onCommandSubmitted(text: String) {
-        commandSession.submit(text)
+        commandSession.answerOrSubmit(text)
     }
 
     /** Web-search route chip (AIL-3) — see [LauncherCommandSession.submitWebSearch]. */
@@ -537,6 +540,9 @@ class LauncherViewModel @Inject constructor(
             commandSession.showFeedback(CommandFeedback.VoiceError(SpeechRecognitionError.UNAVAILABLE))
             return
         }
+        // The user speaks now: a command still waiting on the model is abandoned, or its late question would take the
+        // new phrase for its answer. A question already standing stays — the phrase answers it.
+        commandSession.cancelThinking()
         voiceInput.start(languageTag)
     }
 
@@ -549,6 +555,8 @@ class LauncherViewModel @Inject constructor(
     fun chooseTarget(packageName: String) = commandSession.chooseTarget(packageName)
 
     fun dismissTargetPick() = commandSession.dismissTargetPick()
+
+    fun dismissClarification() = commandSession.dismissClarification()
 
     fun cancelThinking() = commandSession.cancelThinking()
 

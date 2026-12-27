@@ -116,6 +116,28 @@ internal fun InterpretationArea(
     }
 }
 
+/** The user's command so far, the model's question about it, and «Отмена». The field is where the answer goes. */
+@Composable
+internal fun ClarificationArea(clarification: Clarification, onCancel: () -> Unit, modifier: Modifier = Modifier) {
+    val question = requireNotNull(feedbackText(CommandFeedback.Domain(clarification.question)))
+    Row(
+        modifier = modifier.fillMaxWidth().padding(horizontal = Spacing.lg, vertical = Spacing.sm),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            SidrText(text = clarification.command, role = SidrTextRole.PROVENANCE)
+            SidrText(text = sidrString(question.id, *question.args.toTypedArray()), role = SidrTextRole.HUMAN_BODY)
+        }
+        SidrText(
+            text = sidrString(UiR.string.ui_action_cancel),
+            role = SidrTextRole.HUMAN_BODY,
+            color = SidrTheme.colors.accent,
+            modifier = Modifier.heightIn(min = Sizes.minTouchTarget).clickable(onClick = onCancel).padding(Spacing.sm),
+        )
+    }
+}
+
 /** «Разбираю команду…» with «Отмена» (spec §7.12.2, B-10). */
 @Composable
 internal fun ThinkingArea(onCancel: () -> Unit, modifier: Modifier = Modifier) {

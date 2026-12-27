@@ -1,6 +1,7 @@
 package com.sidr.launcher.feature.launcher
 
 import android.Manifest
+import android.app.Activity
 import android.app.role.RoleManager
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -41,6 +42,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -115,6 +117,7 @@ fun LauncherScreen(
     val prayerContext by viewModel.prayerContext.collectAsStateWithLifecycle()
     val interpretation by viewModel.interpretation.collectAsStateWithLifecycle()
     val targetPick by viewModel.targetPick.collectAsStateWithLifecycle()
+    val clarification by viewModel.clarification.collectAsStateWithLifecycle()
     val thinking by viewModel.thinking.collectAsStateWithLifecycle()
     val devConsoleOn by viewModel.devConsoleOn.collectAsStateWithLifecycle()
     val consoleLines by viewModel.consoleLines.collectAsStateWithLifecycle()
@@ -127,6 +130,12 @@ fun LauncherScreen(
     val agentLearnedCommand by viewModel.agentLearnedCommand.collectAsStateWithLifecycle()
     val agentProposedByModel by viewModel.agentProposedByModel.collectAsStateWithLifecycle()
     val context = LocalContext.current
+
+    // Leaving Home (another tab, another screen) drops the model's question, or a command given much later would be taken
+    // for its answer. A rotation is not leaving.
+    DisposableEffect(viewModel) {
+        onDispose { if ((context as? Activity)?.isChangingConfigurations != true) viewModel.dismissClarification() }
+    }
 
     // First-run nudge: whether this launcher is already the system default HOME app.
     // A runtime Android query kept in the screen (like Settings' "Set as default"); the persisted
@@ -237,6 +246,11 @@ fun LauncherScreen(
                 onConfigureProvider = { viewModel.navigateTo(Routes.AssistantProvider.ROUTE) },
                 onDismiss = viewModel::dismissFeedback,
             )
+
+            // The model's question stays while its answer is typed below it.
+            clarification?.let { asked ->
+                ClarificationArea(clarification = asked, onCancel = viewModel::dismissClarification)
+            }
 
             // Spec §7.12.2: a command the model is reading shows the wait, with «Отмена».
             if (thinking) {
