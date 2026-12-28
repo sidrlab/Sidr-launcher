@@ -9,7 +9,7 @@
 
 ## Now
 
-- **Active:** task 11, the assistant chat (branch `task-11-chat`) — slices 1–3 `DEVICE-ACCEPTED`, slice 4 (the enclave) is next.
+- **Active:** task 11, the assistant chat (branch `task-11-chat`) — slices 1–3 `DEVICE-ACCEPTED`, slice 4 (the enclave: Tinfoil, owner 2026-12-28) is next, designed, no code.
 - **The A4′ acceptance tail is `CLOSED`** 2026-12-28 (ADR «2026-12-28 — Хвост приёмки A4′: закрыт, команды повторной приёмки прогнаны владельцем по записям телефона»): thirteen tasks, the fix round, three fixes. The
   owner's «всё ок» of 2026-12-27 had left no typed command on the phone, so six commands were run again on build `af73625`
   and confirmed; what still rests on that one phrase is named in the ADR.

@@ -124,3 +124,6 @@
   **(2)** the chat's error does not tell the account's limit from the provider's overload; **(3)** no ceiling and no undo for facts the
   model drops; **(4)** a fact being edited in Settings loses the typed text if the model changes it in that minute; **(5)** Android killed Sidr on
   2026-12-28 00:39 (build `af73625`) for background CPU — 8.5 s in 5 min against a limit of 2 %; the cause is not known.
+- **Before the first chat slice that brings in foreign text (pictures, files, web search):** the chat's memory must not learn from it. Today
+  `LearnFromChatUseCase` sends up to 2 000 characters of the previous reply and the whole question, pasted text included, and only `INSTRUCTION` asks the
+  model to skip them — ADR «2026-12-28 — Защита агента от инъекций: правило двух, парсер без инструментов, метка «стороннее»».

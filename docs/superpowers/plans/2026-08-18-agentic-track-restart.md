@@ -1485,11 +1485,14 @@ A5/A6 — только после того, как A4 выдаёт реальн�
 
 - **Срез 3 закрыт** 2026-12-28: принят на телефоне (сборка `00d4d1a`), гейт 2180. Схема на телефоне — 7; копии базы —
   `~/.cache/sidr-db-backup/2026-12-28-schema6` и `…-schema7`. Остатки — последний пункт `ai-context/known-debt.md`.
-- **Начать с этого:** раздел «Срез 4» [дизайна чата](../specs/2026-12-27-chat-design.md): сначала выяснить по документации его список вопросов (прямой API к анклаву,
-  аттестация на Android 9+, постквантовый обмен, поток), потом дизайн и вопросы владельцу — до кода. Класс В, отказ всегда закрытый.
-- **Открыть первыми:** `PostQuantumTls.kt`, `OpenAiCompatibleGenerativeAiEngine.kt`, `OpenAiCompatibleBridgeTransport.kt` (`:data:ai-cloud`) ·
-  `AiCloudProvidesModule.kt`, `GenerationProvidesModule.kt` (`:app`) · `domain/ai/{AiError,AiProviderConfig,OutboundContextPolicy}.kt` ·
-  `PostQuantumTlsTest.kt` · `AssistantScreen.kt` (`:feature:assistant`).
+- **Начать с этого:** раздел «Срез 4» [дизайна чата](../specs/2026-12-27-chat-design.md): провайдер выбран (Tinfoil), дизайн принят владельцем 2026-12-28 —
+  вопросов о замысле нет, сразу код. Первым — проба: `TinfoilGo.aar` грузится на SM-A325F рядом с Conscrypt и принимает живой документ. Класс В
+  (`implementer-critical`, `reviewer-deep`), отказ всегда закрытый; новая библиотека — нужен `:app:assembleRelease`.
+- **За владельцем:** платный ключ Tinfoil (`dash.tinfoil.sh`, с лимитом расходов) — нужен к пробе на телефоне, коду не мешает; вводит его сам, в чат не присылает.
+- **Открыть первыми:** `PostQuantumTls.kt`, `AiHttpClient.kt`, `OpenAiCompatibleGenerativeAiEngine.kt`, `OpenAiCompatibleBridgeTransport.kt` (`:data:ai-cloud`) ·
+  `AiCloudProvidesModule.kt`, `BridgeProvidesModule.kt` (`:app`) · `domain/ai/AiError.kt` · `PostQuantumTlsTest.kt`, `PostQuantumEgressGuardTest.kt` ·
+  `AssistantPresentation.kt`, `AssistantScreen.kt` (`:feature:assistant`).
+- **Принято 2026-12-28 для A2/A3 и следующих срезов чата:** ADR «2026-12-28 — Защита агента от инъекций: правило двух, парсер без инструментов, метка «стороннее»».
 - **Модель на телефоне** — бесплатная у OpenRouter: 429 на пробе может быть её лимитом, а не дефектом.
 - **Проба нового порядка** (срез 3): доведённых полных гейтов 1 против 4 в срезе 2; находок владельца на телефоне 2 — память и вход в новый чат.
 
