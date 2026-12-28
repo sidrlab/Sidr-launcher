@@ -15,9 +15,6 @@ abstract class ChatDao {
     @Query("SELECT * FROM chat ORDER BY updated_at DESC, id DESC")
     abstract fun observeChats(): Flow<List<ChatEntity>>
 
-    @Query("SELECT id FROM chat ORDER BY updated_at DESC, id DESC LIMIT 1")
-    abstract suspend fun latest(): Long?
-
     @Query("SELECT * FROM chat_turn WHERE chat_id = :chat ORDER BY id")
     abstract suspend fun turns(chat: Long): List<ChatTurnEntity>
 

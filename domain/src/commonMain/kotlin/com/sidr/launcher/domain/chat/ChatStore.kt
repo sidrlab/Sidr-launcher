@@ -36,8 +36,6 @@ interface ChatStore {
      */
     fun observeChats(query: String = ""): Flow<List<Chat>>
 
-    suspend fun latest(): OperationResult<ChatId?>
-
     /** Oldest first. */
     suspend fun turns(chat: ChatId): OperationResult<List<ChatTurn>>
 

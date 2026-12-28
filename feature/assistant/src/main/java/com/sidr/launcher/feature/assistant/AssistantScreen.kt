@@ -61,6 +61,7 @@ import com.sidr.launcher.core.ui.primitive.SidrTextRole
 import com.sidr.launcher.core.ui.theme.SidrShapes
 import com.sidr.launcher.core.ui.theme.SidrTheme
 import com.sidr.launcher.core.ui.theme.Spacing
+import com.sidr.launcher.domain.chat.ChatId
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -72,7 +73,7 @@ import kotlinx.coroutines.launch
  * Settings (owner, 2026-12-27: no explaining text).
  *
  * [question] and [sendQuestion] come from the route, which is restored with the process, and what became of them is restored
- * too: it is offered for sending once, and returns to the composer until it was sent or edited.
+ * too: it is offered for sending once, and returns to the composer until it was sent or edited. So is the chat that was open.
  */
 @Composable
 fun AssistantScreen(
@@ -85,13 +86,16 @@ fun AssistantScreen(
     var mayCome by rememberSaveable { mutableStateOf(true) }
     var maySend by rememberSaveable { mutableStateOf(sendQuestion) }
     var showChats by rememberSaveable { mutableStateOf(false) }
+    var open by rememberSaveable { mutableStateOf<Long?>(null) }
 
     LaunchedEffect(viewModel) {
-        viewModel.enter(question.takeIf { mayCome }, maySend)
+        viewModel.enter(question.takeIf { mayCome }, maySend, open?.let(::ChatId))
         maySend = false
         snapshotFlow { viewModel.draft }.first { it != question }
         mayCome = false
     }
+    // After the effect above, which reads the restored one.
+    LaunchedEffect(viewModel) { snapshotFlow { uiState.chat }.collect { open = it?.value } }
     // The microphone never stays on behind another screen.
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.stopListening() }
 

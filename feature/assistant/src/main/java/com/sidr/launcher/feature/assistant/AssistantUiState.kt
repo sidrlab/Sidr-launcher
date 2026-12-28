@@ -1,13 +1,16 @@
 package com.sidr.launcher.feature.assistant
 
 import com.sidr.launcher.domain.chat.Chat
+import com.sidr.launcher.domain.chat.ChatId
 import com.sidr.launcher.domain.chat.ChatTurn
 import com.sidr.launcher.domain.memory.chat.Learned
 
 data class AssistantUiState(
     /** The kept chats that answer the search, newest first; `null` until they are read. */
     val chats: List<Chat>? = null,
-    /** The open chat; empty for a new one. */
+    /** The open chat; `null` for a new one, which is kept nowhere until its first question. */
+    val chat: ChatId? = null,
+    /** What was said in the open chat. */
     val turns: List<ChatTurn> = emptyList(),
     /** The reply that is arriving, not in [turns] yet. */
     val reply: String = "",

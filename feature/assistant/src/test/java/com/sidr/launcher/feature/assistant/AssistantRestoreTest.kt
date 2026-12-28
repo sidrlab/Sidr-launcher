@@ -50,7 +50,7 @@ class AssistantRestoreTest {
         fun viewModel() = AssistantViewModel(
             GenerateReplyUseCase(engine, chats, memory, PromptContextBuilder()), chats, LearnFromChatUseCase(FakeGenerativeAiEngine(chunks = emptyList()), chats, memory),
             CoroutineScope(Dispatchers.Unconfined), configs, FakeSecureSecretStore(), FakeFeatureFlagRepository(),
-            FakeUserPreferencesRepository(), FakeSpeechInputSource(), OpenedChat(),
+            FakeUserPreferencesRepository(), FakeSpeechInputSource(),
         )
         shown = viewModel()
         val restoration = StateRestorationTester(compose)

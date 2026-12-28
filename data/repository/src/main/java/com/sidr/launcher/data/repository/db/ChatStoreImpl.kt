@@ -35,8 +35,6 @@ class ChatStoreImpl @Inject constructor(
         }.map { Chat(ChatId(it.id), it.title) }
     }.flowOn(ioDispatcher)
 
-    override suspend fun latest(): OperationResult<ChatId?> = io { dao.latest()?.let(::ChatId) }
-
     override suspend fun turns(chat: ChatId): OperationResult<List<ChatTurn>> = io {
         dao.turns(chat.value).map { row ->
             ChatTurn(

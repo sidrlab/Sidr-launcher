@@ -39,8 +39,6 @@ class FakeChatStore(var failing: Boolean = false) : ChatStore {
             .map { it.first }.reversed()
     }
 
-    override suspend fun latest() = result { state.value.keys.lastOrNull() }
-
     override suspend fun turns(chat: ChatId) = result { state.value[chat].orEmpty() }
 
     override suspend fun start(question: String) = result {

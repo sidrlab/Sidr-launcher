@@ -88,12 +88,11 @@ class AssistantViewModelTest {
         script: ((AiRequest) -> List<AiChunk>)? = null,
         flags: FakeFeatureFlagRepository = FakeFeatureFlagRepository(),
         engine: GenerativeAiEngine = FakeGenerativeAiEngine(chunks = chunks, script = script),
-        opened: OpenedChat = OpenedChat(),
         /** What the memory asks; silent, so that [engine] sees the chat's own requests only. */
         memoryEngine: GenerativeAiEngine = FakeGenerativeAiEngine(chunks = emptyList()),
     ) = AssistantViewModel(
         GenerateReplyUseCase(engine, chats, memory, PromptContextBuilder()), chats,
-        LearnFromChatUseCase(memoryEngine, chats, memory), CoroutineScope(testDispatcher), configRepo, secretStore, flags, preferences, speech, opened,
+        LearnFromChatUseCase(memoryEngine, chats, memory), CoroutineScope(testDispatcher), configRepo, secretStore, flags, preferences, speech,
     )
 
     private fun AssistantViewModel.ask(question: String) {
@@ -207,12 +206,12 @@ class AssistantViewModelTest {
     @Test
     fun `a question left without a reply is learned from when the screen is opened again and it gets one`() = runTest {
         val engine = Learning("ADD: Зовут Али")
-        val opened = OpenedChat()
-        buildVm(chunks = listOf(AiChunk.Failed(AiError.Offline)), opened = opened, memoryEngine = engine).ask("Я Али")
+        buildVm(chunks = listOf(AiChunk.Failed(AiError.Offline)), memoryEngine = engine).ask("Я Али")
         assertTrue(engine.asked.isEmpty())
 
-        val back = buildVm(chunks = full("ok"), opened = opened, memoryEngine = engine)
+        val back = buildVm(chunks = full("ok"), memoryEngine = engine)
         back.enter(question = null, send = false)
+        back.openChat(chats.rows.keys.single())
         back.answerAgain()
 
         assertEquals(mapOf(0 to Learned(saved = listOf("Зовут Али"))), back.uiState.value.learned)
@@ -258,11 +257,12 @@ class AssistantViewModelTest {
     }
 
     @Test
-    fun `entering goes on with the latest chat, and a question opens a new one`() = runTest {
+    fun `entering opens a new chat, with the question or empty, and lists the earlier ones`() = runTest {
         chats.start("old")
-        val back = buildVm()
-        back.enter(question = null, send = false)
-        assertEquals(listOf(question("old")), back.uiState.value.turns)
+        val empty = buildVm()
+        empty.enter(question = null, send = false)
+        assertTrue(empty.uiState.value.turns.isEmpty())
+        assertEquals(listOf("old"), empty.uiState.value.chats?.map { it.title })
 
         val requests = mutableListOf<AiRequest>()
         configure()
@@ -275,29 +275,24 @@ class AssistantViewModelTest {
     }
 
     @Test
-    fun `coming back goes on with the chat that was left, a new one or an older one`() = runTest {
+    fun `coming back opens a new chat, and only a restored screen goes on with its own`() = runTest {
         val old = (chats.start("old") as OperationResult.Success).value
-        chats.start("latest")
-        val opened = OpenedChat()
-        fun come() = buildVm(chunks = full("a"), opened = opened).apply { enter(question = null, send = false) }
+        val first = buildVm(chunks = full("a"))
+        first.enter(question = null, send = false)
+        first.openChat(old)
+        first.ask("more")
+        assertEquals(old, first.uiState.value.chat)
 
-        come().run {
-            assertEquals(listOf(question("latest")), uiState.value.turns)
-            newChat()
-        }
-        come().run {
-            assertTrue("the new chat, not the latest one", uiState.value.turns.isEmpty())
-            openChat(old)
-        }
-        come().run {
-            assertEquals(listOf(question("old")), uiState.value.turns)
-            deleteChat(old)
-        }
-        come().run {
-            assertTrue(uiState.value.turns.isEmpty())
-            ask("asked")
-        }
-        assertEquals(listOf(question("asked"), reply("a")), come().uiState.value.turns)
+        val back = buildVm(chunks = full("a"))
+        back.enter(question = null, send = false)
+        assertNull(back.uiState.value.chat)
+        back.ask("asked")
+        assertEquals(listOf(question("asked"), reply("a")), back.uiState.value.turns)
+        assertEquals("the one that was left is as it was", listOf(question("old"), question("more"), reply("a")), chats.rows.getValue(old))
+
+        val restored = buildVm()
+        restored.enter(question = null, send = false, open = old)
+        assertEquals(chats.rows.getValue(old), restored.uiState.value.turns)
     }
 
     @Test
@@ -751,7 +746,6 @@ class AssistantViewModelTest {
             FakeFeatureFlagRepository(),
             preferences,
             speech,
-            OpenedChat(),
         )
 
         vm.saveProvider("https://openrouter.ai/api/v1", "gpt-4o-mini", "secret-key")

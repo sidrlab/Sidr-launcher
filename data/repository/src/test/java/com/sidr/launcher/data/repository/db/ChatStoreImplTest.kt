@@ -88,7 +88,7 @@ class ChatStoreImplTest {
 
         Thread.sleep(5)
         store.ask(first, "more")
-        assertEquals(OperationResult.Success(first), store.latest())
+        assertEquals(first, store.observeChats().first().first().id)
     }
 
     @Test
@@ -152,6 +152,6 @@ class ChatStoreImplTest {
         assertTrue(store.ask(chat, "late") is OperationResult.Failure)
         assertEquals(emptyList<ChatTurn>(), turns(chat))
         db.query("SELECT COUNT(*) FROM chat_turn", null).use { it.moveToFirst(); assertEquals(1, it.getInt(0)) }
-        assertEquals(OperationResult.Success(kept), store.latest())
+        assertEquals(listOf(kept), store.observeChats().first().map { it.id })
     }
 }
