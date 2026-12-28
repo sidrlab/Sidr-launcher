@@ -119,3 +119,8 @@
   `false` for that moment; **(2)** `CancelAgentSessionUseCase` does not stop a `run()` already going (its KDoc says it
   does; barely reachable today, matters for longer plans); **(3)** 239 groups of same-named cities cannot be told apart in
   the prayer city picker (two Ereğli 476 km apart).
+- **Chat slice 3 (ADR «2026-12-28 — Память чата, поправка: наполняется сама», `DEVICE-ACCEPTED` 2026-12-28):** **(1)** the memory's request that
+  fails (a provider's 429 above all; a free OpenRouter model has a daily limit, and the memory doubles the requests) loses the fact in silence;
+  **(2)** the chat's error does not tell the account's limit from the provider's overload; **(3)** no ceiling and no undo for facts the
+  model drops; **(4)** a fact being edited in Settings loses the typed text if the model changes it in that minute; **(5)** Android killed Sidr on
+  2026-12-28 00:39 (build `af73625`) for background CPU — 8.5 s in 5 min against a limit of 2 %; the cause is not known.
