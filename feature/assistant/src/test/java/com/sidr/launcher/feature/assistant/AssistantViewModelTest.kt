@@ -612,6 +612,7 @@ class AssistantViewModelTest {
             AiError.ServerError(statusCode = 500) to (true to false),
             AiError.InvalidRequest("bad model") to (false to false),
             AiError.InsecureTransport to (false to true),
+            AiError.EnclaveUnverified to (true to false),
             AiError.Unknown("unmapped") to (true to false),
         )
 

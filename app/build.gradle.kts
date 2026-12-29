@@ -81,6 +81,8 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
+            // Phones only: every architecture costs about 20 MB of the enclave verifier. Debug keeps x86_64 for the emulator.
+            ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
         }
     }
 

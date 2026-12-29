@@ -41,6 +41,8 @@ dependencies {
     // Post-quantum TLS to the provider (`PostQuantumTls`): the platform's TLS has no ML-KEM on Android 9–17.
     implementation(libs.conscrypt.android)
     testRuntimeOnly(libs.conscrypt.openjdk.uber)
+    // Judges the proof of Tinfoil's enclave (`TinfoilEnclave`). A JVM cannot load it: the unit tests use a fake.
+    implementation(libs.tinfoil.go) { artifact { type = "aar" } }
 
     // Test-only: drive the engine with a scripted in-memory transport. MockEngine is the only
     // genuinely-new dependency in Block K (no new runtime deps; SSE is parsed manually so

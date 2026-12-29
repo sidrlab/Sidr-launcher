@@ -1,6 +1,7 @@
 package com.sidr.launcher.feature.assistant
 
 import androidx.annotation.StringRes
+import com.sidr.launcher.domain.ai.EnclaveProviders
 import java.net.URI
 
 /**
@@ -92,6 +93,7 @@ private fun AssistantError.whyRes(): Int = when (this) {
     AssistantError.Unauthorized -> R.string.assistant_error_why_unauthorized
     AssistantError.RateLimited -> R.string.assistant_error_why_rate_limited
     AssistantError.InsecureTransport -> R.string.assistant_error_why_insecure
+    AssistantError.EnclaveUnverified -> R.string.assistant_error_why_enclave
     AssistantError.Timeout -> R.string.assistant_error_why_timeout
     is AssistantError.ServerError ->
         if (statusCode != null) R.string.assistant_error_why_server else R.string.assistant_error_why_server_no_code
@@ -123,7 +125,8 @@ internal fun ProviderSaveError.messageRes(): Int = when (this) {
 // scheme/path and never the key.
 
 /**
- * Provenance segments for the configured-provider line: `CLOUD · <host> · <model> · KEY IN KEYSTORE`.
+ * Provenance segments for the configured-provider line: `CLOUD · <host> · <model> · KEY IN KEYSTORE`,
+ * or `ENCLAVE · …` for a host that is reached only once its enclave is proven ([EnclaveProviders]).
  *
  * Stays a pure value: [host] is `null` when [providerHost] found none (the renderer substitutes the
  * locked sentinel) and [modelId] is `null` when blank, so no branch of the rendered line depends on
@@ -133,7 +136,11 @@ internal data class ProviderProvenance(
     val host: String?,
     val modelId: String?,
     val keySet: Boolean,
-)
+) {
+    @get:StringRes
+    val source: Int
+        get() = if (EnclaveProviders.isEnclave(host)) R.string.assistant_provenance_enclave else R.string.assistant_provenance_cloud
+}
 
 internal fun providerProvenance(baseUrl: String, modelId: String, keySet: Boolean): ProviderProvenance =
     ProviderProvenance(

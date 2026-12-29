@@ -27,13 +27,12 @@ object PostQuantumTls {
     private const val PROTOCOL = "TLSv1.3"
 
     /** Built on the first connection: the native library is not loaded at startup. */
-    val socketFactory: SSLSocketFactory by lazy {
-        create(
-            TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm())
-                .apply { init(null as java.security.KeyStore?) }
-                .trustManagers,
-        )
-    }
+    val socketFactory: SSLSocketFactory by lazy { create(platformTrust()) }
+
+    internal fun platformTrust(): Array<TrustManager> =
+        TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm())
+            .apply { init(null as java.security.KeyStore?) }
+            .trustManagers
 
     internal fun create(trust: Array<TrustManager>): SSLSocketFactory {
         val provider = Conscrypt.newProviderBuilder().provideTrustManager(false).build()

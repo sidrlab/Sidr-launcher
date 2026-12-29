@@ -225,6 +225,7 @@ class LauncherPresentationTest {
         val expected = mapOf(
             ModelUnavailableReason.CREDENTIALS to R.string.launcher_model_unavailable_credentials,
             ModelUnavailableReason.REQUEST_REJECTED to R.string.launcher_model_unavailable_request_rejected,
+            ModelUnavailableReason.ENCLAVE_UNVERIFIED to R.string.launcher_model_unavailable_enclave_unverified,
             ModelUnavailableReason.PROVIDER_FAILING to R.string.launcher_model_unavailable_provider_failing,
             ModelUnavailableReason.TIMED_OUT to R.string.launcher_model_unavailable_timed_out,
             ModelUnavailableReason.NETWORK to R.string.launcher_model_unavailable_network,

@@ -65,7 +65,7 @@ internal fun feedbackText(feedback: CommandFeedback): FeedbackText? = when (feed
         CommandMessage.AssistantComingSoon -> FeedbackText(R.string.launcher_message_assistant_soon)
         is CommandMessage.Verbatim -> FeedbackText(R.string.launcher_message_verbatim, listOf(m.text))
         // The mutually exclusive reasons understanding is unavailable (three, and a fourth,
-        // [UnderstandingModelUnavailable], with six causes of its own). Each
+        // [UnderstandingModelUnavailable], with seven causes of its own). Each
         // names a different fix, which is the whole point of not collapsing them back into one line.
         CommandMessage.UnderstandingLocalOnly ->
             FeedbackText(R.string.launcher_understanding_local_only)
@@ -79,6 +79,7 @@ internal fun feedbackText(feedback: CommandFeedback): FeedbackText? = when (feed
             when (m.reason) {
                 ModelUnavailableReason.CREDENTIALS -> R.string.launcher_model_unavailable_credentials
                 ModelUnavailableReason.REQUEST_REJECTED -> R.string.launcher_model_unavailable_request_rejected
+                ModelUnavailableReason.ENCLAVE_UNVERIFIED -> R.string.launcher_model_unavailable_enclave_unverified
                 ModelUnavailableReason.PROVIDER_FAILING -> R.string.launcher_model_unavailable_provider_failing
                 ModelUnavailableReason.TIMED_OUT -> R.string.launcher_model_unavailable_timed_out
                 ModelUnavailableReason.NETWORK -> R.string.launcher_model_unavailable_network

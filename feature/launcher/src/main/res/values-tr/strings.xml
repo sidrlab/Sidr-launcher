@@ -99,6 +99,7 @@
     <string name="launcher_thinking">Ne demek istediğinizi anlamaya çalışıyorum…</string>
     <string name="launcher_model_unavailable_credentials">Yapay zekâ sağlayıcısının anahtarı bulunamadı veya kabul edilmedi.</string>
     <string name="launcher_model_unavailable_request_rejected">Yapay zekâ sağlayıcısı isteği reddetti. Sağlayıcı ayarlarını kontrol edin.</string>
+    <string name="launcher_model_unavailable_enclave_unverified">Yapay zekâ sağlayıcısının güvenli bölgesi (enclave) doğrulanamadı. Hiçbir şey gönderilmedi.</string>
     <string name="launcher_model_unavailable_provider_failing">Yapay zekâ sağlayıcısı meşgul ya da hata veriyor. Daha sonra tekrar deneyin.</string>
     <string name="launcher_model_unavailable_timed_out">Yapay zekâ sağlayıcısı zamanında yanıt vermedi.</string>
     <string name="launcher_model_unavailable_network">Yapay zekâ sağlayıcısına ulaşılamadı.</string>

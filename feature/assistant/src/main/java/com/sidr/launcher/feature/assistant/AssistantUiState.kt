@@ -86,6 +86,9 @@ sealed interface AssistantError {
 
     /** No post-quantum connection could be agreed; nothing was sent. */
     data object InsecureTransport : AssistantError
+
+    /** The provider's enclave did not prove itself; nothing was sent. */
+    data object EnclaveUnverified : AssistantError
 }
 
 /**

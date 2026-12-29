@@ -99,6 +99,7 @@
     <string name="launcher_thinking">Разбираю команду…</string>
     <string name="launcher_model_unavailable_credentials">Ключ ИИ-провайдера не найден или не принят.</string>
     <string name="launcher_model_unavailable_request_rejected">ИИ-провайдер отклонил запрос. Проверьте настройки провайдера.</string>
+    <string name="launcher_model_unavailable_enclave_unverified">Анклав ИИ-провайдера не прошёл проверку. Ничего не отправлено.</string>
     <string name="launcher_model_unavailable_provider_failing">ИИ-провайдер перегружен или сбоит. Попробуйте позже.</string>
     <string name="launcher_model_unavailable_timed_out">ИИ-провайдер не ответил вовремя.</string>
     <string name="launcher_model_unavailable_network">Не удалось связаться с ИИ-провайдером.</string>

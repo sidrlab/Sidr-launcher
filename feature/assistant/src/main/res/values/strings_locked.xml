@@ -43,6 +43,7 @@
     <string name="assistant_provider_unknown_host" translatable="false">(unknown host)</string>
 
     <string name="assistant_provenance_cloud" translatable="false">cloud</string>
+    <string name="assistant_provenance_enclave" translatable="false">enclave</string>
     <string name="assistant_provenance_local_only" translatable="false">local only</string>
     <string name="assistant_provenance_no_provider" translatable="false">no provider configured</string>
     <string name="assistant_provenance_key_in_keystore" translatable="false">key in keystore</string>

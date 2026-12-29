@@ -44,6 +44,7 @@
     <string name="assistant_error_why_unauthorized">API anahtarı sağlayıcı tarafından reddedildi. Ayarlarınızı güncelleyin.</string>
     <string name="assistant_error_why_rate_limited">İstek sınırına ulaşıldı. Lütfen bekleyip tekrar deneyin.</string>
     <string name="assistant_error_why_insecure">Sağlayıcı kuantum sonrası güvenli bağlantı kuramadı. Hiçbir şey gönderilmedi.</string>
+    <string name="assistant_error_why_enclave">Sağlayıcının güvenli bölgesi (enclave) doğrulanamadı. Hiçbir şey gönderilmedi.</string>
     <string name="assistant_error_why_timeout">İstek zaman aşımına uğradı.</string>
     <string name="assistant_error_why_server">Sunucu hatası (%1$s). Lütfen tekrar deneyin.</string>
     <string name="assistant_error_why_server_no_code">Sunucu hatası (bilinmiyor). Lütfen tekrar deneyin.</string>

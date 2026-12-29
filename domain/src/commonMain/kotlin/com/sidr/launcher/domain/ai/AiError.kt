@@ -10,7 +10,7 @@ package com.sidr.launcher.domain.ai
  * distinct from `OperationResult`).
  *
  * Intended mapping to UI (`UiState.Error(retryable)`-style), documented here, not implemented in `:domain`:
- * [Offline] / [Network] / [Timeout] / [RateLimited] / [ServerError] / [Unknown] are
+ * [Offline] / [Network] / [Timeout] / [RateLimited] / [ServerError] / [EnclaveUnverified] / [Unknown] are
  * retryable; [MissingCredentials] / [Unauthorized] are not button-retryable (resolved by entering or
  * fixing a key); [InvalidRequest] and [InsecureTransport] are not retryable.
  */
@@ -38,6 +38,12 @@ sealed interface AiError {
      * certificate was not accepted. Asking again changes nothing; another provider does.
      */
     data object InsecureTransport : AiError
+
+    /**
+     * The provider's enclave ([EnclaveProviders]) did not prove itself, so neither the key nor the text was sent. Asking
+     * again asks for a new proof.
+     */
+    data object EnclaveUnverified : AiError
 
     /** Provider server error (HTTP 5xx). */
     data class ServerError(val statusCode: Int? = null) : AiError

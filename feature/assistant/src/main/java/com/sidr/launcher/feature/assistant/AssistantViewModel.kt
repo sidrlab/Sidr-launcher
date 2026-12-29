@@ -529,7 +529,7 @@ class AssistantViewModel @Inject constructor(
 // from resources by `AssistantPresentation`. `Offline` and `Network` share a case because both
 // produce the same single rendered sentence.
 // Retryability table:
-//   Retryable:     Offline / Network / Timeout / RateLimited / ServerError / Unknown
+//   Retryable:     Offline / Network / Timeout / RateLimited / ServerError / EnclaveUnverified / Unknown
 //   Not-retryable: MissingCredentials / Unauthorized / InvalidRequest / InsecureTransport
 
 private fun AiStopReason.toReplyState(): ReplyState = when (this) {
@@ -549,6 +549,7 @@ internal fun AiError.toAssistantError(): AssistantError = when (this) {
     is AiError.InvalidRequest -> AssistantError.InvalidRequest(detail)
     is AiError.Unknown -> AssistantError.Unknown
     is AiError.InsecureTransport -> AssistantError.InsecureTransport
+    is AiError.EnclaveUnverified -> AssistantError.EnclaveUnverified
 }
 
 internal fun AiError.isButtonRetryable(): Boolean = when (this) {
@@ -557,6 +558,7 @@ internal fun AiError.isButtonRetryable(): Boolean = when (this) {
     is AiError.Timeout,
     is AiError.RateLimited,
     is AiError.ServerError,
+    is AiError.EnclaveUnverified,
     is AiError.Unknown -> true
 
     is AiError.MissingCredentials,

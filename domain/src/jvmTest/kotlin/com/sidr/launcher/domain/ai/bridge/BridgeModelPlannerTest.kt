@@ -111,6 +111,7 @@ class BridgeModelPlannerTest {
             AiError.Unauthorized to ModelUnavailableReason.CREDENTIALS,
             AiError.MissingCredentials to ModelUnavailableReason.CREDENTIALS,
             AiError.InvalidRequest("http_404") to ModelUnavailableReason.REQUEST_REJECTED,
+            AiError.EnclaveUnverified to ModelUnavailableReason.ENCLAVE_UNVERIFIED,
             AiError.RateLimited(null) to ModelUnavailableReason.PROVIDER_FAILING,
             AiError.ServerError(502) to ModelUnavailableReason.PROVIDER_FAILING,
             AiError.Timeout to ModelUnavailableReason.TIMED_OUT,

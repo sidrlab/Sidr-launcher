@@ -70,6 +70,7 @@ class AssistantPresentationTest {
             AiError.Unauthorized,
             AiError.InvalidRequest("bad model"),
             AiError.InsecureTransport,
+            AiError.EnclaveUnverified,
         )
 
         errors.forEach { error ->
@@ -83,7 +84,7 @@ class AssistantPresentationTest {
         // Offline and Network deliberately share one sentence; every other failure keeps its own. This also
         // proves the ids are real, distinct resources rather than a collapsed placeholder.
         val whyIds = errors.map { errorStatus(it).toPresentation().why }
-        assertEquals("Offline and Network share one why; the other eight are distinct", 9, whyIds.toSet().size)
+        assertEquals("Offline and Network share one why; the other nine are distinct", 10, whyIds.toSet().size)
 
         // An id is only as good as the copy behind it: every string this module ships must be non-blank.
         // Deliberately the whole `assistant_` namespace, not just `assistant_error_`: the action-button
@@ -178,6 +179,15 @@ class AssistantPresentationTest {
             listOf("openrouter.ai", "mistralai/mistral-7b-instruct", "key in keystore"),
             rendered(provenance),
         )
+    }
+
+    @Test fun `the line says enclave only for the host that is reached on a proof`() {
+        fun source(baseUrl: String) = providerProvenance(baseUrl, modelId = "gpt-oss-120b", keySet = true).source
+
+        assertEquals(R.string.assistant_provenance_enclave, source("https://inference.tinfoil.sh/v1"))
+        listOf("https://openrouter.ai/api/v1", "https://tinfoil.sh/v1", "https://inference.tinfoil.sh@example.com/v1", "https://my org.com").forEach {
+            assertEquals(it, R.string.assistant_provenance_cloud, source(it))
+        }
     }
 
     @Test fun `provenance never leaks the scheme or path of a malformed base url`() {

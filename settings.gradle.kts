@@ -11,6 +11,17 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        // Tinfoil's enclave verifier is published only as a file of its GitHub release. Its SHA-256 is pinned in
+        // gradle/verification-metadata.xml: another file under the same version fails the build.
+        exclusiveContent {
+            forRepository {
+                ivy("https://github.com/tinfoilsh/tinfoil-go/releases/download") {
+                    patternLayout { artifact("v[revision]/[module].[ext]") }
+                    metadataSources { artifact() }
+                }
+            }
+            filter { includeModule("sh.tinfoil", "TinfoilGo") }
+        }
     }
 }
 

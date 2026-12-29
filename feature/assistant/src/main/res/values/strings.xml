@@ -57,6 +57,7 @@
     <string name="assistant_error_why_unauthorized">API key rejected by provider. Update your settings.</string>
     <string name="assistant_error_why_rate_limited">Rate limited. Please wait and retry.</string>
     <string name="assistant_error_why_insecure">The provider could not agree a post-quantum secure connection. Nothing was sent.</string>
+    <string name="assistant_error_why_enclave">The provider\'s enclave could not be verified. Nothing was sent.</string>
     <string name="assistant_error_why_timeout">Request timed out.</string>
     <string name="assistant_error_why_server">Server error (%1$s). Please retry.</string>
     <string name="assistant_error_why_server_no_code">Server error (unknown). Please retry.</string>

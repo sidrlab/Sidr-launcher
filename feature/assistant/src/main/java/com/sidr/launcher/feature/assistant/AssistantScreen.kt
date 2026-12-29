@@ -262,15 +262,10 @@ internal fun AssistantStatusLine(
     form: ProviderFormState,
     modifier: Modifier = Modifier,
 ) {
+    val provenance = providerProvenance(baseUrl = form.baseUrl, modelId = form.modelId, keySet = form.keySet)
     SidrProvenanceLine(
-        source = sidrString(R.string.assistant_provenance_cloud),
-        details = providerProvenanceDetails(
-            providerProvenance(
-                baseUrl = form.baseUrl,
-                modelId = form.modelId,
-                keySet = form.keySet,
-            ),
-        ),
+        source = sidrString(provenance.source),
+        details = providerProvenanceDetails(provenance),
         modifier = modifier.padding(vertical = Spacing.sm),
     )
 }
