@@ -96,6 +96,8 @@ android {
         buildConfig = true
     }
 
+    // Compressed in the APK, unpacked at install: the enclave verifier alone is 20 MB per architecture, 8 compressed.
+    packaging { jniLibs { useLegacyPackaging = true } }
 }
 
 kotlin {
