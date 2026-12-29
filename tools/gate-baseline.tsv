@@ -3,11 +3,11 @@ app	104
 consumer/jvm	102
 core/android	12
 core/ui	131
-data/ai-cloud	53
+data/ai-cloud	66
 data/prayer	38
 data/repository	536
-domain	713
-feature/assistant	71
+domain	714
+feature/assistant	72
 feature/launcher	338
 feature/permission_education	15
 feature/prayer	19

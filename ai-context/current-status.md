@@ -9,14 +9,15 @@
 
 ## Now
 
-- **Active:** task 11, the assistant chat (branch `task-11-chat`) — slices 1–3 `DEVICE-ACCEPTED`, slice 4 (the enclave: Tinfoil) is written (`80fbc61d`), reviewed and fixed (`967afd73`), scoped green, `assembleRelease` passes; the phone and the boundary gate are owed.
+- **Active:** the spec of the agent's context (A2/A3, tasks 11–12) — not started. Task 11, the assistant chat (branch `task-11-chat`): slices 1–4
+  `DEVICE-ACCEPTED`; slices 5–6 (pictures and files, web search) come after A2/A3 (owner, 2026-12-30).
 - **The A4′ acceptance tail is `CLOSED`** 2026-12-28 (ADR «2026-12-28 — Хвост приёмки A4′: закрыт, команды повторной приёмки прогнаны владельцем по записям телефона»): thirteen tasks, the fix round, three fixes. The
   owner's «всё ок» of 2026-12-27 had left no typed command on the phone, so six commands were run again on build `af73625`
   and confirmed; what still rests on that one phrase is named in the ADR.
-- **Gate:** `GATE GREEN` **2180 / 0 / 0**, 2026-12-28 (`00d4d1a`) — `:domain` 713 · `:data:repository` 536
-  · `:feature:launcher` 338 · `:core:ui` 131 · `:app` 104 · `:consumer:jvm` 102 · `:feature:assistant` 71 · `:data:ai-cloud` 53
-  · `:feature:settings` 48 · other four 84. Floor (`tools/gate-baseline.tsv`) 2180. Roborazzi and
-  `:app:assembleRelease` last green 2026-12-28.
+- **Gate:** `GATE GREEN` **2195 / 0 / 0**, 2026-12-30 (`17eb6c29`) — `:domain` 714 · `:data:repository` 536
+  · `:feature:launcher` 338 · `:core:ui` 131 · `:app` 104 · `:consumer:jvm` 102 · `:feature:assistant` 72 · `:data:ai-cloud` 66
+  · `:feature:settings` 48 · other four 84. Floor (`tools/gate-baseline.tsv`) 2195. Roborazzi last green 2026-12-28,
+  `:app:assembleRelease` 2026-12-30 (`2f8c9a58`).
 - **Three fixes 2026-12-27**, `DEVICE-ACCEPTED` the same day (the failed app-list read itself is held by tests only): in local-only mode the
   Assistant chat sends nothing and offers only the way to Settings; an app list that cannot be read no longer erases aliases and learned choices;
   an opened address keeps the case of its path. What the same check found and left open — the last item of
@@ -34,8 +35,10 @@
   writes them and names every saved, replaced and dropped one under the reply — one switch, and custom instructions; schema 7. The phone's
   records of the trial show one fact added by itself and removed; a corrected fact and the new-chat entry left no record (an empty chat
   is kept nowhere) and rest on the owner's «все ок». Coming back from Home opens a new chat.
-- **Next:** finish chat slice 4 (the enclave); then, before chat slices 5–6 (owner, 2026-12-30), the A2/A3 spec (tasks 11–12: a full assistant, a dialogue on
-  clarify), `brainstorm → spec → plan → build`.
+- **Task 11, slice 4** `DEVICE-ACCEPTED` 2026-12-30 on build `17eb6c2` (ADR «2026-12-30 — Анклав напрямую: Tinfoil только с проверкой и без отката; память чата пишет и веру»):
+  a request to Tinfoil leaves only for an enclave the phone has verified, for chat, memory and commands alike. The trial's finding: the memory
+  now also writes faith, health and views the user states about themselves. An enclave's refusal was not met on the phone (tests hold it).
+- **Next:** the A2/A3 spec (a full assistant, a dialogue on clarify), `brainstorm → spec → plan → build`.
 - **Open owner questions:** the tail's thirteen, in one list — the closing ADR; the older ones (N3, `secure_delete`, R14-38,
   E6-R2/R3, the candidate blocks) — `§HANDOFF`, «Открыто у владельца».
 - **Process:** since 2026-12-28 (owner) the slice is the unit of work — one review, the phone, then one boundary gate:

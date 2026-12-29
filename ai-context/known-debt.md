@@ -127,3 +127,7 @@
 - **Before the first chat slice that brings in foreign text (pictures, files, web search):** the chat's memory must not learn from it. Today
   `LearnFromChatUseCase` sends up to 2 000 characters of the previous reply and the whole question, pasted text included, and only `INSTRUCTION` asks the
   model to skip them — ADR «2026-12-28 — Защита агента от инъекций: правило двух, парсер без инструментов, метка «стороннее»».
+- **Chat slice 4 (ADR «2026-12-30 — Анклав напрямую: Tinfoil только с проверкой и без отката; память чата пишет и веру», `DEVICE-ACCEPTED` 2026-12-30):** **(1)** the attestation request has
+  no overall deadline and no size limit (the verifier's README asks for 30 s and 32 MiB); **(2)** a server error on it reads as «the enclave could not
+  be verified»; **(3)** a refusal by the enclave check was never seen on the phone; **(4)** `useLegacyPackaging` keeps the APK small and should go
+  back before a store bundle.
