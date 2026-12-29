@@ -5,11 +5,11 @@
 > with an ADR, the ADR wins. Statuses: `CODE-GREEN` (gate green, no device claim) / `DEVICE-ACCEPTED` (the owner ran it
 > on the phone and signed off; an agent-driven `adb`/`uiautomator` pass does not count) / `CLOSED` (both, every residual
 > named). The file as it stood before 2026-11-29 (1 985 lines, every header entry since 2026-07) is verbatim at
-> `docs-archive-2026-12:ai-context/archive/current-status-2026-11-29.md`. Last re-based: 2026-12-28.
+> `docs-archive-2026-12:ai-context/archive/current-status-2026-11-29.md`. Last re-based: 2026-12-30.
 
 ## Now
 
-- **Active:** task 11, the assistant chat (branch `task-11-chat`) — slices 1–3 `DEVICE-ACCEPTED`, slice 4 (the enclave: Tinfoil) is written (`80fbc61d`), scoped green; its review, `assembleRelease`, the phone and the boundary gate are owed.
+- **Active:** task 11, the assistant chat (branch `task-11-chat`) — slices 1–3 `DEVICE-ACCEPTED`, slice 4 (the enclave: Tinfoil) is written (`80fbc61d`), reviewed and fixed (`967afd73`), scoped green, `assembleRelease` passes; the phone and the boundary gate are owed.
 - **The A4′ acceptance tail is `CLOSED`** 2026-12-28 (ADR «2026-12-28 — Хвост приёмки A4′: закрыт, команды повторной приёмки прогнаны владельцем по записям телефона»): thirteen tasks, the fix round, three fixes. The
   owner's «всё ок» of 2026-12-27 had left no typed command on the phone, so six commands were run again on build `af73625`
   and confirmed; what still rests on that one phrase is named in the ADR.
