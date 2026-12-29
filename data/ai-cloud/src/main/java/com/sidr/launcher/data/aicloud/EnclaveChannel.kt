@@ -4,7 +4,9 @@ import com.sidr.launcher.domain.ai.EnclaveProviders
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.io.IOException
+import java.net.IDN
 import java.net.Socket
+import java.net.URLDecoder
 import java.security.MessageDigest
 import java.security.cert.CertificateException
 import java.security.cert.X509Certificate
@@ -60,7 +62,11 @@ internal class EnclaveChannel(
 
     @Volatile private var proven: Proven? = null
 
-    fun covers(host: String): Boolean = EnclaveProviders.isEnclave(host, enclave.host)
+    /**
+     * Judged by the name Android will connect to, not by the one typed: it decodes and normalises the host first, so an
+     * address pasted with an invisible character would otherwise reach the enclave as an ordinary, unproven one.
+     */
+    fun covers(host: String): Boolean = EnclaveProviders.isEnclave(asAndroidReads(host), enclave.host)
 
     /** One factory per proof: a session or a pooled connection made under another key is never reused. */
     val socketFactory: SSLSocketFactory
@@ -134,6 +140,13 @@ private class PinnedTrust(platform: Array<TrustManager>, private val spkiSha256:
     override fun getAcceptedIssuers(): Array<X509Certificate> = platform.acceptedIssuers
 
     private fun refuseClient(): Nothing = throw CertificateException("this side is the client")
+}
+
+/** As `HttpUrl.canonicalizeHost` does. A name it cannot read stays as typed: Android refuses to connect to it. */
+private fun asAndroidReads(host: String): String = try {
+    IDN.toASCII(URLDecoder.decode(host, "UTF-8"))
+} catch (_: IllegalArgumentException) {
+    host
 }
 
 internal fun spkiSha256(certificate: X509Certificate): String =

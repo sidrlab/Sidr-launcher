@@ -35,6 +35,7 @@ class EnclaveChannelTest {
     private val otherKey = "0".repeat(64)
 
     private val received = CopyOnWriteArrayList<String>()
+    @Volatile private var answers = true
     private val server = listen()
     private val url = "https://localhost:${server.localPort}/v1/chat/completions"
 
@@ -43,7 +44,7 @@ class EnclaveChannelTest {
 
     @After fun close() = server.close()
 
-    /** Records the body of every request that gets through the handshake. */
+    /** Records the body of every request that gets through the handshake; drops the connection instead of answering unless [answers]. */
     private fun listen(): SSLServerSocket {
         val keys = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm()).apply { init(store, password) }.keyManagers
         val context = SSLContext.getInstance("TLSv1.3", Conscrypt.newProvider()).apply { init(keys, null, null) }
@@ -56,7 +57,7 @@ class EnclaveChannelTest {
                     val length = generateSequence { input.readLine()?.takeIf { it.isNotEmpty() } }.toList()
                         .first { it.startsWith("Content-Length:", ignoreCase = true) }.substringAfter(':').trim().toInt()
                     received += CharArray(length).also { input.read(it) }.concatToString()
-                    socket.outputStream.write("HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok".toByteArray())
+                    if (answers) socket.outputStream.write("HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok".toByteArray())
                 }
             }
         }.apply { isDaemon = true }.start()
@@ -113,6 +114,15 @@ class EnclaveChannelTest {
         assertEquals(listOf("proof/0", "proof/1"), fetched)
     }
 
+    @Test fun `a connection lost after the text was sent is an error, not a second sending`() {
+        answers = false
+        val channel = channel(serverKey)
+
+        assertThrows(IOException::class.java) { send(channel) }
+        assertEquals(listOf("secret"), received)
+        assertEquals(listOf("proof/0"), fetched)
+    }
+
     @Test fun `a proof that is rejected, or a verifier that cannot be loaded, sends nothing`() {
         listOf(IllegalStateException("verification error"), UnsatisfiedLinkError("libgojni.so")).forEach { failure ->
             assertEquals("$failure", AiError.EnclaveUnverified, refusal(channel(serverKey, judge = { throw failure })))
@@ -144,6 +154,20 @@ class EnclaveChannelTest {
         }
         assertEquals(setOf("0", "1", "2", "3"), received.toSet())
         assertEquals(listOf("proof/0"), fetched)
+    }
+
+    /**
+     * Android decodes and normalises the host before it connects (`HttpUrl.canonicalizeHost`), so these all reach the
+     * enclave. Asked of [EnclaveChannel.covers]: the desktop's client connects to the name as typed.
+     */
+    @Test fun `a host that Android reads as the enclave's needs the proof, however it is written`() {
+        val channel = channel(serverKey, host = "inference.tinfoil.sh")
+
+        listOf(
+            "inference.tinfoil.sh\u200B", "inference.\u00ADtinfoil.sh", "\uFEFFinference.tinfoil.sh", "inference\u3002tinfoil\u3002sh",
+            "\uFF49nference.tinfoil.sh", "inference.tinfoil%2Esh", "inference.tinfoil.sh%E2%80%8B",
+        ).forEach { assertEquals(it, true, channel.covers(it)) }
+        listOf("inference.tinfoil.sh%", "\u0440\u0444.example", "[::1]", "").forEach { assertEquals(it, false, channel.covers(it)) }
     }
 
     @Test fun `without a proof there is no way to open a connection at all`() {
