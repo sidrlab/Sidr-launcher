@@ -9,7 +9,7 @@
 
 ## Now
 
-- **Active:** task 11, the assistant chat (branch `task-11-chat`) — slices 1–3 `DEVICE-ACCEPTED`, slice 4 (the enclave: Tinfoil, owner 2026-12-28) is next, designed, no code.
+- **Active:** task 11, the assistant chat (branch `task-11-chat`) — slices 1–3 `DEVICE-ACCEPTED`, slice 4 (the enclave: Tinfoil) is written (`80fbc61d`), scoped green; its review, `assembleRelease`, the phone and the boundary gate are owed.
 - **The A4′ acceptance tail is `CLOSED`** 2026-12-28 (ADR «2026-12-28 — Хвост приёмки A4′: закрыт, команды повторной приёмки прогнаны владельцем по записям телефона»): thirteen tasks, the fix round, three fixes. The
   owner's «всё ок» of 2026-12-27 had left no typed command on the phone, so six commands were run again on build `af73625`
   and confirmed; what still rests on that one phrase is named in the ADR.
@@ -34,7 +34,7 @@
   writes them and names every saved, replaced and dropped one under the reply — one switch, and custom instructions; schema 7. The phone's
   records of the trial show one fact added by itself and removed; a corrected fact and the new-chat entry left no record (an empty chat
   is kept nowhere) and rest on the owner's «все ок». Coming back from Home opens a new chat.
-- **Next:** chat slice 4 (the enclave); then the A2/A3 spec (tasks 11–12: a full assistant, a dialogue on
+- **Next:** finish chat slice 4 (the enclave); then the A2/A3 spec (tasks 11–12: a full assistant, a dialogue on
   clarify), `brainstorm → spec → plan → build`.
 - **Open owner questions:** the tail's thirteen, in one list — the closing ADR; the older ones (N3, `secure_delete`, R14-38,
   E6-R2/R3, the candidate blocks) — `§HANDOFF`, «Открыто у владельца».
