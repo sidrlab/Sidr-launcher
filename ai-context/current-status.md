@@ -34,7 +34,7 @@
   writes them and names every saved, replaced and dropped one under the reply — one switch, and custom instructions; schema 7. The phone's
   records of the trial show one fact added by itself and removed; a corrected fact and the new-chat entry left no record (an empty chat
   is kept nowhere) and rest on the owner's «все ок». Coming back from Home opens a new chat.
-- **Next:** finish chat slice 4 (the enclave); then the A2/A3 spec (tasks 11–12: a full assistant, a dialogue on
+- **Next:** finish chat slice 4 (the enclave); then, before chat slices 5–6 (owner, 2026-12-30), the A2/A3 spec (tasks 11–12: a full assistant, a dialogue on
   clarify), `brainstorm → spec → plan → build`.
 - **Open owner questions:** the tail's thirteen, in one list — the closing ADR; the older ones (N3, `secure_delete`, R14-38,
   E6-R2/R3, the candidate blocks) — `§HANDOFF`, «Открыто у владельца».
