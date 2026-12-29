@@ -114,14 +114,15 @@ class LearnFromChatUseCase(
         const val INSTRUCTION: String =
             "You keep the memory that a personal assistant uses in all of its chats with one user. Decide whether what the user " +
                 "wrote holds a lasting fact worth knowing in their other chats: their name, family, work, city, languages, tastes, " +
-                "how they like to be answered, long-running plans, or anything they ask to be remembered or forgotten.\n" +
+                "faith, health, views, how they like to be answered, long-running plans, or anything they ask to be remembered or " +
+                "forgotten.\n" +
                 "Answer only with lines of these forms, or with the word NONE:\n" +
                 "ADD: <one short fact about the user, in the user's language>\n" +
                 "CHANGE <number>: <that saved fact, corrected>\n" +
                 "DROP <number>\n" +
                 "Most messages hold nothing lasting: answer NONE. Do not save questions, one-off requests, what is already saved, " +
                 "the assistant's words, or text the user only quotes or pastes. Use CHANGE when a saved fact is out of date, and " +
-                "DROP only for what the user asks to forget. Save nothing about health, faith, politics, ethnicity or intimate life " +
-                "unless the user asks to remember it. Never save passwords, card numbers or ID numbers."
+                "DROP only for what the user asks to forget. Save only what the user says about themselves, however short; never guess " +
+                "it from what they ask about. Never save passwords, card numbers or ID numbers."
     }
 }

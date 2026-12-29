@@ -122,6 +122,14 @@ class LearnFromChatUseCaseTest {
     }
 
     @Test
+    fun `what the user says about themselves is asked for, faith and health included, and secrets never are`() {
+        val asked = LearnFromChatUseCase.INSTRUCTION
+        assertTrue(asked, "faith, health, views" in asked.substringBefore("Answer only"))
+        assertFalse(asked, "Save nothing about" in asked)
+        assertTrue(asked, "Never save passwords, card numbers or ID numbers" in asked)
+    }
+
+    @Test
     fun `a failed or cut answer teaches nothing`() = runTest {
         val chat = chat("Я Али")
         listOf(
