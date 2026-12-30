@@ -75,10 +75,10 @@ WorkManager. **Gradle needs JDK 17** — a newer default JDK breaks it.
 
 ```bash
 ./gradlew assembleDebug -Porg.gradle.java.installations.paths=<path to JDK 17>
-tools/gate.sh            # the full gate (boundary run); SIDR_JDK17 points it at a JDK 17
+tools/gate.sh            # the full gate; SIDR_JDK17 points it at a JDK 17
 ```
 
-The gate is `:domain:jvmTest testDebugUnitTest assembleDebug :consumer:jvm:test` (`testDebugUnitTest`
+The gate is `:domain:jvmTest testDebugUnitTest assembleDebug :consumer:jvm:test :app:lintDebug` (`testDebugUnitTest`
 reaches neither `:domain` nor `:consumer:jvm`, so both are named). `tools/gate.sh` clears every
 `build/test-results`, passes `--rerun-tasks`, counts tests from the JUnit XML and says `GATE GREEN`
 only with zero failures and a total at or above its floor. Never pipe `gradlew` through `tail`: it

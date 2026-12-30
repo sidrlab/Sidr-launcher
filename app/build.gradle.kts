@@ -98,6 +98,21 @@ android {
 
     // Compressed in the APK, unpacked at install: the enclave verifier alone is 20 MB per architecture, 8 compressed.
     packaging { jniLibs { useLegacyPackaging = true } }
+
+    // `:app:lintDebug` is part of the full gate: one report over all Android modules, where a new error is red. Errors
+    // older than the check sit in the baseline. The disabled checks only say that a newer version is out.
+    lint {
+        checkDependencies = true
+        ignoreTestSources = true
+        baseline = file("lint-baseline.xml")
+        disable += setOf(
+            "NewerVersionAvailable",
+            "GradleDependency",
+            "AndroidGradlePluginVersion",
+            "OldTargetApi",
+            "ChromeOsAbiSupport",
+        )
+    }
 }
 
 kotlin {

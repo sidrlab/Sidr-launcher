@@ -73,6 +73,7 @@ FAKE
 }
 
 # run_gate <scenario> <baseline-text|NONE> [gate args…] — sets OUT, RC, ARGV, SB
+# With EDIT set, the sandbox is a git repository with one commit (its hash in BASE), and EDIT is evaluated on top of it.
 run_gate() {
   local scen="$1" base="$2"
   shift 2
@@ -83,6 +84,16 @@ run_gate() {
   write_fake_gradlew "$SB"
   printf '%s\n' "$scen" > "$SB/scenario"
   [ "$base" = NONE ] || printf '%s' "$base" > "$SB/tools/gate-baseline.tsv"
+  if [ -n "${EDIT:-}" ]; then
+    mkdir -p "$SB/domain" "$SB/feature/x/src/test" "$SB/feature/bare" "$SB/build"
+    printf 'build/\nargv\n' > "$SB/.gitignore"
+    touch "$SB/domain/A.kt" "$SB/feature/x/X.kt" "$SB/feature/bare/B.kt"
+    git -C "$SB" init -q
+    git -C "$SB" add -A
+    git -C "$SB" -c user.name=t -c user.email=t@t commit -q -m base
+    BASE="$(git -C "$SB" rev-parse HEAD)"
+    (cd "$SB" && eval "$EDIT")
+  fi
   OUT="$(cd "$SB" && SIDR_JDK17="$SB/jdk" FAKE_SCENARIO="$SB/scenario" FAKE_ARGV="$SB/argv" \
     bash tools/gate.sh "$@" 2>&1)"
   RC=$?
@@ -150,12 +161,12 @@ want_not "SCOPED NOT RUN :: :b:testDebugUnitTest"
 want_not "SCOPED GREEN"
 end
 
-begin "c: scoped green, both executed -> SCOPED GREEN … — NOT a boundary gate, exit 0"
+begin "c: scoped green, both executed -> SCOPED GREEN … — NOT the full gate, exit 0"
 run_gate "task :a:testDebugUnitTest executed 3
 task :b:testDebugUnitTest executed 2
 exit 0" NONE --scoped :a:testDebugUnitTest :b:testDebugUnitTest
 want_rc 0
-want "SCOPED GREEN (:a:testDebugUnitTest :b:testDebugUnitTest) — NOT a boundary gate"
+want "SCOPED GREEN (:a:testDebugUnitTest :b:testDebugUnitTest) — NOT the full gate"
 want_not "NOT RUN"
 want_not "BASELINE"
 end
@@ -169,7 +180,7 @@ want_argv "--no-watch-fs"
 if grep -qxF -- "--rerun-tasks" <<<"$ARGV"; then problems+=$'\n'"         scoped argv has --rerun-tasks"; fi
 end
 
-begin "d2: boundary passes --continue and --rerun-tasks"
+begin "d2: full gate passes --continue and --rerun-tasks"
 run_gate "task :a:testDebugUnitTest executed 3
 task :b:testDebugUnitTest executed 2
 exit 0" "$BASE5"
@@ -177,7 +188,7 @@ want_argv "--continue"
 want_argv "--rerun-tasks"
 end
 
-begin "e: boundary green at the floor -> GATE GREEN, per-module deltas, build/gate-last-boundary.tsv written"
+begin "e: full gate green at the floor -> GATE GREEN, per-module deltas, build/gate-last-full.tsv written"
 run_gate "task :a:testDebugUnitTest executed 3
 task :b:testDebugUnitTest executed 2
 exit 0" "$BASE5"
@@ -189,12 +200,12 @@ want "DELTA :: TOTAL now=5 baseline=5 delta=+0"
 want "BASELINE (sum of tools/gate-baseline.tsv, 2 modules): tests=5 failures=0 errors=0"
 want_not "DROP"
 want_not "BELOW BASELINE"
-want_file "$SB/build/gate-last-boundary.tsv" "module${TAB}tests
+want_file "$SB/build/gate-last-full.tsv" "module${TAB}tests
 a${TAB}3
 b${TAB}2"
 end
 
-begin "f: boundary below the floor -> GATE RED + BELOW BASELINE, exit 1"
+begin "f: full gate below the floor -> GATE RED + BELOW BASELINE, exit 1"
 run_gate "task :a:testDebugUnitTest executed 3
 task :b:testDebugUnitTest executed 1
 exit 0" "$BASE5"
@@ -203,12 +214,12 @@ want "GATE RED"
 want "BELOW BASELINE :: tests=4 < 5"
 want "DELTA :: b now=1 baseline=2 delta=-1  <<< DROP"
 want_not "GATE GREEN"
-want_file "$SB/build/gate-last-boundary.tsv" "module${TAB}tests
+want_file "$SB/build/gate-last-full.tsv" "module${TAB}tests
 a${TAB}3
 b${TAB}1"
 end
 
-begin "g: boundary per-module drop, total >= floor -> GATE GREEN with the drop marked"
+begin "g: full gate per-module drop, total >= floor -> GATE GREEN with the drop marked"
 run_gate "task :a:testDebugUnitTest executed 2
 task :b:testDebugUnitTest executed 2
 task :c:testDebugUnitTest executed 2
@@ -220,7 +231,7 @@ want "DELTA :: c now=2 baseline=- delta=+2  (new — not in the baseline)"
 want "DELTA :: TOTAL now=6 baseline=5 delta=+1"
 end
 
-begin "g2: boundary, a baseline module wrote no XML, total >= floor -> green, the missing module marked"
+begin "g2: full gate, a baseline module wrote no XML, total >= floor -> green, the missing module marked"
 run_gate "task :a:testDebugUnitTest executed 3
 task :c:testDebugUnitTest executed 4
 exit 0" "$BASE5"
@@ -229,7 +240,7 @@ want "GATE GREEN"
 want "DELTA :: b now=- baseline=2 delta=-2  <<< DROP (in the baseline, no XML in this run)"
 end
 
-begin "g3: boundary with a failing test at/above the floor -> GATE RED"
+begin "g3: full gate with a failing test at/above the floor -> GATE RED"
 run_gate "task :a:testDebugUnitTest failed 3 1
 task :b:testDebugUnitTest executed 2
 exit 1" "$BASE5"
@@ -238,7 +249,7 @@ want "GATE RED"
 want_not "GATE GREEN"
 end
 
-begin "h: boundary with no baseline file -> FATAL, exit 2, Gradle never started"
+begin "h: full gate with no baseline file -> FATAL, exit 2, Gradle never started"
 run_gate "task :a:testDebugUnitTest executed 3
 exit 0" NONE
 want_rc 2
@@ -247,7 +258,7 @@ want_not "GATE GREEN"
 want_no_gradle
 end
 
-begin "h2: boundary with a non-numeric baseline row -> FATAL, exit 2"
+begin "h2: full gate with a non-numeric baseline row -> FATAL, exit 2"
 run_gate "task :a:testDebugUnitTest executed 3
 exit 0" "module${TAB}tests
 a${TAB}three
@@ -257,7 +268,7 @@ want "FATAL"
 want_no_gradle
 end
 
-begin "h3: boundary with a wrong baseline header -> FATAL, exit 2"
+begin "h3: full gate with a wrong baseline header -> FATAL, exit 2"
 run_gate "task :a:testDebugUnitTest executed 3
 exit 0" "name${TAB}count
 a${TAB}3
@@ -267,7 +278,7 @@ want "FATAL"
 want_no_gradle
 end
 
-begin "h4: boundary with a header-only baseline (floor would be 0) -> FATAL, exit 2"
+begin "h4: full gate with a header-only baseline (floor would be 0) -> FATAL, exit 2"
 run_gate "task :a:testDebugUnitTest executed 3
 exit 0" "module${TAB}tests
 "
@@ -276,7 +287,7 @@ want "FATAL"
 want_no_gradle
 end
 
-begin "h5: boundary with a duplicated baseline module -> FATAL, exit 2"
+begin "h5: full gate with a duplicated baseline module -> FATAL, exit 2"
 run_gate "task :a:testDebugUnitTest executed 3
 exit 0" "module${TAB}tests
 a${TAB}3
@@ -287,10 +298,10 @@ want "FATAL"
 want_no_gradle
 end
 
-begin "i: boundary given a positional task list -> FATAL, exit 2"
+begin "i: full gate given a positional task list -> FATAL, exit 2"
 run_gate "exit 0" "$BASE5" :a:testDebugUnitTest
 want_rc 2
-want "FATAL: a boundary run takes no task list"
+want "FATAL: the full gate takes no task list"
 want_no_gradle
 end
 
@@ -306,6 +317,90 @@ run_gate "task :a:testDebugUnitTest executed 1
 exit 0" NONE --scoped :a:testDebugUnitTest
 want_rc 0
 want "SCOPED GREEN"
+end
+
+# What the changes since the last green full gate need. An unknown answer is «owed».
+RECORD='git rev-parse HEAD > build/gate-last-green'
+
+begin "j: owed, a feature module changed -> its scoped run with :domain and :app, no full gate"
+EDIT="$RECORD; echo x > feature/x/X.kt" run_gate "exit 0" NONE --owed
+want_rc 0
+want "SCOPED OWED :: tools/gate.sh --scoped :domain:jvmTest :feature:x:testDebugUnitTest :app:testDebugUnitTest"
+want "FULL GATE NOT OWED"
+want_no_gradle
+end
+
+begin "j2: owed, an untracked file in domain -> the full gate"
+EDIT="$RECORD; echo x > domain/New.kt" run_gate "exit 0" NONE --owed
+want "FULL GATE OWED :: shared code or the build changed (1 files, first domain/New.kt)"
+want_not "NOT OWED"
+end
+
+begin "j3: owed, a file moved out of domain and committed -> the full gate"
+EDIT="$RECORD; git mv domain/A.kt feature/x/A.kt; git -c user.name=t -c user.email=t@t commit -qm m" run_gate "exit 0" NONE --owed
+want "FULL GATE OWED"
+want_not "NOT OWED"
+end
+
+begin "j4: owed, a build file of a feature module -> the full gate"
+EDIT="$RECORD; echo x > feature/x/build.gradle.kts" run_gate "exit 0" NONE --owed
+want "FULL GATE OWED"
+want_not "NOT OWED"
+end
+
+begin "j5: owed, only a document changed -> scoped :app alone"
+EDIT="$RECORD; echo x > README.md" run_gate "exit 0" NONE --owed
+want "SCOPED OWED :: tools/gate.sh --scoped :app:testDebugUnitTest"
+want "FULL GATE NOT OWED"
+end
+
+begin "j6: owed, a module without tests is not named, its change still takes :domain and :app"
+EDIT="$RECORD; echo x > feature/bare/B.kt" run_gate "exit 0" NONE --owed
+want "SCOPED OWED :: tools/gate.sh --scoped :domain:jvmTest :app:testDebugUnitTest"
+end
+
+begin "j7: owed, nothing recorded -> the full gate"
+EDIT=":" run_gate "exit 0" NONE --owed
+want "FULL GATE OWED :: no green full gate is recorded"
+want_not "NOT OWED"
+end
+
+begin "j8: owed, the recorded commit is unknown here -> the full gate"
+EDIT="echo 0123456789012345678901234567890123456789 > build/gate-last-green" run_gate "exit 0" NONE --owed
+want "FULL GATE OWED"
+want_not "NOT OWED"
+end
+
+GREEN5="task :a:testDebugUnitTest executed 3
+task :b:testDebugUnitTest executed 2
+exit 0"
+
+begin "k: a green full gate on a clean tree records its commit"
+EDIT=":" run_gate "$GREEN5" "$BASE5"
+want "GATE GREEN"
+want_file "$SB/build/gate-last-green" "$BASE"
+end
+
+begin "k2: a green full gate on uncommitted changes records nothing"
+EDIT="echo x > domain/A.kt" run_gate "$GREEN5" "$BASE5"
+want "GATE GREEN"
+want "NOT RECORDED"
+[ ! -e "$SB/build/gate-last-green" ] || problems+=$'\n'"         recorded a commit that was not what ran"
+end
+
+begin "k3: a red full gate leaves the previous record alone"
+EDIT="echo previous > build/gate-last-green" run_gate "task :a:testDebugUnitTest failed 3 1
+task :b:testDebugUnitTest executed 2
+exit 1" "$BASE5"
+want "GATE RED"
+want_file "$SB/build/gate-last-green" "previous"
+end
+
+begin "k4: a scoped green run says whether the full gate is owed"
+EDIT="$RECORD; echo x > domain/A.kt" run_gate "task :a:testDebugUnitTest executed 1
+exit 0" NONE --scoped :a:testDebugUnitTest
+want "SCOPED GREEN"
+want "FULL GATE OWED"
 end
 
 printf '\n%d cases, %d FAIL\n' "$total" "$failed"
