@@ -355,7 +355,9 @@ class OpenAiCompatibleGenerativeAiEngineTest {
         // deadline must yield the normal Text…/Completed(COMPLETE) sequence, not a spurious Timeout.
         val channel = ByteChannel(autoFlush = true)
         val writerJob = launch(Dispatchers.IO) {
-            delay(150) // well under the 1000ms first-token deadline used below
+            // Real time, so the deadline below is 10 s: with 1 s this test went red inside a boundary
+            // gate on 2026-12-28 with no code change, and green when its module ran alone.
+            delay(150)
             channel.writeStringUtf8("""data: {"choices":[{"delta":{"content":"Hi"}}]}""" + "\n\n")
             channel.writeStringUtf8("""data: {"choices":[{"delta":{},"finish_reason":"stop"}]}""" + "\n\n")
             channel.writeStringUtf8("data: [DONE]\n\n")
@@ -364,7 +366,7 @@ class OpenAiCompatibleGenerativeAiEngineTest {
         }
         val mock = MockEngine { respond(channel as ByteReadChannel, HttpStatusCode.OK, sseHeaders) }
 
-        val chunks = engine(mock, dispatcher = Dispatchers.IO, firstTokenMs = 1_000L, idleMs = 1_000L)
+        val chunks = engine(mock, dispatcher = Dispatchers.IO, firstTokenMs = 10_000L, idleMs = 10_000L)
             .generate(request).toList()
 
         assertEquals(AiChunk.Text("Hi"), chunks.first())

@@ -12,12 +12,12 @@ import com.sidr.launcher.core.ui.primitive.SidrSystemLabel
 import com.sidr.launcher.core.ui.theme.SidrTheme
 
 /**
- * Preview/screenshot gallery for [SidrPrayerSummary] (DS-6B Task 7). Covers all 11
+ * Preview/screenshot gallery for [SidrPrayerSummary] (DS-6B). Covers all 11
  * [SidrPrayerSummaryStatus] values: the six that keep a live schedule (verified/cached/manual
  * location/timezone-conflict/updating, one cell marked [SidrPrayerTimeUi.isNext]) and the five
  * no-data/failure states that render only the status chip + provenance (spec §8), plus one extra entry
  * exercising [SidrPrayerSummary]'s `else if (locationLabel != null)` fallback branch (empty prayers +
- * blank provenance + a non-null [SidrPrayerSummary]'s locationLabel — review finding, fix round 1).
+ * blank provenance + a non-null [SidrPrayerSummary]'s locationLabel).
  */
 @Composable
 fun PrayerSummaryGallery() {

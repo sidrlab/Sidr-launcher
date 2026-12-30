@@ -6,9 +6,9 @@ import kotlinx.coroutines.flow.Flow
  * Generative text engine — the port for AI **generation**, deliberately separate from
  * `IntentMatcher` (which does **matching**). Matching ≠ generation: do not fold one into the other.
  *
- * Provider-neutral by construction. Implementations (the first cloud adapter in Block K, a second
- * cloud adapter later, a static fallback in Block M) live in `:data:*`; `:domain` knows no vendor or
- * wire format. The generate-reply use-case (Block M) depends only on this interface.
+ * Provider-neutral by construction. Implementations (the cloud adapter, a static fallback) live in
+ * `:data:*`; `:domain` knows no vendor or wire format. The generate-reply use-case depends only on this
+ * interface.
  */
 interface GenerativeAiEngine {
     /**
@@ -20,8 +20,7 @@ interface GenerativeAiEngine {
 }
 
 /**
- * The ordered composite engine the use-case talks to at runtime (cloud → … → static fallback, with
- * a reserved slot for local ONNX in Phase 6). It is a [GenerativeAiEngine] so callers stay unaware
- * of routing. The implementation lands in Block M; this marker only fixes the type now.
+ * The ordered composite engine the use-case talks to at runtime (cloud → … → static fallback). It is
+ * a [GenerativeAiEngine] so callers stay unaware of routing.
  */
 interface GenerativeRouter : GenerativeAiEngine

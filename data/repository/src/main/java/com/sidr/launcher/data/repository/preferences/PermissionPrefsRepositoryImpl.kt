@@ -19,7 +19,7 @@ import java.io.IOException
 import javax.inject.Inject
 
 /**
- * DataStore-backed [PermissionPrefsRepository] (Block G, Fork 5).
+ * DataStore-backed [PermissionPrefsRepository].
  *
  * Only [PermissionFeature.requestable] features map to a persisted key (today: WALLPAPER). A
  * dormant feature has no key: [isDismissed] emits `false` and [setDismissed] is a no-op Success,

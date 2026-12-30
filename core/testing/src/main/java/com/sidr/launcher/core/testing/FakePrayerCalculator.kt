@@ -10,7 +10,7 @@ import com.sidr.launcher.domain.result.OperationResult
 import java.time.LocalDate
 
 /**
- * Scripted fake [PrayerCalculator] (DS-6B Task 3). Returns [resultToReturn] verbatim and records
+ * Scripted fake [PrayerCalculator] (DS-6B). Returns [resultToReturn] verbatim and records
  * every call in [receivedRequests]. Defaults to failure so a test must script success explicitly —
  * no accidental plausible schedule. Not wired into any Hilt graph — use directly in unit tests.
  */

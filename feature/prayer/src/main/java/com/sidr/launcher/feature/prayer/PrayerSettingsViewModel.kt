@@ -53,7 +53,7 @@ data class PrayerSettingsUiState(
 )
 
 /**
- * Prayer setup ViewModel (DS-6B Task 8). Android-free: injects only [PrayerPreferencesRepository],
+ * Prayer setup ViewModel. Android-free: injects only [PrayerPreferencesRepository],
  * [CityIndex], [GetPrayerContextUseCase], and [PrayerLocationProvider] — all domain ports. Holds NO
  * [com.sidr.launcher.domain.permission.PermissionChecker] and no Android permission API — the screen
  * owns the permission gate (checks/requests before calling [useDeviceLocation]); this VM only ever
@@ -65,18 +65,15 @@ data class PrayerSettingsUiState(
  * state, not an error). Every selection commits immediately once both are known (no separate "Save"
  * button in the UI) — [saveSetup] is also exposed directly for an explicit save entry point.
  *
- * [preferences] is read via one-shot [Flow.firstOrNull] calls (the [GetPrayerContextUseCase]/
- * `SettingsViewModel.setThemeName`-style precedent), never a live, continuously-collected local
+ * [preferences] is read via one-shot [Flow.firstOrNull] calls, never a live, continuously-collected local
  * mirror: this VM is the screen's single writer for the whole time it is alive, so a fresh read
- * before each write is both sufficient and — critically — race-free. An earlier draft kept a
- * continuously-collected local copy of [PrayerSettingsUiState.selectedMethod]/
- * [PrayerSettingsUiState.selectedMadhab]/[PrayerSettingsUiState.location] driven by
- * [PrayerPreferencesRepository.setup]; that re-emission could resolve to a stale, pre-write value
+ * before each write is both sufficient and — critically — race-free. A continuously-collected local copy of
+ * [PrayerSettingsUiState.selectedMethod]/[PrayerSettingsUiState.selectedMadhab]/[PrayerSettingsUiState.location]
+ * driven by [PrayerPreferencesRepository.setup] could re-emit a stale, pre-write value
  * (its own collector's asynchronous echo of A DIFFERENT in-flight write racing this one) and
- * clobber a just-made, not-yet-collector-visible selection — a real bug that a coroutine-ordering
- * test caught directly (a `useDeviceLocation()` call immediately after selecting method+madhab lost
- * the method/madhab out from under it before its own save could run). One-shot reads make ordering
- * irrelevant.
+ * clobber a just-made, not-yet-collector-visible selection (a `useDeviceLocation()` call immediately after
+ * selecting method+madhab would lose the method/madhab before its own save could run; a coroutine-ordering
+ * test holds this). One-shot reads make ordering irrelevant.
  */
 @HiltViewModel
 class PrayerSettingsViewModel @Inject constructor(
@@ -241,7 +238,7 @@ class PrayerSettingsViewModel @Inject constructor(
     }
 
     /**
-     * Best-effort cache warm-up after a successful save, so the (Task 9) Home strip and the detail
+     * Best-effort cache warm-up after a successful save, so the Home strip and the detail
      * screen see a fresh schedule immediately rather than waiting for their own first read. Never
      * surfaces a failure here — [GetPrayerContextUseCase.get] already turns every failure into a
      * value ([com.sidr.launcher.domain.prayer.PrayerContext.Unavailable]), so this cannot throw an
@@ -281,7 +278,7 @@ class PrayerSettingsViewModel @Inject constructor(
 
         // Matches com.sidr.launcher.domain.permission.PermissionFeature.PRAYER_LOCATION.name — kept
         // as a string (not the enum) so this Android-free VM never imports the permission port; the
-        // education route/VM parses the nav-arg string back into the enum (Block T precedent).
+        // education route/VM parses the nav-arg string back into the enum.
         const val PRAYER_LOCATION_FEATURE = "PRAYER_LOCATION"
     }
 }

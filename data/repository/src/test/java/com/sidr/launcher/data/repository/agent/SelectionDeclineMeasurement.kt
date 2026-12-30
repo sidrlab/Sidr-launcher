@@ -9,6 +9,7 @@ import com.sidr.launcher.data.repository.agent.shortcut.AppShortcut
 import com.sidr.launcher.data.repository.agent.shortcut.ShortcutCatalog
 import com.sidr.launcher.data.repository.agent.shortcut.ShortcutToolSource
 import com.sidr.launcher.data.repository.intent.RuleBasedIntentMatcher
+import com.sidr.launcher.data.repository.text.IcuTextFolding
 import com.sidr.launcher.domain.agent.AgentGoal
 import com.sidr.launcher.domain.agent.GoalShape
 import com.sidr.launcher.domain.agent.PlanningRequest
@@ -44,9 +45,9 @@ import java.io.File
 
 /**
  * **`B15` — a MEASUREMENT, not a guard.** Master Plan §3.6 row `B15`: what share of real phrasings does
- * the tool-selection path decline, and *why*, so A4′ can decide whether the multi-turn clarification
+ * the tool-selection path decline, and *why*, so one can decide whether the multi-turn clarification
  * protocol is ornament or product. The row names the threshold — "5% declined is ornament; 40% is the
- * product" — and A4′ spec 2 of three (§3.3) is the decision it feeds.
+ * product" — and the runtime spec (§3.3) is the decision it feeds.
  *
  * **It asserts almost nothing on purpose.** Pinning a decline rate would create a test that goes red when
  * the owner installs an app, which is a gate that lies about the diff. What it asserts is
@@ -69,7 +70,7 @@ import java.io.File
  * always production's. Only [looksLikeUnqualifiedShortcut] restates one line of that rule — the
  * contiguous-run test — and it is used as a *label* on an already-decided decline, never as a verdict.
  *
- * **FastPath shadowing is a category, not noise.** A1′ measured six of thirteen planned triggers as
+ * **FastPath shadowing is a category, not noise.** Six of thirteen planned triggers were measured
  * unreachable because `LAUNCH_VERBS`/`INSTALL_VERBS` caught them first, and that was found by running the
  * real matcher rather than by reading the table. So the real [RuleBasedIntentMatcher] runs here, and
  * [isUndecided] reproduces `RouteCommandUseCase`'s private predicate **verbatim** (`Unknown ||
@@ -102,7 +103,12 @@ class SelectionDeclineMeasurement {
         /** Selector declined: nothing claimed the text at all. → vocabulary gap, not a protocol. */
         DECLINE_NO_MATCH,
 
-        /** Selector matched; the planner refused. `R14-39`: this is the one that reaches the cloud. */
+        /**
+         * Selector matched; the planner refused. `R14-39`: the planner answers an unresolved target `Unresolved`
+         * and step 2b answers it on the device.
+         * A second goal in the target's words (`NoPlan`, B-15) lands here and does reach the model,
+         * and so — E6-R1 — does a value its sort cannot read (`NoPlan`).
+         */
         DECLINE_UNRESOLVED_TARGET,
 
         /** Selector matched; a required argument was absent or blank. */
@@ -161,8 +167,8 @@ class SelectionDeclineMeasurement {
         val shortcutSource = shortcutSourceOf(dynamicNames)
         val vocabulary = ToolVocabulary()
         val selector = ToolSelector(vocabulary, shortcutSource)
-        val appTargets = AppTargetResolver(appsRepo, FakeAliasStore())
-        val planner = ToolMatchPlanner(selector, appTargets, ToolArgumentSorts())
+        val appTargets = AppTargetResolver(appsRepo, FakeAliasStore(), IcuTextFolding)
+        val planner = ToolMatchPlanner(selector, appTargets, CatalogArgumentSorts(), sortResolversOf(appTargets))
         val registry = federation(shortcutSource).registry
         val rows = corpus.map { phrase ->
             val executor = FakeActionExecutor()

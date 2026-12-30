@@ -1,6 +1,9 @@
 package com.sidr.launcher.domain.ai
 
 import com.sidr.launcher.domain.ai.OutboundContextPolicy.AllowedContext
+import com.sidr.launcher.domain.chat.ChatTurn
+import com.sidr.launcher.domain.chat.ReplyState
+import com.sidr.launcher.domain.memory.chat.LearnFromChatUseCase
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -20,14 +23,17 @@ class AiRequestGuardTest {
     @Test
     fun `allow-list holds exactly the vetted categories`() {
         // Positive allow-list: adding a category is a deliberate, reviewed change. If a new context
-        // source is wired in without being allow-listed here, this fails closed. AIL-4 added exactly
-        // one static, content-free category — ACTION_CATALOG_SCHEMA (the router's tool schema).
+        // source is wired in without being allow-listed here, this fails closed. A4′ phase 3a replaced
+        // the router's schema category with AUTHORED_TOOL_SCHEMA (ADR 1 of the phase) — the assistant's own CHAT_TURNS came with task 11.
         assertEquals(
             setOf(
                 AllowedContext.USER_COMMAND,
                 AllowedContext.STATIC_SYSTEM_PROMPT,
                 AllowedContext.GENERATION_LIMITS,
-                AllowedContext.ACTION_CATALOG_SCHEMA,
+                AllowedContext.AUTHORED_TOOL_SCHEMA,
+                AllowedContext.CHAT_TURNS,
+                AllowedContext.USER_FACTS,
+                AllowedContext.USER_INSTRUCTIONS,
             ),
             OutboundContextPolicy.ALLOWED,
         )
@@ -51,18 +57,19 @@ class AiRequestGuardTest {
     @Test
     fun `static system prompt contains no forbidden context term`() {
         // Denylist scanned over the static, builder-injected text ONLY (never user content).
-        val prompt = PromptContextBuilder.DEFAULT_SYSTEM_PROMPT
+        val prompt = with(PromptContextBuilder) { DEFAULT_SYSTEM_PROMPT + MEMORY_ON + MEMORY_OFF + INSTRUCTIONS_HEADING + FACTS_HEADING } +
+            LearnFromChatUseCase.INSTRUCTION
         val hits = OutboundContextPolicy.FORBIDDEN_CONTEXT_TERMS
             .filter { term -> prompt.contains(term, ignoreCase = true) }
         if (hits.isNotEmpty()) {
-            fail("DEFAULT_SYSTEM_PROMPT leaks forbidden context term(s): $hits")
+            fail("our static text leaks forbidden context term(s): $hits")
         }
     }
 
     @Test
     fun `build adds no hidden context - exactly one verbatim USER message, static system, null model`() {
         val sentinel = "<<SENTINEL_CMD>>"
-        val request = PromptContextBuilder().build(sentinel)
+        val request = PromptContextBuilder().build(listOf(ChatTurn(AiRole.USER, sentinel)))!!
 
         // Exactly one message, USER role, content verbatim — no ASSISTANT or system-as-message smuggling.
         assertEquals(1, request.messages.size)
@@ -70,10 +77,31 @@ class AiRequestGuardTest {
         assertEquals(sentinel, request.messages.single().content)
 
         // Static system prompt, no pinned model, no extra outbound surface.
-        assertEquals(PromptContextBuilder.DEFAULT_SYSTEM_PROMPT, request.system)
+        assertEquals(with(PromptContextBuilder) { "$DEFAULT_SYSTEM_PROMPT\n\n$MEMORY_ON" }, request.system)
         assertNull(request.model)
         assertTrue(request.stopSequences.isEmpty())
         assertEquals(PromptContextBuilder.DEFAULT_MAX_OUTPUT_TOKENS, request.maxOutputTokens)
+    }
+
+    /** One chat's turns, verbatim and in order; the reply being replaced, blank turns and what is past the ceiling stay. */
+    @Test
+    fun `a chat goes as its own turns, ending with the last question`() {
+        fun ask(text: String) = ChatTurn(AiRole.USER, text)
+        fun reply(text: String, state: ReplyState = ReplyState.COMPLETE) = ChatTurn(AiRole.ASSISTANT, text, state)
+        fun sent(vararg turns: ChatTurn, ceiling: Int = 1_000) =
+            PromptContextBuilder(maxChatChars = ceiling).build(turns.toList())?.messages?.map { it.role to it.content }
+
+        assertEquals(
+            listOf(AiRole.USER to "q1", AiRole.ASSISTANT to "a1", AiRole.USER to "q2"),
+            sent(ask("q1"), reply("a1", ReplyState.CUT), ask("q2"), reply("the reply being replaced")),
+        )
+        // A question that got no reply, and a refusal with no text: no two messages of one role in a row.
+        assertEquals(listOf(AiRole.USER to "q1\n\nq2"), sent(ask("q1"), reply("", ReplyState.REFUSED), ask("q2")))
+        // From the end, whole turns, never starting with a reply; the last question goes whatever its length.
+        assertEquals(listOf(AiRole.USER to "q2222"), sent(ask("q1111"), reply("a1111"), ask("q2222"), ceiling = 12))
+        assertEquals(listOf(AiRole.USER to "q2222"), sent(ask("q1111"), ask("q2222"), ceiling = 1))
+        assertNull(sent())
+        assertNull(sent(reply("a reply with no question")))
     }
 
     @Test
@@ -82,7 +110,7 @@ class AiRequestGuardTest {
         // the denylist must NEVER be applied to user content. "calendar" is a FORBIDDEN_CONTEXT_TERM
         // yet is perfectly legal inside a user's typed command.
         val command = "open my calendar"
-        val request = PromptContextBuilder().build(command)
+        val request = PromptContextBuilder().build(listOf(ChatTurn(AiRole.USER, command)))!!
         assertEquals(command, request.messages.single().content)
         assertTrue(
             "user command must be preserved verbatim, denylist not applied to it",
@@ -117,9 +145,9 @@ class AiRequestGuardTest {
      * [AiError::class.java.declaredClasses] only enumerates classes nested *inside* [AiError]'s own
      * `.class` file — it would silently miss a variant declared as a top-level sibling elsewhere in the
      * package (Kotlin sealed interfaces permit same-module subtypes, not just nested ones). The subtype
-     * **count** is pinned below as a second, independent check: today all 9 variants
+     * **count** is pinned below as a second, independent check: today all 11 variants
      * (`Offline`/`MissingCredentials`/`Unauthorized`/`RateLimited`/`Timeout`/`Network`/`ServerError`/
-     * `InvalidRequest`/`Unknown`) are nested in `AiError.kt` (verified by `grep ": AiError"` repo-wide —
+     * `InvalidRequest`/`InsecureTransport`/`EnclaveUnverified`/`Unknown`) are nested in `AiError.kt` (verified by `grep ": AiError"` repo-wide —
      * the only non-nested hits are the `AiChunk.Failed(error: AiError)` field-type reference and a
      * `mapHttpError(...): AiError` return-type annotation, neither a class declaration). If a future
      * variant were added outside the nested set, this count assertion fails even though the field-name
@@ -131,7 +159,7 @@ class AiRequestGuardTest {
         assertEquals(
             "AiError's nested-subtype count drifted — a variant may have been added outside declaredClasses' " +
                 "reach (a top-level sibling), which would make the field-name scan below silently incomplete",
-            9,
+            11,
             subtypes.size,
         )
 

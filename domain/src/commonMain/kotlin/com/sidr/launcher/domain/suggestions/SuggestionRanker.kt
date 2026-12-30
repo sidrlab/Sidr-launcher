@@ -1,10 +1,10 @@
 package com.sidr.launcher.domain.suggestions
 
 /**
- * Port: pure ranking policy over suggestion candidates (Phase 7, Block S).
+ * Port: pure ranking policy over suggestion candidates.
  *
  * Synchronous and side-effect-free — it reorders, dedups, and bounds; it never does I/O. The shipping
- * implementation is [HeuristicSuggestionRanker]; the optional ONNX semantic re-rank (Block V) is a
+ * implementation is [HeuristicSuggestionRanker]; the optional ONNX semantic re-rank is a
  * **decorator** over this port that falls back to the heuristic order when the model/gate is off
  * (Fork F7-5).
  */
@@ -19,7 +19,7 @@ interface SuggestionRanker {
  *
  * Weighting (all values heuristic and tunable — the *order contract* is what tests pin, not the exact
  * constants):
- *  - **provider score** — the candidate's [Suggestion.score], in which usage providers (Block U) have
+ *  - **provider score** — the candidate's [Suggestion.score], in which usage providers have
  *    already folded recency + frequency;
  *  - **× per-source weight** ([sourceWeight]) — a coarse trust prior per [SuggestionSource];
  *  - **× time-of-day prior** ([timePrior]) — boosts time-relevant sources for the current

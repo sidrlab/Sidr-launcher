@@ -22,7 +22,7 @@ import java.nio.file.Paths
  * **same** mechanical boundary as the Android worker, not outside it: `ToolWorkerCallSiteGuardTest`
  * scans `consumer/jvm/src/main/kotlin` as one of its production roots, and this file is one of the
  * declared `ToolWorker` holders it pins by name (with `ToolFederation.kt`, `SystemIntentToolWorker.kt`
- * and, since A1' Task 6, `Tier0IntentToolWorker.kt`). Three workers are legitimate — this class,
+ * and `Tier0IntentToolWorker.kt`). Three workers are legitimate — this class,
  * `SystemIntentToolWorker` and `Tier0IntentToolWorker`, alongside `ToolFederation.kt`'s own
  * `val worker: ToolWorker` field declaration, which the guard pins as a fourth holder for the same
  * reason; the property the guard holds is **one call site to a worker**, which federation guards as a
@@ -48,6 +48,7 @@ class SandboxToolWorker(private val root: Path) : ToolWorker {
             )
             SandboxToolIds.FIND_FILE -> findFile(invocation)
             SandboxToolIds.DELETE_FILE -> deleteFile(invocation)
+            SandboxToolIds.RENAME_FILE -> renameFile(invocation)
             // A tool this executor does not implement must not silently succeed. The registry and the
             // executor are separate objects, so "registered but unimplemented" is a reachable state.
             else -> ToolResult.Failed(CommandFailure.Generic)
@@ -103,6 +104,32 @@ class SandboxToolWorker(private val root: Path) : ToolWorker {
         }
     }
 
+    /**
+     * Renames within one directory. Refuses a new name that is a path — a rename that
+     * could also move is a move, and a move can leave the sandbox — and does not rename over an
+     * existing file *outside* a check-then-rename (TOCTOU) window: `Files.move` without
+     * `REPLACE_EXISTING` checks for the target's absence and then renames, so a file created at the
+     * target between that check and the rename can still be overwritten; the exception it throws when
+     * the check does catch an existing target is `FileAlreadyExistsException`, which [invoke]'s catch
+     * turns into `Failed`. The same limit as the sandbox's path-based containment generally (A0.5
+     * residual 3) — this refusal is load-bearing for undo outside that window, not unconditionally.
+     */
+    private fun renameFile(invocation: ResolvedInvocation): ToolResult {
+        val source = contained(invocation.args[SandboxKeys.PATH].orEmpty())
+            ?: return ToolResult.Failed(CommandFailure.Generic)
+        val newName = invocation.args[SandboxKeys.NEW_NAME].orEmpty()
+        if (newName.isBlank() || newName.contains('/') || newName.contains('\\') || newName == "." || newName == "..") {
+            return ToolResult.Failed(CommandFailure.Generic)
+        }
+        if (!Files.isRegularFile(source, LinkOption.NOFOLLOW_LINKS)) return ToolResult.Failed(CommandFailure.Generic)
+        val target = source.resolveSibling(newName)
+        if (contained(target.toString()) == null) return ToolResult.Failed(CommandFailure.Generic)
+        Files.move(source, target)
+        return ToolResult.Effected(
+            ToolOutput(mapOf(SandboxKeys.RENAMED_PATH to target.toString(), SandboxKeys.PREVIOUS_NAME to source.fileName.toString())),
+        )
+    }
+
     private fun canonicalRoot(): Path = root.toAbsolutePath().normalize().toRealPath()
 
     /**
@@ -129,7 +156,7 @@ class SandboxToolWorker(private val root: Path) : ToolWorker {
      * tail unresolved, since there is nothing on disk there to resolve. `candidate` is always already
      * normalised by the caller, so the tail carries no `..` to re-interpret.
      *
-     * Iterative, not recursive (fix for a regression this same round introduced): one stack frame per
+     * Iterative, not recursive: one stack frame per
      * path component would overflow on a deep-enough argument — observed at depth 12,000+ — and
      * `StackOverflowError` is an `Error`, so it would escape `invoke`'s `catch (e: Exception)` and throw
      * straight out of the only path to the world. A `while` loop bounds this by heap, not stack.

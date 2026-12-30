@@ -11,9 +11,8 @@ import org.robolectric.annotation.Config
  * The fan-in [AndroidShortcutChangeObserver] installs: six `LauncherApps.Callback` arms, one action.
  *
  * Only the fan-in is tested, and that is the honest boundary. `registerCallback` itself is a binder
- * call whose behaviour across the `android.app.role.HOME` role has **no row** in
- * `docs/superpowers/plans/2026-09-12-a1-device-measurements.md`; it is contained by
- * `ShortcutRefreshTrigger` and addressed to the next device round, not faked here. What *is* ordinary
+ * call whose behaviour across the `android.app.role.HOME` role has **no
+ * measurement**; it is contained by `ShortcutRefreshTrigger` and open for a device round, not faked here. What *is* ordinary
  * Kotlin — that every arm means "look again", so a package being removed is as much a reason to re-read
  * as a shortcut changing — is exactly what a unit test can hold, and it is the part a future edit could
  * silently drop.

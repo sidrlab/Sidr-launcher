@@ -19,7 +19,7 @@ interface UsageHistoryRepository {
      *
      * Removes usage rows whose [AppUsageRecord.lastUsedEpochMs] is strictly older than
      * [cutoffEpochMs]. Row-count caps still apply on every write; this is the periodic WorkManager
-     * sweep used by Phase 7 Block W's maintenance worker.
+     * sweep used by the maintenance worker.
      */
     suspend fun cleanupOlderThan(cutoffEpochMs: Long): OperationResult<Unit>
 }

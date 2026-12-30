@@ -23,7 +23,7 @@ import org.junit.Before
 import org.junit.Test
 
 /**
- * Coverage gap closed (DS-6B Task 9 review): [toHomePrayerSummaryUi] is the ONLY code that turns
+ * [toHomePrayerSummaryUi] is the ONLY code that turns
  * [PrayerContext.Available.locationTzId] + each [PrayerInstant.epochMillis] into a displayed
  * `HH:mm` string, and until this test existed nothing exercised that formatting — VM tests only
  * check the domain `locationTzId` field passes through, and the screen tests happen to use a
@@ -154,7 +154,7 @@ class PrayerSummaryMapperTest {
 
     @Test
     fun `provenance carries the method and madhab identifiers, not a baked sentence`() {
-        // I18N-1 Task 13: HomePrayerSummaryUi.provenance is now the typed PrayerProvenanceUi
+        // HomePrayerSummaryUi.provenance is the typed PrayerProvenanceUi
         // (methodId/madhab) rather than a resolved English string - resolving to a localized
         // sentence needs @Composable context (sidrString), which this plain-JVM mapper test has no
         // host for. See PrayerSummaryMapper.kt's prayerProvenanceText() for the render-time text and

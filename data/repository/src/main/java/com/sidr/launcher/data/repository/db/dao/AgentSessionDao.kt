@@ -20,7 +20,7 @@ data class AgentSessionRows(
 )
 
 /**
- * SQL for the agent session (A0 Task 10). An abstract class rather than an interface because
+ * SQL for the agent session. An abstract class rather than an interface because
  * [replaceSession] and [loadActive] need a body inside `@Transaction`.
  */
 @Dao

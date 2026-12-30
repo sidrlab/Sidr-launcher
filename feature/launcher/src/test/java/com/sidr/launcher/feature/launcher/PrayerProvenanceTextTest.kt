@@ -11,11 +11,11 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * I18N-1 Task 13 fix round 1 (reviewer finding 2): a rendering-level test that resolves
+ * A rendering-level test that resolves
  * [prayerProvenanceText] through real string resources and pins the exact resulting sentence.
  *
  * [PrayerSummaryMapperTest] covers the pure identifier plumbing (`toHomePrayerSummaryUi` producing
- * the right [PrayerProvenanceUi]) but, since I18N-1's refactor moved text resolution behind
+ * the right [PrayerProvenanceUi]) but, since text resolution sits behind
  * `@Composable`/`sidrString`, nothing in that plain-JVM test can call [prayerProvenanceText] itself.
  * [MethodLabelCoverageTest] only asserts every catalog method has *some* non-null label resource - a
  * swapped mapping (e.g. `"MWL" -> R.string.launcher_prayer_method_egyptian`) would pass every existing

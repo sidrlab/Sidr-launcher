@@ -20,7 +20,7 @@ import com.batoulapps.adhan2.Madhab as AdhanMadhab
 /**
  * [PrayerCalculator] implementation over adhan2 — the Kotlin port of "adhan"
  * (`com.batoulapps.adhan:adhan2:0.0.5`, MIT licensed; see
- * [AdhanPrayerCalculatorGoldenTest] for the full license/version record). DS-6B Task 4.
+ * [AdhanPrayerCalculatorGoldenTest] for the full license/version record). DS-6B.
  *
  * This is the only file in the codebase that imports adhan2 — domain never sees it (spec §10).
  *
@@ -95,8 +95,7 @@ class AdhanPrayerCalculator : PrayerCalculator {
 
     private companion object {
         /**
-         * [CalculationMethodId.key] -> adhan2 [CalculationMethod] (DS-6B Task 8 — expanded from the
-         * Task 4 minimum set to the full standard catalog in
+         * [CalculationMethodId.key] -> adhan2 [CalculationMethod] (DS-6B — the full standard catalog in
          * [com.sidr.launcher.domain.prayer.SupportedPrayerMethods]). Every key here MUST cover every
          * [com.sidr.launcher.domain.prayer.SupportedPrayerMethods.ALL] entry — enforced by
          * `AdhanPrayerCalculatorSupportedMethodsTest`. Every named adhan2 `CalculationMethod` is

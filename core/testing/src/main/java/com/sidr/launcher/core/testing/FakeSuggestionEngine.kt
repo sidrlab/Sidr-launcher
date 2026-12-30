@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * JVM-only fake [SuggestionEngine] (Phase 7, Block S), backed by a [MutableStateFlow] so [suggestions]
+ * JVM-only fake [SuggestionEngine], backed by a [MutableStateFlow] so [suggestions]
  * and [refresh] stay consistent. [emit] pushes a new value to the stream (e.g. simulating a cache
  * repaint or a fresh load); [refresh] returns [refreshResult] and, on success, publishes it to the
  * stream. [refreshCount] records calls. Not wired into any Hilt graph; use directly in unit tests.

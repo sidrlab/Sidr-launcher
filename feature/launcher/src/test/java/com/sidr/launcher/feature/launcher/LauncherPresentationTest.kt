@@ -2,8 +2,11 @@ package com.sidr.launcher.feature.launcher
 
 import com.sidr.launcher.domain.intent.CommandFailure
 import com.sidr.launcher.domain.intent.CommandMessage
+import com.sidr.launcher.domain.intent.ModelUnavailableReason
 import com.sidr.launcher.domain.voice.SpeechRecognitionError
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class LauncherPresentationTest {
@@ -31,7 +34,7 @@ class LauncherPresentationTest {
         assertEquals(listOf("telegram"), text.args)
     }
 
-    // ── Additional coverage (I18N-1 Task 12 rulings) ────────────────────────
+    // ── Additional coverage ────────────────────────
 
     @Test fun empty_input_maps_with_the_open_telegram_example() {
         val text = requireNotNull(feedbackText(CommandFeedback.EmptyInput))
@@ -70,6 +73,18 @@ class LauncherPresentationTest {
         assertEquals(
             R.string.launcher_message_assistant_soon,
             requireNotNull(feedbackText(CommandFeedback.Domain(CommandMessage.AssistantComingSoon))).id,
+        )
+    }
+
+    /**
+     * A value a tool's sort could not read («полчасика» is no duration) is said in
+     * the words given for it — the whole [FeedbackText] by equality, so a sentence without them goes red.
+     */
+    @Test
+    fun `a value not understood names the words`() {
+        assertEquals(
+            FeedbackText(R.string.launcher_message_value_not_understood, listOf("полчасика")),
+            feedbackText(CommandFeedback.Domain(CommandMessage.ValueNotUnderstood("полчасика"))),
         )
     }
 
@@ -158,7 +173,7 @@ class LauncherPresentationTest {
     }
 
     /**
-     * Этап 4.0 — the three understanding-unavailable states must resolve to three DIFFERENT strings.
+     * The three understanding-unavailable states must resolve to three DIFFERENT strings.
      * Asserting each id individually would pass even if two branches were copy-pasted onto the same
      * resource, which is the mistake worth catching: three states that read identically are one state
      * wearing three names, and the user learns nothing about which fix applies to them.
@@ -188,5 +203,55 @@ class LauncherPresentationTest {
             R.string.launcher_understanding_needs_network,
             requireNotNull(feedbackText(CommandFeedback.Domain(CommandMessage.UnderstandingNeedsNetwork))).id,
         )
+    }
+
+    /**
+     * The model's refusal of a command it read is its own sentence — not «unknown
+     * command» (`launcher_feedback_unknown_command`), not one of the four «understanding unavailable» states — and
+     * offers no provider setup (nothing there to fix: understanding worked).
+     */
+    @Test
+    fun `a command the model declined says it was understood and cannot be done yet`() {
+        val text = requireNotNull(feedbackText(CommandFeedback.Domain(CommandMessage.UnderstoodNoAction)))
+
+        assertEquals(R.string.launcher_model_declined, text.id)
+        assertEquals(emptyList<Any>(), text.args)
+        assertFalse(CommandMessage.UnderstoodNoAction.offersProviderSetup())
+    }
+
+    /** Each reason the model gave nothing usable is its own sentence. */
+    @Test
+    fun `each model-unavailable reason has its own sentence`() {
+        val expected = mapOf(
+            ModelUnavailableReason.CREDENTIALS to R.string.launcher_model_unavailable_credentials,
+            ModelUnavailableReason.REQUEST_REJECTED to R.string.launcher_model_unavailable_request_rejected,
+            ModelUnavailableReason.ENCLAVE_UNVERIFIED to R.string.launcher_model_unavailable_enclave_unverified,
+            ModelUnavailableReason.PROVIDER_FAILING to R.string.launcher_model_unavailable_provider_failing,
+            ModelUnavailableReason.TIMED_OUT to R.string.launcher_model_unavailable_timed_out,
+            ModelUnavailableReason.NETWORK to R.string.launcher_model_unavailable_network,
+            ModelUnavailableReason.UNREADABLE to R.string.launcher_model_unavailable_unreadable,
+        )
+        assertEquals("the table must name every reason", ModelUnavailableReason.entries.toSet(), expected.keys)
+        val actual = ModelUnavailableReason.entries.associateWith { reason ->
+            requireNotNull(feedbackText(CommandFeedback.Domain(CommandMessage.UnderstandingModelUnavailable(reason)))).id
+        }
+        assertEquals(expected, actual)
+        assertEquals(ModelUnavailableReason.entries.size, actual.values.toSet().size)
+    }
+
+    /** The one affordance (F1) is offered exactly where the user can fix it in the provider screen. */
+    @Test
+    fun `the provider-setup affordance follows the reasons the user can fix there`() {
+        val fixableThere = setOf(ModelUnavailableReason.CREDENTIALS, ModelUnavailableReason.REQUEST_REJECTED)
+        ModelUnavailableReason.entries.forEach { reason ->
+            assertEquals(
+                "offer for $reason",
+                reason in fixableThere,
+                CommandMessage.UnderstandingModelUnavailable(reason).offersProviderSetup(),
+            )
+        }
+        assertTrue(CommandMessage.UnderstandingNeedsProvider.offersProviderSetup())
+        assertFalse(CommandMessage.UnderstandingLocalOnly.offersProviderSetup())
+        assertFalse(CommandMessage.UnderstandingNeedsNetwork.offersProviderSetup())
     }
 }

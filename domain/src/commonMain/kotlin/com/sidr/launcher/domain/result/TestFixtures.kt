@@ -1,7 +1,6 @@
 package com.sidr.launcher.domain.result
 
-// Test fixtures for OperationResult. Moved here with the result types (Block A / A5).
-// Temporary home in the main source set; relocates to :core:testing in Block B (B4).
+// Test fixtures for OperationResult. They live in the main source set beside the result types.
 
 fun <T> fakeSuccess(value: T): OperationResult<T> = OperationResult.Success(value)
 

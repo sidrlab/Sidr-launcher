@@ -6,6 +6,8 @@ import com.sidr.launcher.core.testing.FakeToolRegistry
 import com.sidr.launcher.domain.action.ActionRiskLevel
 import com.sidr.launcher.domain.intent.CommandFailure
 import com.sidr.launcher.domain.result.OperationResult
+import com.sidr.launcher.domain.sort.ArgSorts
+import com.sidr.launcher.domain.tool.ArgSource
 import com.sidr.launcher.domain.tool.ObservedFact
 import com.sidr.launcher.domain.tool.ToolExecutor
 import com.sidr.launcher.domain.tool.ToolId
@@ -246,13 +248,13 @@ class AgentSessionUseCasesTest {
         assertNull(store.activeOrNull)
     }
 
-    // --- One decision, one event, through the real use case (review finding F4, 2026-08-23) -------
+    // --- One decision, one event, through the real use case ------------------------------------
 
     /**
-     * The user said no **once**. `ResolveConsentUseCase` used to record `ConsentResolved` itself and
-     * `AgentExecutor.prepare` recorded it again on its way to `Cancelled`, so the persisted trace
-     * carried the same refusal twice — on the one path the design calls the one a user actually feels.
-     * The engine is now the single writer; this drives the whole use case to prove it end to end.
+     * The user said no **once**. Were `ResolveConsentUseCase` to record `ConsentResolved` as well,
+     * `AgentExecutor.prepare` would record it again on its way to `Cancelled`, and the persisted trace
+     * would carry the same refusal twice — on the one path a user actually feels.
+     * The engine is the single writer; this drives the whole use case to prove it end to end.
      */
     @Test
     fun `a refused consent is traced exactly once through the use case`() = runTest {
@@ -295,12 +297,12 @@ class AgentSessionUseCasesTest {
         )
     }
 
-    // --- The plan is validated before it is persisted (review finding F10, 2026-08-23) ------------
+    // --- The plan is validated before it is persisted ------------------------------------------
 
     /**
-     * Spec §4.2/§6.2 say the shape check runs at plan time **and** before every step; only the second
-     * half existed, so `start` persisted whatever a `Planner` returned. A0's planner cannot emit a bad
-     * plan — these drive the port directly, which is exactly the seam A4' binds a model planner to.
+     * The shape check runs at plan time **and** before every step; without the first, `start` would
+     * persist whatever a `Planner` returned. The template planner cannot emit a bad
+     * plan — these drive the port directly, which is the seam a model planner binds to.
      */
     @Test
     fun `a plan whose step names an unregistered tool is not persisted`() = runTest {
@@ -325,8 +327,8 @@ class AgentSessionUseCasesTest {
     }
 
     /**
-     * A 0-step plan stays constructible — ADR 4/4 makes it a real future shape ("a 0-step plan *is* a
-     * spoken reply") — but A0 has no surface for that reply, and running one to `Completed` would
+     * A 0-step plan stays constructible — ADR 4/4 makes it a real shape ("a 0-step plan *is* a
+     * spoken reply") — but the engine has no surface for that reply, and running one to `Completed` would
      * report success for a goal on which nothing happened and nothing was traced.
      */
     @Test
@@ -353,5 +355,70 @@ class AgentSessionUseCasesTest {
 
     private fun plannerOf(plan: ExecutionPlan) = object : Planner {
         override suspend fun plan(request: PlanningRequest, registry: ToolRegistry) = PlanningResult.Planned(plan)
+    }
+
+    /**
+     * B-6: `planning` is what step 2b reads, so it must keep the three answers apart.
+     * `Planned` only when the plan is runnable against the registry NOW — an unrunnable one is `NoPlan`,
+     * the same fail-open `start` gives it. `Unresolved` passes through untouched: the target
+     * is the user's to pick, so nothing is persisted; and the session-less [StartAgentSessionUseCase.plan]
+     * (resume's reader) and [StartAgentSessionUseCase.start] read it as "no plan".
+     */
+    @Test
+    fun `planning returns Planned only for a runnable plan and passes Unresolved through`() = runTest {
+        val runnable = (TemplatePlanner().plan(PlanningRequest(goal), registry) as PlanningResult.Planned).plan
+        assertEquals(
+            PlanningResult.Planned(runnable),
+            StartAgentSessionUseCase(plannerOf(runnable), store, ids, registry).planning(goal),
+        )
+        assertEquals(
+            PlanningResult.NoPlan,
+            StartAgentSessionUseCase(plannerOf(ExecutionPlan(emptyList())), store, ids, registry).planning(goal),
+        )
+
+        val target = UnresolvedTarget(
+            goal = goal,
+            pending = PlanStep(
+                0,
+                ToolInvocation(ToolIds.LAUNCH_APP, mapOf("query" to ArgSource.Literal("убер"))),
+                ActionRiskLevel.SAFE,
+                StepPrecondition.None,
+                StepRationale.GOAL_DIRECT,
+            ),
+            arg = "app",
+            labelArg = null,
+            sort = ArgSorts.APP,
+            words = "убер",
+            candidates = emptyList(),
+            confirm = false,
+        )
+        val claiming = object : Planner {
+            override suspend fun plan(request: PlanningRequest, registry: ToolRegistry) = PlanningResult.Unresolved(target)
+        }
+        val start = StartAgentSessionUseCase(claiming, store, ids, registry)
+
+        assertEquals(PlanningResult.Unresolved(target), start.planning(goal))
+        assertNull("a session-less caller reads an unresolved target as no plan", start.plan(goal))
+        assertNull((start.start(goal) as OperationResult.Success).value)
+        assertTrue("nothing reaches disk before the user picks: ${store.saved}", store.saved.isEmpty())
+    }
+
+    /**
+     * `startPlanned` is how a plan built outside the planner — an undo — reaches the
+     * store, and it validates exactly as `start` does, so no caller can persist an unchecked
+     * plan.
+     */
+    @Test
+    fun `startPlanned refuses a plan the registry cannot run and persists nothing`() = runTest {
+        val unknown = ExecutionPlan(
+            listOf(
+                PlanStep(0, ToolInvocation(ToolId("fixture_unregistered")), ActionRiskLevel.SAFE, StepPrecondition.None, StepRationale.COMPENSATION),
+            ),
+        )
+
+        val started = StartAgentSessionUseCase(TemplatePlanner(), store, ids, registry).startPlanned(goal, unknown)
+
+        assertNull((started as OperationResult.Success).value)
+        assertTrue(store.saved.isEmpty())
     }
 }

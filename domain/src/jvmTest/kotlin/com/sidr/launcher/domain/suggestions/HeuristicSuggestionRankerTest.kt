@@ -4,7 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /**
- * Table-driven tests for the pure [HeuristicSuggestionRanker] (Block S, S3/S6): recency, frequency,
+ * Table-driven tests for the pure [HeuristicSuggestionRanker]: recency, frequency,
  * time-of-day prior, dedup-by-actionId, bound-to-N, determinism, empty.
  */
 class HeuristicSuggestionRankerTest {

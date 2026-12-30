@@ -9,12 +9,12 @@ import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
 /**
- * Binds the agentic-track A0 [AgentSessionStore] port to its Room-backed implementation (Task 10).
+ * Binds the agent engine's [AgentSessionStore] port to its Room-backed implementation.
  *
  * Kept separate from [DatabaseModule] because Hilt forbids mixing `@Provides` and `@Binds` in one
  * module — the same reason [HistoryBindsModule] and [MemoryBindsModule] exist.
  *
- * Tasks 11 and 12 have since landed, so the store **is** on the runtime path: `LauncherViewModel`
+ * The store is on the runtime path: `LauncherViewModel`
  * injects it and `LauncherAgentSession.restoreOnStart` reads it off the main thread at startup.
  */
 @Module

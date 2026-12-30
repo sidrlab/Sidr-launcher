@@ -21,15 +21,15 @@ import java.util.Base64
 import javax.inject.Inject
 
 /**
- * Keystore-backed [SecureSecretStore] (Block J, BYOK, per-provider). Orchestrates a [SecretCipher]
+ * Keystore-backed [SecureSecretStore] (BYOK, per-provider). Orchestrates a [SecretCipher]
  * (crypto) and the dedicated [SecretsDataStore] `DataStore<Preferences>` (persistence) — the split
  * keeps this class JVM-testable with a fake cipher while the only Keystore code lives in
  * [KeystoreSecretCipher].
  *
  * Each [SecretKey] maps to one DataStore entry holding the Base64-encoded `iv:ciphertext` blob, so two
  * providers' secrets are isolated and `remove(one)` never touches another. The persisted file is
- * `sidr_secrets` — separate from Block E's `sidr_preferences`, so these credential-named keys never
- * enter the Phase-4 privacy-guarded key set.
+ * `sidr_secrets` — separate from the `sidr_preferences`, so these credential-named keys never
+ * enter the privacy-guarded key set.
  *
  * Never throws to the caller (`CancellationException` excepted, which is re-thrown):
  * - [get]: a decrypt failure / key-invalidation / corrupt or unreadable blob → `Success(null)` (no

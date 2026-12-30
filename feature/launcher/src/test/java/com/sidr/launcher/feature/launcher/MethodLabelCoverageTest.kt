@@ -6,7 +6,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Anti-drift guard (I18N-1 Task 13, mirrors `feature/prayer`'s `MethodLabelCoverageTest`).
+ * Anti-drift guard (mirrors `feature/prayer`'s `MethodLabelCoverageTest`).
  * [com.sidr.launcher.domain.prayer.CalculationMethodId] wraps a plain `String` key (a non-sealed
  * value class), so [methodLabelResId]'s `when` can never be made compiler-exhaustive the way an enum
  * `when` can. Without this test, a method added to [SupportedPrayerMethods.ALL] without a matching

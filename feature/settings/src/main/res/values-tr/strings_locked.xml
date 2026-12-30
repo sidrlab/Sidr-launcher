@@ -3,15 +3,18 @@
   I18N-1 Task 8 fix round: locked vocabulary (spec §7.2) - Class B, same set as values/strings_locked.xml.
   See that file for the full rationale per key group. NOT translatable="false" - these ARE translated and
   ship in this folder like any other string; they are locked only so a change lands in owner review
-  (docs/superpowers/specs/2026-08-11-i18n-1-owner-review.md, Section 4) before it ships.
+  (docs-archive-2026-12-30:docs/superpowers/specs/2026-08-11-i18n-1-owner-review.md, Section 4) before it ships.
 
   The Turkish values below were agent-drafted and were owner-reviewed on 2026-08-19 (see the
   OWNER-REVIEWED block below). Moved verbatim (byte-for-byte, not
   retyped) out of this module's ordinary values-tr/strings.xml - no copy change.
 -->
 <!--
-  OWNER-REVIEWED 2026-08-20 sha256:6bf351b25cbe329a - the owner has read and approved this file's
-  Russian/Turkish text against docs/superpowers/specs/2026-08-11-i18n-1-owner-review.md (Class B,
+  OWNER-REVIEWED 2026-11-28 sha256:47e82f4b1a1b93b0 - re-signed after the A4′ tail acceptance (2026-11-28): the
+  owner judged settings_local_only_description in its batch-1 text on the phone and marked it accepted (checklist
+  2026-11-28-a4-tail-acceptance.md, part E); this token was typed by the agent on that instruction.
+  Superseded signature, kept for provenance: 2026-11-21 sha256:b3bdfacebde439da - the owner has read and approved this file's
+  Russian/Turkish text against docs-archive-2026-12-30:docs/superpowers/specs/2026-08-11-i18n-1-owner-review.md (Class B,
   spec §7.2). Provenance, recorded deliberately: the review was performed by the owner; this token
   was typed by the agent on the owner's explicit instruction. The gate cannot tell the two apart,
   so the file says which it was.
@@ -24,10 +27,15 @@
   checkOwnerReviewedLocaleStrings became content-bound in the same block: the digest above covers
   this file's Class B keys, so the next edit to any of them invalidates this signature instead of
   riding it.
+  Re-signed 2026-11-20 (A4' phase 4, owner answer «I1: a», then «подпись: да» to the exact text shown in the
+  session): settings_local_only_description rewritten. Token typed by the agent on that instruction.
+  2026-11-22 (A4' acceptance tail, task 4): settings_local_only_description rewritten as an AGENT DRAFT from the
+  owner-signed Russian text (owner answer C4). It is NOT owner-reviewed: the signature above is left stale on
+  purpose, so checkOwnerReviewedLocaleStrings stays red until the owner reads this Turkish text and signs it.
 -->
 <resources>
     <string name="settings_stored_locally">Yalnızca bu cihazda saklanır.</string>
-    <string name="settings_local_only_description">Kapalı: bu başlatıcının yerel olarak eşleştiremediği komutlar anlaşılmak üzere yapay zeka sağlayıcınıza gönderilir ve önerilen eylemler çalıştırılmadan önce her zaman onay ister. Açık: hiçbir şey bu cihazdan ayrılmaz.</string>
+    <string name="settings_local_only_description">Kapalı: internete bağlıyken, bu başlatıcının kendi başına yerine getirmediği komutlar, ayrıca aramalar ve telefonda olmayan bir uygulamayı açma istekleri, anlaşılmak üzere yapay zekâ sağlayıcınıza gönderilir. Açık: yapay zekâ sağlayıcınıza hiçbir şey gönderilmez; komutlar yalnızca bu cihazda anlaşılır. Her iki durumda da riskli bir adım her zaman onay ister; bir seçim yapmanız gerekiyorsa ya da model tarafından yazılan bir metin telefondan dışarı gidecekse, anlaşılan komutu çalıştırılmadan önce bir kartta görürsünüz. İstediğiniz aramalar ve bağlantılar tarayıcınızda açılır.</string>
     <string name="settings_forget_alias_consequence">"\"%1$s\" artık %2$s uygulamasını açmayacak.\nAyarlardan tekrar ekleyebilirsiniz."</string>
     <string name="settings_aliases_empty_message">Henüz takma ad yok\nTakma adlar burada eklendikten sonra görünür.\nYalnızca bu cihazda saklanır.</string>
     <string name="settings_learned_choices_empty_message">Henüz öğrenilmiş seçim yok\nTercihler yalnızca onaylanan seçimlerden sonra görünür.\nYalnızca bu cihazda saklanır.</string>

@@ -1,10 +1,10 @@
 package com.sidr.launcher.domain.voice
 
 /**
- * Pure, framework-neutral speech-recognition failure (Phase 7, Block S).
+ * Pure, framework-neutral speech-recognition failure.
  *
  * The Android `SpeechRecognizer` error-code mapping (`ERROR_NO_MATCH`, `ERROR_RECOGNIZER_BUSY`,
- * `ERROR_INSUFFICIENT_PERMISSIONS`, `ERROR_NETWORK`, …) lives in the `:core:android` impl (Block T) —
+ * `ERROR_INSUFFICIENT_PERMISSIONS`, `ERROR_NETWORK`, …) lives in the `:core:android` impl —
  * the domain only sees this taxonomy. Enum (not a payload-bearing sealed type) like `ModelAvailability`
  * / `AiStopReason`.
  */

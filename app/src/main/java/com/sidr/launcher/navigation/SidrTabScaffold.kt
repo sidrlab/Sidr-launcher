@@ -45,7 +45,7 @@ import com.sidr.launcher.core.ui.theme.Sizes
 import com.sidr.launcher.core.ui.theme.Spacing
 
 /**
- * App-shell bottom tab bar (Vision MVP Task 7). Presentation-only, scoped to `:app` (not a
+ * App-shell bottom tab bar (Vision MVP). Presentation-only, scoped to `:app` (not a
  * `core/ui` design-system primitive) since it composes an app-level navigation shell, not a
  * reusable widget — but it is themed via [SidrTheme.colors] following the DS press-invert model
  * ([com.sidr.launcher.core.ui.component.SidrChip]'s `SidrPressInvertChip`): the selected tab
@@ -67,7 +67,7 @@ private data class SidrTabSpec(
 
 /**
  * Marker appended to a preview tab's label. **`•` (U+2022), deliberately not `◦` (U+25E6)**: the tab
- * label now renders in the bundled sans, and IBM Plex Sans has no U+25E6 glyph (verified against the
+ * label renders in the bundled sans, and IBM Plex Sans has no U+25E6 glyph (verified against the
  * shipped TTF's cmap, as do Nunito Sans and the platform sans). Android would paper over that with
  * font fallback, drawing the marker in some other typeface at some other weight — and on a thinned
  * OEM font set it could tofu outright. Since "a preview tab is visibly a preview" is a release-gate
@@ -76,18 +76,16 @@ private data class SidrTabSpec(
  */
 private const val PREVIEW_MARKER = "•"
 
-// DS-11 A2 (2026-08-10): labels are lowercase and icon-free. The icons were dropped on owner
-// direction ("ничего лишнего") — a launcher's five tab roots are learned by position and word, and
-// the glyph row was the loudest thing on an otherwise calm Home.
+// DS-11 A2: labels are lowercase and icon-free — a launcher's five tab roots are learned by
+// position and word, and a glyph row would be the loudest thing on an otherwise calm Home.
 private val SIDR_TAB_SPECS = listOf(
     SidrTabSpec(SidrTab.HOME, AppR.string.app_tab_home, isPreview = false),
-    // "Apps" (2026-07-12): the App Drawer, promoted from a Home-body row into a real tab peer of
-    // Home — real, functional, not a preview.
+    // "Apps": the App Drawer, a real tab peer of Home — real, functional, not a preview.
     SidrTabSpec(SidrTab.APPS, AppR.string.app_tab_apps, isPreview = false),
     SidrTabSpec(SidrTab.TASKS, AppR.string.app_tab_tasks, isPreview = true),
     SidrTabSpec(SidrTab.AGENTS, AppR.string.app_tab_agents, isPreview = true),
     SidrTabSpec(SidrTab.ACTIVITY, AppR.string.app_tab_activity, isPreview = true),
-    // Terminal (2026-07-12) is no longer a tab — it moved to an icon-only button in
+    // Terminal is not a tab — it is an icon-only button in
     // [SidrAppFooter], next to the Settings gear, so it doesn't crowd the 5-tab label row.
 )
 
@@ -95,7 +93,7 @@ private val SIDR_TAB_SPECS = listOf(
  * The 5-tab app-shell bottom bar: Home + Apps + 3 preview tabs. [selected] highlights the current
  * tab root; [onSelect] fires on tap (the caller drives the actual navigation).
  *
- * DS-11 A2 replaced Material's `NavigationBar`/`NavigationBarItem` with this plain themed row.
+ * DS-11 A2: this is a plain themed row, not Material's `NavigationBar`/`NavigationBarItem`.
  * `NavigationBarItem` requires a non-null `icon` and sizes/positions its selection indicator around
  * that glyph, so an icon-free variant is not expressible through it — and dropping raw Material here
  * also puts the last piece of app-shell chrome on the DS press-invert model (spec §5.3), the same
@@ -186,17 +184,14 @@ private fun SidrTabLabel(
 }
 
 /**
- * The app-wide footer ABOVE the tab bar (moved here from Home 2026-07-12, then reordered above
- * [SidrTabBar] the same day per owner direction — it used to be Home-only content above the retired
- * three-row bottom nav; now it is shared chrome, and the 5-tab row is the true bottom-most strip):
- * a Terminal icon-only button (2026-07-12 — Terminal was demoted from a full tab to an icon here,
- * since a 6th labelled tab crowded the row), a Settings gear, and the `SIDR OS` brand wordmark on the
+ * The app-wide footer ABOVE the tab bar (shared chrome; the 5-tab row is the true bottom-most strip):
+ * a Terminal icon-only button (a 6th labelled tab would crowd the row), a Settings gear, and the `SIDR OS` brand wordmark on the
  * right in provenance (mono) style. The hidden dev-mode arm (7 rapid taps on the wordmark within 3s →
  * [onArmDevMode]) is a Home-only concept (it arms `LauncherViewModel`'s console overlay) — tabs other
  * than Home pass no callback, so the tap is a harmless no-op there.
  *
- * DS-11 A3 (2026-08-10) removed the leading `Local-first · on-device` note on owner direction: it
- * restated on every tab root what the product already is, and the privacy claims that actually carry
+ * DS-11 A3: there is no leading `Local-first · on-device` note: it
+ * would restate on every tab root what the product already is, and the privacy claims that actually carry
  * information are the per-surface provenance lines (assistant cloud disclosure, prayer provenance,
  * memory "local only"). A [Spacer] took over its `weight(1f)` so the wordmark stays right-aligned.
  */
@@ -217,8 +212,8 @@ fun SidrAppFooter(
     ) {
         Spacer(modifier = Modifier.weight(1f))
         SidrIconButton(
-            // A real terminal glyph (DS-11 A3): this used to be `Icons.Filled.Build`, a wrench, which
-            // read as "tools/settings", not "terminal". `Icons.Filled.Terminal` lives in
+            // A real terminal glyph (DS-11 A3), not `Icons.Filled.Build`, a wrench, which
+            // reads as "tools/settings", not "terminal". `Icons.Filled.Terminal` lives in
             // material-icons-extended — several MB of dependency for one glyph — so this follows the
             // module's existing bundled-vector precedent (ic_mic_24 / ic_assistant_24).
             painter = painterResource(R.drawable.ic_terminal_24),
@@ -248,8 +243,8 @@ fun SidrAppFooter(
 }
 
 /**
- * The resting affordance shown in place of the bottom chrome when it has auto-hidden (2026-07-12
- * calm/idle-hide feature): a thin, low-contrast drawer-style pill inside a full-width, 40 dp tappable
+ * The resting affordance shown in place of the bottom chrome when it has auto-hidden
+ * (calm/idle-hide feature): a thin, low-contrast drawer-style pill inside a full-width, 40 dp tappable
  * strip. Tapping it summons the tab bar (+ footer on Home) back — see [com.sidr.launcher.navigation]
  * `TabRootScaffold`, which renders this as a bottom-anchored overlay on the content (with its own
  * `navigationBarsPadding`) so its size/position are predictable, rather than fighting the Scaffold's
@@ -262,7 +257,7 @@ fun SidrChromeHandle(
     modifier: Modifier = Modifier,
 ) {
     // Resolved here, not inside the `.semantics { }` lambda below: that lambda is not a
-    // @Composable scope, so sidrString(...) cannot be called from within it (Task 15).
+    // @Composable scope, so sidrString(...) cannot be called from within it.
     val revealLabel = sidrString(AppR.string.app_chrome_handle_content_description)
     // Sized by padding (wrap-content), not a fixed height: the caller anchors this as a bottom
     // overlay and applies system-nav clearance, while this composable owns the tap target itself.

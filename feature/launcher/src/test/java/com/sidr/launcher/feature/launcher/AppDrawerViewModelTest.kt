@@ -4,15 +4,9 @@ import com.sidr.launcher.core.common.UiError
 import com.sidr.launcher.core.common.UiState
 import com.sidr.launcher.core.common.navigation.NavigationEvent
 import com.sidr.launcher.core.testing.FakeActionExecutor
-import com.sidr.launcher.core.testing.FakeFeatureFlagRepository
 import com.sidr.launcher.core.testing.FakeInstalledAppsRepository
-import com.sidr.launcher.core.testing.FakeUsageHistoryRepository
-import com.sidr.launcher.domain.intent.ActionExecutionResult
-import com.sidr.launcher.domain.intent.CommandFailure
 import com.sidr.launcher.domain.intent.ExecutableAction
 import com.sidr.launcher.domain.model.InstalledApp
-import com.sidr.launcher.domain.preferences.FeatureFlagRepository
-import com.sidr.launcher.domain.preferences.FeatureFlags
 import com.sidr.launcher.domain.result.OperationError
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -35,8 +29,6 @@ class AppDrawerViewModelTest {
     private val testDispatcher = StandardTestDispatcher()
     private val fakeRepo = FakeInstalledAppsRepository()
     private val fakeExecutor = FakeActionExecutor()
-    private val fakeUsageRepo = FakeUsageHistoryRepository()
-    private val fakeFlagRepo = FakeFeatureFlagRepository(FeatureFlags(usageHistoryEnabled = true))
 
     @Before
     fun setUp() {
@@ -47,17 +39,12 @@ class AppDrawerViewModelTest {
     fun tearDown() {
         fakeRepo.reset()
         fakeExecutor.reset()
-        fakeUsageRepo.reset()
         Dispatchers.resetMain()
     }
 
-    private fun buildViewModel(
-        flagRepo: FeatureFlagRepository = fakeFlagRepo,
-    ) = AppDrawerViewModel(
+    private fun buildViewModel() = AppDrawerViewModel(
         installedAppsRepository = fakeRepo,
         actionExecutor = fakeExecutor,
-        usageHistoryRepository = fakeUsageRepo,
-        featureFlagRepository = flagRepo,
         ioDispatcher = testDispatcher,
     )
 
@@ -110,13 +97,13 @@ class AppDrawerViewModelTest {
         assertFalse((state as UiState.Error).retryable)
     }
 
-    // I18N-1 Fix round 1: PermissionDenied/DeviceNotCapable now ALSO expose their typed AppDrawerError
+    // PermissionDenied/DeviceNotCapable ALSO expose their typed AppDrawerError
     // (WITH its argument) on loadErrorDetail — a channel parallel to uiState, the live production seam
-    // Task 13's AppDrawerScreen.kt resolves via appDrawerErrorText(e) + sidrString(...). uiState's own
-    // UiError.Message is deliberately left as the byte-identical English fallback it always was
+    // AppDrawerScreen.kt resolves via appDrawerErrorText(e) + sidrString(...). uiState's own
+    // UiError.Message is deliberately the English fallback
     // (core.common.UiState.Error is fixed to UiError, no typed-argument slot — see
-    // AppDrawerViewModel.toUiError()'s comment); these tests pin both the new typed channel (the real
-    // fix) and that uiState's pre-existing text/retryability are unchanged.
+    // AppDrawerViewModel.toUiError()'s comment); these tests pin both the typed channel
+    // and that uiState's text/retryability are unchanged.
     @Test
     fun `PermissionDenied exposes the typed AppDrawerError with its argument`() = runTest(testDispatcher) {
         fakeRepo.errorToReturn = OperationError.PermissionDenied("QUERY_ALL_PACKAGES")
@@ -172,7 +159,7 @@ class AppDrawerViewModelTest {
     }
 
     @Test
-    fun `onAppClicked launches through executor and records usage`() = runTest(testDispatcher) {
+    fun `onAppClicked launches through executor`() = runTest(testDispatcher) {
         val vm = buildViewModel()
         advanceUntilIdle()
 
@@ -183,32 +170,6 @@ class AppDrawerViewModelTest {
         val action = fakeExecutor.executedActions.single()
         assertTrue(action is ExecutableAction.LaunchAppAction)
         assertEquals("com.example.app", (action as ExecutableAction.LaunchAppAction).packageName)
-        assertEquals(listOf("com.example.app"), fakeUsageRepo.recordedLaunches)
-    }
-
-    @Test
-    fun `usage is not recorded when the flag is disabled`() = runTest(testDispatcher) {
-        val vm = buildViewModel(flagRepo = FakeFeatureFlagRepository(FeatureFlags(usageHistoryEnabled = false)))
-        advanceUntilIdle()
-
-        vm.onAppClicked(InstalledApp("com.example.app", "Example"))
-        advanceUntilIdle()
-
-        assertEquals(1, fakeExecutor.callCount)
-        assertTrue(fakeUsageRepo.recordedLaunches.isEmpty())
-    }
-
-    @Test
-    fun `usage is not recorded when the launch fails`() = runTest(testDispatcher) {
-        fakeExecutor.resultToReturn = ActionExecutionResult.Failure(CommandFailure.Generic)
-        val vm = buildViewModel()
-        advanceUntilIdle()
-
-        vm.onAppClicked(InstalledApp("com.example.app", "Example"))
-        advanceUntilIdle()
-
-        assertEquals(1, fakeExecutor.callCount)
-        assertTrue(fakeUsageRepo.recordedLaunches.isEmpty())
     }
 
     @Test
@@ -221,7 +182,7 @@ class AppDrawerViewModelTest {
         assertEquals(NavigationEvent.NavigateBack, vm.navigationEvents.first())
     }
 
-    // ── Live filter (Block X4) ──────────────────────────────────────────────
+    // ── Live filter ──────────────────────────────────────────────
 
     @Test
     fun `query filters the sections live`() = runTest(testDispatcher) {
@@ -288,7 +249,6 @@ class AppDrawerViewModelTest {
         assertTrue(action is ExecutableAction.LaunchAppAction)
         // Top match = first alphabetical section entry ("Calculator" < "Calendar").
         assertEquals("p.calc", (action as ExecutableAction.LaunchAppAction).packageName)
-        assertEquals(listOf("p.calc"), fakeUsageRepo.recordedLaunches)
     }
 
     @Test

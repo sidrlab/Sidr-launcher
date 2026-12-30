@@ -1,5 +1,7 @@
 package com.sidr.launcher.feature.launcher
 
+import com.sidr.launcher.domain.memory.plan.ForgetLearnedPlanUseCase
+import com.sidr.launcher.domain.memory.plan.RecordLearnedPlanUseCase
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -10,7 +12,8 @@ import com.sidr.launcher.core.testing.FakeToolExecutor
 import com.sidr.launcher.core.testing.FakeToolRegistry
 import com.sidr.launcher.core.testing.FakeActionExecutor
 import com.sidr.launcher.core.testing.FakeAliasStore
-import com.sidr.launcher.core.testing.FakeCommandPlanner
+import com.sidr.launcher.core.testing.FakeMentionBinder
+import com.sidr.launcher.core.testing.FakeModelPlanner
 import com.sidr.launcher.core.testing.configuredProvider
 import com.sidr.launcher.core.testing.FakeConnectivityChecker
 import com.sidr.launcher.core.testing.FakeFeatureFlagRepository
@@ -77,7 +80,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * DS-6B Task 9: proves the Home prayer strip's "truthful or absent" contract at the screen level —
+ * Proves the Home prayer strip's "truthful or absent" contract at the screen level —
  * nothing renders while the prayer context is `Unavailable(NOT_CONFIGURED)`, and the real
  * [com.sidr.launcher.core.ui.component.SidrPrayerSummary] strip renders once it is `Available`.
  * Mirrors the Vision MVP preview screens' Robolectric compose-test harness (`ActivityPreviewScreenTest`
@@ -117,8 +120,8 @@ class LauncherScreenPrayerStripTest {
             confidencePolicy = DefaultIntentConfidencePolicy(),
             recordingScope = CoroutineScope(dispatcher + SupervisorJob()),
         )
-        // Task 11 / A0 made `startAgentSession` required here, and Task 12 the four agent ports on
-        // the ViewModel. Same inert fixture as LauncherViewModelTest: an empty store means
+        // The ViewModel requires `startAgentSession` and the four agent ports here.
+        // Same inert fixture as LauncherViewModelTest: an empty store means
         // `restoreOnStart()` finds nothing, so this test keeps testing the prayer strip.
         val agentStore = FakeAgentSessionStore()
         val agentRegistry = FakeToolRegistry.withA0Tools()
@@ -130,21 +133,24 @@ class LauncherScreenPrayerStripTest {
             executor = AgentExecutor(agentRegistry, FakeToolExecutor(emptyList()), RuntimeBudget.Default),
             store = agentStore,
         )
+        // One instance for the route and for the card's «Выполнить», so both starts share
+        // one store and one id sequence.
+        val startAgentSession = StartAgentSessionUseCase(
+            planner = TemplatePlanner(),
+            store = agentStore,
+            ids = agentIds,
+            registry = agentRegistry,
+        )
         val routeUseCase = RouteCommandUseCase(
             handleUserCommand = useCase,
-            planner = FakeCommandPlanner(),
-            catalog = FakeActionCatalog(),
+            modelPlanner = FakeModelPlanner(),
+            binder = FakeMentionBinder(),
             featureFlagRepository = FakeFeatureFlagRepository(),
-            // Этап 4.0: same reasoning as LauncherViewModelTest's baseline fixture — a configured
+            // Same reasoning as LauncherViewModelTest's baseline fixture — a configured
             // provider keeps this screen test testing the prayer strip, not the routing gate.
             providerConfigRepository = configuredProvider(),
             connectivityChecker = FakeConnectivityChecker(),
-            startAgentSession = StartAgentSessionUseCase(
-                planner = TemplatePlanner(),
-                store = agentStore,
-                ids = agentIds,
-                registry = agentRegistry,
-            ),
+            startAgentSession = startAgentSession,
         )
         val resolutionStore = FakeResolutionPreferenceStore()
         val preferenceResolver = ResolveCommandWithPreferenceUseCase(
@@ -158,16 +164,19 @@ class LauncherScreenPrayerStripTest {
             store = FakeAliasStore(),
             installedApps = fakeRepo,
         )
+        // Compile-follow — nothing here learns or forgets a command.
+        val learnedPlanStore = com.sidr.launcher.core.testing.FakeLearnedPlanStore()
         return LauncherViewModel(
             installedAppsRepository = fakeRepo,
             resolveCommand = resolveCommand,
             recordResolutionChoice = RecordResolutionChoiceUseCase(resolutionStore),
+            recordLearnedPlan = RecordLearnedPlanUseCase(learnedPlanStore),
+            forgetLearnedPlan = ForgetLearnedPlanUseCase(learnedPlanStore),
             executeAction = ExecuteActionUseCase(
                 resolver = IntentActionResolver(fakeRepo),
                 executor = fakeExecutor,
             ),
             actionExecutor = fakeExecutor,
-            actionCatalog = FakeActionCatalog(),
             usageHistoryRepository = FakeUsageHistoryRepository(),
             featureFlagRepository = FakeFeatureFlagRepository(),
             userPreferencesRepository = FakeUserPreferencesRepository(),
@@ -179,11 +188,17 @@ class LauncherScreenPrayerStripTest {
             runAgentSession = runAgent,
             resolveAgentConsent = ResolveConsentUseCase(agentStore, runAgent),
             cancelAgentSession = CancelAgentSessionUseCase(agentStore),
+            resumeAgentSession = resumeOver(agentStore, runAgent, agentRegistry),
+            undoAgentSession = undoOver(agentStore, agentRegistry),
             agentSessionStore = agentStore,
+            startAgentSession = startAgentSession,
+            mentionBinder = FakeMentionBinder(),
             toolRegistry = agentRegistry,
-            // A1″ Task 8: no tool in this fixture has a data-authored name, so the map is empty
+            // No tool in this fixture has a data-authored name, so the map is empty
             // and every step line renders exactly as it did before the dynamic arm existed.
             dynamicToolLabels = DynamicToolLabels { emptyMap() },
+            // Compile-follow — no command here waits on the model.
+            modelAskedEvents = ModelAskedEvents(),
             ioDispatcher = dispatcher,
             applicationScope = CoroutineScope(dispatcher + SupervisorJob()),
             savedStateHandle = SavedStateHandle(),
@@ -244,12 +259,11 @@ class LauncherScreenPrayerStripTest {
     }
 
     /**
-     * I18N-2 regression test. `PrayerSummaryMapper.kt` used to build each cell's `SidrPrayerTimeUi`
-     * with `name.name` — the raw Kotlin enum literal (`"FAJR"`) — which then rides verbatim into
+     * Regression test: `PrayerSummaryMapper.kt` must not build each cell's `SidrPrayerTimeUi`
+     * with `name.name` — the raw Kotlin enum literal (`"FAJR"`) — which would ride verbatim into
      * `PrayerCell`'s TalkBack `contentDescription` regardless of app locale. Invisible in English
      * (the locked resource value happens to equal the enum name); under `ru` the correct label is
-     * "Фаджр" ("ФАДЖР" once `PrayerCell` uppercases it for the spoken form). This test would have
-     * failed against the old `name.name` mapping.
+     * "Фаджр" ("ФАДЖР" once `PrayerCell` uppercases it for the spoken form).
      */
     @Test
     @Config(qualifiers = "ru")

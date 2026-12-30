@@ -6,6 +6,7 @@ import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import com.sidr.launcher.core.ui.theme.SidrColors
@@ -43,6 +44,17 @@ internal fun SidrTextRole.defaultColor(colors: SidrColors): Color = when (this) 
 @Composable
 fun SidrText(
     text: String,
+    role: SidrTextRole,
+    modifier: Modifier = Modifier,
+    color: Color = Color.Unspecified,
+    maxLines: Int = Int.MAX_VALUE,
+    overflow: TextOverflow = TextOverflow.Clip,
+) = SidrText(AnnotatedString(text), role, modifier, color, maxLines, overflow)
+
+/** The same, for text that carries its own spans and links. */
+@Composable
+fun SidrText(
+    text: AnnotatedString,
     role: SidrTextRole,
     modifier: Modifier = Modifier,
     color: Color = Color.Unspecified,

@@ -6,7 +6,7 @@ import com.sidr.launcher.domain.history.IntentMatchType
 
 internal object IntentMatchMapper {
 
-    // ─── PRIVACY — Fork 3 / Block F ──────────────────────────────────────────
+    // ─── PRIVACY — Fork 3 ──────────────────────────────────────────
     // Classification principle: redact every match type that carries ARBITRARY user content
     // (SEARCH = query argument, UNKNOWN = unrecognized free text); store only a placeholder for
     // those. Structurally-bounded types (LAUNCH_APP / OPEN_SETTINGS / SIMPLE_COMMAND) resolve to a

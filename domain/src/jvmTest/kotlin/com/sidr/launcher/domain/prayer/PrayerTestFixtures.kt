@@ -5,7 +5,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 
 /**
- * Shared DS-6B Task 3 test fixtures. Times are built through `java.time` in the location zone so
+ * Shared test fixtures. Times are built through `java.time` in the location zone so
  * every epoch in a test is derived, never hand-computed.
  */
 internal object PrayerTestFixtures {

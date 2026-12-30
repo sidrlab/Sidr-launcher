@@ -11,7 +11,7 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 /**
- * Task 9, A1″ Phase 3a: `MemoryToolSource`, the fourth federated source.
+ * `MemoryToolSource`, the fourth federated source.
  *
  * **The floor this class exists for, spelled out because the identical hole was found and closed once
  * already for `Tier0IntentToolSource`.** That source's `available()` withholds any tool with no
@@ -94,5 +94,18 @@ class MemoryToolSourceTest {
         val source = MemoryToolSource()
 
         assertNull(source.find(ToolId("not_a_memory_tool")))
+    }
+
+    /** The alias tools report what an undo needs; the third reports nothing. */
+    @Test
+    fun `the two alias tools declare what an undo needs, and forget_learned_choice declares nothing`() {
+        val source = MemoryToolSource()
+
+        assertEquals(
+            listOf(MemoryToolKeys.STORED_PHRASE, MemoryToolKeys.PREVIOUS_APP),
+            source.find(MemoryToolIds.SET_APP_ALIAS)!!.outputSchema.map { it.name },
+        )
+        assertEquals(listOf(MemoryToolKeys.PREVIOUS_APP), source.find(MemoryToolIds.FORGET_APP_ALIAS)!!.outputSchema.map { it.name })
+        assertEquals(emptyList<String>(), source.find(MemoryToolIds.FORGET_LEARNED_CHOICE)!!.outputSchema.map { it.name })
     }
 }

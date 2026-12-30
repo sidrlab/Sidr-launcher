@@ -5,9 +5,9 @@ import com.sidr.launcher.domain.trace.ExecutionTrace
 import com.sidr.launcher.domain.trace.TraceEvent
 
 /**
- * The eight states A0 can actually produce. `PartiallyCompleted` from the 2026-07-11 A4 spec is
- * deliberately absent: without re-planning A0 cannot reach it, and a state the engine cannot produce
- * is a lie in the type. A step skipped by an unsatisfied precondition is part of a normal [Completed].
+ * The eight states the engine can actually produce. A `PartiallyCompleted` state is deliberately
+ * absent: a state the engine cannot produce is a lie in the type. A step skipped by an unsatisfied
+ * precondition is part of a normal [Completed].
  */
 enum class ExecutionState {
     Planning, Running, AwaitingConsent, Paused, Completed, Cancelled, Failed, Blocked;
@@ -18,50 +18,34 @@ enum class ExecutionState {
 
 enum class ConsentReason { RISK_LEVEL, RISK_RAISED, MISSING_PERMISSION, DURABLE_EFFECT }
 
-data class ConsentCheckpoint(val stepIndex: Int, val reason: ConsentReason)
+/**
+ * Every reason the step at [stepIndex] must stop for — not the first one found (fork F2-2). One stop is one checkpoint and one trace event, however many reasons it has;
+ * never empty, because a step with no reason to stop gets no checkpoint at all.
+ */
+data class ConsentCheckpoint(val stepIndex: Int, val reasons: Set<ConsentReason>)
 
 /**
- * Loop bounds — and, since A4' phase 0, a **wall-clock** bound too.
+ * Loop bounds, and a **wall-clock** bound too.
  *
- * [maxStepWallClockMs] narrows the A0 debt this KDoc used to name as deferred ("a wall-clock limit
- * needs a clock port and is honestly deferred to A4'"). It needed no port: `withTimeout` reads the
- * dispatcher's clock, which `runTest` makes virtual, so the domain stays clock-free in the sense
- * that mattered — nothing here calls `System.currentTimeMillis()` and no test depends on real time.
+ * [maxStepWallClockMs] needs no clock port: `withTimeout` reads the dispatcher's clock, which
+ * `runTest` makes virtual, so the domain stays clock-free in the sense that mattered — nothing here
+ * calls `System.currentTimeMillis()` and no test depends on real time.
  *
- * **The cut is COOPERATIVE, not preemptive — say this plainly, because "closed" would overclaim
- * it.** `withTimeout` cancels only at a *cancellable suspension point* inside the block; it interrupts
- * a tool suspended on `delay`, a future network call, or a future MCP call — the shape
- * `AgentExecutorTest`'s wall-clock tests model. A tool blocked in **non-suspending** code is not
- * interrupted, and the budget only bounds it once it returns. Every shipped call that leaves the
- * launcher is a blocking call of that kind today, and so is the `:consumer:jvm` sandbox — so a
- * `set_timer` whose binder call hangs, or a sandbox file read stuck on I/O, is bounded by nothing
- * today. They come in two shapes, and the shapes differ in what a call that returns **after** the
- * deadline records. Both consequences below are **by reading** kotlinx.coroutines' semantics, not
- * measured:
- *  - **purely synchronous** — `ContextIntentLauncher.launch` calls `startActivity` in a plain `fun`
- *    (every Tier-0 tool), `ShortcutToolWorker` calls `startShortcut` the same way, and
- *    `SandboxToolWorker.invoke` does its file I/O on the caller's thread with no `withContext` at all.
- *    The block never suspends, and `withTimeout` hands back a value such a block returns even once
- *    the deadline has passed: the call keeps its **real** result, not [ToolResult.HandedOff];
- *  - **a blocking body inside `withContext(ioDispatcher)`** — `SystemIntentToolWorker` reaches the
- *    world this way twice: `InstalledAppsRepositoryImpl.getInstalledApps` (the `PackageManager`
- *    query every `launch_app` makes) and `AndroidActionExecutor.execute` (the `startActivity` of
- *    `launch_app` and `play_store_search`). `withContext` runs the body as a child coroutine of the
- *    timeout's scope; past the deadline that child is cancelled, the body still runs to its end, and
- *    when it returns its value is **discarded** — the child completes cancelled, and the engine
- *    records [ToolResult.HandedOff]. So a real `Observed(APP_NOT_INSTALLED)` from a `launch_app`
- *    whose app query outlived the deadline would be recorded `HandedOff`, and A0's store step, whose
- *    precondition asks for exactly that observation, would be skipped.
+ * **The cut is the engine's, not the tool's** (fork F2-1). `AgentExecutor` runs the one world call in
+ * its own scope on an injected context and waits only until this budget; then it records
+ * [ToolResult.HandedOff] and ends the plan `Blocked` (fork F2-1b — a call it stopped waiting for may
+ * still be acting, so no second call starts). Measured on JVM: with a 2 000 ms block and a 300 ms
+ * budget, an interruptible and an uninterruptible block both come back at ~300 ms under this scheme;
+ * a `withTimeout`-only shape would take the full 2 000 ms for both, and `runInterruptible` would cut
+ * only the interruptible one. Binder calls were not measured and are, by reading, of the
+ * uninterruptible kind.
  *
- * In neither shape is the wait itself shortened. The A0 debt ("a hanging tool is bounded by nothing")
- * is therefore **narrowed, not closed**: closed for a suspending hang, latent for a synchronous one.
- * Extending interruption to synchronous world calls (a dedicated thread plus
- * `Thread.interrupt`/cancellation, or a cooperative check inside each worker) is an owner question at
- * phase close (controller ruling R14), not decided by this task.
+ * **What it still does not do, named:** it does not STOP the call. A parked call runs on in the
+ * background and may complete its act after `HandedOff` is recorded; that is exactly what
+ * `HandedOff` says. It bounds how long the ENGINE waits, not how long the world takes.
  *
- * The default is an order of magnitude above the slowest path measured on the SM-A325F: the A0 ADR
- * (`ai-context/decisions.md`, the Task 15 device-acceptance section) measured the `launch_app`
- * `ToolInvoked` → `ToolObserved` window at **157–170 ms warm and 1033 ms cold**. It is a bound on a
+ * The default is an order of magnitude above the slowest path measured on the SM-A325F: the
+ * `launch_app` `ToolInvoked` → `ToolObserved` window is **157–170 ms warm and 1033 ms cold**. It is a bound on a
  * **hang**, not a latency policy: a tool that takes 9 seconds is not the failure this exists to
  * catch, and tightening it toward the measured numbers would start failing correct work on a cold
  * or loaded device.
@@ -72,7 +56,7 @@ data class RuntimeBudget(
     val maxStepWallClockMs: Long = 10_000,
 ) {
     companion object {
-        /** A0's default: two steps of headroom over the one plan shape that exists. */
+        /** The default budget. */
         val Default = RuntimeBudget(maxSteps = 8, maxConsecutiveFailures = 2)
     }
 }
@@ -103,7 +87,7 @@ data class AgentSession(
         copy(state = next).record(TraceEvent.SessionEnded(next))
 
     /**
-     * The restart transition (Task 12). A session that outlived its process is presented as
+     * The restart transition. A session that outlived its process is presented as
      * [ExecutionState.Paused] and never resumed silently — the user asked for this minutes or days
      * ago, and continuing without asking would be the system deciding on their behalf.
      *
@@ -127,28 +111,97 @@ data class AgentSession(
      * from the persisted cursor — which puts a pending consent checkpoint back on screen rather than
      * stepping past it.
      *
-     * **Staleness, both layers, named here because this is the function that resumes** (A4' phase 0,
-     * spec §3 0.3; owner fork F0-3 — phase 0 decides and names, phase 2 builds what reacts, exactly
-     * as §6.4 divides it):
+     * **Staleness, both layers, named here because this is the function that resumes** (fork F0-3):
      *
      *  - **Layer 1 — the engine's own observations.** This continues from the persisted cursor and
      *    nothing re-plans, so an observation taken before the pause is acted on however stale it has
-     *    become (A0 acceptance §12.8: a session that already observed `APP_NOT_INSTALLED` opens the
-     *    store even if the app was installed while the plan sat paused). **Addressed to phase 2**,
-     *    where re-planning on partial failure is the same mechanism and where
-     *    `PlanningRequest.priorObservations` is the input it needs — you cannot react to a re-check
-     *    without something that re-plans.
+     *    become (a session that already observed `APP_NOT_INSTALLED` opens the store even if the app
+     *    was installed while the plan sat paused). **Handled in
+     *    `ResumeAgentSessionUseCase`, not here:** a plan in which nothing has acted is planned afresh
+     *    ([replansOnResume]), and if that fresh look finds no plan the stale session ends
+     *    [ExecutionState.Failed] rather than continuing. A plan the MODEL wrote in which a step acted
+     *    (fork 3b-A, B-10), with no call in flight, does not continue from this cursor either: its remainder — the steps
+     *    after the last act — goes back for an interpretation card, every app re-bound on the device and
+     *    nothing run before «Выполнить» (`Resumption.NeedsCard`). What still continues from this cursor
+     *    on pre-pause observations, named and not closed: a deterministic plan that acted, an undo, and a
+     *    call in flight (resumed once, `DOC-HMA-1`). And inside a remainder, a finished step's recorded
+     *    output IS a pre-pause observation, used as recorded on purpose — re-running that act to read it
+     *    afresh would perform it twice; value arguments (a duration, a time, an address) are not re-read.
      *  - **Layer 2 — a source's own snapshot.** `ShortcutRefreshTrigger.start()` runs once per
      *    process and observes **shortcut** changes; a grant of the `android.app.role.HOME` role is
-     *    not one, so the dynamic catalog stays empty until a restart (A1″ acceptance finding (b),
-     *    measured). **Named EXCLUDED from A4' with its own address**: it is a property of one
-     *    Android source's refresh trigger, not of the engine, and criterion 3 §10 admits an excluded
-     *    layer provided it is named rather than implied absent. It belongs to whichever block next
-     *    touches `ShortcutToolSource`.
+     *    not one, so the dynamic catalog stays empty until a restart (measured). **Excluded from the
+     *    engine, named here**: it is a property of one Android source's refresh trigger, not of the
+     *    engine. It belongs to whichever block next touches `ShortcutToolSource`.
      *
      * Neither is closed by the wall-clock budget, and the budget must not be mistaken for them: it
      * bounds how long **one call** may take, not how old a **fact** may be.
      */
     fun resumed(): AgentSession =
         copy(state = ExecutionState.Running).record(TraceEvent.SessionResumed)
+
+    /**
+     * Whether «Продолжить» on this paused session plans the goal AFRESH rather than picking up at the
+     * cursor (fork F2-3.1; staleness layer 1).
+     *
+     * True exactly when nothing can have acted yet, so looking again cannot do anything twice:
+     *  - no result is `Effected` or `HandedOff` — only looks (`Observed`) and failures;
+     *  - no call is in flight ([midStepInvocation]) — a call cut off by the process's death may have
+     *    acted, and resuming it once is what `DOC-HMA-1` requires;
+     *  - the plan is not an undo ([Compensation.isUndo]) — its goal is the original goal, and planning
+     *    it again would redo what it undoes.
+     *
+     * One predicate for two readers: `ResumeAgentSessionUseCase` acts on it, and the paused card picks
+     * its body by it (F2-3.2), so the card cannot promise one thing while the button does another.
+     * When this is true but the fresh look finds NO plan (`start.planning(paused.goal)` answers
+     * `NoPlan`), the stale session ends [ExecutionState.Failed] instead of continuing — the card then
+     * reads «План не удалось завершить», not a promise of a fresh look that a stale continuation would
+     * have broken. When the fresh look finds a
+     * target the user must pick again (`Unresolved`, a 2b pick), the goal goes back
+     * to the route, which asks again; the look is still fresh, so the card's promise holds.
+     *
+     * **Where the promise no longer holds word for word, named.** When this is FALSE for a plan the MODEL wrote in which a step acted, with no call in
+     * flight, «Продолжить» does not pick up at the cursor: it shows the REMAINDER's interpretation card first
+     * (`Resumption.NeedsCard` — the steps after the last act, every app bound again on the device), and
+     * nothing runs before «Выполнить». The paused card still picks its body by this predicate, so it reads
+     * «Продолжите — и Sidr возьмётся с того места, где остановился» — true of where the rest begins, silent
+     * about the card that comes first.
+     */
+    fun replansOnResume(): Boolean =
+        state == ExecutionState.Paused &&
+            !Compensation.isUndo(plan) &&
+            midStepInvocation() == null &&
+            observations.values.none { it is ToolResult.Effected || it is ToolResult.HandedOff }
+}
+
+/**
+ * Whether the clock stopped this plan on a call that may still be acting (fork F2-1b): `Blocked`,
+ * with `HandedOff` at the step before the cursor. **One evidence for both secondary actions of a finished
+ * card** — «Отменить» (`UndoAgentSessionUseCase.review`) and «Повторить остаток»
+ * (`ResumeAgentSessionUseCase.remainder`): each is a
+ * world call, and starting one beside a call that may still act breaks the order the plan promised.
+ *
+ * It is not the only shape `AgentExecutor` produces with that pair: a step-budget stop after a genuine
+ * `HandedOff` ends there too (today unreachable on Android: a model plan is at most the budget's length).
+ * The direction is safe either way — both actions are withheld on the same evidence, an outcome that was
+ * never seen.
+ */
+internal fun AgentSession.cutCallMayStillAct(): Boolean =
+    state == ExecutionState.Blocked && observations[cursor - 1] is ToolResult.HandedOff
+
+/**
+ * The [TraceEvent.ToolInvoked] event of the step whose tool call has been decided but not yet
+ * performed, or `null` if [AgentSession] is not currently mid-step. The resume rule
+ * ([AgentSession.replansOnResume]) reads the SAME predicate the engine does, rather than a copy.
+ *
+ * **It reads the last `ToolInvoked`, not the last trace event, and that difference is the whole
+ * behaviour.** The restart path appends [TraceEvent.SessionPaused] and
+ * [TraceEvent.SessionResumed] *after* the pending `ToolInvoked`; keyed on the trace tail the predicate
+ * answered `null` on exactly the shape it exists to recognise, and one granted consent paid for two
+ * executions (`DOC-HMA-1`). "The last `ToolInvoked` has no `ToolObserved` for its index" is the same
+ * predicate without the adjacency assumption.
+ */
+internal fun AgentSession.midStepInvocation(): TraceEvent.ToolInvoked? {
+    val last = trace.events.filterIsInstance<TraceEvent.ToolInvoked>().lastOrNull() ?: return null
+    val alreadyObserved = trace.events.any { it is TraceEvent.ToolObserved && it.index == last.index }
+    return if (alreadyObserved) null else last
 }

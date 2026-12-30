@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.first
 import javax.inject.Inject
 
 /**
- * Centralises the Phase-7 background-suggestions gate so scheduling and worker execution share the
+ * Centralises the background-suggestions gate so scheduling and worker execution share the
  * same fail-closed policy.
  */
 class SuggestionPrecomputeGate @Inject constructor(

@@ -3,9 +3,12 @@ package com.sidr.launcher.domain.memory.alias
 import com.sidr.launcher.core.testing.FakeAliasStore
 import com.sidr.launcher.core.testing.FakeInstalledAppsRepository
 import com.sidr.launcher.domain.model.InstalledApp
+import com.sidr.launcher.domain.result.OperationError
+import com.sidr.launcher.domain.result.OperationResult
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AliasManagementUseCasesTest {
@@ -30,6 +33,17 @@ class AliasManagementUseCasesTest {
         DeleteAliasUseCase(store).delete("bank")
 
         assertEquals(0, store.observeAll().first().size)
+    }
+
+    @Test
+    fun `prune deletes nothing when the app list cannot be read`() = runTest {
+        apps.errorToReturn = OperationError.UnknownError()
+        store.upsert(Alias("keep", AliasTarget.App("com.a"), 1L))
+
+        val result = PruneUnavailableAliasesUseCase(store, apps).prune()
+
+        assertEquals(1, store.observeAll().first().size)
+        assertTrue(result is OperationResult.Failure)
     }
 
     @Test

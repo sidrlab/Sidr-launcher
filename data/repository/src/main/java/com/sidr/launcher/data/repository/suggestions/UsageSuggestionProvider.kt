@@ -15,10 +15,10 @@ import javax.inject.Inject
 import kotlin.math.exp
 
 /**
- * Zero-permission provider: recency + frequency over [UsageHistoryRepository] (Phase 7, Block U1).
+ * Zero-permission provider: recency + frequency over [UsageHistoryRepository].
  *
  * `packageName` is used as both [Suggestion.label] and [Suggestion.actionId] — there is no app-label
- * lookup at this layer (the real display label is resolved by Block W's UI, same as the rest of the
+ * lookup at this layer (the real display label is resolved by the UI, same as the rest of the
  * domain suggestion model). Recency decays exponentially over [RECENT_HORIZON_MS]; frequency is the
  * launch count normalised against the most-used app in the set. Always contributes once any usage
  * history exists, independent of every optional permission (the U6 degrade contract).

@@ -37,8 +37,8 @@ class HandleUserCommandUseCaseTest {
 
     // Fire-and-forget recording (HandleUserCommandUseCase.handle → recordingScope.launch) is driven
     // deterministically: the scope shares this StandardTestDispatcher's scheduler with runTest, so a
-    // queued recordMatch runs only when the test calls advanceUntilIdle() — replacing the former
-    // Dispatchers.Unconfined "runs in-place" reliance (Block H, step H-c).
+    // queued recordMatch runs only when the test calls advanceUntilIdle(), so no test relies on
+    // Dispatchers.Unconfined running in place.
     private val testDispatcher = StandardTestDispatcher()
     private val recordingScope = CoroutineScope(testDispatcher + SupervisorJob())
 
@@ -68,6 +68,9 @@ class HandleUserCommandUseCaseTest {
         val action = fakeExecutor.executedActions.single()
         assertTrue(action is ExecutableAction.LaunchAppAction)
         assertEquals("org.telegram.messenger", (action as ExecutableAction.LaunchAppAction).packageName)
+        // A claimed launch is resolved before the gate and that read is reused after it: the
+        // installed apps are read exactly once, not once per side of the gate.
+        assertEquals(1, fakeRepo.callCount)
     }
 
     @Test fun `high-confidence search executes via executor`() = runTest(testDispatcher) {
@@ -130,6 +133,8 @@ class HandleUserCommandUseCaseTest {
         assertTrue(outcome is CommandOutcome.Suggest)
         assertEquals(0.60f, (outcome as CommandOutcome.Suggest).confidence)
         assertEquals(0, fakeExecutor.callCount)
+        // Below the auto-execute threshold a launch is never resolved: no installed-apps read at all.
+        assertEquals(0, fakeRepo.callCount)
     }
 
     @Test fun `confidence exactly at suggest threshold suggests, not low`() = runTest(testDispatcher) {
@@ -207,7 +212,7 @@ class HandleUserCommandUseCaseTest {
     @Test fun `OPEN_ASSISTANT routes to OpenAssistant, not executor`() = runTest(testDispatcher) {
         matcherReturns(LauncherIntent.SimpleCommandIntent(SimpleCommand.OPEN_ASSISTANT), 0.95f)
 
-        assertEquals(CommandOutcome.OpenAssistant, useCase.handle("assistant"))
+        assertEquals(CommandOutcome.OpenAssistant(question = null), useCase.handle("assistant"))
         assertEquals(0, fakeExecutor.callCount)
     }
 
@@ -249,7 +254,7 @@ class HandleUserCommandUseCaseTest {
         assertEquals(0, fakeExecutor.callCount)
     }
 
-    // ── Intent-match history recording (Block F, F5) — best-effort side effect ─
+    // ── Intent-match history recording — best-effort side effect ─
 
     // Recording is fire-and-forget on the shared testDispatcher scheduler: handle() returns before
     // the record is written, so the recording assertions run advanceUntilIdle() first to flush the
@@ -316,7 +321,7 @@ class HandleUserCommandUseCaseTest {
         assertEquals(CommandOutcome.Executed, useCase.handle("open telegram"))
     }
 
-    // ── Feature-flag gate (Block F remediation) ──────────────────────────────
+    // ── Feature-flag gate ────────────────────────────────────────────────────
 
     @Test fun `flag disabled — match is NOT recorded even when history repo is wired`() = runTest(testDispatcher) {
         val history = RecordingIntentMatchHistory()
@@ -365,6 +370,341 @@ class HandleUserCommandUseCaseTest {
         assertTrue("Record must be skipped when getFlags() throws", history.recorded.isEmpty())
     }
 
+    // ── Forks F1-2, F1-3: a launch's confidence is earned ─────────────────────────────────────────
+    // Fixtures (R14-43): the installed label "Lumora" (net.fixture.alpha), the uninstalled "corvane",
+    // and the installed "Pack and Send" (net.fixture.parcel). "lumora studio" extends the installed
+    // label ON PURPOSE — that is the case under test there. Every expected value is compared by
+    // equality, never by `contains`, so a shared substring cannot blind an assertion.
+
+    @Test fun `a launch whose app name carries a second goal does not claim confidence`() = runTest(testDispatcher) {
+        fakeRepo.appsToReturn = listOf(InstalledApp("net.fixture.alpha", "Lumora"))
+        matcherReturns(LauncherIntent.LaunchAppIntent("corvane and send the report"), 0.90f)
+
+        assertEquals(CommandOutcome.LowConfidence, useCase.handle("open corvane and send the report"))
+        assertEquals(0, fakeExecutor.callCount)
+    }
+
+    /**
+     * Fork F1-3: an installed brand followed by more words is a fact about the WORLD
+     * — the user named a variant that is not installed ("открой youtube music", "google maps" on a
+     * phone that labels Maps «Карты») — so `NoAppFound` is still claimed and step (2) of
+     * `RouteCommandUseCase` still offers the store. A prefix rule would withdraw this; it is
+     * deferred until offline understanding exists (idea N in `docs/improvements-ru.md`). Re-adding it must delete
+     * this test on purpose.
+     */
+    @Test fun `a launch naming an installed brand's variant that is not installed is still claimed`() = runTest(testDispatcher) {
+        fakeRepo.appsToReturn = listOf(InstalledApp("net.fixture.alpha", "Lumora"))
+        matcherReturns(LauncherIntent.LaunchAppIntent("lumora studio"), 0.90f)
+
+        assertEquals(
+            CommandOutcome.Message(CommandMessage.NoAppFound("lumora studio")),
+            useCase.handle("открой lumora studio"),
+        )
+    }
+
+    /**
+     * The second goal is asked only AFTER the whole name failed to resolve (fork F1-2). An
+     * installed app whose own label reads like a second goal must still launch.
+     */
+    @Test fun `an installed app whose own name carries a conjunction and a verb still launches`() = runTest(testDispatcher) {
+        fakeRepo.appsToReturn = listOf(InstalledApp("net.fixture.parcel", "Pack and Send"))
+        matcherReturns(LauncherIntent.LaunchAppIntent("pack and send"), 0.90f)
+
+        assertEquals(CommandOutcome.Executed, useCase.handle("open pack and send"))
+        val action = fakeExecutor.executedActions.single() as ExecutableAction.LaunchAppAction
+        assertEquals("net.fixture.parcel", action.packageName)
+    }
+
+    /**
+     * The history row must not claim a confidence that did not govern the outcome (DOC-ILM-3's
+     * spirit). Stored as a Double, 0.30f reads back as 0.3000000119… — hence the tolerance, here and
+     * in any query of the table.
+     */
+    @Test fun `an unearned launch is recorded with the confidence it earned, not the one it claimed`() = runTest(testDispatcher) {
+        val history = RecordingIntentMatchHistory()
+        val useCaseWithHistory = useCaseWith(history)
+        fakeRepo.appsToReturn = listOf(InstalledApp("net.fixture.alpha", "Lumora"))
+        matcherReturns(LauncherIntent.LaunchAppIntent("corvane and send the report"), 0.90f)
+
+        useCaseWithHistory.handle("open corvane and send the report")
+        advanceUntilIdle() // flush the fire-and-forget recordMatch
+
+        assertEquals(0.30, history.recorded.single().confidence, 0.0001)
+    }
+
+    // ── A confident search yields to a reachable model ──────────────────────────────────────────────
+    // `yieldToModel` is the router's «the model is reachable» (not local-only, a provider, the network).
+    // FastPath then does not run a confident search: it hands the search over
+    // (`FastPathYield.Search`) and answers `LowConfidence`, so the router asks the model. Without the model it
+    // searches exactly as before. Every query word is invented or ordinary; equality, never `contains`.
+
+    @Test fun `a confident search yields to the model when asked to - nothing executes`() = runTest(testDispatcher) {
+        matcherReturns(LauncherIntent.SearchIntent("лучший рецепт шашлыка", SearchTarget.WEB), 0.90f)
+
+        val answer = useCase.answer("найди лучший рецепт шашлыка", yieldToModel = true)
+
+        assertEquals(CommandOutcome.LowConfidence, answer.outcome)
+        assertEquals(
+            FastPathYield.Search(LauncherIntent.SearchIntent("лучший рецепт шашлыка", SearchTarget.WEB)),
+            answer.yielded,
+        )
+        assertEquals("nothing is executed before the model is asked", 0, fakeExecutor.callCount)
+    }
+
+    @Test fun `a confident search is executed as before when the model is not reachable`() = runTest(testDispatcher) {
+        matcherReturns(LauncherIntent.SearchIntent("лучший рецепт шашлыка", SearchTarget.WEB), 0.90f)
+
+        val answer = useCase.answer("найди лучший рецепт шашлыка", yieldToModel = false)
+
+        assertEquals(CommandOutcome.Executed, answer.outcome)
+        assertEquals(
+            ExecutableAction.OpenSearchAction("лучший рецепт шашлыка", SearchTarget.WEB),
+            fakeExecutor.executedActions.single(),
+        )
+        assertEquals(null, answer.yielded)
+    }
+
+    /**
+     * The yield is a ROUTE, not a confidence. The row says what the matcher claimed and the gate
+     * acted on (0.90, `SEARCH`), so it stays comparable with the rows of a search that did not yield.
+     */
+    @Test fun `a yielded search records the matcher's confidence`() = runTest(testDispatcher) {
+        val history = RecordingIntentMatchHistory()
+        val useCaseWithHistory = useCaseWith(history)
+        matcherReturns(LauncherIntent.SearchIntent("лучший рецепт шашлыка", SearchTarget.WEB), 0.90f)
+
+        val answer = useCaseWithHistory.answer("найди лучший рецепт шашлыка", yieldToModel = true)
+        advanceUntilIdle() // flush the fire-and-forget recordMatch
+
+        assertEquals(CommandOutcome.LowConfidence, answer.outcome)
+        val record = history.recorded.single()
+        assertEquals(IntentMatchType.SEARCH, record.matchType)
+        assertEquals(0.90, record.confidence, 0.0001)
+    }
+
+    /**
+     * The router runs a yielded search only after `answer` has already recorded the command once; running it must
+     * not write a second row. The history here is wired and enabled — a `runYielded` that recorded would succeed.
+     */
+    @Test fun `runYielded executes the search and records nothing`() = runTest(testDispatcher) {
+        val history = RecordingIntentMatchHistory()
+        val useCaseWithHistory = useCaseWith(history)
+
+        val outcome = useCaseWithHistory.runYielded(
+            FastPathYield.Search(LauncherIntent.SearchIntent("лучший рецепт шашлыка", SearchTarget.WEB)),
+        )
+        advanceUntilIdle() // flush anything a recording would have launched
+
+        assertEquals(CommandOutcome.Executed, outcome)
+        assertEquals(
+            ExecutableAction.OpenSearchAction("лучший рецепт шашлыка", SearchTarget.WEB),
+            fakeExecutor.executedActions.single(),
+        )
+        assertTrue("runYielded must not record a second intent_match row", history.recorded.isEmpty())
+    }
+
+    /** Only a search yields: a launch, a settings route and a simple command answer exactly as without the model. */
+    @Test fun `a launch, a setting and a simple command never yield`() = runTest(testDispatcher) {
+        fakeRepo.appsToReturn = listOf(InstalledApp("net.fixture.calc", "Калькулятор"))
+
+        matcherReturns(LauncherIntent.LaunchAppIntent("калькулятор"), 0.90f)
+        val launchYielding = useCase.answer("открой калькулятор", yieldToModel = true)
+        val launchNot = useCase.answer("открой калькулятор", yieldToModel = false)
+
+        matcherReturns(LauncherIntent.OpenSettingsIntent(), 0.95f)
+        val settingsYielding = useCase.answer("настройки", yieldToModel = true)
+        val settingsNot = useCase.answer("настройки", yieldToModel = false)
+
+        matcherReturns(LauncherIntent.SimpleCommandIntent(SimpleCommand.HELP), 0.95f)
+        val helpYielding = useCase.answer("помощь", yieldToModel = true)
+        val helpNot = useCase.answer("помощь", yieldToModel = false)
+
+        // The two other confident web intents the KDoc names — an address and a store search.
+        matcherReturns(LauncherIntent.OpenUrlIntent("https://lumora.com"), 0.90f)
+        val urlYielding = useCase.answer("lumora.com", yieldToModel = true)
+        val urlNot = useCase.answer("lumora.com", yieldToModel = false)
+
+        matcherReturns(LauncherIntent.PlayStoreSearchIntent("lumora"), 0.90f)
+        val storeYielding = useCase.answer("установи lumora", yieldToModel = true)
+        val storeNot = useCase.answer("установи lumora", yieldToModel = false)
+
+        assertEquals(FastPathAnswer(CommandOutcome.Executed), launchYielding)
+        assertEquals(launchNot, launchYielding)
+        assertEquals(FastPathAnswer(CommandOutcome.OpenSettings), settingsYielding)
+        assertEquals(settingsNot, settingsYielding)
+        assertEquals(FastPathAnswer(CommandOutcome.Message(CommandMessage.Help)), helpYielding)
+        assertEquals(helpNot, helpYielding)
+        assertEquals("an address is opened, not yielded", FastPathAnswer(CommandOutcome.Executed), urlYielding)
+        assertEquals(urlNot, urlYielding)
+        assertEquals("a store search is run, not yielded", FastPathAnswer(CommandOutcome.Executed), storeYielding)
+        assertEquals(storeNot, storeYielding)
+        assertEquals(
+            "each ran both times",
+            listOf(
+                ExecutableAction.LaunchAppAction("net.fixture.calc"),
+                ExecutableAction.LaunchAppAction("net.fixture.calc"),
+                ExecutableAction.OpenUrlAction("https://lumora.com"),
+                ExecutableAction.OpenUrlAction("https://lumora.com"),
+                ExecutableAction.PlayStoreSearchAction("lumora"),
+                ExecutableAction.PlayStoreSearchAction("lumora"),
+            ),
+            fakeExecutor.executedActions,
+        )
+    }
+
+    /**
+     * A search the matcher made out of a domain-shaped but UNSAFE
+     * address — `UrlDetector`'s `SearchFallback`: a non-ASCII host (the Cyrillic «а» of a homograph), punycode, an
+     * unknown TLD, an address with a query — is FastPath's defence («never open, search»), not a reading of a search.
+     * It is never handed to the model, which could read it back as `open_url`: FastPath searches it as before. The
+     * precondition pins that each fixture really is that case for the real `UrlDetector`.
+     */
+    @Test fun `an ambiguous address is searched by FastPath and never yielded`() = runTest(testDispatcher) {
+        val addresses = listOf("https://\u0430pple.com", "xn--80ak6aa92e.com", "lumora.zzq", "lumora.com/?q=x")
+
+        addresses.forEach { address ->
+            val fallback = UrlDetector.classify(CommandNormalizer.normalize(address)) as UrlClassification.SearchFallback
+            matcherReturns(LauncherIntent.SearchIntent(fallback.term, SearchTarget.WEB), 0.90f)
+
+            val answer = useCase.answer(address, yieldToModel = true)
+
+            assertEquals(address, FastPathAnswer(CommandOutcome.Executed), answer)
+            assertEquals(address, ExecutableAction.OpenSearchAction(fallback.term, SearchTarget.WEB), fakeExecutor.executedActions.last())
+        }
+        assertEquals("each address was searched once", addresses.size, fakeExecutor.callCount)
+    }
+
+    /**
+     * The same defence when the address follows a VERB. «найди <адрес>»
+     * is a search whose REMAINDER `UrlDetector` refuses to open; «открой <адрес>» is a launch whose name — the same
+     * remainder — is no app (`RuleBasedIntentMatcher` opens only a safe address after a launch verb). Neither is handed
+     * to the model, which could read the address back as `open_url` in the user's own words — a reading that owes no
+     * card (D3) — so FastPath answers both exactly as with the model unreachable: the search runs, and
+     * «нет такого приложения» is decided (the router's step (2) offers the store). The precondition pins that each
+     * remainder really is `SearchFallback` for the real `UrlDetector` while the WHOLE command is not: a predicate that
+     * judged the whole command could not see it.
+     */
+    @Test fun `a verb followed by an unsafe address is never yielded`() = runTest(testDispatcher) {
+        fakeRepo.appsToReturn = listOf(InstalledApp("net.fixture.calc", "Калькулятор"))
+        val addresses = listOf("https://\u0430pple.com", "xn--80ak6aa92e.com", "lumora.zzq", "lumora.com/?q=x")
+
+        addresses.forEach { address ->
+            assertTrue(address, UrlDetector.classify(address) is UrlClassification.SearchFallback)
+            assertEquals(address, UrlClassification.None, UrlDetector.classify("найди $address"))
+
+            matcherReturns(LauncherIntent.SearchIntent(address, SearchTarget.WEB), 0.90f)
+            val search = useCase.answer("найди $address", yieldToModel = true)
+            assertEquals(address, FastPathAnswer(CommandOutcome.Executed), search)
+            assertEquals(address, ExecutableAction.OpenSearchAction(address, SearchTarget.WEB), fakeExecutor.executedActions.last())
+
+            matcherReturns(LauncherIntent.LaunchAppIntent(address), 0.90f)
+            val launch = useCase.answer("открой $address", yieldToModel = true)
+            assertEquals(address, FastPathAnswer(CommandOutcome.Message(CommandMessage.NoAppFound(address))), launch)
+        }
+        assertEquals("each search ran once; no launch ran", addresses.size, fakeExecutor.callCount)
+    }
+
+    /**
+     * The defence holds for an unsafe address that is not the
+     * whole remainder — (a) among other words («найди <адрес> отзывы», «открой сайт <адрес>») and (b) touched by
+     * punctuation or quotes («<адрес>.», «<адрес>,», «<адрес>!», ««<адрес>»», «"<адрес>"»), which `CommandNormalizer`
+     * keeps. The precondition pins that `UrlDetector` alone answers no unsafe address for each remainder — a one-token predicate would let every one of them
+     * through — and FastPath answers each exactly as with
+     * the model unreachable: the search runs, «нет такого приложения» is decided.
+     */
+    @Test fun `an unsafe address among other words or touched by punctuation is never yielded`() = runTest(testDispatcher) {
+        fakeRepo.appsToReturn = listOf(InstalledApp("net.fixture.calc", "Калькулятор"))
+        val searches = UNSAFE_TOUCHED + "https://\u0430pple.com отзывы"
+        val launches = UNSAFE_TOUCHED + "сайт https://\u0430pple.com"
+
+        (searches + launches).forEach { remainder ->
+            assertTrue(remainder, UrlDetector.classify(remainder) !is UrlClassification.SearchFallback)
+        }
+        searches.forEach { remainder ->
+            matcherReturns(LauncherIntent.SearchIntent(remainder, SearchTarget.WEB), 0.90f)
+            assertEquals(remainder, FastPathAnswer(CommandOutcome.Executed), useCase.answer("найди $remainder", yieldToModel = true))
+            assertEquals(remainder, ExecutableAction.OpenSearchAction(remainder, SearchTarget.WEB), fakeExecutor.executedActions.last())
+        }
+        launches.forEach { remainder ->
+            matcherReturns(LauncherIntent.LaunchAppIntent(remainder), 0.90f)
+            assertEquals(
+                remainder,
+                FastPathAnswer(CommandOutcome.Message(CommandMessage.NoAppFound(remainder))),
+                useCase.answer("открой $remainder", yieldToModel = true),
+            )
+        }
+        assertEquals("each search ran once; no launch ran", searches.size, fakeExecutor.callCount)
+    }
+
+    /**
+     * The control: a verb command naming a SAFE, ASCII, domain-shaped address —
+     * among other words, bare, or touched by a full stop — still yields to the model, a search as a search and a
+     * launch as a missing app. The token-wise reading takes nothing from a search or a launch whose address is safe.
+     */
+    @Test fun `a verb command naming a safe address still yields as before`() = runTest(testDispatcher) {
+        fakeRepo.appsToReturn = listOf(InstalledApp("net.fixture.calc", "Калькулятор"))
+        val searches = listOf("отзывы о lumora.com", "lumora.com", "lumora.com.")
+        val launches = listOf("сайт lumora.com")
+
+        searches.forEach { remainder ->
+            matcherReturns(LauncherIntent.SearchIntent(remainder, SearchTarget.WEB), 0.90f)
+            assertEquals(
+                remainder,
+                FastPathAnswer(CommandOutcome.LowConfidence, FastPathYield.Search(LauncherIntent.SearchIntent(remainder, SearchTarget.WEB))),
+                useCase.answer("найди $remainder", yieldToModel = true),
+            )
+        }
+        launches.forEach { remainder ->
+            matcherReturns(LauncherIntent.LaunchAppIntent(remainder), 0.90f)
+            assertEquals(
+                remainder,
+                FastPathAnswer(CommandOutcome.LowConfidence, FastPathYield.MissingApp(CommandMessage.NoAppFound(remainder))),
+                useCase.answer("открой $remainder", yieldToModel = true),
+            )
+        }
+        assertEquals("nothing is executed before the model is asked", 0, fakeExecutor.callCount)
+    }
+
+    // ── «No such app» yields to a reachable model ────────────────────────────────────────────────────
+    // With the model reachable (`yieldToModel`) a confident launch whose name resolves to
+    // nothing is not answered «нет такого приложения» by FastPath: it hands the fact over
+    // (`FastPathYield.MissingApp`) and answers `LowConfidence`, so the router asks the model, which may correct
+    // the name. Without the model it is `NoAppFound` exactly as before, and step (2) offers the store.
+    // «клод» is installed nowhere here; «Lumora» is the only installed label.
+
+    @Test fun `a launch of a name that is not installed yields when asked to`() = runTest(testDispatcher) {
+        fakeRepo.appsToReturn = listOf(InstalledApp("net.fixture.alpha", "Lumora"))
+        matcherReturns(LauncherIntent.LaunchAppIntent("клод"), 0.90f)
+
+        val yielding = useCase.answer("открой клод", yieldToModel = true)
+        val notYielding = useCase.answer("открой клод", yieldToModel = false)
+
+        assertEquals(
+            FastPathAnswer(CommandOutcome.LowConfidence, FastPathYield.MissingApp(CommandMessage.NoAppFound("клод"))),
+            yielding,
+        )
+        assertEquals(
+            "without the model: «нет такого приложения», byte for byte as before",
+            FastPathAnswer(CommandOutcome.Message(CommandMessage.NoAppFound("клод"))),
+            notYielding,
+        )
+        assertEquals(0, fakeExecutor.callCount)
+    }
+
+    /**
+     * A name that carries a second goal is the PARSE's failure, not the
+     * world's — its claim is withdrawn (`LowConfidence`, undecided) and nothing is yielded, with or without the
+     * model, so the router hands the whole command on as undecided text and never offers the store for it.
+     */
+    @Test fun `a launch whose name carries a second goal stays LowConfidence with nothing yielded`() = runTest(testDispatcher) {
+        fakeRepo.appsToReturn = listOf(InstalledApp("net.fixture.alpha", "Lumora"))
+        matcherReturns(LauncherIntent.LaunchAppIntent("corvane and send the report"), 0.90f)
+
+        assertEquals(FastPathAnswer(CommandOutcome.LowConfidence), useCase.answer("open corvane and send the report", yieldToModel = true))
+        assertEquals(FastPathAnswer(CommandOutcome.LowConfidence), useCase.answer("open corvane and send the report", yieldToModel = false))
+        assertEquals(0, fakeExecutor.callCount)
+    }
+
     // ── helpers ──────────────────────────────────────────────────────────────
 
     private fun matcherReturns(intent: LauncherIntent, confidence: Float) {
@@ -402,5 +742,20 @@ class HandleUserCommandUseCaseTest {
             if (throwOnRecord) throw RuntimeException("boom")
             return result
         }
+    }
+
+    private companion object {
+        /**
+         * One unsafe address (the Cyrillic «а», U+0430, of a homograph) touched by what a typed command carries and
+         * `CommandNormalizer` keeps: a full stop (an empty last label for `UrlDetector`), a comma and an exclamation mark
+         * (the TLD is no longer letters), guillemets and straight quotes (the scheme reads «https / "https).
+         */
+        val UNSAFE_TOUCHED = listOf(
+            "https://\u0430pple.com.",
+            "https://\u0430pple.com,",
+            "https://\u0430pple.com!",
+            "«https://\u0430pple.com»",
+            "\"https://\u0430pple.com\"",
+        )
     }
 }

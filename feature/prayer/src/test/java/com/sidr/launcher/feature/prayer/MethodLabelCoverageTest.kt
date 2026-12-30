@@ -6,7 +6,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Anti-drift guard (Task 7 fix-round, reviewer finding). [com.sidr.launcher.domain.prayer.CalculationMethodId]
+ * Anti-drift guard. [com.sidr.launcher.domain.prayer.CalculationMethodId]
  * wraps a plain `String` key (a non-sealed value class), so [methodLabelResId]'s `when` can never be
  * made compiler-exhaustive by the Kotlin compiler the way an enum `when` can. Without this test, a
  * method added to [SupportedPrayerMethods.ALL] without a matching branch in [methodLabelResId] would

@@ -20,12 +20,12 @@ sealed interface LauncherIntent {
         val command: SimpleCommand,
     ) : LauncherIntent
 
-    /** Open a high-confidence, safe web address (AIL-2). [url] carries an explicit http(s) scheme. */
+    /** Open a high-confidence, safe web address. [url] carries an explicit http(s) scheme. */
     data class OpenUrlIntent(
         val url: String,
     ) : LauncherIntent
 
-    /** Search the Play Store for an app by name (AIL-2 — "install <app>"). */
+    /** Search the Play Store for an app by name ("install <app>"). */
     data class PlayStoreSearchIntent(
         val query: String,
     ) : LauncherIntent

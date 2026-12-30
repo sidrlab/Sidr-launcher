@@ -21,8 +21,8 @@ import java.io.IOException
 import javax.inject.Inject
 
 /**
- * DataStore-backed [AiProviderConfigRepository] over the shared `sidr_preferences` store (Block E
- * pattern) — the config is the **non-secret** part of a provider (opaque id + base URL + free-text
+ * DataStore-backed [AiProviderConfigRepository] over the shared `sidr_preferences` store
+ * — the config is the **non-secret** part of a provider (opaque id + base URL + free-text
  * model + optional display name). The API key is NOT here; it lives in the Keystore-backed
  * `SecureSecretStore` (separate `sidr_secrets` store).
  *

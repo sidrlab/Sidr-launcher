@@ -20,7 +20,7 @@ import kotlinx.coroutines.flow.callbackFlow
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * Android implementation of the [SpeechInputSource] port (Phase 7, Block T) over the framework
+ * Android implementation of the [SpeechInputSource] port over the framework
  * [android.speech.SpeechRecognizer].
  *
  * **On-device preferred (Fork F7-1).** When the platform exposes an on-device recognizer

@@ -9,7 +9,7 @@ import com.sidr.launcher.domain.permission.PermissionFeature
 import com.sidr.launcher.domain.permission.PermissionStatus
 
 /**
- * Android implementation of the [PermissionChecker] port (Block G).
+ * Android implementation of the [PermissionChecker] port.
  *
  * This is the single place that maps a [PermissionFeature] to its concrete manifest permission
  * string — that platform knowledge is kept out of `:domain`. Reports GRANTED/DENIED via

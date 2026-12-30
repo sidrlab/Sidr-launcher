@@ -6,13 +6,15 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.sidr.launcher.data.repository.db.migrations.Migration1To2
 import com.sidr.launcher.data.repository.db.migrations.Migration2To3
 import com.sidr.launcher.data.repository.db.migrations.Migration3To4
+import com.sidr.launcher.data.repository.db.migrations.Migration4To5
+import com.sidr.launcher.data.repository.db.migrations.Migration5To6
+import com.sidr.launcher.data.repository.db.migrations.Migration6To7
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * Instrumented migration runway test (Block F, step F8.5 / Fork 2; v1->v2 case added Stage-2
- * S2-1 Task 9).
+ * Instrumented migration runway test (Fork 2).
  *
  * Validates that the v1 golden schema (schemas/1.json) matches what Room actually creates.
  * This is the baseline for all future migrations: any entity change must bump the version,
@@ -88,6 +90,39 @@ class MigrationTest {
         helper.createDatabase(TEST_DB, 1).close()
 
         helper.runMigrationsAndValidate(TEST_DB, 4, true, Migration1To2, Migration2To3, Migration3To4).close()
+    }
+
+    @Test
+    fun v4_to_v5_migration_addsLearnedPlansTable_andValidatesAgainstGoldenSchema() {
+        // Create the DB at v4 (schemas/4.json — everything up to the three agent_* tables).
+        helper.createDatabase(TEST_DB, 4).close()
+
+        // Run Migration4To5 and validate the resulting schema against schemas/5.json (adds learned_plans).
+        // The same hop runs inside the JVM gate as `Migration4To5Test` (Robolectric); this one
+        // is for the device.
+        helper.runMigrationsAndValidate(TEST_DB, 5, true, Migration4To5).close()
+    }
+
+    /**
+     * The whole runway, v1 → v5: the four migration objects in sequence, which is what a device upgrading from
+     * the first install does. `v1_to_v4_migrationRunway_composes` above is the
+     * runway up to the A0 tables.
+     */
+    @Test
+    fun v1_to_v5_migrationRunway_composes() {
+        helper.createDatabase(TEST_DB, 1).close()
+
+        helper.runMigrationsAndValidate(TEST_DB, 5, true, Migration1To2, Migration2To3, Migration3To4, Migration4To5).close()
+    }
+
+    /** The whole runway; the last hop alone runs in the JVM gate (`Migration6To7Test`). */
+    @Test
+    fun v1_to_v7_migrationRunway_composes() {
+        helper.createDatabase(TEST_DB, 1).close()
+
+        helper.runMigrationsAndValidate(
+            TEST_DB, 7, true, Migration1To2, Migration2To3, Migration3To4, Migration4To5, Migration5To6, Migration6To7,
+        ).close()
     }
 
     private companion object {

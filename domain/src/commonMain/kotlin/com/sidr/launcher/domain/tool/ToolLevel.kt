@@ -2,7 +2,7 @@ package com.sidr.launcher.domain.tool
 
 /**
  * Which source supplies a tool. An **open** value class over [String], not a closed sum, and the choice
- * is measured rather than stylistic: A0.5 recorded three new `ToolId`s costing zero core edits against
+ * is measured rather than stylistic: three new `ToolId`s cost zero core edits against
  * one new `GoalShape` value costing four files in three modules. Levels are the axis that grows —
  * AppFunctions, MCP, Accessibility — so they take the cheap shape.
  *
@@ -42,7 +42,7 @@ object ToolLevels {
     /**
      * The launcher's own memory, acted on by explicit command: aliases and learned launch-app choices.
      * Not a projection of `ActionCatalog` and not an Android intent — the effect never leaves the
-     * device, so every tool at this level is [ToolEffect.LOCAL] (Task 9, A1″ Phase 3a).
+     * device, so every tool at this level is [ToolEffect.LOCAL].
      */
     val LAUNCHER_MEMORY = ToolLevel("launcher_memory")
 }

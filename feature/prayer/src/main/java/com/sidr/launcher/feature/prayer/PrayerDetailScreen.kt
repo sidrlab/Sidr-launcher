@@ -41,8 +41,8 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 /**
- * Prayer detail screen (DS-6B Task 8, spec §3/§6). Stateless render over [PrayerDetailViewModel] —
- * all five daily prayers via the (Task 7) [SidrPrayerSummary], Sunrise as a SEPARATE row explicitly
+ * Prayer detail screen (spec §3). Stateless render over [PrayerDetailViewModel] —
+ * all five daily prayers via the [SidrPrayerSummary], Sunrise as a SEPARATE row explicitly
  * labelled "SUNRISE · NOT A PRAYER" (never inside the five-cell strip, never presented as a sixth
  * prayer), provenance + freshness, and method/madhab/location rows linking back to settings.
  */
@@ -134,9 +134,9 @@ private fun PrayerDetailContent(
                     }
 
                     SidrSectionHeader(text = sidrString(R.string.prayer_detail_setup_section_header))
-                    // Each row opens setup scoped to ITS OWN section. They used to share one
-                    // argument-less route, which always landed on the method list at the top of the
-                    // page, so madhab/location were below the fold and every row looked identical.
+                    // Each row opens setup scoped to ITS OWN section: a shared argument-less route would always land
+                    // on the method list at the top of the page, so madhab/location would be below the fold and
+                    // every row would look identical.
                     SidrNavigationRow(
                         title = sidrString(R.string.prayer_detail_method_row_title),
                         value = methodLabel(context.provenance.methodId),
@@ -206,7 +206,7 @@ private fun unavailableMessage(reason: UnavailableReason): String = when (reason
     UnavailableReason.CALCULATION_FAILED -> sidrString(R.string.prayer_detail_unavailable_calculation_failed)
 }
 
-// methodLabel()/methodLabelResId() moved to PrayerLabels.kt (Task 7 fix-round) — shared with
+// methodLabel()/methodLabelResId() live in PrayerLabels.kt — shared with
 // PrayerSettingsScreen so there is one place to keep in sync and one place for
 // MethodLabelCoverageTest to pin against domain.prayer.SupportedPrayerMethods.ALL.
 

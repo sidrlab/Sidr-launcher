@@ -45,7 +45,7 @@ class SidrThemeTest {
             }
         }
 
-        // Green is a full theme now: both the accent hue AND the ground really change.
+        // Green is a full theme: both the accent hue AND the ground really change.
         assertNotEquals(SidrDarkColors.accent, accent)
         assertNotEquals(SidrDarkColors.ground, ground)
         // Material's primary tracks the SIDR accent role (not just SidrTheme.colors).

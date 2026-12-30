@@ -14,6 +14,9 @@ navigationCompose = "2.8.5"
 coroutines = "1.9.0"
 datastore = "1.1.1"
 ktor = "3.0.1"
+conscrypt = "2.10.0"
+tinfoilGo = "0.18.1"
+commonmark = "0.33.0"
 serializationJson = "1.7.3"
 room = "2.8.4"
 ksp = "2.3.11"
@@ -31,6 +34,9 @@ composeUiTest = "1.7.5"
 # kotlin-stdlib 1.9.22 (older than this project's Kotlin 2.0.21 compiler, so Gradle keeps 2.0.21 — no
 # clash); 0.0.6 pulls stdlib 2.2.20 and 0.0.7 pulls stdlib 2.4.0, both NEWER than the compiler
 # (unsupported). Confined to :data:prayer only — see AdhanPrayerCalculatorGoldenTest.kt header.
+# That rationale is historical (DS-6B, Kotlin 2.0.21): since Этап 2 the compiler is 2.4.10, so neither newer
+# release is ahead of it any more; the 0.0.5 pin stays because the golden tests were verified on it, and a bump
+# is its own change, re-run against them.
 adhan2 = "0.0.5"
 kotlinxDatetime = "0.5.0"
 
@@ -69,7 +75,16 @@ ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
 ktor-client-android = { module = "io.ktor:ktor-client-android", version.ref = "ktor" }
 ktor-client-content-negotiation = { module = "io.ktor:ktor-client-content-negotiation", version.ref = "ktor" }
 ktor-serialization-kotlinx-json = { module = "io.ktor:ktor-serialization-kotlinx-json", version.ref = "ktor" }
+conscrypt-android = { module = "org.conscrypt:conscrypt-android", version.ref = "conscrypt" }
+tinfoil-go = { module = "sh.tinfoil:TinfoilGo", version.ref = "tinfoilGo" }
+conscrypt-openjdk-uber = { module = "org.conscrypt:conscrypt-openjdk-uber", version.ref = "conscrypt" }
 ktor-client-mock = { module = "io.ktor:ktor-client-mock", version.ref = "ktor" }
+
+# Markdown of the assistant's replies (task 11, slice 2) — :feature:assistant only.
+commonmark = { module = "org.commonmark:commonmark", version.ref = "commonmark" }
+commonmark-ext-autolink = { module = "org.commonmark:commonmark-ext-autolink", version.ref = "commonmark" }
+commonmark-ext-gfm-strikethrough = { module = "org.commonmark:commonmark-ext-gfm-strikethrough", version.ref = "commonmark" }
+commonmark-ext-gfm-tables = { module = "org.commonmark:commonmark-ext-gfm-tables", version.ref = "commonmark" }
 
 datastore-preferences = { module = "androidx.datastore:datastore-preferences", version.ref = "datastore" }
 

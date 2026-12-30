@@ -1,7 +1,7 @@
 package com.sidr.launcher.domain.prayer
 
 /**
- * One calculation method offered at first-run setup (DS-6B Task 8, spec §0.2). [id] is the opaque
+ * One calculation method offered at first-run setup. [id] is the opaque
  * [CalculationMethodId] key persisted in [PrayerSetup]; [displayLabel] is presentation copy only.
  */
 data class SupportedPrayerMethod(
@@ -10,7 +10,7 @@ data class SupportedPrayerMethod(
 )
 
 /**
- * The full standard method catalog (DS-6B Task 8). This is the ONLY place `:domain`/`:feature`
+ * The full standard method catalog. This is the ONLY place `:domain`/`:feature`
  * enumerate calculation methods — the UI must never invent a key. Every entry's [SupportedPrayerMethod.id]
  * key MUST have a mapping in `:data:prayer`'s `AdhanPrayerCalculator` method table, so the UI can never
  * offer a method the calculation adapter rejects; this is enforced by an anti-drift test

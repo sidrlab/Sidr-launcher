@@ -40,15 +40,18 @@ sealed interface CommandFeedback {
     /** A medium-confidence suggestion the user can confirm by editing/re-submitting. */
     data class Suggestion(val intent: SuggestedIntent) : CommandFeedback
 
-    /** An ambiguous query — render [candidates] as tappable suggestions (tap → launch). */
-    data class Ambiguous(val candidates: List<InstalledApp>) : CommandFeedback
+    /**
+     * An ambiguous query — render [candidates] as tappable suggestions (tap → launch). [confirm]:
+     * the apps are only OFFERED for a word form of their labels; with one of them the title
+     * asks for it by name (`LauncherPresentation.feedbackText`).
+     */
+    data class Ambiguous(val candidates: List<InstalledApp>, val confirm: Boolean = false) : CommandFeedback
 }
 
 /**
- * What [LauncherViewModel]'s old `describe()` used to word, named instead (I18N-1 spec §3.5) — one
+ * The wording of each outcome, named instead of written (I18N-1 spec §3.5) — one
  * variant per [com.sidr.launcher.domain.intent.LauncherIntent] branch, so
- * `LauncherPresentation.feedbackText` stays exhaustive without losing any of the seven original
- * sentences.
+ * `LauncherPresentation.feedbackText` stays exhaustive.
  */
 sealed interface SuggestedIntent {
     data class LaunchApp(val query: String) : SuggestedIntent

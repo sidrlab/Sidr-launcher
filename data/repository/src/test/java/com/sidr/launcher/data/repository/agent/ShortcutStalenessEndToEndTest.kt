@@ -32,11 +32,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The seam Phase 1's own per-task tests never cross: **dynamic registry -> federation -> validator ->
- * worker**, over the real `app_shortcut` adapter (Tasks 4, 6, 7). [Tier0ToolExecutionEndToEndTest] is
- * this module's precedent for the shape — this block's most expensive lesson, twice over now: four
- * layers each fully tested in isolation summed to a capability that was dead in production while every
- * test stayed green.
+ * The seam the per-layer tests never cross: **dynamic registry -> federation -> validator ->
+ * worker**, over the real `app_shortcut` adapter. [Tier0ToolExecutionEndToEndTest] is
+ * this module's precedent for the shape — four layers each fully tested in isolation can sum to a
+ * capability that is dead in production while every test stays green.
  *
  * `app_shortcut` adds a failure mode none of the earlier adapters had: **its tool set moves while the
  * process lives.** A shortcut a plan named can be gone by the time the step actually runs — the app was
@@ -101,8 +100,8 @@ class ShortcutStalenessEndToEndTest {
      * either layer alone and this test stays green — the other one still catches the same throw into
      * the same value. It reddens only if **both** are removed. What this test actually holds is
      * narrower than "either layer is load-bearing": a throw from the real worker, through the real
-     * federation and the real engine, ends the run as `Failed` rather than killing the process — Task
-     * 1's engine floor and Task 7's adapter catch, exercised together, with no assertion here able to
+     * federation and the real engine, ends the run as `Failed` rather than killing the process — the
+     * engine's floor and the adapter's catch, exercised together, with no assertion here able to
      * tell them apart.
      */
     @Test

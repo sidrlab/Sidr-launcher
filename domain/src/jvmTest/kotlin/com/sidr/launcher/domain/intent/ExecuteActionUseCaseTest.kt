@@ -11,7 +11,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * AIL-5: executing a confirmed router-proposed [LauncherAction]. The use case maps each family to a
+ * Executing a [LauncherAction]. The use case maps each family to a
  * [LauncherIntent], resolves it through the **unchanged** [IntentActionResolver], and executes the
  * side-effecting result through the [ActionExecutor] — the same proven path the rule pipeline uses.
  * Navigation/UI-only families never touch the executor. It never throws.
@@ -107,7 +107,7 @@ class ExecuteActionUseCaseTest {
     fun `OpenAssistant navigates without touching the executor`() = runTest {
         val outcome = useCase.execute(LauncherAction.OpenAssistant("hi"))
 
-        assertEquals(CommandOutcome.OpenAssistant, outcome)
+        assertEquals(CommandOutcome.OpenAssistant(question = "hi"), outcome)
         assertTrue(executor.executedActions.isEmpty())
     }
 
@@ -136,5 +136,21 @@ class ExecuteActionUseCaseTest {
 
         assertTrue("expected Failed, got $outcome", outcome is CommandOutcome.Failed)
         assertTrue(executor.executedActions.isEmpty())
+    }
+
+    @Test
+    fun `a pinned launch reaches the resolver with its package`() = runTest {
+        repo.appsToReturn = listOf(
+            InstalledApp("net.fixture.tessar.one", "Tessar"),
+            InstalledApp("net.fixture.tessar.two", "Tessar"),
+        )
+
+        val outcome = useCase.execute(LauncherAction.LaunchApp("tessar", packageName = "net.fixture.tessar.one"))
+
+        assertEquals(CommandOutcome.Executed, outcome)
+        assertEquals(
+            ExecutableAction.LaunchAppAction("net.fixture.tessar.one", null),
+            executor.executedActions.single(),
+        )
     }
 }

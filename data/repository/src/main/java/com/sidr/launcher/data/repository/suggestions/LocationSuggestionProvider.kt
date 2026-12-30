@@ -17,8 +17,7 @@ import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 /**
- * Opt-in provider: a single generic "nearby places" nudge from the last-known location fix
- * (Phase 7, Block U2).
+ * Opt-in provider: a single generic "nearby places" nudge from the last-known location fix.
  *
  * Gated on [PermissionFeature.LOCATION_SUGGESTIONS] — returns empty immediately when not GRANTED, and
  * never throws. Only used to decide *whether* a recent fix exists; the raw coordinates never leave this

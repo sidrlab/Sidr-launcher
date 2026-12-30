@@ -1,7 +1,10 @@
 package com.sidr.launcher.domain.intent
 
-import com.sidr.launcher.domain.action.LauncherAction
 import com.sidr.launcher.domain.agent.AgentSessionId
+import com.sidr.launcher.domain.agent.UnresolvedTarget
+import com.sidr.launcher.domain.ai.bridge.Interpretation
+import com.sidr.launcher.domain.memory.plan.CommandForm
+import com.sidr.launcher.domain.memory.plan.LearnedPlanShape
 import com.sidr.launcher.domain.model.InstalledApp
 
 /**
@@ -29,8 +32,14 @@ sealed interface CommandOutcome {
     /** A user-facing message: HELP examples, "not found", or [ExecutableAction.ShowMessageAction]. */
     data class Message(val message: CommandMessage) : CommandOutcome
 
-    /** Query matched 2+ apps — render [candidates] as tappable suggestions; nothing executed. */
-    data class NeedsConfirmation(val candidates: List<InstalledApp>) : CommandOutcome
+    /**
+     * FastPath's launch list — render [candidates] as tappable suggestions whose tap LAUNCHES; nothing
+     * executed. The name matched 2+ apps, or [confirm]: it is only a word FORM of
+     * their labels — «Вы имели в виду…?». [query] is the app name the path extracted (FastPath's
+     * `displayNameQuery`), which keys a learned choice (`LearnedChoiceKeys.launch`, B-4); a confirmation
+     * is learned exactly like a choice (B-3).
+     */
+    data class NeedsConfirmation(val candidates: List<InstalledApp>, val query: String, val confirm: Boolean = false) : CommandOutcome
 
     /** Medium confidence (0.50..<0.85) — suggest/confirm, do not auto-execute. */
     data class Suggest(val intent: LauncherIntent, val confidence: Float) : CommandOutcome
@@ -44,8 +53,13 @@ sealed interface CommandOutcome {
     /** A technical failure occurred; [failure] is safe to display (no PII/stack). */
     data class Failed(val failure: CommandFailure) : CommandOutcome
 
-    /** Navigate to the assistant — the ViewModel maps this to its navigation Channel. */
-    data object OpenAssistant : CommandOutcome
+    /**
+     * Navigate to the assistant — the ViewModel maps this to its navigation Channel. [question], when
+     * present, is put into the assistant's input UNSENT: the
+     * model judged the command a question, and the user's «отправить» is the confirmation of that
+     * reading. `null` opens it empty, as FastPath's "assistant" always has.
+     */
+    data class OpenAssistant(val question: String?) : CommandOutcome
 
     /** Navigate to launcher settings — the ViewModel maps this to its navigation Channel. */
     data object OpenSettings : CommandOutcome
@@ -57,23 +71,62 @@ sealed interface CommandOutcome {
     data object ClearInput : CommandOutcome
 
     /**
-     * The LLM router (AIL-4) proposed a registered [action] for a low-confidence / natural-language
-     * command. Per Fork R4 it is **never auto-executed**: [needsConfirmation] (`true` for a
-     * [com.sidr.launcher.domain.action.ActionRiskLevel.CONFIRM] action, `false` for `SAFE`) tells the
-     * UI whether to require an explicit confirm card or offer a one-tap suggestion. [confidence] is the
-     * model's advisory 0..1. The confirmation card + execution wiring land in AIL-5; AIL-4 surfaces it
-     * display-safely only.
+     * A goal has been handed to the agent, and [id] identifies the session now in flight: a goal FastPath
+     * decided but did not achieve — the app does not exist — (routing step 2, and step 7's fallback for a yielded
+     * «нет такого приложения»), a bare alias (step 1a), a registered tool's match
+     * (step 2b), a learned command replayed (step 2c), a fresh model reading that needed no card (step 7,
+     * [proposedByModel]), or a card's «Выполнить». The command surface stops rendering a message and starts rendering
+     * session state.
+     *
+     * [learned] is the form of the learned command this session replays (B-7, B-10) — the mark the
+     * launcher shows while that session is on screen — and `null` for every other start.
+     *
+     * [proposedByModel] (D3): the session was
+     * started by routing step 7 from a FRESH model reading that needed no interpretation card — no pick owed, no
+     * model-written text going out ([com.sidr.launcher.domain.memory.plan.needsCard]) — so the user saw nothing
+     * before it ran; the launcher marks its session card «Предложено моделью» — when that card is shown at all: a simple
+     * session (one `SAFE` step that acted, nothing to undo) closes itself and is never shown. `false` for every other start: a
+     * card's «Выполнить», a learned command (it carries [learned] instead), FastPath's and 2b's deterministic plans.
+     * Such a start teaches nothing: there is no `learnable` here on purpose.
      */
-    data class RoutedAction(
-        val action: LauncherAction,
-        val confidence: Float,
-        val needsConfirmation: Boolean,
+    data class AgentSessionStarted(
+        val id: AgentSessionId,
+        val learned: CommandForm? = null,
+        val proposedByModel: Boolean = false,
     ) : CommandOutcome
 
     /**
-     * A goal FastPath decided but did not achieve — the app does not exist — has been handed to the
-     * agent, and [id] identifies the session now in flight. The command surface stops rendering a
-     * message and starts rendering session state.
+     * The model's reading of a command, bound to this device and shown BEFORE anything runs
+     * — the interpretation card. Nothing here executes: only the user's
+     * «Выполнить» starts a session, through the engine, which gates it by risk like any plan.
+     *
+     * The reading is a learned command replayed on the device (step 2c) that still owes a pick
+     * (B-7; only a pick — the model's text in a
+     * learned command is a template constant the user confirmed) — and a reading fresh from the model
+     * (routing step 7) is this card when it owes a pick or sends the
+     * model's own text off the phone (`needsCard`) or when its start without a card failed; any other fresh reading is
+     * started at once and comes back as [AgentSessionStarted] with [AgentSessionStarted.proposedByModel]:
+     *  - [learnable] — what a fresh, bound reading would teach if it runs (B-8), set by step 7 only; `null` for
+     *    a reading with nothing to learn, a replay, a remainder card, and a reading that is on
+     *    the card only because its start without one failed (only a reading that needed the card teaches);
+     *  - [learned] — the form a replay came from, for the card's «Выполнить» to carry the mark on into
+     *    [AgentSessionStarted.learned] (the launcher's half); `null` for a fresh reading.
      */
-    data class AgentSessionStarted(val id: AgentSessionId) : CommandOutcome
+    data class Interpreted(
+        val interpretation: Interpretation,
+        val learnable: LearnedPlanShape? = null,
+        val learned: CommandForm? = null,
+    ) : CommandOutcome
+
+    /**
+     * A registered tool claimed the command at routing step 2b and its target is the user's to pick
+     * (fork 3b-E, B-7): two or more apps answer the words exactly, or one or
+     * more are only OFFERED (`UnresolvedTarget.confirm`) — a word form (an edge pair such as «Плинта» /
+     * «Плинт» offers both), a name found inside extra words, or — for `uninstall_app` — a name exact only
+     * after folding. **Not an interpretation card** — the model read
+     * nothing here — and not FastPath's launch list ([NeedsConfirmation], whose tap launches): a tap
+     * binds the package through [UnresolvedTarget.bind] and starts the session directly, through the
+     * engine, which gates the step by its risk. Never produced with an empty candidate list.
+     */
+    data class ChooseTarget(val target: UnresolvedTarget) : CommandOutcome
 }

@@ -19,8 +19,7 @@ import org.junit.Test
 /**
  * The third adapter's registry face. Everything here runs over the [ShortcutQuery] seam, so no
  * Robolectric and no `LauncherApps` — the Android call lives one layer down in `AndroidShortcutQuery`,
- * whose behaviour is measured on the device rather than tested here
- * (`docs/superpowers/plans/2026-09-12-a1-device-measurements.md`).
+ * whose behaviour is measured on the device rather than tested here.
  */
 class ShortcutToolSourceTest {
 
@@ -41,11 +40,10 @@ class ShortcutToolSourceTest {
     }
 
     /**
-     * **What this proves is id *stability*, and nothing beyond it** (fix round 1, finding 7). The id is
+     * **What this proves is id *stability*, and nothing beyond it**. The id is
      * derived from the package and the shortcut id alone, so a refresh that re-labels a shortcut — a
      * locale change, an app update — leaves it byte-identical. That is the precondition for a persisted
-     * plan resolving after a restart; it is **not** the same statement, and the earlier name of this
-     * test said the stronger thing.
+     * plan resolving after a restart; it is **not** the same statement.
      *
      * The gap, named here because this is where its reader will be: [ShortcutCatalog]'s snapshot starts
      * **empty** and is filled asynchronously by `ShortcutRefreshTrigger`. In the window before the first
@@ -53,12 +51,11 @@ class ShortcutToolSourceTest {
      * restored session whose plan names one does not merely degrade: `InvocationValidator` rejects the
      * invocation, `AgentExecutor` ends the session `Failed`, and the row is cascade-deleted.
      *
-     * **Reachable as of A1″ Task 11 (`92e8704`)**, not merely predicted: `ToolMatchPlanner` now selects
-     * through `ToolSelector`, whose dynamic branch returns exactly these ids, so a persisted plan can
-     * name a shortcut tool. Task 11's ruling was fail-closed rather than new machinery — a restore inside
-     * the startup window dies (`Failed` + cascade delete) exactly as described above, rather than pausing
-     * to wait for the refresh it needed. Choosing to wait, or to re-plan, instead of failing is a
-     * deliberate widening this block's DoD does not cover, and stays addressed onward.
+     * **Reachable**: `ToolMatchPlanner` selects through `ToolSelector`, whose dynamic branch returns
+     * exactly these ids, so a persisted plan can name a shortcut tool. The behaviour is fail-closed — a
+     * restore inside the startup window dies (`Failed` + cascade delete) exactly as described above,
+     * rather than pausing to wait for the refresh it needed. Choosing to wait, or to re-plan, instead of
+     * failing is a deliberate widening that is not built.
      */
     @Test
     fun `an id is stable across a refresh that re-labels the same shortcut`() {
@@ -104,7 +101,7 @@ class ShortcutToolSourceTest {
 
     /**
      * Fail-closed, the direction the catalog's own KDoc argues for: a tool that is advertised and
-     * cannot be run is the failure that cost A1′ its first acceptance. A blank shortcut id does not
+     * cannot be run is the failure it refuses. A blank shortcut id does not
      * round-trip through [ShortcutToolIds.parse], so the worker could never route it — it is therefore
      * never offered, in either face.
      */
@@ -122,8 +119,7 @@ class ShortcutToolSourceTest {
     }
 
     /**
-     * The other half of the round-trip filter, and the one a `!= null` check cannot see (fix round 1,
-     * finding 8). [AppShortcut.packageName] is a plain `String` with no validation behind it, so a value
+     * The other half of the round-trip filter, and the one a `!= null` check cannot see. [AppShortcut.packageName] is a plain `String` with no validation behind it, so a value
      * carrying a `/` re-parses into a **different** pair: `of("com.a/b", "x")` is `shortcut:com.a/b/x`,
      * which [ShortcutToolIds.parse] reads back as `("com.a", "b/x")`. That is not `null`, so a
      * null-check admits it — and `ShortcutToolWorker` would then ask `LauncherApps` to start shortcut

@@ -25,8 +25,9 @@ import org.robolectric.annotation.Config
  * the frozen seven `ActionIds`, so this class is the whole of their execution — no `ExecuteActionUseCase`
  * involved.
  *
- * [FakeIntentLauncher] is the one seam an intent leaves through, so `parseSeconds` and the argument
- * wiring can be tested without a Robolectric activity. The class still runs under Robolectric because
+ * [FakeIntentLauncher] is the one seam an intent leaves through, so the duration and clock-time reading
+ * (the pure sorts `DurationSort` and `ClockTimeSort`) and the argument wiring can be tested without a
+ * Robolectric activity. The class still runs under Robolectric because
  * it reads `Intent` extras, exactly like the other Android-touching tests in this package.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -38,8 +39,8 @@ class Tier0IntentToolWorkerTest {
     }
 
     /**
-     * Task 3 made this worker re-check its permissions immediately before dispatch, so every
-     * construction now states which presence it runs under. **This fixture is load-bearing, not a
+     * This worker re-checks its permissions immediately before dispatch, so every
+     * construction states which presence it runs under. **This fixture is load-bearing, not a
      * convenience.** Every test below it is about duration parsing or about the exception backstop,
      * and a presence that granted nothing would make all of them fail at the new precondition instead
      * — passing on their `Failed`/`launched.isEmpty()` assertions while proving nothing about the
@@ -49,8 +50,8 @@ class Tier0IntentToolWorkerTest {
     private val grantsEverything = PermissionPresence { true }
 
     /**
-     * Task 7 gave this worker a fourth constructor argument — our own package name, for the
-     * self-uninstall refusal — so the construction moved here rather than being repeated at every
+     * The worker's fourth constructor argument is our own package name, for the
+     * self-uninstall refusal, so the construction lives here rather than being repeated at every
      * call site.
      *
      * Two things it deliberately does **not** hide. The presence stays an explicit argument, because
@@ -74,19 +75,19 @@ class Tier0IntentToolWorkerTest {
     }
 
     @Test
-    fun `ten minutes becomes six hundred seconds and the clock UI is not skipped`() = runTest {
+    fun `ten minutes becomes six hundred seconds and the clock UI is skipped`() = runTest {
         val launched = mutableListOf<Intent>()
         val worker = workerWith(FakeIntentLauncher(launched), grantsEverything)
 
         worker.invoke(ResolvedInvocation(Tier0ToolIds.SET_TIMER, mapOf("duration" to "10 minutes")))
 
         assertEquals(600, launched.single().getIntExtra(AlarmClock.EXTRA_LENGTH, -1))
-        assertEquals(false, launched.single().getBooleanExtra(AlarmClock.EXTRA_SKIP_UI, true))
+        assertEquals(true, launched.single().getBooleanExtra(AlarmClock.EXTRA_SKIP_UI, false))
     }
 
     /**
-     * Fix round 1 (controller ruling R11): a `startsWith` unit match let a multi-word tail get read as
-     * its first word — `"1 min 30 sec"` silently became 60 seconds, not 90. The fix requires the token
+     * R11: a `startsWith` unit match would let a multi-word tail get read as
+     * its first word — `"1 min 30 sec"` silently becoming 60 seconds, not 90. The rule requires the token
      * after the digits to be a single word, so any embedded whitespace fails closed instead.
      */
     @Test
@@ -101,7 +102,7 @@ class Tier0IntentToolWorkerTest {
     }
 
     /**
-     * Fix round 1: a `startsWith` unit match let `"minecraft"` match the `"min"` prefix and silently
+     * A `startsWith` unit match would let `"minecraft"` match the `"min"` prefix and silently
      * start a real 600-second timer from nonsense. Exact (`==`) matching against the unit list closes
      * this: an unlisted word is declined, not guessed.
      */
@@ -203,17 +204,14 @@ class Tier0IntentToolWorkerTest {
     }
 
     /**
-     * Final whole-branch review, finding 1 (CRITICAL). `ContextIntentLauncher.launch` called
-     * `context.startActivity` bare and **nothing above it catches**: `AgentExecutor.perform`'s one call
-     * site has no `try`, `RunAgentSessionUseCase.run` has none, and `LauncherAgentSession.attach` runs
-     * on `viewModelScope` with no `CoroutineExceptionHandler`. On a device with no activity registered
-     * for `AlarmClock.ACTION_SET_TIMER` — an AOSP or ROM build, or Deskclock disabled — a typed
-     * "set a timer for 10 minutes" reaches a one-step **SAFE** plan, so no consent gate stops it, and
-     * the home-screen process dies.
+     * `ContextIntentLauncher.launch` calls `context.startActivity` bare, so on a device with no activity
+     * registered for `AlarmClock.ACTION_SET_TIMER` — an AOSP or ROM build, or Deskclock disabled — it throws.
+     * A typed "set a timer for 10 minutes" reaches a one-step **SAFE** plan, so no consent gate stops it. The
+     * worker must answer [ToolResult.Failed] itself rather than leave the throw to the engine's floor.
      *
-     * This survived because Task 6 tested the worker against a launcher that cannot throw, and
-     * `ContextIntentLauncher` had no tests at all. The catch is [Tier0IntentToolWorker]'s, not the
-     * launcher's — see the class KDoc for which contract that makes load-bearing.
+     * A worker tested only against a launcher that cannot throw would not see this. The catch is
+     * [Tier0IntentToolWorker]'s, not the launcher's — see the class KDoc for which contract that makes
+     * load-bearing.
      */
     @Test
     fun `a missing timer activity fails the tool result instead of propagating`() = runTest {
@@ -257,12 +255,12 @@ class Tier0IntentToolWorkerTest {
     }
 
     /**
-     * [ContextIntentLauncher]'s first test, and the reason it needed one beyond finding 1's catch:
+     * [ContextIntentLauncher]'s first test, and the reason it needs one beyond the catch:
      * `startActivity` on an **application** context without `FLAG_ACTIVITY_NEW_TASK` throws
      * `AndroidRuntimeException` — a third crash mode, and one the worker's catch deliberately does
      * NOT cover, because it is a wiring error rather than a state of the device. The flag is what makes
-     * that branch unreachable, and until now nothing pinned it: this class was reachable only through
-     * the graph, and every worker test used a fake launcher instead.
+     * that branch unreachable, and nothing else pins it: this class is reachable only through
+     * the graph, and every worker test uses a fake launcher instead.
      *
      * Asserted through the shadow's recorded intent rather than by expecting no throw, so removing the
      * flag turns this RED on the flag itself rather than on a Robolectric leniency that may change.
@@ -282,16 +280,16 @@ class Tier0IntentToolWorkerTest {
     }
 
     /**
-     * The narrower window Task 2's source filter cannot cover: state can move between the snapshot the
+     * The narrower window the source filter cannot cover: state can move between the snapshot the
      * source answered from and the call.
      *
      * **What this proves, and for which refusal mode.** `set_timer` is refused *framework-side* —
-     * `ActivityTaskManager` throws `SecurityException` before dispatch (row 27) — so on this tool the
+     * `ActivityTaskManager` throws `SecurityException` before dispatch — so on this tool the
      * catch would also produce `Failed` and the precondition is the earlier of two working signals.
      * What the test pins is that the step is `Failed` **and the launcher is never reached at all**,
      * which the catch alone cannot give. That second half is what a *responder-side* tool will depend
      * on entirely: there `startActivity` returns normally and throws nothing whether the responder
-     * refuses or acts (row 32, `ACTION_DELETE`), so nothing after the fact can tell the two apart.
+     * refuses or acts (`ACTION_DELETE`), so nothing after the fact can tell the two apart.
      */
     @Test
     fun `an ungranted permission fails the step and never reaches the launcher`() = runTest {
@@ -330,15 +328,14 @@ class Tier0IntentToolWorkerTest {
     }
 
     /**
-     * Task 5. `set_alarm` shares `set_timer`'s permission (`com.android.alarm.permission.SET_ALARM`,
-     * row 27) but a different intent and a different argument shape: a clock time, not a duration.
-     * `EXTRA_SKIP_UI = false` is asserted for the same reason it is on `set_timer` — row 13/29 measured
-     * that `ACTION_SET_ALARM` creates the alarm **already enabled** regardless of this flag, so it is
-     * not "prefilled but not sent"; the flag only governs whether the responder draws its own UI over an
-     * act that has already happened.
+     * `set_alarm` shares `set_timer`'s permission (`com.android.alarm.permission.SET_ALARM`)
+     * but a different intent and a different argument shape: a clock time, not a duration.
+     * `EXTRA_SKIP_UI = true`: the clock does not open over the next step of a plan; measured on the
+     * SM-A325F, `ACTION_SET_ALARM` with `true` creates the alarm enabled and draws nothing (`false`
+     * measured the same way — the flag never governed the act, only the responder's UI).
      */
     @Test
-    fun `set_alarm sends hour and minutes and does not skip the responder's UI`() = runTest {
+    fun `set_alarm sends hour and minutes and skips the responder's UI`() = runTest {
         val launched = mutableListOf<Intent>()
         val worker = workerWith(
             FakeIntentLauncher(launched),
@@ -352,13 +349,13 @@ class Tier0IntentToolWorkerTest {
         assertEquals(AlarmClock.ACTION_SET_ALARM, intent.action)
         assertEquals(7, intent.getIntExtra(AlarmClock.EXTRA_HOUR, -1))
         assertEquals(30, intent.getIntExtra(AlarmClock.EXTRA_MINUTES, -1))
-        assertFalse(intent.getBooleanExtra(AlarmClock.EXTRA_SKIP_UI, true))
+        assertTrue(intent.getBooleanExtra(AlarmClock.EXTRA_SKIP_UI, false))
     }
 
     /**
      * Bounded token, `H:MM`/`HH:MM` only (spec §7.1) — never a guess, never a default. An agent that
      * silently guesses a clock time is worse than one that declines and says so, the same reasoning
-     * `parseSeconds` already carries for durations.
+     * `DurationSort` carries for durations (both pure sorts).
      */
     @Test
     fun `an unparseable time declines instead of guessing`() = runTest {
@@ -376,7 +373,7 @@ class Tier0IntentToolWorkerTest {
     }
 
     /**
-     * Task 7 (A1″ Phase 3a) — the track's first `CONFIRM` tool, and the first one whose argument is a
+     * The track's first `CONFIRM` tool, and the first one whose argument is a
      * **package name resolved before the consent gate** rather than text this worker reads.
      *
      * The permission is granted by name rather than by [grantsEverything], so the assertion also
@@ -384,7 +381,7 @@ class Tier0IntentToolWorkerTest {
      * the precondition, and a test run under "everything is granted" could not tell that apart.
      *
      * `Uri.fromParts` rather than `Uri.parse` is the shape `Tier0IntentProbe` fired on the SM-A325F
-     * when rows 16/28/32 were measured, so what ships is byte-identical to what was measured.
+     * when it was measured, so what ships is byte-identical to what was measured.
      */
     @Test
     fun `a package dispatches ACTION_DELETE for exactly that package`() = runTest {
@@ -398,9 +395,8 @@ class Tier0IntentToolWorkerTest {
             ),
         )
 
-        // Task 5 (A4′ phase 0): uninstall_app no longer claims Effected for a raised dialog whose
-        // outcome it cannot see (A1″ acceptance finding (a)) — it reports HandedOff. This assertion
-        // changed from `result is ToolResult.Effected`.
+        // uninstall_app does not claim Effected for a raised dialog whose
+        // outcome it cannot see — it reports HandedOff.
         assertTrue(result is ToolResult.HandedOff)
         val intent = launched.single()
         assertEquals(Intent.ACTION_DELETE, intent.action)
@@ -408,7 +404,7 @@ class Tier0IntentToolWorkerTest {
     }
 
     /**
-     * Condition 4 of the owner's 2026-09-18 ruling: the agent never removes the launcher it is running
+     * Condition 4: the agent never removes the launcher it is running
      * inside, because uninstalling Sidr mid-session kills the surface the session is running on.
      *
      * The package is **injected** rather than read from a `Context` inside the worker, which is what
@@ -433,15 +429,16 @@ class Tier0IntentToolWorkerTest {
     }
 
     /**
-     * A blank target declines instead of dispatching, the same fail-closed reading [parseSeconds] and
-     * `parseClockTime` already carry: `Intent(ACTION_DELETE, "package:")` names no package, so the
+     * A blank target declines instead of dispatching, the same fail-closed reading `DurationSort` and
+     * `ClockTimeSort` carry: `Intent(ACTION_DELETE, "package:")` names no package, so the
      * call cannot remove anything and that is known before it is made. An agent that fired an
      * uninstall intent at nothing would, if the dispatch returned normally, report `HandedOff`
-     * ("outcome unknown" — `Effected` until A4′ phase 0, Task 5) for an outcome already known; the
+     * ("outcome unknown") for an outcome already known; the
      * `Failed` asserted below is the answer `DOC-ILM-3` requires.
      *
-     * It is a second line of defence rather than the only one: `ToolMatchPlanner` declines with
-     * `NoPlan` when `AppTargetResolver` cannot resolve a name, so a blank should never reach here.
+     * It is a second line of defence rather than the only one: `ToolMatchPlanner` answers `Unresolved`
+     * (step 2b then answers on the device) when `AppTargetResolver`
+     * cannot resolve a name, so a blank should never reach here.
      */
     @Test
     fun `a blank package declines and nothing is dispatched`() = runTest {
@@ -455,9 +452,9 @@ class Tier0IntentToolWorkerTest {
     }
 
     /**
-     * Task 5 (A4′ phase 0). A1″ acceptance finding (a): `startActivity(ACTION_DELETE)` returns the
+     * `startActivity(ACTION_DELETE)` returns the
      * instant the OS dialog is raised and returns identically whether the user confirms, cancels, or
-     * the responder refuses silently (rows 16/28/32) — so `Effected` here was a claim the worker had
+     * the responder refuses silently — so `Effected` here would be a claim the worker has
      * no way to make. `HandedOff` is the claim it can make.
      */
     @Test
@@ -472,7 +469,7 @@ class Tier0IntentToolWorkerTest {
     /**
      * The non-vacuity half, and it is the half that matters: `Effected` is a lie for exactly ONE tool
      * in this worker. The eleven navigating tools really do open their screen — `startActivity`
-     * returning IS the effect — and `set_alarm`/`set_timer` really do create the alarm (rows 13/29). A
+     * returning IS the effect — and `set_alarm`/`set_timer` really do create the alarm. A
      * fix that downgraded them would trade one wrong word for fourteen.
      */
     @Test
@@ -520,7 +517,7 @@ class Tier0IntentToolWorkerTest {
     private companion object {
         val ALARM_GRANTED = setOf("com.android.alarm.permission.SET_ALARM")
 
-        /** Task 7: what `uninstall_app`'s catalog row names, granted by name rather than wholesale. */
+        /** What `uninstall_app`'s catalog row names, granted by name rather than wholesale. */
         val DELETE_GRANTED = setOf("android.permission.REQUEST_DELETE_PACKAGES")
 
         /**

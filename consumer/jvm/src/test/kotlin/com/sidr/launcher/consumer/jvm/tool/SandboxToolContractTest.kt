@@ -50,13 +50,19 @@ class SandboxToolContractTest {
                 {},
                 "Effected",
             ),
-            // F7: SystemIntentToolContractTest covers both its tools, including the zero-output one —
+            // SystemIntentToolContractTest covers both its tools, including the zero-output one —
             // the case that catches "someone declared an output on the tool that emits none". delete_file
             // is this source's zero-output tool; without this case the comparison never runs on it.
             Case(
                 SandboxToolIds.DELETE_FILE,
                 mapOf(SandboxKeys.PATH to File(temp.root, "delete-me.lock").absolutePath),
                 { temp.newFile("delete-me.lock") },
+                "Effected",
+            ),
+            Case(
+                SandboxToolIds.RENAME_FILE,
+                mapOf(SandboxKeys.PATH to File(temp.root, "ledger.txt").absolutePath, SandboxKeys.NEW_NAME to "ledger.old"),
+                { temp.newFile("ledger.txt") },
                 "Effected",
             ),
         )

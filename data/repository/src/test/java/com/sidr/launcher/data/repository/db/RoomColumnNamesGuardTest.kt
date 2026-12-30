@@ -22,7 +22,8 @@ import org.junit.Test
  * unrelated table's same-named `query` column is still flagged. The table-name scan is unchanged
  * (no exemption applies there).
  *
- * Forbidden categories (per architecture.md + Fork 1): conversation/AI history, location, raw
+ * Forbidden categories (per architecture.md + Fork 1; the assistant's chats are kept by the owner's decision of
+ * 2026-12-27, see [RoomColumnNames]): conversation/AI history, location, raw
  * voice, free-text queries/searches, and secrets/keys/tokens. "history" is in the denylist because
  * no column or table should carry that semantic.
  */
@@ -173,6 +174,35 @@ class RoomColumnNamesGuardTest {
         assertTrue(RoomColumnNames.ALL.containsAll(RoomColumnNames.AGENT_SESSION))
         assertTrue(RoomColumnNames.ALL.containsAll(RoomColumnNames.AGENT_PLAN_STEP))
         assertTrue(RoomColumnNames.ALL.containsAll(RoomColumnNames.AGENT_TRACE_EVENT))
+    }
+
+    /**
+     * A4′ phase 4, Task 5: `learned_plans` is inventoried column by column, and it added **no** exemption —
+     * the form is `form`, not a `query`, and the template `template_json`, so the full denylist scans it and
+     * `resolution_preferences.query` stays the only approved collision in the database.
+     */
+    @Test
+    fun `learned plans table is inventoried and needs no exemption`() {
+        assertTrue(RoomColumnNames.TABLE_NAMES.contains("learned_plans"))
+        assertEquals(
+            setOf("form", "template_json", "streak", "confirmations", "confirmed_at"),
+            RoomColumnNames.BY_TABLE["learned_plans"],
+        )
+        assertTrue(RoomColumnNames.ALL.containsAll(RoomColumnNames.BY_TABLE.getValue("learned_plans")))
+        assertEquals(
+            setOf("resolution_preferences.query"),
+            RoomColumnNames.APPROVED_SENSITIVE_COLUMNS,
+        )
+    }
+
+    /** Task 11: the chats hold conversation text whatever their columns are called; adding a column is a deliberate edit here. */
+    @Test
+    fun `chat tables are inventoried`() {
+        assertTrue(RoomColumnNames.TABLE_NAMES.containsAll(listOf("chat", "chat_turn", "chat_fact", "chat_setup")))
+        assertEquals(setOf("id", "title", "updated_at"), RoomColumnNames.BY_TABLE["chat"])
+        assertEquals(setOf("id", "chat_id", "role", "text", "state"), RoomColumnNames.BY_TABLE["chat_turn"])
+        assertEquals(setOf("id", "text"), RoomColumnNames.BY_TABLE["chat_fact"])
+        assertEquals(setOf("id", "memory_on", "instructions"), RoomColumnNames.BY_TABLE["chat_setup"])
     }
 
     /**

@@ -22,7 +22,7 @@ import com.sidr.launcher.core.ui.theme.Spacing
 import com.sidr.launcher.core.ui.theme.Strokes
 
 /**
- * Preview primitives for not-yet-built agentic features (Vision MVP task 1). These badge/banner
+ * Preview primitives for not-yet-built agentic features (Vision MVP). These badge/banner
  * not-live screens so a preview never reads as a shipped feature. Label text carries the meaning
  * ("PREVIEW"); the `attention` status colour is secondary, never colour-only (spec status rule).
  *

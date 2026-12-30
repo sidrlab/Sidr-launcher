@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
 
 /**
- * Android implementation of the [ConnectivityChecker] port (Block M, Fork P5-7).
+ * Android implementation of the [ConnectivityChecker] port.
  *
  * [isOnline] checks [NetworkCapabilities.NET_CAPABILITY_INTERNET] +
  * [NetworkCapabilities.NET_CAPABILITY_VALIDATED] synchronously on the active network.

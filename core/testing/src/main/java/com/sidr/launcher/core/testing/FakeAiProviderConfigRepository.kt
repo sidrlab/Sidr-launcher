@@ -45,7 +45,7 @@ class FakeAiProviderConfigRepository(
 
 /**
  * A repository holding one syntactically valid, configured provider — the shape every caller of
- * `RouteCommandUseCase` needs since Этап 4.0, where "a provider is configured" became a gate
+ * `RouteCommandUseCase` needs: "a provider is configured" is a gate
  * condition rather than an implementation detail of the planner (ADR 1/4, fork F4).
  *
  * Shared rather than re-typed per test on purpose: a fixture that differs subtly between suites

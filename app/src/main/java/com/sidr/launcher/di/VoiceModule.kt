@@ -11,7 +11,7 @@ import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
 /**
- * Provides the Android [SpeechInputSource] implementation (Block T, Fork F7-2). `core/android` keeps
+ * Provides the Android [SpeechInputSource] implementation. `core/android` keeps
  * no Hilt annotations, so the concrete recognizer is constructed here with the application [Context],
  * mirroring [ConnectivityModule] / [PermissionModule]. A single instance is reused by every call site
  * (the launcher mic is the canonical one; the assistant prompt may reuse the same port).

@@ -66,7 +66,7 @@ internal fun SidrRiskTone.status(): SidrStatus = when (this) {
  * Route chip - colourless press-invert selection (APP / WEB / SITE / ASK). Selected flips to accent fill
  * with ground text; unselected is transparent with accent text. No glow, no scale, no layout shift.
  *
- * DS-11 A4 (2026-08-10): **borderless**. The route lane sits directly under the universal input, where
+ * DS-11 A4: **borderless**. The route lane sits directly under the universal input, where
  * four hairline boxes read as heavy furniture rather than accelerators; press-invert alone carries the
  * affordance (Master Plan §6.3 keeps press-invert as part of the terminal signature). The bordered
  * frame is retained for [SidrFilterChip]/[SidrSuggestionChip]/[SidrActionChip], where a resting

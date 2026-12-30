@@ -7,14 +7,14 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /**
- * Block-S **form-composition** checks (no engine impl — that is Block U; no reconciliation behaviour —
- * that is Block W2). These prove the ports/models compose as the plan requires:
+ * **Form-composition** checks (no engine impl and no reconciliation behaviour here). These prove the
+ * ports/models compose:
  *  - aggregating providers → ranking → bound works with an opt-in provider returning empty (degrade
  *    with zero sensitive data);
  *  - a [Suggestion] is a strict superset of the display-safe `CachedSuggestion(label, actionId)`, so
  *    the existing `SuggestionsCacheRepository` caches engine output with **no new port** (Fork F7-8
- *    single-source). Supersede-not-merge first-paint behaviour is wired/tested in W2
- *    (architecture.md:254-256).
+ *    single-source). Supersede-not-merge first-paint behaviour belongs to the host
+ *    view model (architecture.md:254-256).
  */
 class SuggestionCompositionTest {
 

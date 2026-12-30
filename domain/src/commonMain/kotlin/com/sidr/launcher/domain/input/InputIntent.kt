@@ -1,7 +1,7 @@
 package com.sidr.launcher.domain.input
 
 /**
- * What the live universal-input buffer affords (AIL-3). Purely a *presentation-routing* classification:
+ * What the live universal-input buffer affords. Purely a *presentation-routing* classification:
  * it never executes anything and never replaces the command pipeline. The ViewModel uses it to decide
  * which route chips to offer; app-match filtering stays in the ViewModel (it needs the installed-app
  * list). Enter/submit still goes through the unchanged [com.sidr.launcher.domain.intent.HandleUserCommandUseCase].

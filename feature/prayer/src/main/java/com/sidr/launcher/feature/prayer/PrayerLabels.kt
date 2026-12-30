@@ -7,8 +7,7 @@ import com.sidr.launcher.domain.prayer.CalculationMethodId
 
 /**
  * Single source of truth for calculation-method display labels, shared by [PrayerSettingsScreen] and
- * [PrayerDetailScreen] (Task 7 fix-round — was duplicated per-screen; a reviewer flagged the
- * duplication as a second copy to drift). Both screens resolve to these two functions automatically
+ * [PrayerDetailScreen] (one copy, so the two cannot drift). Both screens resolve to these two functions automatically
  * (same package, no import needed) rather than each carrying its own `when`.
  *
  * [CalculationMethodId] wraps a plain `String` key (non-sealed value class), so [methodLabelResId]'s
@@ -38,7 +37,7 @@ internal fun methodLabelResId(methodId: CalculationMethodId): Int? = when (metho
 }
 
 /** Never blank, never a crash: falls back to the raw key if the catalog is ever out of sync with
- *  [methodLabelResId] (same defensive shape the pre-fix-round duplicated functions had). */
+ *  [methodLabelResId]. */
 @Composable
 internal fun methodLabel(methodId: CalculationMethodId): String =
     methodLabelResId(methodId)?.let { sidrString(it) } ?: methodId.key

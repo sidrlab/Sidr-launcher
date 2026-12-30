@@ -41,6 +41,7 @@
     <string name="settings_prayer_times_title">Время намаза</string>
     <string name="settings_section_memory">Память</string>
     <string name="settings_learned_choices_title">Изученные выборы</string>
+    <string name="settings_learned_commands_title">Выученные команды</string>
     <string name="settings_section_assistant">Ассистент</string>
     <string name="settings_ai_provider_title">Настройки провайдера ИИ</string>
     <string name="settings_local_only_title">Только локально</string>
@@ -55,6 +56,8 @@
     <string name="settings_accent_green">Зелёный</string>
     <string name="settings_accent_amber">Янтарный</string>
 
+    <string name="settings_aliases_tab_mine">Мои алиасы</string>
+    <string name="settings_aliases_tab_add">Добавить</string>
     <string name="settings_add_alias_header">Добавить псевдоним</string>
     <string name="settings_target_app_header">Целевое приложение</string>
     <string name="settings_no_apps_available">Нет доступных для запуска приложений.</string>
@@ -78,4 +81,22 @@
 
     <string name="settings_alias_evidence">Псевдоним, заданный пользователем</string>
     <string name="settings_alias_provenance">Настройки</string>
+
+    <!-- What the assistant knows in every chat (ChatMemoryScreen); the title is also its row in Settings. -->
+    <string name="settings_chat_memory_title">Память и инструкции</string>
+    <string name="settings_chat_memory_instructions">Свои инструкции</string>
+    <string name="settings_chat_memory_instructions_hint">Как ассистенту отвечать во всех чатах</string>
+    <string name="settings_chat_memory_save">Сохранить</string>
+    <string name="settings_chat_memory_cancel">Отмена</string>
+    <string name="settings_chat_memory_on">Запоминать общий контекст</string>
+    <string name="settings_chat_memory_on_description">Ассистент сам запоминает из чатов важное о вас и знает это во всех чатах. Факты уходят вашему ИИ-провайдеру с каждым вопросом; инструкции — и при выключенной памяти.</string>
+    <string name="settings_chat_memory_facts">Факты</string>
+    <string name="settings_chat_memory_empty">Пока ничего не запомнено</string>
+    <string name="settings_chat_memory_full">Память заполнена: новое не запоминается, пока вы не удалите лишнее.</string>
+    <string name="settings_chat_memory_edit">Изменить: %1$s</string>
+    <string name="settings_chat_memory_delete">Удалить: %1$s</string>
+    <string name="settings_chat_memory_delete_title">Удалить этот факт?</string>
+    <string name="settings_chat_memory_delete_confirm">Удалить</string>
+    <string name="settings_chat_memory_too_long">Слишком длинно: %1$d из %2$d знаков</string>
+    <string name="settings_chat_memory_failed">Не удалось прочитать или сохранить память на этом устройстве.</string>
 </resources>

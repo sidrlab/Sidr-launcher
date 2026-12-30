@@ -13,20 +13,46 @@
 
     <string name="assistant_refusal_note">Ассистент отказался отвечать на это. Ничего не сломалось; вы можете переформулировать сообщение и отправить его снова.</string>
     <string name="assistant_open_provider_settings">Открыть настройки провайдера</string>
+    <string name="assistant_new_chat">Новый чат</string>
+    <string name="assistant_chats">Чаты</string>
+    <string name="assistant_chats_empty">Чатов пока нет</string>
+    <string name="assistant_delete_chat">Удалить чат: %1$s</string>
+    <string name="assistant_delete_chat_title">Удалить этот чат?</string>
+    <string name="assistant_delete">Удалить</string>
+    <string name="assistant_copy">Копировать</string>
+    <string name="assistant_again">Ответить заново</string>
+    <string name="assistant_reply_cut">Ответ оборван</string>
+    <string name="assistant_edit">Изменить</string>
+    <string name="assistant_editing">Правка сообщения</string>
+    <string name="assistant_cancel">Отмена</string>
+    <string name="assistant_search_chats">Поиск по чатам</string>
+    <string name="assistant_search_clear">Очистить поиск</string>
+    <string name="assistant_chats_not_found">Ничего не найдено</string>
+    <string name="assistant_rename_chat">Переименовать чат: %1$s</string>
+    <string name="assistant_chat_name">Название чата</string>
+    <string name="assistant_remembered">Запомнено: %1$s</string>
+    <string name="assistant_forgotten">Забыто: %1$s</string>
+    <string name="assistant_voice_nothing_heard">Речь не распознана</string>
+    <string name="assistant_voice_failed">Голосовой ввод не сработал</string>
 
     <string name="assistant_error_title">Ассистент не смог ответить</string>
     <string name="assistant_error_what_failed">Ответ не был завершён.</string>
     <string name="assistant_error_why_network">Нет подключения к сети.</string>
     <string name="assistant_error_why_unknown">Что-то пошло не так.</string>
+    <string name="assistant_error_why_storage">Не удалось прочитать или сохранить чаты на этом устройстве.</string>
     <string name="assistant_error_why_missing_credentials">Ключ API не настроен. Настройте провайдера.</string>
     <string name="assistant_error_why_unauthorized">Провайдер отклонил ключ API. Обновите настройки.</string>
     <string name="assistant_error_why_rate_limited">Превышен лимит запросов. Подождите и повторите попытку.</string>
+    <string name="assistant_error_why_insecure">Провайдер не установил постквантовое защищённое соединение. Ничего не отправлено.</string>
+    <string name="assistant_error_why_enclave">Анклав провайдера не прошёл проверку. Ничего не отправлено.</string>
     <string name="assistant_error_why_timeout">Истекло время ожидания запроса.</string>
     <string name="assistant_error_why_server">Ошибка сервера (%1$s). Повторите попытку.</string>
     <string name="assistant_error_why_server_no_code">Ошибка сервера (неизвестно). Повторите попытку.</string>
     <string name="assistant_error_why_invalid_request">Неверный запрос: %1$s.</string>
     <string name="assistant_error_why_invalid_request_no_detail">Неверный запрос: проверьте модель и настройки.</string>
     <string name="assistant_error_next_provider">Откройте настройки провайдера и проверьте базовый URL, модель и ключ API.</string>
+    <string name="assistant_error_next_retry">Повторите, когда будете готовы.</string>
+    <string name="assistant_error_next_reword">Обычно помогает переформулировать сообщение.</string>
     <string name="assistant_action_retry">Повторить</string>
     <string name="assistant_action_fix_provider">Исправить настройки провайдера</string>
 
@@ -37,4 +63,5 @@
     <string name="assistant_save_error_base_url_not_https">Базовый URL должен начинаться с https://</string>
     <string name="assistant_save_error_key_failed">Не удалось сохранить ключ API</string>
     <string name="assistant_save_error_config_failed">Не удалось сохранить настройки провайдера</string>
+    <string name="assistant_open_settings">Открыть настройки</string>
 </resources>

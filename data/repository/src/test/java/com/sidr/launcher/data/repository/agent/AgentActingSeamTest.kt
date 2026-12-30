@@ -5,10 +5,10 @@ import android.content.Intent
 import android.provider.AlarmClock
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
-import com.sidr.launcher.core.testing.FakeActionCatalog
 import com.sidr.launcher.core.testing.FakeActionExecutor
 import com.sidr.launcher.core.testing.FakeAliasStore
-import com.sidr.launcher.core.testing.FakeCommandPlanner
+import com.sidr.launcher.core.testing.FakeMentionBinder
+import com.sidr.launcher.core.testing.FakeModelPlanner
 import com.sidr.launcher.core.testing.FakeConnectivityChecker
 import com.sidr.launcher.core.testing.FakeFeatureFlagRepository
 import com.sidr.launcher.core.testing.FakeInstalledAppsRepository
@@ -17,6 +17,7 @@ import com.sidr.launcher.core.testing.NoOpIntentMatcher
 import com.sidr.launcher.core.testing.configuredProvider
 import com.sidr.launcher.data.repository.action.DefaultActionCatalog
 import com.sidr.launcher.data.repository.agent.memory.MemoryToolIds
+import com.sidr.launcher.data.repository.agent.memory.MemoryToolKeys
 import com.sidr.launcher.data.repository.agent.memory.MemoryToolSource
 import com.sidr.launcher.data.repository.agent.memory.MemoryToolWorker
 import com.sidr.launcher.data.repository.agent.shortcut.ShortcutCatalog
@@ -41,23 +42,28 @@ import com.sidr.launcher.domain.agent.RunAgentSessionUseCase
 import com.sidr.launcher.domain.agent.RuntimeBudget
 import com.sidr.launcher.domain.agent.StartAgentSessionUseCase
 import com.sidr.launcher.domain.agent.TemplatePlanner
+import com.sidr.launcher.domain.agent.UndoAgentSessionUseCase
 import com.sidr.launcher.domain.ai.router.RouteCommandUseCase
 import com.sidr.launcher.domain.intent.CommandFailure
+import com.sidr.launcher.domain.intent.CommandMessage
 import com.sidr.launcher.domain.intent.CommandOutcome
 import com.sidr.launcher.domain.intent.DefaultIntentConfidencePolicy
 import com.sidr.launcher.domain.intent.HandleUserCommandUseCase
 import com.sidr.launcher.domain.intent.IntentActionResolver
+import com.sidr.launcher.domain.memory.alias.Alias
 import com.sidr.launcher.domain.memory.alias.AliasTarget
 import com.sidr.launcher.domain.memory.alias.DeleteAliasUseCase
 import com.sidr.launcher.domain.memory.alias.SaveAliasUseCase
 import com.sidr.launcher.domain.memory.resolution.DeleteLearnedChoiceUseCase
 import com.sidr.launcher.domain.preferences.FeatureFlags
 import com.sidr.launcher.domain.result.OperationResult
+import com.sidr.launcher.domain.text.PlainTextFolding
 import com.sidr.launcher.domain.tool.ArgSource
 import com.sidr.launcher.domain.tool.ResolvedInvocation
 import com.sidr.launcher.domain.tool.ToolAdapter
 import com.sidr.launcher.domain.tool.ToolFederation
 import com.sidr.launcher.domain.tool.ToolLevels
+import com.sidr.launcher.domain.tool.ToolOutput
 import com.sidr.launcher.domain.tool.ToolResult
 import com.sidr.launcher.domain.tool.ToolWorker
 import com.sidr.launcher.domain.trace.TraceEvent
@@ -80,19 +86,18 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * **The acting seam, end to end** (A1″ Phase 3a, Task 12) — the one test in this block that crosses
+ * **The acting seam, end to end** — the one test in this block that crosses
  * *vocabulary → selector → planner → federation → executor → worker → store* in a single run, over
  * production objects, with only the four things a JVM test cannot have faked.
  *
  * It exists because this block's most expensive lesson, three times over, is that four layers each
  * fully tested in isolation summed to a dead capability. [Tier0ToolExecutionEndToEndTest] already
- * crosses the seam for a `SAFE` tool; what had never been crossed once is the seam **with the consent
- * gate in it**, which is the whole of what Phase 3a added: `uninstall_app` is the track's first
- * `CONFIRM` tool, so until this file no test drove a real command into a real stop.
+ * crosses the seam for a `SAFE` tool; what this one adds is the seam **with the consent
+ * gate in it**: `uninstall_app` is the track's first `CONFIRM` tool, so this file is where a real
+ * command is driven into a real stop.
  *
- * **It goes through [AgentExecutor], never straight to `federation.executor`** (plan review finding
- * I7). Calling the federation's executor directly skips `prepare`/`checkpointFor` — and that is
- * exactly where both of this phase's Critical review findings lived: a `DURABLE` memory tool silently
+ * **It goes through [AgentExecutor], never straight to `federation.executor`**. Calling the federation's executor directly skips `prepare`/`checkpointFor` — and that is
+ * exactly where two failures lived: a `DURABLE` memory tool silently
  * raising a consent card, and a consent card built *before* the package was resolved. A seam test that
  * cannot see the consent decision is not testing this block's seam. So every assertion below is on
  * **`AgentSession.state` plus the persisted trace** — [AgentSession] has no `consentCheckpoint`
@@ -100,8 +105,8 @@ import org.robolectric.annotation.Config
  * reaches the outside world only as [TraceEvent.ConsentRequested] and a state change.
  *
  * **Fixture values are chosen so that no expected value is a substring of another, or of the goal
- * text.** That is not fussiness: the two preceding tasks each shipped an assertion that passed for the
- * wrong reason and was caught only by mutation, and in one of them the real package
+ * text.** That is not fussiness: an assertion over values that are substrings of each other can pass for
+ * the wrong reason — the real package
  * `org.telegram.messenger` *contains* the label `telegram`, so binding the label where the package
  * belonged still matched. Here [TARGET_LABEL] `zephyr` resolves to [TARGET_PACKAGE]
  * `com.quill.notepad`; the package shares no substring with the label, with the goal text, or with
@@ -138,7 +143,7 @@ class AgentActingSeamTest {
     private lateinit var store: RoomAgentSessionStore
 
     /** The one dependency of [RouteCommandUseCase] that can leave the device. */
-    private val modelPlanner = FakeCommandPlanner()
+    private val modelPlanner = FakeModelPlanner()
 
     /** Every intent the Tier-0 worker issues, in order. Empty is an assertion, not an absence. */
     private val launched = mutableListOf<Intent>()
@@ -183,8 +188,8 @@ class AgentActingSeamTest {
      * `app_shortcut` workers refuse: nothing planned here belongs to them, so the federation routing to
      * one is a defect this file must see rather than pass over.
      *
-     * [ownPackage] is a parameter and [OWN_PACKAGE] is deliberately *not* `com.sidr.launcher`: owner
-     * condition 4 must key on the injected name rather than on a literal the worker recognises, and a
+     * [ownPackage] is a parameter and [OWN_PACKAGE] is deliberately *not* `com.sidr.launcher`: the
+     * own-package refusal (condition 4) must key on the injected name rather than on a literal the worker recognises, and a
      * fixture that used the real value could not tell the two apart.
      */
     private fun federation(
@@ -215,6 +220,8 @@ class AgentActingSeamTest {
                     save = SaveAliasUseCase(aliasStore),
                     deleteAlias = DeleteAliasUseCase(aliasStore),
                     deleteChoice = DeleteLearnedChoiceUseCase(preferenceStore),
+                    aliases = aliasStore,
+                    folding = PlainTextFolding,
                 ),
             ),
         ),
@@ -224,7 +231,7 @@ class AgentActingSeamTest {
     private fun planner() = CompositePlanner(
         listOf(
             TemplatePlanner(),
-            ToolMatchPlanner(ToolSelector(ToolVocabulary(), shortcutSource), appTargets, ToolArgumentSorts()),
+            ToolMatchPlanner(ToolSelector(ToolVocabulary(), shortcutSource), appTargets, CatalogArgumentSorts(), sortResolversOf(appTargets)),
         ),
     )
 
@@ -258,8 +265,8 @@ class AgentActingSeamTest {
             confidencePolicy = DefaultIntentConfidencePolicy(),
             recordingScope = CoroutineScope(SupervisorJob()),
         ),
-        planner = modelPlanner,
-        catalog = FakeActionCatalog(),
+        modelPlanner = modelPlanner,
+        binder = FakeMentionBinder(),
         featureFlagRepository = FakeFeatureFlagRepository(FeatureFlags(localOnlyMode = localOnly)),
         providerConfigRepository = configuredProvider(),
         connectivityChecker = FakeConnectivityChecker(initiallyOnline = online),
@@ -303,10 +310,10 @@ class AgentActingSeamTest {
 
     /**
      * **The headline of the phase.** A typed Russian command crosses every layer and the loop stops at
-     * [ExecutionState.AwaitingConsent] with the *resolved package* already bound — which is owner
+     * [ExecutionState.AwaitingConsent] with the *resolved package* already bound — which is
      * condition 2 seen from the engine's side: what the consent card can name is exactly what is in the
      * pending step, and the step carries both the package that will be removed and the word the user
-     * typed. (Task 11 holds the rendering of those two values; this holds that both are there to
+     * typed. (The rendering of those two values is held elsewhere; this holds that both are there to
      * render, after a round trip through Room.)
      *
      * `app` is asserted against [TARGET_PACKAGE], which appears nowhere in [GOAL_UNINSTALL] and shares
@@ -324,8 +331,8 @@ class AgentActingSeamTest {
         checkNotNull(session)
         assertEquals(ExecutionState.AwaitingConsent, session.state)
         assertEquals(
-            "the stop must be recorded as a risk-level checkpoint on step 0",
-            listOf(TraceEvent.ConsentRequested(0, ConsentReason.RISK_LEVEL)),
+            "the stop must carry every reason on step 0 — risk, and irreversibility (A4′ phase 2, F2-2)",
+            listOf(TraceEvent.ConsentRequested(0, setOf(ConsentReason.RISK_LEVEL, ConsentReason.DURABLE_EFFECT))),
             session.trace.events.filterIsInstance<TraceEvent.ConsentRequested>(),
         )
 
@@ -358,9 +365,8 @@ class AgentActingSeamTest {
             assertNotNull("resolving consent must return the finished session", finished)
             checkNotNull(finished)
             assertEquals(ExecutionState.Completed, finished.state)
-            // Task 5 (A4′ phase 0): uninstall_app no longer claims Effected for a raised dialog whose
-            // outcome it cannot see (A1″ acceptance finding (a)) — it reports HandedOff instead. This
-            // assertion changed from `ToolResult.Effected()`.
+            // uninstall_app does not claim Effected for a raised dialog whose
+            // outcome it cannot see — it reports HandedOff instead.
             assertEquals(ToolResult.HandedOff(), finished.observations[0])
 
             val intent = launched.single()
@@ -369,7 +375,7 @@ class AgentActingSeamTest {
 
             assertEquals(
                 listOf(
-                    TraceEvent.ConsentRequested(0, ConsentReason.RISK_LEVEL),
+                    TraceEvent.ConsentRequested(0, setOf(ConsentReason.RISK_LEVEL, ConsentReason.DURABLE_EFFECT)),
                     TraceEvent.ConsentResolved(0, granted = true),
                     TraceEvent.ToolInvoked(0, Tier0ToolIds.UNINSTALL_APP),
                     // Same change as above: the trace must record what the worker actually returned.
@@ -409,8 +415,8 @@ class AgentActingSeamTest {
      *
      * Asserted on the session and the trace rather than on `requiresConsent(step.risk)`, which is
      * true-by-definition for `SAFE` and cannot see `checkpointFor`'s three other triggers — the
-     * `DURABLE` branch among them, which is exactly what the phase's first Critical finding was
-     * (`launcher_memory` marked `DURABLE`, silently raising a card over an alias rename).
+     * `DURABLE` branch among them, which is what goes wrong if `launcher_memory` is marked `DURABLE`: a
+     * card silently raised over an alias rename.
      *
      * Non-vacuity: the alias really reached the store, and it points at [TARGET_PACKAGE] — a value the
      * goal text does not contain — so this is the whole chain, not a session that quietly did nothing.
@@ -429,7 +435,11 @@ class AgentActingSeamTest {
             session.trace.events.none { it is TraceEvent.ConsentRequested },
         )
         assertEquals(MemoryToolIds.SET_APP_ALIAS, session.plan.steps.single().invocation.id)
-        assertEquals(ToolResult.Effected(), session.observations[0])
+        assertEquals(
+            // F2-3.3: the alias tool reports the key it wrote and what it replaced.
+            ToolResult.Effected(ToolOutput(mapOf(MemoryToolKeys.STORED_PHRASE to ALIAS_PHRASE, MemoryToolKeys.PREVIOUS_APP to ""))),
+            session.observations[0],
+        )
 
         val stored = aliasStore.observeAll().first().single()
         assertEquals(ALIAS_PHRASE, stored.phrase)
@@ -438,8 +448,8 @@ class AgentActingSeamTest {
 
     /**
      * The third acting family, and the one that proves `app` resolution is applied only where a tool
-     * declares it — a `ToolArgumentSorts` row since A4′ phase 0 (before that, an argument NAMED `app`)
-     * — rather than to every tool: `set_alarm` has neither, so its literal survives untouched all the
+     * declares it — an app row in `CatalogArgumentSorts` — rather than to every tool: `set_alarm` has
+     * none (its row is a clock-time sort, not an app row), so its literal survives untouched all the
      * way into the clock intent.
      */
     @Test
@@ -460,11 +470,11 @@ class AgentActingSeamTest {
     }
 
     // ---------------------------------------------------------------------------------------------
-    // Owner condition 1 — uninstall_app runs only from an explicit command.
+    // Condition 1 — uninstall_app runs only from an explicit command.
     // ---------------------------------------------------------------------------------------------
 
     /**
-     * **Owner condition 1, held mechanically** (spec §7.6): `uninstall_app` runs only from an explicit
+     * **Condition 1, held mechanically** (spec §7.6): `uninstall_app` runs only from an explicit
      * user command — never from a suggestion, never as an unasked second step. There is no suggestion
      * path into this planner at all, and the part that can be asserted is that a recognised tool yields
      * exactly **one** step, so nothing can be appended beside what the user asked for. The day
@@ -482,11 +492,11 @@ class AgentActingSeamTest {
     }
 
     // ---------------------------------------------------------------------------------------------
-    // Owner condition 4 — our own package is refused (and R14-38: where the refusal sits).
+    // Condition 4 — our own package is refused (and R14-38: where the refusal sits).
     // ---------------------------------------------------------------------------------------------
 
     /**
-     * **Owner condition 4, and the ordering it currently has — documented, not repaired (R14-38).**
+     * **Condition 4, and the ordering it currently has — documented, not repaired (R14-38).**
      *
      * Our own package is refused: the worker returns [ToolResult.Failed] and no intent is ever issued.
      * But the refusal lives in the **worker**, below the consent checkpoint, and [AppTargetResolver]
@@ -497,7 +507,7 @@ class AgentActingSeamTest {
      * That placement is what spec §7.6/§7.7 and `Tier0IntentToolWorker.uninstallApp`'s KDoc describe,
      * so this test states the current ordering rather than asserting a better one. Moving the refusal
      * above the gate would change what the user sees and is an **owner decision**, not an
-     * implementer's — it is recorded as R14-38 and addressed out of this task.
+     * implementer's — it is recorded as R14-38.
      */
     @Test
     fun `our own package is refused by the worker - after a consent card has already named it`() = runTest {
@@ -518,11 +528,11 @@ class AgentActingSeamTest {
     }
 
     // ---------------------------------------------------------------------------------------------
-    // Parity, and the fall-through that is not parity (R14-39).
+    // Parity, and the fall-through that was not parity (R14-39).
     // ---------------------------------------------------------------------------------------------
 
     /**
-     * **Parity** (plan review finding I8): the five acting tools are reachable through routing step 2b,
+     * **Parity**: the five acting tools are reachable through routing step 2b,
      * which sits *above* the `localOnlyMode` check — so they run with the flag on and the network down.
      * Parity means exactly two things, and this asserts both: the model planner is **not consulted**
      * and **nothing leaves the device**.
@@ -552,13 +562,17 @@ class AgentActingSeamTest {
         val (_, session) = routeAndRun(GOAL_ALIAS, federation(), localOnly = true, online = false)
 
         assertEquals(ExecutionState.Completed, checkNotNull(session).state)
-        assertEquals(ToolResult.Effected(), session.observations[0])
+        assertEquals(
+            // F2-3.3: the alias tool reports the key it wrote and what it replaced.
+            ToolResult.Effected(ToolOutput(mapOf(MemoryToolKeys.STORED_PHRASE to ALIAS_PHRASE, MemoryToolKeys.PREVIOUS_APP to ""))),
+            session.observations[0],
+        )
         assertEquals(0, modelPlanner.planCallCount)
         assertNull(modelPlanner.lastCommand)
     }
 
     /**
-     * **Non-vacuity for every `planCallCount == 0` above.** The same [FakeCommandPlanner] instance,
+     * **Non-vacuity for every `planCallCount == 0` above.** The same [FakeModelPlanner] instance,
      * built by the same [routeUseCase] wiring, *does* record a command on the path where consulting a
      * model is correct. Without this, a zero call count would be a fact about a disconnected fake.
      */
@@ -572,19 +586,25 @@ class AgentActingSeamTest {
     }
 
     /**
-     * **R14-39, pinned as current behaviour — not endorsed.**
+     * **R14-39** (fork 3b-E; `DOC-ADL-3`). `NoPlan` at step 2b must not carry a second meaning — not
+     * only "nothing matched" but "a registered tool matched and its target could not be resolved" —
+     * or `RouteCommandUseCase` cannot tell the two apart, and a command a tool had claimed
+     * **deterministically** falls through to steps (5)–(7) and its raw text goes to the cloud model.
      *
-     * Since Task 6b, `NoPlan` at step 2b has a second meaning: not only "nothing matched" but also "a
-     * registered tool matched and its target could not be resolved". `RouteCommandUseCase` cannot tell
-     * the two apart, so a command a tool claimed **deterministically** falls through to steps (5)–(7)
-     * and the raw text is sent to the cloud model.
+     * The planner answers `Unresolved` and step 2b answers it on the device, so this test pins:
+     * «нет такого приложения» in the user's own word, no session, and the model never asked.
      *
-     * The first assertion is what makes this a reproduction rather than a restatement: the vocabulary
-     * *did* claim the text for `uninstall_app`; only [AppTargetResolver] declined. Changing the routing
-     * is **A4′'s** (`CLAUDE.md`, A1′ residual (3)), not this task's.
+     * **This holds in local-only mode** (K2). K2 partly reverses fork 3b-E for the online
+     * state: online, with a provider, an EMPTY app target is asked of the model, which may correct the name —
+     * `online since K2 an unresolvable app target of a matched tool asks the model once, and its refusal is
+     * answered on the device`, below. Local-only, nothing changed, and the name of this test is still true.
+     *
+     * The first assertion is still what makes this a reproduction rather than a restatement: the
+     * vocabulary *did* claim the text for `uninstall_app`; only [AppTargetResolver] found nothing. The
+     * non-vacuity of the zero is the online test below, over the same wiring and the same text.
      */
     @Test
-    fun `R14-39 - an unresolvable target makes a matched tool command fall through to the cloud model`() =
+    fun `R14-39 closed - an unresolvable target of a matched tool is answered on the device, the model never asked`() =
         runTest {
             assertEquals(
                 "the premise: the vocabulary must claim this text, or this test proves nothing",
@@ -592,12 +612,59 @@ class AgentActingSeamTest {
                 ToolVocabulary().match(GOAL_UNINSTALL_UNKNOWN)?.id,
             )
 
+            val outcome = routeUseCase(federation(), localOnly = true).route(GOAL_UNINSTALL_UNKNOWN)
+
+            assertEquals(CommandOutcome.Message(CommandMessage.NoAppFound(UNKNOWN_LABEL)), outcome)
+            assertEquals("the model was asked about a target the device had claimed", 0, modelPlanner.planCallCount)
+            assertNull("an outbound payload was recorded: ${modelPlanner.lastCommand}", modelPlanner.lastCommand)
+            assertEquals("nothing may be left at rest", null, (store.active() as OperationResult.Success).value)
+        }
+
+    /**
+     * K2 and K11 at the seam, through the real planner and the real route: online, with a
+     * provider, the same claimed text whose app target nothing on the phone answers is asked of the model ONCE —
+     * the command, as typed — and the model's refusal (the fake declines) is answered on the device:
+     * «нет такого приложения» in the user's word, nothing at rest.
+     */
+    @Test
+    fun `online since K2 an unresolvable app target of a matched tool asks the model once, and its refusal is answered on the device`() =
+        runTest {
             val outcome = routeUseCase(federation()).route(GOAL_UNINSTALL_UNKNOWN)
 
-            assertTrue("no session may be started: $outcome", outcome !is CommandOutcome.AgentSessionStarted)
-            assertEquals(1, modelPlanner.planCallCount)
+            assertEquals(CommandOutcome.Message(CommandMessage.NoAppFound(UNKNOWN_LABEL)), outcome)
+            assertEquals("the model is asked once (K2)", 1, modelPlanner.planCallCount)
             assertEquals(GOAL_UNINSTALL_UNKNOWN, modelPlanner.lastCommand)
+            assertEquals("nothing may be left at rest", null, (store.active() as OperationResult.Success).value)
         }
+
+    /**
+     * A VALUE a registered tool claimed and its sort cannot
+     * read falls through step 2b to the later steps — held here through the real planner and the real route,
+     * not only by the planner's own tests (E6-R1: «полчасика» is the model's to read, like
+     * any unclaimed text — the vocabulary is no filter on understanding). The first assertion is the premise:
+     * the vocabulary claims the text for `set_timer`. The control is the same tool with a value the device
+     * reads — a session starts on the device and the model is not asked again — so the one ask is the value's,
+     * not the wiring's.
+     */
+    @Test
+    fun `a claimed duration the device cannot read reaches the model`() = runTest {
+        assertEquals(
+            "the premise: the vocabulary must claim this text, or this test proves nothing",
+            Tier0ToolIds.SET_TIMER,
+            ToolVocabulary().match(GOAL_TIMER_UNREADABLE)?.id,
+        )
+
+        val outcome = routeUseCase(federation()).route(GOAL_TIMER_UNREADABLE)
+
+        assertEquals("the model reads the value the device could not", 1, modelPlanner.planCallCount)
+        assertEquals(GOAL_TIMER_UNREADABLE, modelPlanner.lastCommand)
+        assertTrue("no session may start on a value nobody read, was $outcome", outcome !is CommandOutcome.AgentSessionStarted)
+
+        val readable = routeUseCase(federation()).route(GOAL_TIMER_READABLE)
+
+        assertTrue("the control: a value the device reads starts a session there, was $readable", readable is CommandOutcome.AgentSessionStarted)
+        assertEquals("…and the model is not asked again", 1, modelPlanner.planCallCount)
+    }
 
     // ---------------------------------------------------------------------------------------------
     // The precondition gate, from text.
@@ -619,6 +686,43 @@ class AgentActingSeamTest {
         assertTrue("the same text must plan when the permission is held: $available", available is PlanningResult.Planned)
     }
 
+    // --- spec §6.2 / §10 criterion 5: compensation on launcher_memory, end to end ---
+
+    private fun undoUseCase(federation: ToolFederation) =
+        UndoAgentSessionUseCase(startUseCase(federation), ToolInverseCatalog(), federation.registry)
+
+    /**
+     * The whole chain the pieces are tested for separately: a typed alias command runs through the
+     * REAL memory worker, which reports what it wrote; the REAL catalog turns that into an inverse; the
+     * inverse runs as a new session through the real engine and the Room store; the alias is gone.
+     */
+    @Test
+    fun `an alias set by a typed command is undone through the real worker, catalog, engine and store`() = runTest {
+        val federation = federation()
+        val (_, finished) = routeAndRun(GOAL_ALIAS, federation)
+        assertEquals(ExecutionState.Completed, checkNotNull(finished).state)
+
+        val undoing = (undoUseCase(federation).undo(finished) as OperationResult.Success).value!!
+        val undone = (runUseCase(federation).run(undoing) as OperationResult.Success).value
+
+        assertEquals(ExecutionState.Completed, undone.state)
+        assertEquals(emptyList<Alias>(), aliasStore.observeAll().first())
+    }
+
+    /** Review Focus 2, end to end: the older alias comes back, it is not deleted with ours. */
+    @Test
+    fun `an alias that replaced an older one is pointed back by undo, not forgotten`() = runTest {
+        aliasStore.upsert(Alias(ALIAS_PHRASE, AliasTarget.App("net.fixture.parcel"), createdAtEpochMs = 0L))
+        val federation = federation()
+        val (_, finished) = routeAndRun(GOAL_ALIAS, federation)
+        check(aliasStore.observeAll().first().single().target == AliasTarget.App(TARGET_PACKAGE))
+
+        val undoing = (undoUseCase(federation).undo(checkNotNull(finished)) as OperationResult.Success).value!!
+        runUseCase(federation).run(undoing)
+
+        assertEquals(AliasTarget.App("net.fixture.parcel"), aliasStore.observeAll().first().single().target)
+    }
+
     private companion object {
         /**
          * **No two of these share a substring, and none of the packages occurs in any goal text.**
@@ -634,9 +738,14 @@ class AgentActingSeamTest {
 
         const val GOAL_UNINSTALL = "удали приложение $TARGET_LABEL"
         const val GOAL_UNINSTALL_OWN = "удали приложение $OWN_LABEL"
-        const val GOAL_UNINSTALL_UNKNOWN = "удали приложение pangolin"
+        const val UNKNOWN_LABEL = "pangolin"
+        const val GOAL_UNINSTALL_UNKNOWN = "удали приложение $UNKNOWN_LABEL"
         const val GOAL_ALIAS = "называй $TARGET_LABEL как $ALIAS_PHRASE"
         const val GOAL_ALARM = "поставь будильник на 7:30"
+
+        /** A duration `DurationSort` cannot read (number + unit only) and one it can. */
+        const val GOAL_TIMER_UNREADABLE = "поставь таймер на полчасика"
+        const val GOAL_TIMER_READABLE = "поставь таймер на 10 минут"
 
         /** Claimed by neither FastPath nor the vocabulary, so the model is legitimately consulted. */
         const val GOAL_UNMATCHED = "расскажи что-нибудь про горы"

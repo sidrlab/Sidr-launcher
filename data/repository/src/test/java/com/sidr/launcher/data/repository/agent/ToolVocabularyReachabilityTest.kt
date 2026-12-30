@@ -10,7 +10,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * A1' Task 8 — the guard that keeps a **green locale table over a dead capability** from happening.
+ * The guard that keeps a **green locale table over a dead capability** from happening.
  *
  * `ToolVocabularyLocaleGuardTest` proves every tool carries `en`/`ru`/`tr` triggers. That says nothing
  * about whether a user can reach them, because FastPath runs **first**: `RouteCommandUseCase` only
@@ -18,8 +18,7 @@ import org.junit.Test
  * lives in this same module. A trigger FastPath claims first is a capability that exists in the table
  * and nowhere else.
  *
- * That is not hypothetical. Every one of these was a trigger in this task's brief, and every one is
- * swallowed before the planner is ever asked:
+ * That is not hypothetical. Each of these is a candidate trigger that FastPath swallows before the planner is ever asked:
  *  - `"open system settings"` → `LAUNCH_VERBS` `en` prefix `"open"` → `LaunchAppIntent("system settings")`;
  *  - `"открой настройки системы"` → `LAUNCH_VERBS` `ru` prefix `"открой"`;
  *  - `"sistem ayarlarını aç"` / `"android ayarlarını aç"` → `LAUNCH_VERBS` `tr` suffix `"aç"`;
@@ -35,9 +34,8 @@ import org.junit.Test
  * about a trigger's *usefulness* — only that FastPath does not claim it first.
  *
  * **When a dynamic candidate shadows an authored trigger's sample command — stated as a conjunction,
- * not a paraphrase, because a paraphrase here has drifted three times running (Task 10b review round
- * 2): first silence, then "structurally unshadowable," then "embeds the argument text itself," each
- * compression dropping a different term of the same conjunction.** `DynamicToolName.matches` (in
+ * not a paraphrase, because a paraphrase here drifts: each compression drops a different
+ * term of the same conjunction.** `DynamicToolName.matches` (in
  * `ToolSelector`) selects a candidate exactly when all four of these hold, in the code's own terms:
  *  1. the candidate's normalized name is non-empty;
  *  2. that name appears as a contiguous, word-bounded run inside the normalized command;
@@ -48,8 +46,8 @@ import org.junit.Test
  * That is an *iff* over the code, not a summary of it — drop any one condition and the sentence stops
  * describing `matches`.
  *
- * **One worked instance against an argument-carrying trigger, using the shape two rounds have missed:
- * the qualifier, not the name, covering the argument.** Against `set_timer`'s sample command
+ * **One worked instance against an argument-carrying trigger, in which the
+ * qualifier, not the name, covers the argument.** Against `set_timer`'s sample command
  * `"set timer for 10 minutes"`, a candidate with qualifier `"timer for 10 minutes"` and name `"set"`
  * satisfies all four: the name is non-empty and appears contiguously (`"set"` inside `"set timer for
  * 10 minutes"`); the qualifier token `"timer"` is present among the command's tokens; and the union
@@ -62,8 +60,7 @@ import org.junit.Test
  * zero-argument `open_system_settings` instead: its floor collision does not depend on constructing
  * such a split against the literal `SAMPLE_ARGUMENT` constant. The shadowing assertion itself —
  * `an authored trigger cannot be shadowed by a third-party shortcut name` — still loops over all 14
- * commands generated from both entries, in both shapes, unchanged by Task 10b; only the floor's own
- * choice of collider changed.
+ * commands generated from both entries, in both shapes.
  *
  * **The escalation protocol — the one part of the trigger rule no guard here mechanises.** This class
  * catches the mechanical half: a trigger that collides with FastPath leaves `RuleBasedIntentMatcher`
@@ -186,14 +183,14 @@ class ToolVocabularyReachabilityTest {
 
     /**
      * One sample command per declared form of [entry], shared by all three tests in this class
-     * (controller ruling R14-21) so a two-slot arm is written once rather than three times.
+     * (R14-21) so a two-slot arm is written once rather than three times.
      *
      * A zero-argument trigger is the bare form. A one-slot trigger appends (prefix) or prepends
      * (suffix) [SAMPLE_ARGUMENT]. A **two-slot** trigger (`entry.secondArgName != null`) needs the
      * infix inside the remainder for [ToolVocabulary.match] to recognise it at all — building
      * `"$form $SAMPLE_ARGUMENT"` for such an entry would leave the sample with no infix, and
-     * `twoSlotMatch` would correctly refuse it for a reason that has nothing to do with reachability
-     * (review finding I3, task-8-brief.md Step 4b). The suffix shape puts the infix inside the
+     * `twoSlotMatch` would correctly refuse it for a reason that has nothing to do with reachability.
+     * The suffix shape puts the infix inside the
      * remainder the same way, which is what makes a Turkish SOV two-slot form expressible at all.
      */
     private fun sampleCommands(entry: ToolVocabulary.Entry): List<Triple<String, String, String>> {
@@ -233,12 +230,12 @@ class ToolVocabularyReachabilityTest {
      * All three tests in this class run `forEach`es over the table, so an empty or truncated table
      * makes this guard pass while checking nothing — and what it would stop checking is the property
      * the whole task turns on: that FastPath does not claim a trigger before the planner is asked.
-     * Emptying the vocabulary undoes Task 8 entirely and would leave this green. Asserting the floor
+     * Emptying the vocabulary would leave this green. Asserting the floor
      * **here** rather than in one extra `@Test` means no individual test in this class can be vacuous,
      * including one added later by someone who never read this comment.
      *
-     * On the choice of floor: it is *containment* of the two tools A1' shipped, not equality with the
-     * table and not any trigger string. `A1"`'s twelfth entry and every legitimate rewording must stay
+     * On the choice of floor: it is *containment* of the two original tools, not equality with the
+     * table and not any trigger string. Every later entry and every legitimate rewording must stay
      * green. See [ToolVocabularyLocaleGuardTest.guardedEntries] for the full reasoning; the two are
      * deliberately separate rather than shared, so each guard states in its own words what it loses.
      */
@@ -284,9 +281,8 @@ class ToolVocabularyReachabilityTest {
         /**
          * Chosen to collide with `open_system_settings`'s `en` prefix form `"system settings"`
          * byte-for-byte — see `collisionFloor` for why that collision is verified rather than assumed.
-         * Targets that **zero-argument** entry rather than `set_timer` — this candidate's original
-         * target, before Task 10b's leftover-word rule closed the collision that relied on ignoring
-         * `SAMPLE_ARGUMENT` — so the floor's collision does not depend on constructing a candidate
+         * Targets that **zero-argument** entry rather than `set_timer` — the leftover-word rule
+         * closes any collision that relies on ignoring `SAMPLE_ARGUMENT` — so the floor's collision does not depend on constructing a candidate
          * whose name and qualifier together cover `set_timer`'s argument tokens. `set_timer` is not
          * unshadowable — see the class KDoc, "When a dynamic candidate shadows an authored trigger's
          * sample command", for the four-condition conjunction such a candidate would need to satisfy.

@@ -28,14 +28,14 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * Block U5 privacy + degrade guard for [SuggestionEngineImpl].
+ * Privacy + degrade guard for [SuggestionEngineImpl].
  *
  * Two contracts are proven here as executable tests, not prose:
  *  1. [persistence stores only the display-safe projection] — the ranking-history write carries
  *     exactly [com.sidr.launcher.domain.history.SuggestionRankingRecord]'s four fields
  *     (actionId/label/score/timestamp — the same shape `RoomColumnNames.SUGGESTION_RANKING` already
  *     guards) and the cache write carries exactly [CachedSuggestion]'s two fields (label/actionId).
- *     Block U introduces no new field on either path. Combined with
+ *     Neither path carries any other field. Combined with
  *     [SuggestionProviderPrivacyGuardTest] (which proves raw event/location data never becomes part of
  *     a [Suggestion] in the first place), this closes the loop: raw signal -> Suggestion -> persistence.
  *  2. [the offline degrade guarantee] — with every optional permission denied, the **real**
@@ -83,7 +83,7 @@ class SuggestionEngineImplTest {
         val result = sut.refresh()
         assertTrue(result is OperationResult.Success)
 
-        // Ranking history: actionId/label/score/timestamp only — no new field introduced by Block U.
+        // Ranking history: actionId/label/score/timestamp only — no other field.
         assertEquals(1, rankingRepo.recordedUpserts.size)
         val recorded = rankingRepo.recordedUpserts.single()
         assertEquals(candidate.actionId, recorded.actionId)

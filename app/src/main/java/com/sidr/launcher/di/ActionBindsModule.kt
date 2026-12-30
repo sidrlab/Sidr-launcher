@@ -9,9 +9,9 @@ import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
 /**
- * Binds the [ActionCatalog] port to the AIL-2 [DefaultActionCatalog] (lives in :data:repository).
- * Nothing injects the catalog on the runtime path yet — the AIL-4 router and AIL-5 confirmation UI
- * consume it — but binding it now validates the graph and keeps the registration additive.
+ * Binds the [ActionCatalog] port to [DefaultActionCatalog] (lives in :data:repository).
+ * Injected into `SystemIntentToolSource` (the `in_app` tool projection the federation holds) and into
+ * the learned-choice decorator (`MemoryProvidesModule`).
  */
 @Module
 @InstallIn(SingletonComponent::class)

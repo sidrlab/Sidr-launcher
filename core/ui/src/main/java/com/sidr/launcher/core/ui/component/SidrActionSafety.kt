@@ -12,7 +12,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.dp
 import com.sidr.launcher.core.ui.R
 import com.sidr.launcher.core.ui.i18n.sidrString
 import com.sidr.launcher.core.ui.primitive.SidrStatus
@@ -48,13 +47,13 @@ private fun SidrResultTone.status(): SidrStatus = when (this) {
 }
 
 /**
- * Whole-branch review fix (2026-08-17, item 1, CRITICAL): a permission notice's status chip carries
- * **semantic** meaning (danger/success/info) that must survive translation. The status used to be
- * derived by matching the *display label text* against English literals ("BLOCKED", "DENIED", ...) -
- * once Task 6 made those labels translatable, every `ru`/`tr` label fell through to the `else -> INFO`
- * branch (`ЗАБЛОКИРОВАНО`/`ENGELLENDİ` match nothing), so a permanently-denied permission rendered in
- * the neutral info tone instead of red DANGER in two of the three shipped languages. Fixed by making
- * the tone travel as typed data alongside the label, never re-derived from it - see
+ * A permission notice's status chip carries
+ * **semantic** meaning (danger/success/info) that must survive translation. Deriving the status
+ * by matching the *display label text* against English literals ("BLOCKED", "DENIED", ...) would
+ * send every translated `ru`/`tr` label to the `else -> INFO`
+ * branch (`ЗАБЛОКИРОВАНО`/`ENGELLENDİ` match nothing), so a permanently-denied permission would render in
+ * the neutral info tone instead of red DANGER in two of the three shipped languages. So
+ * the tone travels as typed data alongside the label, never re-derived from it - see
  * [SidrPermissionNotice]'s `status: SidrLabeledStatus?` parameter.
  */
 data class SidrLabeledStatus(val label: String, val tone: SidrStatus)
@@ -334,15 +333,19 @@ internal fun SidrSurfaceActions(
             }
         }
     } else {
+        // Two buttons always share the width; a lone one keeps its natural size.
+        val shareWidth = primary != null && secondary != null
         Row(
             modifier = modifier.fillMaxWidth().padding(top = Spacing.sm),
-            horizontalArrangement = Arrangement.End,
+            // The gap sits between the two weighted slots, not inside the primary's, so the buttons stay equal.
+            horizontalArrangement = if (shareWidth) Arrangement.spacedBy(Spacing.md) else Arrangement.End,
         ) {
             secondary?.let {
                 SidrSecondaryButton(
                     text = it.label,
                     onClick = it.onClick,
                     enabled = enabled && !primaryLoading,
+                    modifier = if (shareWidth) Modifier.weight(1f) else Modifier,
                 )
             }
             primary?.let {
@@ -351,7 +354,7 @@ internal fun SidrSurfaceActions(
                     onClick = it.onClick,
                     enabled = enabled,
                     loading = primaryLoading,
-                    modifier = Modifier.padding(start = if (secondary != null) Spacing.md else 0.dp),
+                    modifier = if (shareWidth) Modifier.weight(1f) else Modifier,
                 )
             }
         }

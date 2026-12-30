@@ -12,7 +12,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * Vision MVP Task 12: MomentsPreviewScreen is a non-functional design preview of the Result /
+ * MomentsPreviewScreen is a non-functional design preview of the Result /
  * Partial / Error interaction moments. This test only checks the three status-chip markers that
  * distinguish the sample moments from each other; every button on this screen is an inert no-op.
  */

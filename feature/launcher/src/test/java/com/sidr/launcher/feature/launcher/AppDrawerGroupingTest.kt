@@ -52,7 +52,7 @@ class AppDrawerGroupingTest {
         assertEquals(listOf("A", "B"), sections.map { it.letter })
     }
 
-    // ── filterApps (Block X4) ──────────────────────────────────────────────
+    // ── filterApps ──────────────────────────────────────────────
 
     @Test
     fun `blank query returns the full list unchanged`() {

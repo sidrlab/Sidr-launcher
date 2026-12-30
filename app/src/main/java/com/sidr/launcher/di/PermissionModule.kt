@@ -11,7 +11,7 @@ import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
 /**
- * Provides the Android [PermissionChecker] implementation (Block G). `core/android` keeps no Hilt
+ * Provides the Android [PermissionChecker] implementation. `core/android` keeps no Hilt
  * annotations, so the concrete checker is constructed here with the application [Context].
  * The DataStore-backed `PermissionPrefsRepository` is bound in [PersistenceBindsModule].
  */

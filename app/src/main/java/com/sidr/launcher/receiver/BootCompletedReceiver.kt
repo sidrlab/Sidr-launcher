@@ -11,7 +11,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
- * Best-effort boot warmup for Phase-7 background suggestions work.
+ * Best-effort boot warmup for the background suggestions work.
  *
  * Re-enqueues the unique periodic jobs after reboot; the scheduler itself re-applies the
  * aiSuggestionsEnabled / LOW_END gate and cancels the precompute work when closed.

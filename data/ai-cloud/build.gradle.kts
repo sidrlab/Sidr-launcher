@@ -22,6 +22,11 @@ kotlin {
     jvmToolchain(17)
 }
 
+// The unit tests run Conscrypt's desktop build: same classes, a native library the JVM can load.
+configurations.matching { it.name.endsWith("UnitTestRuntimeClasspath") }.configureEach {
+    exclude(group = "org.conscrypt", module = "conscrypt-android")
+}
+
 dependencies {
     implementation(project(":core:common"))
     implementation(project(":domain"))
@@ -32,6 +37,12 @@ dependencies {
     implementation(libs.ktor.client.android)
     implementation(libs.ktor.client.content.negotiation)
     implementation(libs.ktor.serialization.kotlinx.json)
+
+    // Post-quantum TLS to the provider (`PostQuantumTls`): the platform's TLS has no ML-KEM on Android 9–17.
+    implementation(libs.conscrypt.android)
+    testRuntimeOnly(libs.conscrypt.openjdk.uber)
+    // Judges the proof of Tinfoil's enclave (`TinfoilEnclave`). A JVM cannot load it: the unit tests use a fake.
+    implementation(libs.tinfoil.go) { artifact { type = "aar" } }
 
     // Test-only: drive the engine with a scripted in-memory transport. MockEngine is the only
     // genuinely-new dependency in Block K (no new runtime deps; SSE is parsed manually so

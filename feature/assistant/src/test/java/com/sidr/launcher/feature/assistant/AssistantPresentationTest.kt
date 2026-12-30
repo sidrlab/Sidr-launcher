@@ -9,14 +9,13 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * DS-10 presentation mapping (plan Task 5). The ViewModel's status mapping is untouched, so these
+ * Presentation mapping. The ViewModel's status mapping is untouched, so these
  * tests build `AssistantStatus.Error` exactly the way `AssistantViewModel` does — from the real
  * `AiError` → `toAssistantError()`/`isButtonRetryable()`/`needsProviderSetup()` helpers — and assert
- * only what DS-10 added: the DS-5 what/why/next copy and which single action appears.
+ * only what the mapper adds: the DS-5 what/why/next copy and which single action appears.
  *
- * I18N-1 Task 10: the mapper now returns `@StringRes` ids plus at most one argument, so an assertion
- * that pinned a sentence pins the exact id instead — and, where the *words* were the point (the cloud
- * disclosure, the "unknown" fallback, the provenance vocabulary), it pins the shipped English resource
+ * The mapper returns `@StringRes` ids plus at most one argument, so an assertion
+ * that pinned a sentence pins the exact id instead — and, where the *words* were the point (the "unknown" fallback, the provenance vocabulary), it pins the shipped English resource
  * value via [AssistantStrings] so the guarantee is not weakened to "some id was returned".
  */
 class AssistantPresentationTest {
@@ -70,6 +69,8 @@ class AssistantPresentationTest {
             AiError.MissingCredentials,
             AiError.Unauthorized,
             AiError.InvalidRequest("bad model"),
+            AiError.InsecureTransport,
+            AiError.EnclaveUnverified,
         )
 
         errors.forEach { error ->
@@ -80,11 +81,10 @@ class AssistantPresentationTest {
             assertNotEquals("next for $error", 0, presentation.next)
         }
 
-        // Offline and Network deliberately share one sentence (they rendered identical copy before
-        // I18N-1 too); every other failure keeps its own. This also proves the ids are real, distinct
-        // resources rather than a collapsed placeholder.
+        // Offline and Network deliberately share one sentence; every other failure keeps its own. This also
+        // proves the ids are real, distinct resources rather than a collapsed placeholder.
         val whyIds = errors.map { errorStatus(it).toPresentation().why }
-        assertEquals("Offline and Network share one why; the other seven are distinct", 8, whyIds.toSet().size)
+        assertEquals("Offline and Network share one why; the other nine are distinct", 10, whyIds.toSet().size)
 
         // An id is only as good as the copy behind it: every string this module ships must be non-blank.
         // Deliberately the whole `assistant_` namespace, not just `assistant_error_`: the action-button
@@ -146,6 +146,14 @@ class AssistantPresentationTest {
         assertEquals(R.string.assistant_action_retry, presentation.primaryLabel)
     }
 
+    @Test fun `a storage failure says so and offers no button`() {
+        val presentation = AssistantStatus.Error(AssistantError.Storage, retryable = false).toPresentation()
+
+        assertEquals(R.string.assistant_error_why_storage, presentation.why)
+        assertEquals(R.string.assistant_error_next_retry, presentation.next)
+        assertNull(presentation.primaryLabel)
+    }
+
     @Test fun `provider save failures are typed, and each one has its own message`() {
         val ids = ProviderSaveError.entries.map { it.messageRes() }
 
@@ -173,6 +181,15 @@ class AssistantPresentationTest {
         )
     }
 
+    @Test fun `the line says enclave only for the host that is reached on a proof`() {
+        fun source(baseUrl: String) = providerProvenance(baseUrl, modelId = "gpt-oss-120b", keySet = true).source
+
+        assertEquals(R.string.assistant_provenance_enclave, source("https://inference.tinfoil.sh/v1"))
+        listOf("https://openrouter.ai/api/v1", "https://tinfoil.sh/v1", "https://inference.tinfoil.sh@example.com/v1", "https://my org.com").forEach {
+            assertEquals(it, R.string.assistant_provenance_cloud, source(it))
+        }
+    }
+
     @Test fun `provenance never leaks the scheme or path of a malformed base url`() {
         val provenance = providerProvenance(baseUrl = "https://my org.com", modelId = "", keySet = false)
 
@@ -181,15 +198,6 @@ class AssistantPresentationTest {
 
         assertEquals(listOf("(unknown host)", "no key set"), details)
         assertFalse(details.any { it.contains("https://") })
-    }
-
-    @Test fun `cloud disclosure names the provider hand-off and the keystore, and promises nothing else is sent`() {
-        val body = AssistantStrings.en("assistant_cloud_disclosure_body")
-
-        assertTrue(body.contains("Send"))
-        assertTrue(body.contains("Keystore"))
-        assertTrue(body.contains("no history"))
-        assertTrue(body.contains("no memory"))
     }
 
     @Test fun `no-provider copy promises nothing is sent yet`() {

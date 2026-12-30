@@ -2,16 +2,18 @@ package com.sidr.launcher.domain.prayer
 
 import com.sidr.launcher.core.testing.FakePrayerPreferencesRepository
 import com.sidr.launcher.domain.ai.AiRequest
+import com.sidr.launcher.domain.ai.AiRole
 import com.sidr.launcher.domain.ai.OutboundContextPolicy
 import com.sidr.launcher.domain.ai.OutboundContextPolicy.AllowedContext
 import com.sidr.launcher.domain.ai.PromptContextBuilder
+import com.sidr.launcher.domain.chat.ChatTurn
+import java.io.File
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
 
 /**
  * Task 10 (DS-6B) privacy gate: proves prayer LOCATION (city label + coordinates) can **never**
@@ -26,7 +28,7 @@ import java.io.File
  *    value, run the REAL code, assert it doesn't leak."
  *
  * Six guards, in the order of the task brief:
- *  1. [OutboundContextPolicy.ALLOWED] is byte-for-byte the pre-DS-6B 4-value set (zero new categories).
+ *  1. [OutboundContextPolicy.ALLOWED] holds no prayer category.
  *  2. [AiRequest]'s real declared fields carry nothing prayer/location-shaped.
  *  3. A REAL planted [PrayerLocation] (Kazan, 55.79/49.12 — the same published coordinate already used
  *     in `AdhanPrayerCalculatorGoldenTest`) saved into "prayer prefs" never reaches [PromptContextBuilder]'s
@@ -44,15 +46,20 @@ class PrayerLocationPrivacyGuardTest {
     // ---- Guard 1: outbound allow-list unchanged ------------------------------------------------
 
     @Test
-    fun `guard 1 - prayer adds zero outbound context categories, allow-list stays the pre-DS-6B 4-value set`() {
+    fun `guard 1 - prayer adds zero outbound context categories, the allow-list is the vetted set`() {
         // If DS-6B had wired prayer location into any outbound category (even a new, seemingly
-        // innocuous one), this set would grow past 4 and this assertion would fail closed.
+        // innocuous one), this set would grow and this assertion would fail closed.
+        // A4′ phase 3a replaced the router's schema category with AUTHORED_TOOL_SCHEMA (ADR 1 of the
+        // phase); the assistant's own CHAT_TURNS came with task 11.
         assertEquals(
             setOf(
                 AllowedContext.USER_COMMAND,
                 AllowedContext.STATIC_SYSTEM_PROMPT,
                 AllowedContext.GENERATION_LIMITS,
-                AllowedContext.ACTION_CATALOG_SCHEMA,
+                AllowedContext.AUTHORED_TOOL_SCHEMA,
+                AllowedContext.CHAT_TURNS,
+                AllowedContext.USER_FACTS,
+                AllowedContext.USER_INSTRUCTIONS,
             ),
             OutboundContextPolicy.ALLOWED,
         )
@@ -128,7 +135,7 @@ class PrayerLocationPrivacyGuardTest {
         // STRUCTURE (a planted object never passed to the builder), not the user's own typed words —
         // an over-eager filter that censored user content would be a real bug, not real privacy.
         val command = "open Kazan"
-        val request = PromptContextBuilder().build(command)
+        val request = PromptContextBuilder().build(listOf(ChatTurn(AiRole.USER, command)))!!
         assertEquals(command, request.messages.single().content)
         assertTrue(
             "user command must be preserved verbatim; the sentinel value is legal when the USER typed it",
@@ -165,7 +172,7 @@ class PrayerLocationPrivacyGuardTest {
 
         // An UNRELATED command — proves the builder's single string-only input parameter has no seam
         // through which prayer prefs could be smuggled in, even by an attacker who controls the prefs.
-        val request = PromptContextBuilder().build("open telegram")
+        val request = PromptContextBuilder().build(listOf(ChatTurn(AiRole.USER, "open telegram")))!!
         return readBack to request
     }
 
@@ -293,8 +300,9 @@ class PrayerLocationPrivacyGuardTest {
             "PromptContextBuilder",
             "GenerativeAiEngine",
             "GenerateReplyUseCase",
-            "CommandPlanner",
-            "CatalogSchemaRenderer",
+            "ModelPlanner",
+            "BridgeRendering",
+            "BridgeTransport",
             "com.sidr.launcher.domain.ai",
         )
 

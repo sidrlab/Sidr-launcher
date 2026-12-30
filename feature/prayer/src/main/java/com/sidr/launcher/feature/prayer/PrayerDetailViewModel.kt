@@ -29,7 +29,7 @@ data class PrayerDetailUiState(
 )
 
 /**
- * Prayer detail ViewModel (DS-6B Task 8). Android-free: injects only [GetPrayerContextUseCase] +
+ * Prayer detail ViewModel. Android-free: injects only [GetPrayerContextUseCase] +
  * [PrayerPreferencesRepository] (the latter ONLY to read [com.sidr.launcher.domain.prayer.PrayerLocation.tzId]
  * for display formatting — never written here). Re-derives [PrayerContext] every time the persisted
  * setup changes (`flatMapLatest`), so returning here after editing settings shows the fresh schedule
@@ -61,10 +61,10 @@ class PrayerDetailViewModel @Inject constructor(
      * Opens prayer setup. [section] scopes the destination to the one setting the user tapped;
      * `null` (the unconfigured-state row) opens the whole setup page.
      *
-     * All three setup rows used to call this with no argument, so Method, Madhab and Location every
-     * time pushed the same `prayer_settings` route and landed at the top of the page — under the
-     * 11-row calculation-method list, which fills the viewport. Two of the three rows therefore
-     * looked like they opened the method picker.
+     * Each setup row passes its own section: with no argument Method, Madhab and Location would every
+     * time push the same `prayer_settings` route and land at the top of the page — under the
+     * 11-row calculation-method list, which fills the viewport. Two of the three rows would therefore
+     * look like they opened the method picker.
      */
     fun openSettings(section: PrayerSettingsSection?) {
         val route = section?.route() ?: Routes.PrayerSettings.ROUTE

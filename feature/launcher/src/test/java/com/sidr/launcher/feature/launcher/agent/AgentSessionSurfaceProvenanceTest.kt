@@ -24,6 +24,7 @@ import com.sidr.launcher.domain.agent.TemplatePlanner
 import com.sidr.launcher.domain.tool.ArgSource
 import com.sidr.launcher.domain.tool.ToolEffect
 import com.sidr.launcher.domain.tool.ToolId
+import com.sidr.launcher.domain.tool.ToolIds
 import com.sidr.launcher.domain.tool.ToolInvocation
 import com.sidr.launcher.domain.tool.ToolLevels
 import com.sidr.launcher.domain.trace.ExecutionTrace
@@ -37,24 +38,34 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * Task 10 / A1'. **This is what closes `DOC-ILM-2`, and the unit tests beside it are not.**
+ * **This is what closes `DOC-ILM-2`, and the unit tests beside it are not.**
  *
  * Spec §6.3 names the trap in advance: the obvious guard — "an `EXTERNAL` tool carries provenance" —
  * cannot fail once `level`/`effect` are required non-null fields, because the compiler already enforces
  * it; and a unit test on `provenanceLabelFor` stays green whether or not a single call site exists. The
  * non-vacuous property is that provenance **reaches the user**, so these tests drive the real
  * [AgentSessionSurface] through real string resources and assert the rendered line. Removing either
- * call site turns exactly one of them red (mutation-verified, Task 10 report).
+ * call site turns exactly one of them red.
  *
  * Shape follows [com.sidr.launcher.feature.launcher.PrayerProvenanceTextTest] — Robolectric plus
  * `createComposeRule`, real resources, an exact expected sentence.
  *
  * **Where the line is and is not visible.** [AgentSessionSurface] draws the plan list in `Running`,
  * `Paused` and `Completed`, and the consent card in `AwaitingConsent`; those four states are covered
- * below. `Planning` has no plan yet, and `Failed` / `Blocked` / `Cancelled` draw no steps at all —
- * pre-existing surface design this task does not change. In particular the plan list is still not
- * drawn under `AwaitingConsent` (a named A0 limitation in `CLAUDE.md`), which is why the consent card
- * carries its own provenance line for the one step it is asking about rather than relying on the list.
+ * below. `Planning` has no plan yet, and `Failed` / `Blocked` draw no steps at all — by surface
+ * design. `Cancelled` before any step acted draws nothing; `Cancelled`
+ * after an act draws its plan list. In particular the plan list
+ * is still not drawn under `AwaitingConsent` (a named A0 limitation, `ai-context/known-debt.md` A0 (2)), which is why the
+ * consent card carries its own provenance line for the one step it is asking about rather than relying
+ * on the list.
+ *
+ * **Named gap: the `Cancelled`-after-an-act card's provenance is not
+ * covered.** That card draws the plan list through the same `AgentPlanSteps` — each step's provenance
+ * line, the refused step's included — and `AgentProvenance`. No test renders either provenance line on
+ * it: `AgentSessionSurfaceUndoTest`'s N2 test asserts its step lines, not their provenance, and passes
+ * no `toolProvenance`. So that arm passing no provenance, or dropping its `AgentProvenance`, would stay
+ * green. Reachable on Android whenever a step acted before a refused one — e.g. a multi-step model plan
+ * `launch_app` then a refused `uninstall_app`, both `EXTERNAL`. No test covers it.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
@@ -72,7 +83,7 @@ class AgentSessionSurfaceProvenanceTest {
     private val external = mapOf(setTimer to StepProvenance(ToolLevels.SYSTEM_INTENT, ToolEffect.EXTERNAL))
     private val local = mapOf(setTimer to StepProvenance(ToolLevels.SANDBOX, ToolEffect.LOCAL))
 
-    /** Task 9's shape: a typed command matched a registered tool, so the plan is one `GOAL_DIRECT` step. */
+    /** A typed command matched a registered tool, so the plan is one `GOAL_DIRECT` step. */
     private fun timerSession(
         state: ExecutionState,
         trace: List<TraceEvent> = emptyList(),
@@ -131,10 +142,10 @@ class AgentSessionSurfaceProvenanceTest {
                 AgentSessionSurface(
                     session = session,
                     toolProvenance = provenance,
-                    // A1″ Task 8. Empty on purpose: every tool in this file is an AUTHORED one, and an
-                    // empty map is what makes this file's byte-identity baseline still mean what it
-                    // did — the dynamic arm of `line` is unreachable for a tool that has no data name,
-                    // so A0's and A1′'s rendered lines are unchanged. The populated case is held one
+                    // Empty on purpose: every tool in this file is an AUTHORED one, and an
+                    // empty map is what keeps this file's byte-identity baseline meaningful — the dynamic
+                    // arm of `line` is unreachable for a tool that has no data name,
+                    // so the authored tools' rendered lines are unchanged. The populated case is held one
                     // layer out, by `LauncherScreenAgentProvenanceTest`, which is where the map is
                     // actually supplied from.
                     dynamicLabels = emptyMap(),
@@ -150,50 +161,35 @@ class AgentSessionSurfaceProvenanceTest {
     }
 
     /**
-     * **The byte-identity baseline.** Task 10 moves the step line off `StepRationale` and onto the
-     * step's tool id; the SUBJECT of each sentence («Open убер», «Find убер in the app store») is what
-     * the surface the owner accepted on 2026-08-22 renders, and these two sentences must survive that
-     * move unchanged — `launch_app` must land on the same resource `GOAL_DIRECT` did, and
-     * `play_store_search` on the same one `APP_NOT_INSTALLED_FALLBACK` did.
-     *
-     * **The state word after the dash is younger than that acceptance.** It was added the day after,
-     * by the 2026-08-23 A0 review round (`a7f4755`), which is `CODE-GREEN` only: its device re-check
-     * (`docs/superpowers/plans/2026-08-23-a0-device-recheck.md` — the A2 strings and the §12.5 `Paused`
-     * item) is still open, so no owner has accepted any state word on this surface.
-     *
-     * Written and run BEFORE the change for exactly that reason: a claim of byte-identity is worth only
-     * the run that produced it on the old code.
+     * **The byte-identity baseline.** The step line is keyed on the step's tool id; the SUBJECT of each
+     * sentence («Open убер», «Find убер in the app store») is pinned, and `launch_app` must land on the same
+     * resource `GOAL_DIRECT` did, and `play_store_search` on the same one `APP_NOT_INSTALLED_FALLBACK` did.
      *
      * The provenance map is empty here **on purpose** — that isolates the claim to the step line, which
      * is the half that must not move. What production actually passes, and what it adds to this same
      * plan, is the test immediately below.
      *
-     * **A4′ phase 0 changed the STATE WORD of the paused step, deliberately, and the SUBJECT of neither
-     * sentence** (Task 6, D2): [a0Session] is `Paused` at `cursor = 0`, and a step the engine stopped on
-     * is not in progress, so «in progress» became «waiting for you». What moved is therefore a
-     * 2026-08-23 word no owner has accepted yet; the subject the owner did accept is untouched. The
-     * baseline now pins the unchanged subject plus the corrected word — exact text, not a substring
-     * match on the subject, because the word is exactly what D2 is about.
+     * The state word of the paused step is «waiting for you» (D2): [a0Session] is `Paused` at `cursor = 0`,
+     * and a step the engine stopped on is not in progress. The baseline pins the subject plus that word —
+     * exact text, not a substring match on the subject, because the word is exactly what D2 is about.
      */
     @Test
     fun `the A0 two-step plan renders the two sentences it always has`() {
         render(a0Session(), emptyMap())
 
-        compose.onNodeWithText("Open убер — waiting for you").assertExists()
-        compose.onNodeWithText("Find убер in the app store — not started").assertExists()
+        compose.onNodeWithText("1. Open убер — waiting for you").assertExists()
+        compose.onNodeWithText("2. Find убер in the app store — not started").assertExists()
     }
 
     /**
-     * What Task 10 **does** change on the surface the owner accepted on 2026-08-22: both A0 tools are
-     * `IN_APP` + `EXTERNAL` (`SystemIntentToolSource`), so the A0 plan list now carries a disclosure
-     * line under each of its two rows. The sentences above are unchanged; this is added, not altered,
-     * and it is named here rather than left for someone to discover on the phone.
+     * Both A0 tools are `IN_APP` + `EXTERNAL` (`SystemIntentToolSource`), so the A0 plan list carries a
+     * disclosure line under each of its two rows, in addition to the sentences above.
      *
-     * **The map is derived, not written down** (Task 10 review, finding 2). It used to build
-     * `StepProvenance(IN_APP, EXTERNAL)` by hand while [a0Registry] already declared exactly those two
-     * fields, so a maintainer editing the registry's `level`/`effect` had no reason to notice this test
-     * still asserted a disclosure it had supplied itself, disconnected from the fixture sitting right
-     * next to it. The projection below is the one `LauncherViewModel.agentToolProvenance` performs,
+     * **The map is derived, not written down**: building `StepProvenance(IN_APP, EXTERNAL)` by hand while
+     * [a0Registry] already declares exactly those two fields would let a maintainer edit the registry's
+     * `level`/`effect` with no reason to notice this test still asserted a disclosure it had supplied itself,
+     * disconnected from the fixture sitting right next to it. The projection below is the one
+     * `LauncherViewModel.agentToolProvenance` performs,
      * over the same registry the plan came from, so the two cannot drift apart in that specific way.
      *
      * **What mutation actually shows** (verified, not asserted): both `provenance` and `expected` below
@@ -251,7 +247,7 @@ class AgentSessionSurfaceProvenanceTest {
 
     /**
      * The consent half of §6.3's "consent / execution surface". The plan list is not drawn in
-     * `AwaitingConsent` (named A0 limitation), so without its own line the card would ask the user to
+     * `AwaitingConsent`, so without its own line the card would ask the user to
      * approve a step while disclosing nothing about where its effect goes.
      */
     @Test
@@ -259,7 +255,7 @@ class AgentSessionSurfaceProvenanceTest {
         render(
             timerSession(
                 ExecutionState.AwaitingConsent,
-                trace = listOf(TraceEvent.ConsentRequested(0, ConsentReason.RISK_LEVEL)),
+                trace = listOf(TraceEvent.ConsentRequested(0, setOf(ConsentReason.RISK_LEVEL))),
             ),
             external,
         )
@@ -267,7 +263,7 @@ class AgentSessionSurfaceProvenanceTest {
         compose.onNodeWithContentDescription("source SYSTEM INTENT · EXTERNAL").assertExists()
     }
 
-    // ── Task 11 / A1″ Phase 3a: two-argument step lines, read by argument name ──
+    // ── Two-argument step lines, read by argument name ──
     //
     // `set_app_alias` and `uninstall_app` are `MemoryToolIds`/`Tier0ToolIds` in `:data:repository`,
     // which `:feature:launcher` must not depend on, so the ids are written out as literals here exactly
@@ -276,7 +272,7 @@ class AgentSessionSurfaceProvenanceTest {
     private val uninstallApp = ToolId("uninstall_app")
 
     /**
-     * Task 6b's shape: `ToolMatchPlanner` binds all three of `app` / `app_label` / `phrase` as literals.
+     * `ToolMatchPlanner` binds all three of `app` / `app_label` / `phrase` as literals.
      *
      * **The goal text deliberately contains neither "telegram" nor "телега".** A goal like "назови
      * telegram телега" would let this test pass on the OLD, unfixed code too — `literalSubject()` falls
@@ -315,14 +311,14 @@ class AgentSessionSurfaceProvenanceTest {
     }
 
     /**
-     * Owner condition 2's shape: `app` (the resolved package) and `app_label` (what the user said).
+     * The two-argument shape: `app` (the resolved package) and `app_label` (what the user said).
      *
      * The goal text names neither the label nor the package, for the same non-vacuity reason
      * [stateWithAliasStep] does: it must be the two-argument branch putting both substrings on screen,
      * not a goal text that happened to contain one of them already.
      *
-     * **The package deliberately does NOT contain "telegram" as a substring** (mutation check, task
-     * report). The first fixture used `org.telegram.messenger`, and a mutation that dropped `app_label`
+     * **The package deliberately does NOT contain "telegram" as a substring** (mutation check). With the fixture
+     * `org.telegram.messenger`, a mutation that dropped `app_label`
      * and substituted the package for it *still* passed — `"org.telegram.messenger".contains("telegram")`
      * is true regardless of which argument actually reached the string, so the assertion was checking
      * nothing about the label at all. `com.example.msg` shares no substring with either fixture value,
@@ -355,7 +351,7 @@ class AgentSessionSurfaceProvenanceTest {
             state = ExecutionState.AwaitingConsent,
             observations = emptyMap(),
             consents = emptyMap(),
-            trace = ExecutionTrace(listOf(TraceEvent.ConsentRequested(0, ConsentReason.RISK_LEVEL))),
+            trace = ExecutionTrace(listOf(TraceEvent.ConsentRequested(0, setOf(ConsentReason.RISK_LEVEL)))),
         )
     }
 
@@ -371,12 +367,49 @@ class AgentSessionSurfaceProvenanceTest {
 
     @Test
     fun `an uninstall step on the consent gate names BOTH the label and the package`() {
-        // Owner condition 2. Both substrings, because "contains(\"telegram\")" alone would also pass on
+        // Both substrings, because "contains(\"telegram\")" alone would also pass on
         // a card that shows only what the user typed - which is what a positional or single-literal
-        // read would still produce (review finding C4).
+        // read would still produce.
         render(awaitingConsentForUninstall(), emptyMap())
 
         compose.onNodeWithText("telegram", substring = true).assertExists()
         compose.onNodeWithText("com.example.msg", substring = true).assertExists()
+    }
+
+    /**
+     * A launch the device pinned to a package (B-3)
+     * names BOTH what the user called it and the package that will open — two apps can share the label.
+     * Fixture label and package share no substring (R14-43), so neither half can pass for the other.
+     */
+    @Test
+    fun `a pinned launch step names the app and the package it is pinned to`() {
+        val goal = AgentGoal("включи мне vemblic", GoalShape.Free("включи мне vemblic"))
+        val session = AgentSession(
+            id = AgentSessionId("s1"),
+            goal = goal,
+            plan = ExecutionPlan(
+                listOf(
+                    PlanStep(
+                        index = 0,
+                        invocation = ToolInvocation(
+                            ToolIds.LAUNCH_APP,
+                            mapOf("query" to ArgSource.Literal("Vemblic"), "app" to ArgSource.Literal("net.fixture.zantor")),
+                        ),
+                        risk = ActionRiskLevel.SAFE,
+                        precondition = StepPrecondition.None,
+                        rationale = StepRationale.GOAL_DIRECT,
+                    ),
+                ),
+            ),
+            cursor = 0,
+            state = ExecutionState.Running,
+            observations = emptyMap(),
+            consents = emptyMap(),
+            trace = ExecutionTrace(emptyList()),
+        )
+
+        render(session, emptyMap())
+
+        compose.onNodeWithText("Open Vemblic (net.fixture.zantor) — in progress").assertExists()
     }
 }

@@ -6,26 +6,30 @@ import org.junit.Assert.assertFalse
 import org.junit.Test
 
 /**
- * Block U5 — proves the suggestion engine (Block U) added no outbound surface. [AiRequestGuardTest]
+ * Proves the suggestion engine added no outbound surface. [AiRequestGuardTest]
  * pins [OutboundContextPolicy.ALLOWED] to exactly the vetted categories and proves
- * [PromptContextBuilder] assembles nothing else; this test is the Block-U-scoped regression on top of
+ * [PromptContextBuilder] assembles nothing else; this test is the suggestion-scoped regression on top of
  * that — it fails closed if a suggestion/calendar/location field is ever folded into the outbound
  * surface instead of staying inside [com.sidr.launcher.domain.suggestions.Suggestion]/`CachedSuggestion`.
  *
- * AIL-4 deliberately added exactly one category — [AllowedContext.ACTION_CATALOG_SCHEMA] (the static
- * router tool schema, guard-tested in `RouterOutboundGuardTest`). This test still fails closed if a
+ * The schema category is AUTHORED_TOOL_SCHEMA:
+ * [AllowedContext.AUTHORED_TOOL_SCHEMA] — our descriptions of the offered authored tools, read off the
+ * payload by `BridgePayloadGuardTest` (`:app`). This test still fails closed if a
  * *suggestion/calendar/location* category were ever added.
  */
 class SuggestionOutboundIsolationTest {
 
     @Test
-    fun `allow-list adds only the AIL-4 schema category, never a suggestion-context category`() {
+    fun `allow-list holds only the authored tool schema beside the basics, never a suggestion-context category`() {
         assertEquals(
             setOf(
                 AllowedContext.USER_COMMAND,
                 AllowedContext.STATIC_SYSTEM_PROMPT,
                 AllowedContext.GENERATION_LIMITS,
-                AllowedContext.ACTION_CATALOG_SCHEMA,
+                AllowedContext.AUTHORED_TOOL_SCHEMA,
+                AllowedContext.CHAT_TURNS,
+                AllowedContext.USER_FACTS,
+                AllowedContext.USER_INSTRUCTIONS,
             ),
             OutboundContextPolicy.ALLOWED,
         )
@@ -41,8 +45,8 @@ class SuggestionOutboundIsolationTest {
 
     @Test
     fun `outbound field inventories are unchanged by Block U and carry no suggestion-context term`() {
-        // Pinned to the exact pre-Block-U literal sets (Block L) — growth here would mean Block U wired
-        // a new field into AiRequest/AiError, which it must never do (suggestions ride their own port).
+        // Pinned to the exact literal sets — growth here would mean the suggestion engine wired a new field
+        // into AiRequest/AiError, which it must never do (suggestions ride their own port).
         assertEquals(
             setOf("messages", "system", "maxOutputTokens", "model", "stopSequences"),
             OutboundContextPolicy.OUTBOUND_FIELD_NAMES,

@@ -18,8 +18,8 @@ import org.junit.Test
  * the cursor (`prepare` reads `steps.getOrNull(session.cursor)` as a position while `perform` writes
  * `cursor = invoked.index + 1` as an index), `isSatisfied`'s `observations[index - 1]` meaning "the
  * previous step", and `checkpointFor`'s `it.index < step.index` meaning "steps that already ran". A
- * plan violating the invariant made all three quietly wrong at once: a re-review probe ran the step
- * with `index = 1` on a 2-step plan, which set `cursor = 2`, and the engine reported `Completed` with
+ * plan violating the invariant makes all three quietly wrong at once: a step
+ * with `index = 1` on a 2-step plan sets `cursor = 2`, and the engine reports `Completed` with
  * the step at `index = 0` never executed and never traced — a truncation the caller would surface to
  * the user as success.
  *
@@ -50,7 +50,7 @@ class ExecutionPlanTest {
 
     @Test
     fun `out-of-order indices are rejected`() {
-        // The exact shape the re-review probe used: position 0 carries index 1.
+        // Position 0 carries index 1.
         assertThrows(IllegalArgumentException::class.java) {
             ExecutionPlan(listOf(step(1), step(0)))
         }
@@ -91,7 +91,7 @@ class ExecutionPlanTest {
 
     @Test
     fun `the rejection message names the offending position and index`() {
-        // A bare IllegalArgumentException thrown at a restore site (A4' rehydrates a persisted plan)
+        // A bare IllegalArgumentException thrown at a restore site (a persisted plan is rehydrated)
         // is very hard to diagnose, so the message must carry both numbers that disagree.
         val thrown = assertThrows(IllegalArgumentException::class.java) {
             ExecutionPlan(listOf(step(0), step(7)))

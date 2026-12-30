@@ -4,8 +4,8 @@ import com.sidr.launcher.domain.result.OperationResult
 import kotlinx.coroutines.flow.Flow
 
 /**
- * Persists the per-feature "don't ask again / dismissed education" flag (Block G, Fork 5),
- * backed by DataStore (Block E). Per-feature granularity enforces the invariant that a denial
+ * Persists the per-feature "don't ask again / dismissed education" flag (Fork 5),
+ * backed by DataStore. Per-feature granularity enforces the invariant that a denial
  * disables exactly one feature — dismissing wallpaper education never affects another feature.
  *
  * Only [PermissionFeature.requestable] features are persisted: a dormant feature has no request

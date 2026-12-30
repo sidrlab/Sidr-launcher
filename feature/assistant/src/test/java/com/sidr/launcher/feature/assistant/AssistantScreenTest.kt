@@ -6,13 +6,13 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 /**
- * Regression coverage for the Assistant provenance line's host-only fallback (review finding on
- * commit d29ae5b, Task 3). `AssistantViewModel.saveProvider` only validates that `baseUrl` starts
+ * Regression coverage for the Assistant provenance line's host-only fallback.
+ * `AssistantViewModel.saveProvider` only validates that `baseUrl` starts
  * with `"https://"` before persisting it — it does not validate the rest is a well-formed URI, so
  * `providerHost` must never leak the scheme (or any other raw substring) when `URI(baseUrl)` throws.
  *
- * I18N-1 Task 10 moved the neutral sentinel out of a Kotlin constant and into the locked, never-translated
- * `assistant_provider_unknown_host` resource, so `providerHost` now returns `null` and the composable
+ * The neutral sentinel lives in the locked, never-translated
+ * `assistant_provider_unknown_host` resource, so `providerHost` returns `null` and the composable
  * substitutes it. These tests therefore assert **both** halves of that split: the pure function yields
  * no host at all, and the value the screen actually renders in its place is still the scheme-free
  * `(unknown host)` — read from the resource file that ships, not from a constant a refactor could

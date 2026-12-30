@@ -7,7 +7,7 @@ import org.junit.Test
 import java.util.Locale
 
 /**
- * A1' Task 8 — recognition, and the three ways it is deliberately narrow: it normalizes through the
+ * Recognition, and the three ways it is deliberately narrow: it normalizes through the
  * launcher's one normalizer, it respects word boundaries, and it refuses an ambiguous text rather than
  * picking a winner.
  */

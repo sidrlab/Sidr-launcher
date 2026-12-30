@@ -30,7 +30,7 @@ import java.time.LocalDate
 import javax.inject.Inject
 
 /**
- * [PrayerScheduleCache] over the shared `sidr_preferences` DataStore (DS-6B Task 6). Same impl
+ * [PrayerScheduleCache] over the shared `sidr_preferences` DataStore (DS-6B). Same impl
  * shape as [PrayerPreferencesRepositoryImpl] — constructor-injected `DataStore<Preferences>` +
  * `@IoDispatcher`, `withContext(ioDispatcher) { dataStore.edit { } }` for writes, `IOException` on
  * read tolerated as an empty store, `CancellationException` always re-thrown.

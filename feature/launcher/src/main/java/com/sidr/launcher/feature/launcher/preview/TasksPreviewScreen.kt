@@ -26,7 +26,7 @@ import com.sidr.launcher.core.ui.theme.SidrShapes
 import com.sidr.launcher.core.ui.theme.Spacing
 
 /**
- * Vision MVP Task 8 — Tasks tab design preview.
+ * Tasks tab design preview.
  *
  * This is a **non-functional mock-up** of the intent → plan → execution → result flow that Stage 3
  * (Agentic OS) will eventually implement. No agentic execution exists anywhere in this codebase yet, so

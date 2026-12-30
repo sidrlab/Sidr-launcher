@@ -11,16 +11,16 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * I18N-2 rendering-level test for [homeLocationLabelText], mirroring [PrayerProvenanceTextTest]'s
+ * Rendering-level test for [homeLocationLabelText], mirroring [PrayerProvenanceTextTest]'s
  * `createComposeRule` + direct-capture pattern: nothing in the plain-JVM [PrayerSummaryMapperTest]
  * can call an `@Composable` resolver directly.
  *
- * The `ru`-qualified test below is the one that would have failed against the pre-I18N-2 code
- * (`HomePrayerStrip` passing `summary.locationLabel` straight through): the stored
+ * The `ru`-qualified test below is the one that fails if `HomePrayerStrip` passes
+ * `summary.locationLabel` straight through: the stored
  * [PrayerLocationSource.DEVICE] identity is the fixed English `"Current location"` regardless of
  * locale (see `AndroidPrayerLocationProvider.DEVICE_LOCATION_LABEL`'s kdoc), so a test that only
  * asserts the English resolution can't distinguish "resolved through sidrString" from "passed
- * through verbatim" — the same trap I18N-1's prayer-name bug fell into.
+ * through verbatim".
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])

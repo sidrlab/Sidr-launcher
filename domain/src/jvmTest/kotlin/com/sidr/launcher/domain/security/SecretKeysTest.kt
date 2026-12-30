@@ -25,7 +25,7 @@ class SecretKeysTest {
     /**
      * Content-privacy guard for the secret-store keyspace.
      *
-     * The denylist is the **content subset** of the Phase-4 privacy denylist — it deliberately
+     * The denylist is the **content subset** of the privacy denylist — it deliberately
      * EXCLUDES `secret`/`token`/`api`/`key`: a secret-store slot name legitimately references a
      * credential ("api key"), and the secret *value* lives encrypted in the Keystore-backed impl,
      * never in a plaintext store. What must never appear is a *user-content* category (voice,

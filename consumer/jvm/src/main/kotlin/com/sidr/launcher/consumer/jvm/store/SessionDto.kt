@@ -67,6 +67,8 @@ internal data class TraceDto(
     val stepCount: Int? = null,
     val toolId: String? = null,
     val reason: String? = null,
+    /** Every reason a `ConsentRequested` stopped for. An older file carries the single `reason` instead. */
+    val reasons: List<String>? = null,
     val granted: Boolean? = null,
     val state: String? = null,
     val precondition: PreconditionDto? = null,

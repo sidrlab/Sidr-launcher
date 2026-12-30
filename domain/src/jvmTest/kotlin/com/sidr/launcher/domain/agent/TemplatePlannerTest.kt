@@ -13,8 +13,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /**
- * A0's planner is the seed of the learned-plan cache (rule 2 of the new rule): it replays an
- * already-understood goal **shape** deterministically and offline. The model planner is A4'.
+ * The template planner is the seed of the learned-plan cache: it replays an
+ * already-understood goal **shape** deterministically and offline. The model planner is a separate port.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class TemplatePlannerTest {
@@ -112,11 +112,11 @@ class TemplatePlannerTest {
     }
 
     /**
-     * The `Free` arm's contract, asserted rather than assumed (fix round 2, 2026-08-23 — the arm
-     * shipped held by nothing and survived a mutation that made it plan a launch after all).
+     * The `Free` arm's contract, asserted rather than assumed (a mutation that made the arm plan a
+     * launch must turn it red).
      *
-     * This planner does not read raw text: that is A4''s model planner, arriving behind this same
-     * [Planner] port. A free-text goal must therefore yield `NoPlan`, never a plan reconstructed by
+     * This planner does not read raw text: that is the model planner's job, behind a separate
+     * port. A free-text goal must therefore yield `NoPlan`, never a plan reconstructed by
      * re-shaping the text into a query, which would be the opposite of the stated contract.
      */
     @Test

@@ -7,7 +7,7 @@ import androidx.room.ForeignKey
 /**
  * One planned step, its observation, and its consent decision.
  *
- * **[argsJson] and [observationOutputJson] are the two halves of one F6 pair.** [argsJson] stores
+ * **[argsJson] and [observationOutputJson] are the two halves of one pair.** [argsJson] stores
  * `ArgSource` — a `Literal`'s string, or a `FromStep`'s index and key — and **never** resolved values:
  * a plan that outlived its process must re-bind against the observations that actually survived, not
  * replay a value frozen when the plan was written. [observationOutputJson] is the producing side.

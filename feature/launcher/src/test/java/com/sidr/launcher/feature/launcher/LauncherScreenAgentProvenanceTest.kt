@@ -1,16 +1,20 @@
 package com.sidr.launcher.feature.launcher
 
+import com.sidr.launcher.domain.memory.plan.ForgetLearnedPlanUseCase
+import com.sidr.launcher.domain.memory.plan.RecordLearnedPlanUseCase
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.lifecycle.SavedStateHandle
 import com.sidr.launcher.core.testing.FakeActionCatalog
 import com.sidr.launcher.core.testing.FakeActionExecutor
 import com.sidr.launcher.core.testing.FakeAgentSessionStore
 import com.sidr.launcher.core.testing.FakeAliasStore
-import com.sidr.launcher.core.testing.FakeCommandPlanner
+import com.sidr.launcher.core.testing.FakeMentionBinder
+import com.sidr.launcher.core.testing.FakeModelPlanner
 import com.sidr.launcher.core.testing.FakeConnectivityChecker
 import com.sidr.launcher.core.testing.FakeFeatureFlagRepository
 import com.sidr.launcher.core.testing.FakeInstalledAppsRepository
@@ -60,14 +64,20 @@ import com.sidr.launcher.domain.memory.resolution.DefaultResolutionPreferencePol
 import com.sidr.launcher.domain.memory.resolution.RecordResolutionChoiceUseCase
 import com.sidr.launcher.domain.memory.resolution.ResolveCommandWithPreferenceUseCase
 import com.sidr.launcher.domain.prayer.GetPrayerContextUseCase
+import com.sidr.launcher.domain.tool.ArgSource
 import com.sidr.launcher.domain.tool.ToolDescriptor
 import com.sidr.launcher.domain.tool.ToolDurability
 import com.sidr.launcher.domain.tool.ToolEffect
 import com.sidr.launcher.domain.tool.ToolId
+import com.sidr.launcher.domain.tool.ToolIds
 import com.sidr.launcher.domain.tool.ToolInvocation
+import com.sidr.launcher.domain.tool.ToolInverses
 import com.sidr.launcher.domain.tool.ToolLevels
 import com.sidr.launcher.domain.tool.ToolRegistry
+import com.sidr.launcher.domain.tool.ToolResult
+import com.sidr.launcher.domain.tool.Undo
 import com.sidr.launcher.domain.trace.ExecutionTrace
+import com.sidr.launcher.domain.trace.TraceEvent
 import com.sidr.launcher.feature.launcher.agent.DynamicToolLabel
 import com.sidr.launcher.feature.launcher.agent.DynamicToolLabels
 import java.time.Clock
@@ -92,13 +102,13 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * Task 10 review, finding 1. **The link that actually delivers provenance to a user.**
+ * **The link that actually delivers provenance to a user.**
  *
  * `AgentSessionSurfaceProvenanceTest` proves the disclosure renders *from [AgentSessionSurface]
  * inward*, i.e. given a populated `toolProvenance` map. It cannot see where that map comes from, and
  * the map is exactly the part no test held: deleting the `toolProvenance = viewModel.agentToolProvenance`
  * argument at `LauncherScreen`'s call site (or emptying [LauncherViewModel.agentToolProvenance]'s
- * projection of the registry) left the whole 1285-test suite green while no user saw a line.
+ * projection of the registry) would leave the whole suite green while no user saw a line.
  *
  * This test therefore starts one layer further out — at [LauncherScreen] over a real
  * [LauncherViewModel] — so the chain `ToolRegistry -> agentToolProvenance -> LauncherScreen ->
@@ -115,7 +125,7 @@ import org.robolectric.annotation.Config
  * **Why the A0 plan and not a hand-built one.** The plan comes from the real [TemplatePlanner] over
  * [FakeToolRegistry.withA0Tools] — the same registry instance the ViewModel is given — so the expected
  * count of disclosure lines is a function of the tools the registry actually declares, not of a map
- * this test wrote for itself (the sibling of review finding 2).
+ * this test wrote for itself.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -126,7 +136,7 @@ class LauncherScreenAgentProvenanceTest {
 
     private val dispatcher = UnconfinedTestDispatcher()
 
-    // `var` since A1″ Task 8: the dynamic-name test swaps in a registry carrying an `app_shortcut`
+    // `var`: the dynamic-name test swaps in a registry carrying an `app_shortcut`
     // tool before building the ViewModel. Every helper below reads the field at call time.
     private var agentRegistry: ToolRegistry = FakeToolRegistry.withA0Tools()
     private var agentToolLabels = DynamicToolLabels { emptyMap() }
@@ -161,7 +171,43 @@ class LauncherScreenAgentProvenanceTest {
         return session
     }
 
-    private fun buildViewModel(): LauncherViewModel {
+    /**
+     * The mid-call shape `restoreOnStart` must resume, never re-plan: a
+     * one-step plan whose `ToolInvoked(0)` has no matching `ToolObserved(0)`, which is exactly what a
+     * process death mid-call leaves behind. The step calls `launch_app` (`ToolIds.LAUNCH_APP`), the A0
+     * tool itself, so [AgentSession.replansOnResume] must read this as "a call may still be acting"
+     * and refuse to plan the goal afresh.
+     */
+    private suspend fun seedPausedMidCall(name: String): AgentSession {
+        val goal = AgentGoal("открой $name", GoalShape.Free("открой $name"))
+        val invocation = ToolInvocation(ToolIds.LAUNCH_APP, mapOf("query" to ArgSource.Literal(name)))
+        val session = AgentSession(
+            id = AgentSessionId("restored-midcall-1"),
+            goal = goal,
+            plan = ExecutionPlan(
+                listOf(PlanStep(0, invocation, ActionRiskLevel.SAFE, StepPrecondition.None, StepRationale.GOAL_DIRECT)),
+            ),
+            cursor = 0,
+            state = ExecutionState.Paused,
+            observations = emptyMap(),
+            consents = emptyMap(),
+            trace = ExecutionTrace(
+                listOf(
+                    TraceEvent.PlanCreated(1),
+                    TraceEvent.StepStarted(0),
+                    TraceEvent.ToolInvoked(0, ToolIds.LAUNCH_APP),
+                    TraceEvent.SessionPaused,
+                ),
+            ),
+        )
+        agentStore.save(session)
+        return session
+    }
+
+    private fun buildViewModel(
+        tools: FakeToolExecutor = FakeToolExecutor(emptyList()),
+        inverses: ToolInverses = noInverses,
+    ): LauncherViewModel {
         val fakeRepo = FakeInstalledAppsRepository()
         val fakeExecutor = FakeActionExecutor()
         val useCase = HandleUserCommandUseCase(
@@ -176,22 +222,25 @@ class LauncherScreenAgentProvenanceTest {
             override fun newId() = AgentSessionId("test-agent-${++n}")
         }
         val runAgent = RunAgentSessionUseCase(
-            executor = AgentExecutor(agentRegistry, FakeToolExecutor(emptyList()), RuntimeBudget.Default),
+            executor = AgentExecutor(agentRegistry, tools, RuntimeBudget.Default),
             store = agentStore,
+        )
+        // One instance for the route and for the card's «Выполнить», so both starts share
+        // one store and one id sequence.
+        val startAgentSession = StartAgentSessionUseCase(
+            planner = TemplatePlanner(),
+            store = agentStore,
+            ids = agentIds,
+            registry = agentRegistry,
         )
         val routeUseCase = RouteCommandUseCase(
             handleUserCommand = useCase,
-            planner = FakeCommandPlanner(),
-            catalog = FakeActionCatalog(),
+            modelPlanner = FakeModelPlanner(),
+            binder = FakeMentionBinder(),
             featureFlagRepository = FakeFeatureFlagRepository(),
             providerConfigRepository = configuredProvider(),
             connectivityChecker = FakeConnectivityChecker(),
-            startAgentSession = StartAgentSessionUseCase(
-                planner = TemplatePlanner(),
-                store = agentStore,
-                ids = agentIds,
-                registry = agentRegistry,
-            ),
+            startAgentSession = startAgentSession,
         )
         val resolutionStore = FakeResolutionPreferenceStore()
         val preferenceResolver = ResolveCommandWithPreferenceUseCase(
@@ -205,16 +254,19 @@ class LauncherScreenAgentProvenanceTest {
             store = FakeAliasStore(),
             installedApps = fakeRepo,
         )
+        // Compile-follow — nothing here learns or forgets a command.
+        val learnedPlanStore = com.sidr.launcher.core.testing.FakeLearnedPlanStore()
         return LauncherViewModel(
             installedAppsRepository = fakeRepo,
             resolveCommand = resolveCommand,
             recordResolutionChoice = RecordResolutionChoiceUseCase(resolutionStore),
+            recordLearnedPlan = RecordLearnedPlanUseCase(learnedPlanStore),
+            forgetLearnedPlan = ForgetLearnedPlanUseCase(learnedPlanStore),
             executeAction = ExecuteActionUseCase(
                 resolver = IntentActionResolver(fakeRepo),
                 executor = fakeExecutor,
             ),
             actionExecutor = fakeExecutor,
-            actionCatalog = FakeActionCatalog(),
             usageHistoryRepository = FakeUsageHistoryRepository(),
             featureFlagRepository = FakeFeatureFlagRepository(),
             userPreferencesRepository = FakeUserPreferencesRepository(),
@@ -231,9 +283,15 @@ class LauncherScreenAgentProvenanceTest {
             runAgentSession = runAgent,
             resolveAgentConsent = ResolveConsentUseCase(agentStore, runAgent),
             cancelAgentSession = CancelAgentSessionUseCase(agentStore),
+            resumeAgentSession = resumeOver(agentStore, runAgent, agentRegistry),
+            undoAgentSession = undoOver(agentStore, agentRegistry, inverses),
             agentSessionStore = agentStore,
+            startAgentSession = startAgentSession,
+            mentionBinder = FakeMentionBinder(),
             toolRegistry = agentRegistry,
             dynamicToolLabels = agentToolLabels,
+            // Compile-follow — no command here waits on the model.
+            modelAskedEvents = ModelAskedEvents(),
             ioDispatcher = dispatcher,
             applicationScope = CoroutineScope(dispatcher + SupervisorJob()),
             savedStateHandle = SavedStateHandle(),
@@ -275,7 +333,7 @@ class LauncherScreenAgentProvenanceTest {
     }
 
     /**
-     * A1″ Task 8. **The same supply chain, for a tool whose name is data rather than copy.**
+     * **The same supply chain, for a tool whose name is data rather than copy.**
      *
      * `toolLabelFor` maps a `ToolId` to a string resource, and a shortcut has no resource: its name was
      * authored by another app, in that app's language, and translating it is not ours to do. So the name
@@ -323,14 +381,14 @@ class LauncherScreenAgentProvenanceTest {
     }
 
     /**
-     * **Fix round 1, finding 5.** The two maps the surface is given are `get()` on the ViewModel — read
+     * **Typing does not re-read the ports.** The two maps the surface is given are `get()` on the ViewModel — read
      * bare, each access walks the whole federation (`ToolRegistry.all()`, plus a second full walk for
      * the names) and allocates a fresh `Map`. `LauncherScreen` recomposes on **every keystroke** in the
      * command field while a session is on screen, on the main thread, over a device's hundreds of
      * shortcut descriptors.
      *
-     * `get()` is nonetheless correct and must stay: the `by lazy` it replaced froze both maps at the
-     * first session ever shown, which silently lost every shortcut discovered afterwards. The fix is
+     * `get()` is nonetheless correct and must stay: a `by lazy` would freeze both maps at the
+     * first session ever shown, silently losing every shortcut discovered afterwards. The fix is
      * therefore at the **call site** — `remember(session)` — and this test is what holds it: typing must
      * not re-read either port.
      *
@@ -439,6 +497,53 @@ class LauncherScreenAgentProvenanceTest {
         )
         agentStore.save(session)
         return session
+    }
+
+    /**
+     * The seam for «Отменить», the way the sibling seams hold `DOC-ILM-2`: the real
+     * screen, the real ViewModel, the real collaborator and use cases, and a fake only at the world.
+     *
+     * A session that died mid-call on `launch_app` comes back Paused; «Continue» performs the pending
+     * call, which finishes the plan; the
+     * finished card offers «Undo»; «Undo» starts an undo session. The fixture's inverse for
+     * `launch_app` is `play_store_search` — **a fixture pairing, not a claim that a store search
+     * undoes a launch**: it is the one pair of tools this registry has, and `play_store_search` is
+     * CONFIRM here, so the undo stops at the gate (spec §6.3) and nothing further reaches the world.
+     *
+     * **A tall window, not the class default.** Robolectric's default root is 320x470px — too short
+     * for Home's full column (Shahada, date, prayer strip, input, the agent card) to lay out the
+     * "Continue"/"Undo" row with a non-zero height, so `performClick()`'s touch injection lands on a
+     * zero-size target and silently does nothing (confirmed: invoking the same node's semantics
+     * `OnClick` action directly DOES run the full chain to `Completed`). `SidrPrayerSummaryScreenshotTest`
+     * sets the same kind of qualifier for the same reason — a tall screen for scrollable content.
+     */
+    @Test
+    @Config(sdk = [34], qualifiers = "w360dp-h2400dp")
+    fun `a finished plan on the screen offers Undo, and Undo reaches the engine through its gate`() {
+        val tools = FakeToolExecutor(listOf(ToolResult.Effected()))
+        val inverses = ToolInverses { forward, _ ->
+            if (forward.id == ToolIds.LAUNCH_APP) {
+                Undo.By(ToolInvocation(ToolIds.PLAY_STORE_SEARCH, mapOf("query" to ArgSource.Literal(forward.args.getValue("query")))))
+            } else {
+                Undo.NotUndoable
+            }
+        }
+        runBlocking { seedPausedMidCall("лумора") }
+        val vm = buildViewModel(tools, inverses)
+        compose.setContent {
+            SidrTheme(darkTheme = true) {
+                LauncherScreen(viewModel = vm)
+            }
+        }
+        compose.waitForIdle()
+
+        compose.onNodeWithText("Continue").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Undo").performClick()
+        compose.waitForIdle()
+
+        assertEquals(listOf(ToolIds.LAUNCH_APP), tools.invocations.map { it.id })
+        compose.onNodeWithText("Confirm this step").assertExists()
     }
 
     private companion object {

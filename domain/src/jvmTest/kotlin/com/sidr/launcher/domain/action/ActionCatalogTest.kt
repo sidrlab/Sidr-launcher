@@ -8,9 +8,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Contract tests for [ActionCatalog] + [ActionDescriptor] (AIL-1). Exercises the port via
- * [FakeActionCatalog] with sample descriptors — the production catalog is registered in AIL-2, so
- * these prove the *types compose* (risk, category, argSchema, permission gate) and the port
+ * Contract tests for [ActionCatalog] + [ActionDescriptor]. Exercises the port via
+ * [FakeActionCatalog] with sample descriptors — the production catalog is registered in the data
+ * layer, so these prove the *types compose* (risk, category, argSchema, permission gate) and the port
  * enumerates / looks up as specified.
  */
 class ActionCatalogTest {
@@ -68,7 +68,7 @@ class ActionCatalogTest {
         assertEquals(ArgType.STRING, arg.type)
         assertTrue(arg.required)
 
-        // A permission-gated descriptor round-trips its gate (consumed by AIL-5).
+        // A permission-gated descriptor round-trips its gate.
         val gated = openUrl.copy(permissionGate = PermissionFeature.WALLPAPER)
         assertEquals(PermissionFeature.WALLPAPER, gated.permissionGate)
     }
@@ -77,7 +77,7 @@ class ActionCatalogTest {
     fun `risk model exposes the three levels`() {
         assertEquals(ActionRiskLevel.SAFE, launchApp.risk)
         assertEquals(ActionRiskLevel.CONFIRM, openUrl.risk)
-        // DANGEROUS is defined (Stage 3) so the AIL-5 confirmation `when` stays total.
+        // DANGEROUS is defined so the confirmation `when` stays total.
         assertEquals(3, ActionRiskLevel.entries.size)
     }
 }

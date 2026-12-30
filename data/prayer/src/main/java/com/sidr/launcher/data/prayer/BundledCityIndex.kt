@@ -16,7 +16,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /**
- * [CityIndex] implementation over a bundled, gzipped, offline city list (DS-6B Task 5) — the
+ * [CityIndex] implementation over a bundled, gzipped, offline city list (DS-6B) — the
  * primary manual prayer-location path: **zero permissions, zero network at runtime**.
  *
  * [assetOpener] is the asset-opener seam (mirrors `ModelStore`'s `vocabOpener` in

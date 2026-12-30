@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * In-memory fake [PrayerPreferencesRepository] (DS-6B Task 3). Backed by a [MutableStateFlow] so
+ * In-memory fake [PrayerPreferencesRepository] (DS-6B). Backed by a [MutableStateFlow] so
  * reads observe writes; `null` initial state = never configured. Not wired into any Hilt graph —
  * use directly in unit tests.
  */

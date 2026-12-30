@@ -40,7 +40,7 @@ class ThemeScreenshotTest {
     @Test fun grey_sample_dark() = captureSample(dark = true, name = "grey_sample_dark")
     @Test fun grey_sample_light() = captureSample(dark = false, name = "grey_sample_light")
 
-    // 2026-07-12 accent reactivation — green/amber are full themes (own ground/surface/text/accent);
+    // Green/amber are full themes (own ground/surface/text/accent);
     // the samples must show the accent hue itself plus the two roles that are pinned across every
     // theme choice: sacred and semantic status (release-gate "accent ≠ status" review).
     @Test fun green_sample_dark() = captureSample(dark = true, name = "green_sample_dark", accent = AccentColor.GREEN)

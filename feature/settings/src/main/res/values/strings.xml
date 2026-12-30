@@ -47,6 +47,7 @@
     <string name="settings_prayer_times_title">Prayer times</string>
     <string name="settings_section_memory">MEMORY</string>
     <string name="settings_learned_choices_title">Learned choices</string>
+    <string name="settings_learned_commands_title">Learned commands</string>
     <string name="settings_section_assistant">ASSISTANT</string>
     <string name="settings_ai_provider_title">AI provider settings</string>
     <string name="settings_local_only_title">Local-only mode</string>
@@ -63,6 +64,8 @@
     <string name="settings_accent_amber">Amber</string>
 
     <!-- AliasesScreen.kt -->
+    <string name="settings_aliases_tab_mine">My aliases</string>
+    <string name="settings_aliases_tab_add">Add</string>
     <string name="settings_add_alias_header">ADD ALIAS</string>
     <string name="settings_target_app_header">TARGET APP</string>
     <string name="settings_no_apps_available">No launchable apps available.</string>
@@ -89,4 +92,22 @@
     <!-- Task 9: typed AliasMemoryUiModel evidence/provenance (AliasesScreen.kt) -->
     <string name="settings_alias_evidence">User-declared alias</string>
     <string name="settings_alias_provenance">Settings</string>
+
+    <!-- What the assistant knows in every chat (ChatMemoryScreen); the title is also its row in Settings. -->
+    <string name="settings_chat_memory_title">Memory and instructions</string>
+    <string name="settings_chat_memory_instructions">YOUR INSTRUCTIONS</string>
+    <string name="settings_chat_memory_instructions_hint">How the assistant should answer in every chat</string>
+    <string name="settings_chat_memory_save">Save</string>
+    <string name="settings_chat_memory_cancel">Cancel</string>
+    <string name="settings_chat_memory_on">Remember shared context</string>
+    <string name="settings_chat_memory_on_description">The assistant saves what matters about you from your chats and knows it in all of them. Facts are sent to your AI provider with every question; instructions are sent even when this is off.</string>
+    <string name="settings_chat_memory_facts">FACTS</string>
+    <string name="settings_chat_memory_empty">Nothing remembered yet</string>
+    <string name="settings_chat_memory_full">Memory is full: nothing new is saved until you delete something.</string>
+    <string name="settings_chat_memory_edit">Edit: %1$s</string>
+    <string name="settings_chat_memory_delete">Delete: %1$s</string>
+    <string name="settings_chat_memory_delete_title">Delete this fact?</string>
+    <string name="settings_chat_memory_delete_confirm">Delete</string>
+    <string name="settings_chat_memory_too_long">Too long: %1$d of %2$d characters</string>
+    <string name="settings_chat_memory_failed">Couldn\'t read or save the memory on this device.</string>
 </resources>

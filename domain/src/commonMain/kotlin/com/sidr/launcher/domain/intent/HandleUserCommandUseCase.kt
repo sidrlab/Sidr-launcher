@@ -14,7 +14,9 @@ import kotlinx.coroutines.launch
 /**
  * Use case: turns raw user command text into a single [CommandOutcome] for the UI.
  *
- * Pipeline: normalize → (empty?) → match → confidence gate → route → execute-when-safe.
+ * Pipeline: normalize → (empty?) → match → resolve a claimed launch → confidence gate → (a confident
+ * search, or a confident launch of a name nothing installed answers, when the router says the model is
+ * reachable: yield it — [answer], [FastPathYield]) → route → execute-when-safe.
  *
  * Invariants:
  * - Never throws to the UI. Technical failures from the resolver/executor become
@@ -24,13 +26,22 @@ import kotlinx.coroutines.launch
  *   [CommandOutcome.OpenSettings]), input clearing ([CommandOutcome.ClearInput]), grid display
  *   ([CommandOutcome.ShowApps]), ambiguity and "not found" never reach the [ActionExecutor].
  * - Low/medium confidence never auto-executes.
+ * - A claimed launch's confidence is EARNED, not assumed (forks F1-2, F1-3). A launch whose app name
+ *   does not resolve keeps its claim when that is a fact about the
+ *   world — "открой wattsupp", or an installed brand's variant that is not installed ("открой youtube
+ *   music"): `NoAppFound`, and `RouteCommandUseCase` step (2) offers the store — or, with the model
+ *   reachable, the fact is yielded
+ *   ([FastPathYield.MissingApp]) and the model is asked first. When the name carries a second goal
+ *   ([SecondGoal]: "открой gmail и проверь почту"),
+ *   the parse folded two goals into one name and the claim is withdrawn:
+ *   [CommandOutcome.LowConfidence], undecided, so step 2b and the model get the command.
  */
 class HandleUserCommandUseCase(
     private val matcher: IntentMatcher,
     private val resolver: IntentActionResolver,
     private val executor: ActionExecutor,
     private val confidencePolicy: IntentConfidencePolicy,
-    // Optional best-effort sink for intent-match history (Block F). Default-null keeps every
+    // Optional best-effort sink for intent-match history. Default-null keeps every
     // existing construction/test valid and makes recording strictly opt-in.
     private val intentMatchHistory: IntentMatchHistoryRepository? = null,
     // Injectable clock for deterministic tests; defaults to wall-clock.
@@ -45,28 +56,75 @@ class HandleUserCommandUseCase(
     private val recordingScope: CoroutineScope,
 ) {
 
-    suspend fun handle(rawInput: String): CommandOutcome {
+    /** FastPath with no model to yield to: nothing is yielded. */
+    suspend fun handle(rawInput: String): CommandOutcome = answer(rawInput, yieldToModel = false).outcome
+
+    /**
+     * Runs a search [answer] yielded and the model then could not take (`Declined`, `Unavailable`), or
+     * answered with a reading the device could not bind: resolve → execute, exactly
+     * what [answer] would have done without the yield. **Records nothing**:
+     * [answer] already wrote this command's `intent_match` row, and a second one would count it twice.
+     */
+    suspend fun runYielded(yielded: FastPathYield.Search): CommandOutcome =
+        when (val resolved = resolver.resolve(yielded.intent)) {
+            is OperationResult.Failure -> CommandOutcome.Failed(CommandFailure.Generic)
+            is OperationResult.Success -> routeAction(resolved.value)
+        }
+
+    /**
+     * FastPath's answer, with the router's «the model is reachable» as [yieldToModel]. When it is true, a
+     * **confident search read from a search verb** — a `SearchIntent`
+     * past the auto-execute gate — is not resolved or run: it comes back as [FastPathYield.Search] with
+     * [CommandOutcome.LowConfidence], so the router asks the model. So does a
+     * **confident launch whose whole name resolved to nothing** — FastPath's `NoAppFound` — as
+     * [FastPathYield.MissingApp], so the model may correct the name before the store is offered; a name carrying a
+     * second goal is withdrawn at the gate and yields nothing. Nothing else yields, and answers
+     * exactly as with [yieldToModel] false: a search or a missing app whose words carry an unsafe address
+     * (`UrlDetector`'s `SearchFallback` — a defence, not a reading; [carriesUnsafeAddress]: a whitespace-separated word
+     * of the remainder, trimmed of [ADDRESS_WRAPPING] at both ends — not an address glued inside a word, nor a
+     * homograph in the TLD; those yield), an address FastPath opens (`OpenUrlIntent`), a store search, a launch that resolved (or found several,
+     * or a form to confirm), a settings route, a simple command, and every outcome below the gate. The match is
+     * recorded either way, with the confidence the gate acted on — the yield is a route, not a confidence.
+     */
+    suspend fun answer(rawInput: String, yieldToModel: Boolean): FastPathAnswer {
         val normalized = CommandNormalizer.normalize(rawInput)
-        if (normalized.isEmpty()) return CommandOutcome.Empty
+        if (normalized.isEmpty()) return FastPathAnswer(CommandOutcome.Empty)
 
         val match = matcher.match(normalized)
-        val intent = match.best.intent
-        val confidence = match.best.confidence
+        val intent = match.best.intent.withPathAsTyped(rawInput)
+
+        // Forks F1-2, F1-3: a launch the matcher claimed is RESOLVED
+        // before its confidence is believed. "открой gmail и проверь новые письма" is claimed at 0.90
+        // exactly like "открой gmail"; whether that 0.90 was earned depends on what the name resolved
+        // to. This is a read — nothing executes before the gate below — and its result is reused after
+        // the gate, so a launch still reads the installed apps exactly once.
+        val launchResolution = (intent as? LauncherIntent.LaunchAppIntent)
+            ?.takeIf { confidencePolicy.shouldAutoExecute(match.best.confidence) }
+            ?.let { resolver.resolve(it) }
+        val confidence =
+            if (launchResolution != null && overreaches(intent as LauncherIntent.LaunchAppIntent, launchResolution)) {
+                UNEARNED_LAUNCH_CONFIDENCE
+            } else {
+                match.best.confidence
+            }
 
         // Fire-and-forget: record on the injected scope so the I/O never delays the outcome.
         // Placed BEFORE the confidence gate so suggest, low-confidence and unknown matches are
-        // all captured. Never affects the outcome below.
+        // all captured. Never affects the outcome below. The confidence recorded
+        // is the one the gate acts on, not the one the matcher claimed.
         recordingScope.launch { recordMatch(normalized, intent, confidence) }
 
-        // ── Confidence gate — runs before any resolution or execution ────────
+        // ── Confidence gate — runs before any execution ──────────────────────
         if (confidencePolicy.isLowConfidence(confidence)) {
-            return when (intent) {
-                is LauncherIntent.UnknownIntent -> CommandOutcome.Unknown(intent.originalInput)
-                else -> CommandOutcome.LowConfidence
-            }
+            return FastPathAnswer(
+                when (intent) {
+                    is LauncherIntent.UnknownIntent -> CommandOutcome.Unknown(intent.originalInput)
+                    else -> CommandOutcome.LowConfidence
+                },
+            )
         }
         if (!confidencePolicy.shouldAutoExecute(confidence)) {
-            return CommandOutcome.Suggest(intent, confidence)
+            return FastPathAnswer(CommandOutcome.Suggest(intent, confidence))
         }
 
         // ── High confidence — route by intent ────────────────────────────────
@@ -74,17 +132,111 @@ class HandleUserCommandUseCase(
         // identity into a generic action, and these routes (navigate / clear / show apps)
         // are UI/navigation concerns, not execution.
         if (intent is LauncherIntent.SimpleCommandIntent) {
-            return routeSimpleCommand(intent.command)
+            return FastPathAnswer(routeSimpleCommand(intent.command))
         }
 
-        return when (val resolved = resolver.resolve(intent)) {
-            is OperationResult.Failure -> CommandOutcome.Failed(CommandFailure.Generic)
-            is OperationResult.Success -> routeAction(resolved.value)
+        // (1′) A reachable model gets a confident search before the browser does. Past the gate,
+        // before the resolver: nothing is resolved or run here, and the router runs it (`runYielded`) if the model
+        // cannot answer. Only a search, and only one that is a reading of a search: a search whose words carry an unsafe
+        // address (`carriesUnsafeAddress`) and every other confident intent go on
+        // below.
+        if (yieldToModel && intent is LauncherIntent.SearchIntent && !carriesUnsafeAddress(intent.query)) {
+            return FastPathAnswer(CommandOutcome.LowConfidence, FastPathYield.Search(intent))
         }
+
+        // (1″) A reachable model gets «нет такого приложения» before the store — it may correct the name
+        // («открой клод» → «Claude»). Only a confident launch whose WHOLE name resolved to nothing: a name carrying a
+        // second goal never gets here (its claim was withdrawn at the gate above, `overreaches`), and the read is
+        // the one already made (`launchResolution`), so nothing is read twice and nothing runs. The router starts the
+        // store plan itself if the model cannot take it or names an app that is not here. Not a name that
+        // carries an unsafe address («открой https://аpple.com», «открой сайт https://аpple.com» — the matcher opens only a
+        // safe one; `carriesUnsafeAddress`): that stays FastPath's «нет такого
+        // приложения», and step (2) offers the store.
+        val missing = missingApp(launchResolution)
+        if (yieldToModel && missing != null && !carriesUnsafeAddress(missing.query)) {
+            return FastPathAnswer(CommandOutcome.LowConfidence, FastPathYield.MissingApp(missing))
+        }
+
+        return FastPathAnswer(
+            when (val resolved = launchResolution ?: resolver.resolve(intent)) {
+                is OperationResult.Failure -> CommandOutcome.Failed(CommandFailure.Generic)
+                is OperationResult.Success -> routeAction(resolved.value)
+            },
+        )
     }
 
+    /**
+     * The matcher reads lowercased text, but a URL's path is case-sensitive (`youtu.be/dQw…`): the opened address takes
+     * its path back from the word the user typed. Scheme and host stay as the matcher judged them.
+     */
+    private fun LauncherIntent.withPathAsTyped(rawInput: String): LauncherIntent {
+        if (this !is LauncherIntent.OpenUrlIntent) return this
+        val pathStart = url.indexOf('/', startIndex = url.indexOf("://") + 3)
+        if (pathStart < 0) return this
+        val typed = rawInput.split(WHITESPACE).firstOrNull { word ->
+            val lower = CommandNormalizer.normalize(word)
+            lower == url || "https://$lower" == url
+        } ?: return this
+        return copy(url = url.substring(0, pathStart) + "/" + typed.substringAfter("://").substringAfter('/'))
+    }
+
+    /**
+     * Whether the words FastPath would hand over **carry an address it must not open**: some word of [remainder],
+     * stripped of the punctuation and quotes around it ([ADDRESS_WRAPPING]), is what [UrlDetector] judges a
+     * domain-shaped but unsafe address — [UrlClassification.SearchFallback]: a non-ASCII host (a homograph's Cyrillic
+     * «а»), punycode, an unknown TLD, an address carrying a query. Such words are searched (or, after «открой», answered
+     * «нет такого приложения») precisely so that nothing opens them. Handed to the model they could come back as
+     * `open_url` in the user's own words — a reading that owes no card and starts at once (D3), the
+     * engine's consent card the only thing left before a look-alike host opens — so they are never yielded, in any
+     * state: FastPath answers exactly as without the model.
+     *
+     * Judged on the **remainder** — a search's `query`, a missing app's name — **word by word**, because [UrlDetector]
+     * classifies one bare token and answers [UrlClassification.None] for anything else: text with whitespace in it (so
+     * a predicate reading the whole command or the whole remainder would let «найди https://аpple.com» or «открой сайт
+     * https://аpple.com» through), and an address touched by punctuation the normalizer keeps («…com.» is an empty
+     * last label, «…com,» / «…com!» a TLD that is not letters, ««https://…»» a scheme that is not `https`). The bare address is covered too: the matcher's bare-address rule
+     * searches exactly the term [UrlDetector] returned, and that term classifies as `SearchFallback` again.
+     *
+     * **The cost, named:** any domain-shaped word [UrlDetector] would not open keeps the whole command
+     * from the model — «найди node.js туториал» («js» is no curated TLD) is FastPath's search, «открой config.yaml» its
+     * «нет такого приложения», as they are with no model reachable. A SAFE address does not: «найди отзывы о
+     * lumora.com» still yields. **Not covered here** (no FastPath verb, or nothing [UrlDetector] calls unsafe): an
+     * undecided command carrying an address («зайди на https://аpple.com») reaches the model;
+     * after a verb, an address glued to other characters inside a word («[apple](https://аpple.com)»,
+     * «сайт:https://аpple.com» — the split is on whitespace only) and a homograph in the TLD («https://apple.cоm», a
+     * Cyrillic «о» — no address to [UrlDetector] at all) are yielded, and their command text goes to the model. Nothing
+     * downstream checks the host: whatever the model proposes opens after the consent card, which shows the host as
+     * written; homograph detection is left to the browser.
+     */
+    private fun carriesUnsafeAddress(remainder: String): Boolean =
+        remainder.split(WHITESPACE).any { word ->
+            val bare = word.trim { it in ADDRESS_WRAPPING }
+            bare.isNotEmpty() && UrlDetector.classify(bare) is UrlClassification.SearchFallback
+        }
+
+    /**
+     * A claimed launch whose app name did not resolve: is that a fact about the WORLD (no such app —
+     * keep `NoAppFound`, and the store plan) or about the PARSE (FastPath folded a second goal into
+     * the app name)? Only a second goal says "the parse" (fork F1-3). An installed
+     * brand followed by more words — "открой youtube music", or "google maps" on a phone that labels
+     * Maps «Карты» — is the world: the user named a variant that is not installed, and the store offer
+     * is the right answer. Consulted only after the whole name failed to resolve, so an installed app
+     * whose own label reads like a second goal ("Pack and Send") still launches (fork F1-2).
+     */
+    private fun overreaches(
+        intent: LauncherIntent.LaunchAppIntent,
+        resolution: OperationResult<ExecutableAction>,
+    ): Boolean {
+        if (missingApp(resolution) == null) return false
+        return SecondGoal.carriedBy(intent.displayNameQuery)
+    }
+
+    /** A launch's resolution that found no app — its «нет такого приложения» — or `null` for any other answer. */
+    private fun missingApp(resolution: OperationResult<ExecutableAction>?): CommandMessage.NoAppFound? =
+        ((resolution as? OperationResult.Success)?.value as? ExecutableAction.ShowMessageAction)?.message as? CommandMessage.NoAppFound
+
     private fun routeSimpleCommand(command: SimpleCommand): CommandOutcome = when (command) {
-        SimpleCommand.OPEN_ASSISTANT -> CommandOutcome.OpenAssistant
+        SimpleCommand.OPEN_ASSISTANT -> CommandOutcome.OpenAssistant(question = null)
         SimpleCommand.SHOW_APPS -> CommandOutcome.ShowApps
         SimpleCommand.CLEAR -> CommandOutcome.ClearInput
         SimpleCommand.HELP -> CommandOutcome.Message(CommandMessage.Help)
@@ -99,7 +251,7 @@ class HandleUserCommandUseCase(
         -> mapExecution(executor.execute(action))
 
         // Routing outcomes — never executed.
-        is ExecutableAction.AmbiguousAppAction -> CommandOutcome.NeedsConfirmation(action.candidates)
+        is ExecutableAction.AmbiguousAppAction -> CommandOutcome.NeedsConfirmation(action.candidates, action.query, action.confirm)
         is ExecutableAction.ShowMessageAction -> CommandOutcome.Message(action.message)
         ExecutableAction.OpenLauncherSettingsAction -> CommandOutcome.OpenSettings
         ExecutableAction.NoOpAction -> CommandOutcome.NoOp
@@ -140,6 +292,31 @@ class HandleUserCommandUseCase(
         } catch (_: Throwable) {
             // Swallow — history is non-critical; the command already has its outcome.
         }
+    }
+
+    private companion object {
+        /**
+         * What a launch verb whose app name cannot be used earns — the value `RuleBasedIntentMatcher`
+         * already gives a launch verb with no app name. Below `DefaultIntentConfidencePolicy`'s suggest
+         * threshold (0.50), so the gate answers `LowConfidence`: undecided, never `Suggest`. That holds
+         * for the only policy production binds (`IntentProvidesModule.provideConfidencePolicy`); a
+         * policy whose suggest threshold sat at or below this value would turn it into a suggestion to
+         * launch a name that does not resolve — named here, not guarded.
+         */
+        const val UNEARNED_LAUNCH_CONFIDENCE = 0.30f
+
+        /** Words of a remainder, as `CommandNormalizer` leaves them: separated by whitespace. */
+        val WHITESPACE = Regex("\\s+")
+
+        /**
+         * What may touch an address in typed text and is not part of it: quotes and guillemets of the
+         * three locales, brackets, and sentence punctuation. Stripped from both ends of a word. Not one-way: it can turn
+         * a word [UrlDetector] searches into one it opens («https://apple.com?» → «https://apple.com») and so yield the
+         * command — but it never yields an unsafe host: a word that yields is, stripped, a [UrlClassification.Url],
+         * whose host [UrlDetector] opens, or no address to [UrlDetector] at all (the TLD homograph named on
+         * [carriesUnsafeAddress]).
+         */
+        const val ADDRESS_WRAPPING = "«»“”„‟\"'‘’‚‹›()[]{}<>.,!?;:…"
     }
 
     private fun LauncherIntent.toMatchType(): IntentMatchType = when (this) {

@@ -1,19 +1,19 @@
 package com.sidr.launcher.domain.agent
 
-import com.sidr.launcher.core.testing.FakeActionCatalog
 import com.sidr.launcher.core.testing.FakeActionExecutor
 import com.sidr.launcher.core.testing.FakeAgentSessionStore
-import com.sidr.launcher.core.testing.FakeCommandPlanner
 import com.sidr.launcher.core.testing.FakeConnectivityChecker
 import com.sidr.launcher.core.testing.FakeFeatureFlagRepository
 import com.sidr.launcher.core.testing.FakeInstalledAppsRepository
 import com.sidr.launcher.core.testing.FakeIntentMatcher
+import com.sidr.launcher.core.testing.FakeMentionBinder
+import com.sidr.launcher.core.testing.FakeModelPlanner
 import com.sidr.launcher.core.testing.FakeToolExecutor
 import com.sidr.launcher.core.testing.FakeToolRegistry
 import com.sidr.launcher.core.testing.configuredProvider
-import com.sidr.launcher.domain.ai.router.PlanResult
+import com.sidr.launcher.domain.ai.bridge.ModelPlanning
+import com.sidr.launcher.domain.ai.bridge.SidrDestination
 import com.sidr.launcher.domain.ai.router.RouteCommandUseCase
-import com.sidr.launcher.domain.action.LauncherAction
 import com.sidr.launcher.domain.intent.CommandOutcome
 import com.sidr.launcher.domain.intent.DefaultIntentConfidencePolicy
 import com.sidr.launcher.domain.intent.HandleUserCommandUseCase
@@ -36,19 +36,26 @@ import org.junit.Test
 /**
  * A0's agent has no path off the device: the planner is deterministic and both tools are system
  * intents. This proves it rather than asserting it — a sentinel planted in the goal text must reach no
- * outbound channel, in every state including the ones where a model *would* have been consulted.
+ * outbound channel from the session, in every state; and in the four local states it reaches none at all.
  *
- * When A4' adds a model planner, this test is where its outbound path has to be reconciled with
- * `OutboundContextPolicy` — it will fail first, which is the point.
+ * A4′ phase 3a added the model planner (`ModelPlanner`, asked at `RouteCommandUseCase` step 7 only);
+ * this test is where its outbound path is reconciled with the agent branch. **In the four local states**
+ * (local-only on, online or offline; local-only off and offline; no provider) the branch returns before
+ * step 7 and the seam is never asked. **Online, with a provider, local-only off** — since owner decision 14
+ * (A4′ acceptance tail, task 2; ADR «2026-11-22 — D1, поправка: имя приложения, исправленное моделью») — the
+ * missing app is asked of the model ONCE, with the command, and the session that follows sends nothing more:
+ * one body in all. What the bridge sends when it IS asked is `BridgePayloadGuardTest`'s subject (`:app`), read
+ * off the payload.
  *
  * **Which channel this watches, and why it is the only one.** The agent branch is entered from
  * [RouteCommandUseCase], and that use case takes exactly one dependency that can leave the device: a
- * [com.sidr.launcher.domain.ai.router.CommandPlanner]. It takes **no** `GenerativeAiEngine` — the
+ * [com.sidr.launcher.domain.ai.bridge.ModelPlanner] (its `MentionBinder` binds on the device, after the
+ * model has answered, and sends nothing back). It takes **no** `GenerativeAiEngine` — the
  * assistant's transport is a different contour entirely — so wiring a `FakeGenerativeAiEngine` here
  * and asserting it recorded nothing would be a fake connected to no seam, which records zero calls no
  * matter what the code under test does. That is the definition of a vacuous assertion, and this test
  * deliberately does not make it. The *structural* half of the claim — that the engine cannot name
- * `GenerativeAiEngine`, `CommandPlanner`, Ktor or an `HttpClient` at all — is held mechanically by
+ * `GenerativeAiEngine`, `ModelPlanner`, `BridgeTransport`, Ktor or an `HttpClient` at all — is held mechanically by
  * `AgentVocabularyGuardTest` over `domain/agent` and `domain/tool`. Between them the two guards cover
  * both halves: nothing may be reachable, and what is reachable is never called.
  *
@@ -60,7 +67,8 @@ import org.junit.Test
  *    the session, so "it never left" is not "it was never there".
  *  - `the outbound seam is live when the agent branch is not taken` — the same fake planner, wired the
  *    same way, does receive the sentinel on the path where consulting a model is correct. So
- *    `planCallCount == 0` below is a property of the agent branch and not of a disconnected fake.
+ *    `planCallCount == 0` in the local states below (and `== 1` online) is a property of the route and the
+ *    agent branch, not of a disconnected fake.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class AgentEgressSentinelGuardTest {
@@ -74,7 +82,7 @@ class AgentEgressSentinelGuardTest {
     private val provider = configuredProvider()
 
     /** The one outbound seam [RouteCommandUseCase] has. Every assertion below is about this object. */
-    private val modelPlanner = FakeCommandPlanner()
+    private val modelPlanner = FakeModelPlanner()
 
     private val agentStore = FakeAgentSessionStore()
     private val registry = FakeToolRegistry.withA0Tools()
@@ -97,8 +105,8 @@ class AgentEgressSentinelGuardTest {
             confidencePolicy = DefaultIntentConfidencePolicy(),
             recordingScope = CoroutineScope(SupervisorJob()),
         ),
-        planner = modelPlanner,
-        catalog = FakeActionCatalog(),
+        modelPlanner = modelPlanner,
+        binder = FakeMentionBinder(),
         featureFlagRepository = FakeFeatureFlagRepository(FeatureFlags(localOnlyMode = localOnly)),
         providerConfigRepository = provider,
         connectivityChecker = connectivity,
@@ -112,6 +120,9 @@ class AgentEgressSentinelGuardTest {
         appsRepo.appsToReturn = emptyList()
     }
 
+    /** How many bodies the ROUTE had sent when the session started — what the run then adds is the difference. */
+    private var bodiesAtRoute = -1
+
     /**
      * Route the sentinel command and then drive the whole session to a terminal state through the real
      * engine, granting the one consent the A0 plan asks for. Returns the tools that were called.
@@ -121,6 +132,7 @@ class AgentEgressSentinelGuardTest {
 
         val outcome = useCase(localOnly).route("открой $sentinel")
         assertTrue("expected an agent session, was $outcome", outcome is CommandOutcome.AgentSessionStarted)
+        bodiesAtRoute = modelPlanner.planCallCount
 
         val tools = FakeToolExecutor(listOf(notInstalled(), ToolResult.Effected()))
         val run = RunAgentSessionUseCase(AgentExecutor(registry, tools, RuntimeBudget.Default), agentStore)
@@ -151,11 +163,23 @@ class AgentEgressSentinelGuardTest {
         assertNull("an outbound payload was recorded: ${modelPlanner.lastCommand}", modelPlanner.lastCommand)
     }
 
+    /**
+     * **Rewritten on purpose, not weakened** (A4′ acceptance tail, task 2 — owner decision 14, ADR «2026-11-22 —
+     * D1, поправка: имя приложения, исправленное моделью»; plan review C2). Online, with a provider and local-only
+     * off — the one state of the five in which the model is reachable — a recognised launch of an app that is not
+     * installed is now asked of the model ONCE, with the command, before the store plan: the owner-accepted
+     * outbound widening «в сети распознанный запуск отсутствующего приложения уходит модели». The fake declines,
+     * so the store plan starts exactly as before (K1). What this test still holds, as hard as before: **the
+     * session that follows sends nothing more** — one body for the whole session, the command, and not one ask
+     * from the run, its consent or its later steps. The four local states below keep zero bodies.
+     */
     @Test
-    fun `local-only off and online - the whole session runs and nothing leaves the device`() = runTest {
+    fun `local-only off and online - asks the model once and the session sends nothing more`() = runTest {
         connectivity.online = true
         runFullSession(localOnly = false)
-        assertNothingLeft()
+        assertEquals("the route asks the model once, before the store plan", 1, bodiesAtRoute)
+        assertEquals("one body for the whole session: the run, its consent and its steps send none", 1, modelPlanner.planCallCount)
+        assertEquals("the one body is the command itself", "открой $sentinel", modelPlanner.lastCommand)
     }
 
     @Test
@@ -212,16 +236,17 @@ class AgentEgressSentinelGuardTest {
 
     /**
      * Non-vacuity, half two — the assertion this guard would be worthless without. The same
-     * [FakeCommandPlanner] instance, constructed by the same [useCase] wiring, DOES record the sentinel
+     * [FakeModelPlanner] instance, constructed by the same [useCase] wiring, DOES record the sentinel
      * when FastPath decides nothing and a model is legitimately consulted. So a zero call count in the
-     * six tests above is a fact about the agent branch, not about a fake that was never connected.
+     * four local-state tests above is a fact about the agent branch, not about a fake that was never
+     * connected — and so is the online test's count of exactly one.
      */
     @Test
     fun `the outbound seam is live when the agent branch is not taken`() = runTest {
         matcher.intentToReturn = LauncherIntent.UnknownIntent(originalInput = sentinel, reason = "x")
         matcher.confidenceToReturn = 0.0f
         connectivity.online = true
-        modelPlanner.resultToReturn = PlanResult.RoutedAction(LauncherAction.ShowApps, 0.9f)
+        modelPlanner.answer = ModelPlanning.Navigate(SidrDestination.APP_GRID)
 
         useCase(localOnly = false).route("сделай $sentinel")
 

@@ -11,6 +11,7 @@ import com.sidr.launcher.domain.memory.alias.ObserveAliasesUseCase
 import com.sidr.launcher.domain.memory.alias.PruneUnavailableAliasesUseCase
 import com.sidr.launcher.domain.memory.alias.SaveAliasUseCase
 import com.sidr.launcher.domain.model.InstalledApp
+import com.sidr.launcher.domain.result.OperationError
 import com.sidr.launcher.domain.result.OperationResult
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -99,6 +100,19 @@ class AliasesViewModelTest {
         advanceUntilIdle()
 
         assertEquals(listOf("Alpha", "Zed"), vm.uiState.value.pickerApps.map { it.label })
+    }
+
+    @Test
+    fun `unreadable app list keeps every alias and offers a retry`() = runTest(testDispatcher) {
+        val store = FakeAliasStore()
+        store.upsert(Alias("keep", AliasTarget.App("com.keep"), createdAtEpochMs = 1L))
+        val apps = installedApps("com.keep" to "Keep").apply { errorToReturn = OperationError.UnknownError() }
+        val vm = buildViewModel(store = store, apps = apps)
+        advanceUntilIdle()
+
+        assertEquals(1, store.observeAll().first().size)
+        assertEquals("couldn't load aliases - retry", vm.uiState.value.errorMessage)
+        assertTrue(vm.uiState.value.canRetry)
     }
 
     @Test

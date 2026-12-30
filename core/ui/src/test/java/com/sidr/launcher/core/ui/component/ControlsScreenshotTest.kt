@@ -1,9 +1,15 @@
 package com.sidr.launcher.core.ui.component
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
@@ -13,6 +19,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.sidr.launcher.core.ui.theme.SidrTheme
 import com.sidr.launcher.core.ui.theme.Spacing
@@ -27,16 +34,15 @@ import org.robolectric.annotation.GraphicsMode
  * DS-3 control gallery Roborazzi harness. Mirrors the DS-2 primitive harness: dark/light, font-scale 2.0,
  * and RTL. Goldens live under `src/test/screenshots/`. Starts smoke-only; states grow with each task.
  *
- * **No `controls_pseudolocale` capture — it was tried, proved inert, and was removed (I18N-1 Task 4,
- * spec §10.4).** One was recorded, and it came out *byte-identical* to `controls_dark.png` (both
- * MD5 `76ca42ec…`). [ControlGallery]'s only resource-backed sections are `SidrUniversalInput`,
+ * **No `controls_pseudolocale` capture — it proved inert (I18N-1, spec §10.4).** A recorded one came out
+ * *byte-identical* to `controls_dark.png` (both MD5 `76ca42ec…`). [ControlGallery]'s only resource-backed sections are `SidrUniversalInput`,
  * `SidrPreview` and `SidrActionGate`, and all three sit below the fold at the module's
  * `robolectric.properties` viewport (`w360dp-h800dp-xhdpi`) — the capture ends in the CHIPS row, and
- * every string above it is a Kotlin literal the gallery passes in. So `en-XA` had nothing to act on.
+ * every string above it is a Kotlin literal the gallery passes in. So `en-XA` has nothing to act on.
  *
- * It was deleted rather than left as a decorative no-op that a later reader would mistake for
- * coverage. Raising the viewport would have fixed it but would also have moved the four existing
- * `controls_*` goldens, which this block forbids. The pseudolocale barrier lives on
+ * It is absent rather than left as a decorative no-op that a later reader would mistake for
+ * coverage. Raising the viewport would fix it but would also move the four existing
+ * `controls_*` goldens. The pseudolocale barrier lives on
  * [SidrAssistantScreenshotTest] and [SidrPrayerSummaryScreenshotTest] instead, whose resource-backed
  * strings are on screen.
  *
@@ -106,6 +112,33 @@ class ControlsScreenshotTest {
             }
         }
         compose.onRoot().captureRoboImage("src/test/screenshots/controls_rtl.png")
+    }
+
+    /**
+     * The context menu's rows, one item. Material3's `DropdownMenu` is a `Popup` window and Roborazzi's capture of it
+     * came out as an empty dark rectangle (tried: `onNode(isPopup())`), so the rows ([SidrContextMenuItems], the same
+     * composable the menu uses) are drawn inside a plain surface with the menu's shape and tone instead.
+     */
+    @Test fun context_menu() {
+        compose.setContent {
+            SidrTheme(darkTheme = true) {
+                Box(Modifier.background(SidrTheme.colors.ground).padding(Spacing.lg)) {
+                    Surface(
+                        shape = MaterialTheme.shapes.extraSmall,
+                        color = MaterialTheme.colorScheme.surfaceContainer,
+                        shadowElevation = 3.dp,
+                    ) {
+                        Column(Modifier.width(IntrinsicSize.Max).padding(vertical = 8.dp)) {
+                            SidrContextMenuItems(
+                                items = listOf(SidrMenuItem(label = "Remove from Home", onClick = {})),
+                                onDismiss = {},
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        compose.onRoot().captureRoboImage("src/test/screenshots/context_menu.png")
     }
 
     @Composable

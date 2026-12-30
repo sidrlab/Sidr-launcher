@@ -29,7 +29,7 @@ import com.sidr.launcher.core.ui.theme.SidrShapes
 import com.sidr.launcher.core.ui.theme.Spacing
 
 /**
- * Vision MVP Task 12 — interaction-moment previews (Result / Partial / Error).
+ * Interaction-moment previews (Result / Partial / Error).
  *
  * This is a **non-functional mock-up** of what a completed, partially-completed, and failed
  * command outcome will look like once Stage 3 (Agentic OS) executes real multi-step plans. No

@@ -61,7 +61,7 @@ class ToolExecutorCallSiteGuardTest {
      * `consumer/jvm` root misses the `src/main/java` that the `kotlin.jvm` plugin also compiles, and
      * no module outside these five is scanned at all. Widening *that* needs the `Test` inputs
      * declarations in `app/build.gradle.kts` widened in step, or the guard gains reach it cannot
-     * re-run for; it is an owner-level build trade-off parked in `§HANDOFF`. The same staleness caveat
+     * re-run for; it is an owner-level build trade-off parked in `ai-context/known-debt.md`. The same staleness caveat
      * already applies to the derived `:domain` roots: only `domain/src/commonMain/kotlin` is a
      * declared input.
      */

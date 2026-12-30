@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 
 /**
- * JVM-only scripted fake [SpeechInputSource] (Phase 7, Block S). Proves the voice port form — the
+ * JVM-only scripted fake [SpeechInputSource]. Proves the voice port form — the
  * `Partial → Final → Ended` success run and the `Error` terminal-as-value — with no Android. Not wired
  * into any Hilt graph; use directly in unit tests.
  *

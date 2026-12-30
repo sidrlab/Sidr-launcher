@@ -30,7 +30,7 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class LauncherActivity : AppCompatActivity() {
 
-    // Block X5, Fork X5-D: the composition root observes the persisted theme preference and maps it
+    // The composition root observes the persisted theme preference and maps it
     // to SidrTheme's darkTheme flag; only the light/dark scheme follows the user's system|light|dark
     // choice. AIL-0: dynamicColor defaults off (the cyberpunk-terminal brand palette replaces Material
     // You). AIL-6 / DF-7: the persisted brand accent (green | amber) is now mapped to SidrTheme's
@@ -40,7 +40,7 @@ class LauncherActivity : AppCompatActivity() {
 
     // DF-5 / DS-1: the block caret is LOW_END-gated. The device tier is read once (the profiler caches)
     // and provided down as LocalSidrMotionEnabled; LOW_END → static look. The global CRT scanline overlay
-    // was removed by the 2026-07-10 visual-identity spec (identity is grey, not phosphor); `sidrScanlines`
+    // is not drawn (the visual identity is grey, not phosphor); `sidrScanlines`
     // stays defined for optional dev/boot use only.
     @Inject
     lateinit var deviceProfileProvider: DeviceProfileProvider
@@ -49,7 +49,7 @@ class LauncherActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // 2026-07-12 bug fix: without this, `windowSoftInputMode="adjustResize"` (manifest) makes the
+        // Without this, `windowSoftInputMode="adjustResize"` (manifest) makes the
         // OS physically shrink this Activity's window whenever the IME opens — on API < 35 devices
         // (edge-to-edge isn't yet OS-enforced there) that shrink happens *before* Compose sees
         // anything, so no `contentWindowInsets`/`imePadding()` choice inside Compose can prevent the

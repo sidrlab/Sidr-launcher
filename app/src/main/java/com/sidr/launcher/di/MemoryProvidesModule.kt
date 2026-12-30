@@ -9,6 +9,10 @@ import com.sidr.launcher.domain.memory.alias.PruneUnavailableAliasesUseCase
 import com.sidr.launcher.domain.memory.alias.ResolvedCommandStep
 import com.sidr.launcher.domain.memory.alias.ResolveCommandWithAliasUseCase
 import com.sidr.launcher.domain.memory.alias.SaveAliasUseCase
+import com.sidr.launcher.domain.memory.plan.ForgetLearnedPlanUseCase
+import com.sidr.launcher.domain.memory.plan.LearnedPlanStore
+import com.sidr.launcher.domain.memory.plan.ObserveLearnedPlansUseCase
+import com.sidr.launcher.domain.memory.plan.RecordLearnedPlanUseCase
 import com.sidr.launcher.domain.memory.resolution.CommandRouteStep
 import com.sidr.launcher.domain.memory.resolution.DefaultResolutionPreferencePolicy
 import com.sidr.launcher.domain.memory.resolution.DeleteLearnedChoiceUseCase
@@ -20,6 +24,7 @@ import com.sidr.launcher.domain.memory.resolution.ResolutionPreferencePolicy
 import com.sidr.launcher.domain.memory.resolution.ResolutionPreferenceStore
 import com.sidr.launcher.domain.memory.resolution.ResolveCommandWithPreferenceUseCase
 import com.sidr.launcher.domain.repository.InstalledAppsRepository
+import com.sidr.launcher.domain.text.TextFolding
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -27,10 +32,9 @@ import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
 /**
- * Wires the Stage-2 S2-1 "Learned Resolutions" use-cases into the graph (Phase C / Task 10).
+ * Wires the "Learned Resolutions" use-cases into the graph.
  * [ResolutionPreferenceStore]'s `@Binds` lives in [MemoryBindsModule] (Hilt forbids mixing
- * `@Provides`/`@Binds` in one module). Graph-only: nothing on the runtime path injects these
- * use-cases yet — Task 11 wires the VM — so behavior is unchanged.
+ * `@Provides`/`@Binds` in one module).
  */
 @Module
 @InstallIn(SingletonComponent::class)
@@ -41,7 +45,7 @@ object MemoryProvidesModule {
     fun provideResolutionPreferencePolicy(): ResolutionPreferencePolicy =
         DefaultResolutionPreferencePolicy()
 
-    /** Seam over the existing rule-first router so the S2-1 decorator stays trivially testable. */
+    /** Seam over the rule-first router so the learned-resolution decorator stays trivially testable. */
     @Provides
     @Singleton
     fun provideCommandRouteStep(routeCommandUseCase: RouteCommandUseCase): CommandRouteStep =
@@ -52,6 +56,11 @@ object MemoryProvidesModule {
     fun provideEvaluateLearnedChoiceDisplayStateUseCase(): EvaluateLearnedChoiceDisplayStateUseCase =
         EvaluateLearnedChoiceDisplayStateUseCase()
 
+    /**
+     * The learned-choice key folds by the device's one [TextFolding] (B-4) — the
+     * binding `BridgeProvidesModule.provideTextFolding` makes once, the same the bridge's binder keys by;
+     * passed on, never the decorator's `PlainTextFolding` default (`TextFoldingBindingGuardTest`).
+     */
     @Provides
     @Singleton
     fun provideResolveCommandWithPreferenceUseCase(
@@ -59,11 +68,13 @@ object MemoryProvidesModule {
         store: ResolutionPreferenceStore,
         policy: ResolutionPreferencePolicy,
         catalog: ActionCatalog,
+        folding: TextFolding,
     ): ResolveCommandWithPreferenceUseCase = ResolveCommandWithPreferenceUseCase(
         route = route,
         store = store,
         policy = policy,
         catalog = catalog,
+        folding = folding,
     )
 
     @Provides
@@ -121,6 +132,26 @@ object MemoryProvidesModule {
         store: AliasStore,
         installedApps: InstalledAppsRepository,
     ): PruneUnavailableAliasesUseCase = PruneUnavailableAliasesUseCase(store, installedApps)
+
+    /**
+     * The learned-plan cache's three use cases (spec §8) over the one [LearnedPlanStore]
+     * (`MemoryBindsModule`) step 2c reads — recording after «Выполнить» started the session, forgetting and the
+     * list for the learned-commands screen. Step 2c's replay itself is `BridgeProvidesModule.provideLearnedPlans`.
+     */
+    @Provides
+    @Singleton
+    fun provideRecordLearnedPlanUseCase(store: LearnedPlanStore): RecordLearnedPlanUseCase =
+        RecordLearnedPlanUseCase(store)
+
+    @Provides
+    @Singleton
+    fun provideForgetLearnedPlanUseCase(store: LearnedPlanStore): ForgetLearnedPlanUseCase =
+        ForgetLearnedPlanUseCase(store)
+
+    @Provides
+    @Singleton
+    fun provideObserveLearnedPlansUseCase(store: LearnedPlanStore): ObserveLearnedPlansUseCase =
+        ObserveLearnedPlansUseCase(store)
 
     @Provides
     @Singleton

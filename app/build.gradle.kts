@@ -81,6 +81,8 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
+            // Phones only: every architecture costs about 20 MB of the enclave verifier. Debug keeps x86_64 for the emulator.
+            ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
         }
     }
 
@@ -94,6 +96,23 @@ android {
         buildConfig = true
     }
 
+    // Compressed in the APK, unpacked at install: the enclave verifier alone is 20 MB per architecture, 8 compressed.
+    packaging { jniLibs { useLegacyPackaging = true } }
+
+    // `:app:lintDebug` is part of the full gate: one report over all Android modules, where a new error is red. Errors
+    // older than the check sit in the baseline. Disabled: news of newer versions, and ChromeOS, which is not a target.
+    lint {
+        checkDependencies = true
+        ignoreTestSources = true
+        baseline = file("lint-baseline.xml")
+        disable += setOf(
+            "NewerVersionAvailable",
+            "GradleDependency",
+            "AndroidGradlePluginVersion",
+            "OldTargetApi",
+            "ChromeOsAbiSupport",
+        )
+    }
 }
 
 kotlin {
@@ -102,6 +121,11 @@ kotlin {
 
 kapt {
     correctErrorTypes = true
+}
+
+// As in :data:ai-cloud: a JVM cannot load Conscrypt's Android library (`BridgeTransportMeasurement` makes real calls).
+configurations.matching { it.name.endsWith("UnitTestRuntimeClasspath") }.configureEach {
+    exclude(group = "org.conscrypt", module = "conscrypt-android")
 }
 
 dependencies {
@@ -152,6 +176,11 @@ dependencies {
     testImplementation(project(":core:testing"))
     testImplementation(libs.junit4)
     testImplementation(libs.coroutines.test)
+    // A4′ phase 3a: the bridge's payload guard drives the real transport over a MockEngine and reads
+    // the JSON it sent. Test-only.
+    testImplementation(libs.ktor.client.mock)
+    testRuntimeOnly(libs.conscrypt.openjdk.uber)
+    testImplementation(libs.serialization.json)
 
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.runner)
@@ -168,7 +197,7 @@ baselineProfile {
 // I18N-1 barrier 2 / release gate (spec §7.2, §10.4). Every `strings_locked.xml` shipped in a
 // `values-<locale>` folder holds copy that needed owner sign-off before it was extracted (religious
 // terminology, cloud disclosures, destructive-gate consequences...) - but every ru/tr translation in
-// this block is an unreviewed agent draft (see docs/superpowers/specs/2026-08-11-i18n-1-owner-review.md).
+// this block is an unreviewed agent draft (see docs-archive-2026-12-30:docs/superpowers/specs/2026-08-11-i18n-1-owner-review.md).
 // This task fails a release build until each such file's header comment carries the token
 // OWNER-REVIEWED, added by hand once the owner has actually read and approved that file's text.
 //
@@ -316,7 +345,7 @@ val checkOwnerReviewedLocaleStrings by tasks.registering {
                     "The digest covers exactly that file's Class B keys, so editing any signed " +
                     "sentence invalidates the signature and brings this gate back. Clearing this gate " +
                     "IS the act of signing off - see " +
-                    "docs/superpowers/specs/2026-08-11-i18n-1-owner-review.md.",
+                    "docs-archive-2026-12-30:docs/superpowers/specs/2026-08-11-i18n-1-owner-review.md.",
             )
         }
     }
@@ -341,13 +370,26 @@ tasks.withType<Test>().configureEach {
         .withPropertyName("doctrineMatrix")
         .withPathSensitivity(PathSensitivity.RELATIVE)
 
-    // A1' device-acceptance defect, 2026-09-10. `DeviceDatabaseReadGuardTest` scans the fenced code
-    // blocks of every checklist under `docs/superpowers/plans` - same silent-skip trap as the matrix
-    // above, and the same fix. The scan and this declaration are the SAME directory on purpose; a
-    // checklist added outside it is a declared blind spot of the guard (named in its KDoc), not an
-    // undeclared input. Widening one means widening the other in the same commit.
-    inputs.dir(rootProject.file("docs/superpowers/plans"))
-        .withPropertyName("deviceAcceptanceChecklists")
+    // Context hygiene, 2026-11-11. `ClaudeMdSizeGuardTest` reads the size of `CLAUDE.md` - the same
+    // silent-skip trap as the matrix above (an undeclared input is served FROM-CACHE after an edit).
+    inputs.file(rootProject.file("CLAUDE.md"))
+        .withPropertyName("claudeMd")
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+
+    // `DecisionsOrientationGuardTest` holds the decision map against the ADR files - the same trap.
+    inputs.file(rootProject.file("ai-context/decisions-orientation.md"))
+        .withPropertyName("decisionsOrientation")
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.dir(rootProject.file("docs/adr"))
+        .withPropertyName("decisionRecords")
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+
+    // `DeviceDatabaseReadGuardTest` scans the fenced code blocks of exactly these two directories.
+    inputs.dir(rootProject.file("docs/agents"))
+        .withPropertyName("agentPages")
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.dir(rootProject.file("docs/specs"))
+        .withPropertyName("specs")
         .withPathSensitivity(PathSensitivity.RELATIVE)
 
     // Этап 4 / A0 Task 13. `ToolExecutorCallSiteGuardTest` and `AgentVocabularyGuardTest` scan .kt
@@ -504,4 +546,18 @@ tasks.withType<Test>().configureEach {
     inputs.file(rootProject.file("app/build.gradle.kts"))
         .withPropertyName("i18nGuardAppBuildGradleKts")
         .withPathSensitivity(PathSensitivity.RELATIVE)
+}
+
+// A4′ phase 3a (plan §0.2 B-7, probed in §0.3): the transport measurement is PAID and NETWORKED, so it
+// never runs in a gate. Every Test task of :app excludes it unless the run names the property, which
+// tools/gate.sh never does and tools/measure-bridge-transport.sh does. Excluded = not executed and not
+// counted, so the gate's floor and its per-module counts are untouched.
+tasks.withType<Test>().configureEach {
+    if (!providers.gradleProperty("sidr.measureBridgeTransport").isPresent) {
+        filter { excludeTestsMatching("*.BridgeTransportMeasurement") }
+    } else {
+        systemProperty("sidr.measureModels", providers.gradleProperty("sidr.measureModels").getOrElse(""))
+        systemProperty("sidr.measureDryRun", providers.gradleProperty("sidr.measureDryRun").isPresent.toString())
+        testLogging.showStandardStreams = true
+    }
 }

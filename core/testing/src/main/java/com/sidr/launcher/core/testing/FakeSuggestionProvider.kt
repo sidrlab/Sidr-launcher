@@ -5,7 +5,7 @@ import com.sidr.launcher.domain.suggestions.SuggestionContext
 import com.sidr.launcher.domain.suggestions.SuggestionProvider
 
 /**
- * JVM-only fake [SuggestionProvider] (Phase 7, Block S). Returns a scripted [suggestions] list and
+ * JVM-only fake [SuggestionProvider]. Returns a scripted [suggestions] list and
  * records every [SuggestionContext] it was given. Default empty list models an opt-in provider whose
  * permission/signal is absent. Not wired into any Hilt graph; use directly in unit tests.
  */

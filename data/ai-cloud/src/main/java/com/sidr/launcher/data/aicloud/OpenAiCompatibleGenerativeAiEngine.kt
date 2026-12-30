@@ -40,7 +40,7 @@ import java.net.UnknownHostException
 
 /**
  * [GenerativeAiEngine] for any **OpenAI-compatible** `chat/completions` endpoint (OpenRouter,
- * Google's OpenAI endpoint, Together, Groq, local Ollama / LM Studio, OpenAI itself). Provider-neutral
+ * Google's OpenAI endpoint, Together, Groq, OpenAI itself), provided its server speaks ML-KEM ([PostQuantumTls]). Provider-neutral
  * by construction: the base URL + free-text model come from [AiProviderConfigRepository] and the key
  * from [SecureSecretStore] — there is no per-vendor code, no hardcoded model, no fixed model list.
  *
@@ -77,7 +77,7 @@ class OpenAiCompatibleGenerativeAiEngine(
 
     override fun generate(request: AiRequest): Flow<AiChunk> = flow {
         // Resolve the non-secret config. No active config → not set up → MissingCredentials (routes
-        // to a "set up provider" CTA in Block N, same as a missing key).
+        // to a "set up provider" CTA in the assistant, same as a missing key).
         val config = configRepository.activeConfig().first()
         if (config == null) {
             emit(AiChunk.Failed(AiError.MissingCredentials))
@@ -127,7 +127,7 @@ class OpenAiCompatibleGenerativeAiEngine(
         } catch (e: ConnectException) {
             emit(AiChunk.Failed(AiError.Offline))
         } catch (e: IOException) {
-            emit(AiChunk.Failed(AiError.Network(detail = e::class.simpleName)))
+            emit(AiChunk.Failed(e.toAiError()))
         } catch (e: Exception) {
             if (e is CancellationException) throw e
             emit(AiChunk.Failed(AiError.Unknown(detail = e::class.simpleName)))

@@ -3,34 +3,49 @@ package com.sidr.launcher.data.repository.db
 /**
  * All Room column **and table** names across every entity in [SidrDatabase].
  *
- * Used exclusively by the privacy guard test (Block F step F8; table-name scan added Block H
- * step H-a) to assert that no persisted identifier carries a forbidden term — mirroring the
- * DataStore key guard in [PreferencesKeys.ALL_KEY_NAMES] (Block E). Structural table-metadata
+ * Used exclusively by the privacy guard test to assert that no persisted identifier carries a
+ * forbidden term (table names included) — mirroring the
+ * DataStore key guard in [PreferencesKeys.ALL_KEY_NAMES]. Structural table-metadata
  * names (e.g. "id") are included so the guard covers the full persisted schema surface.
  *
- * Block F originally exempted table names as "structural identifiers"; Block H reclassifies them
- * as part of the persisted surface (a careless table like `voice_history` is just as much a leak
- * signal as a column), so [TABLE_NAMES] is now guarded alongside [ALL].
+ * Table names are part of the persisted surface, not "structural identifiers" (a careless table like
+ * `voice_history` is just as much a leak signal as a column), so [TABLE_NAMES] is guarded alongside [ALL].
  *
- * Stage-2 S2-1 Task 9 adds [RESOLUTION_PREFERENCES] + [BY_TABLE] + [APPROVED_SENSITIVE_COLUMNS]:
+ * [RESOLUTION_PREFERENCES] + [BY_TABLE] + [APPROVED_SENSITIVE_COLUMNS]:
  * `resolution_preferences.query` collides with the forbidden term `"query"`, but per the S2-1
  * spec (§7) that column stores **normalized slot metadata only** (e.g. `"telegram"`, not the raw
  * user command), is local-only, user-visible & deletable, and is never sent to cloud AI/LLM. The
- * owner decision is to keep the column name and grant a narrow, table+column-scoped exemption
- * rather than relax the guard globally (see [APPROVED_SENSITIVE_COLUMNS]).
+ * column name is kept and a narrow, table+column-scoped exemption is granted (by the owner)
+ * rather than relaxing the guard globally (see [APPROVED_SENSITIVE_COLUMNS]).
  *
- * Stage-2 S2-2 adds [ALIASES]. Alias phrases and target packages are local-sensitive explicit
+ * [ALIASES]: alias phrases and target packages are local-sensitive explicit
  * memory, but their column names do not collide with the forbidden term inventory, so no scoped
  * exemption is needed.
  *
- * Agentic-track A0 Task 10 adds [AGENT_SESSION], [AGENT_PLAN_STEP] and [AGENT_TRACE_EVENT]. These
- * carry the most command-shaped data in the database — `agent_session.goal_text` is the raw command —
+ * [AGENT_SESSION], [AGENT_PLAN_STEP] and [AGENT_TRACE_EVENT] carry the most command-shaped data in the database — `agent_session.goal_text` is the raw command —
  * but they are a **recovery record, not a journal**: any terminal state deletes the session and the
  * two child tables follow by cascade, so at rest all three are empty (A0 spec §7). The shape's argument
- * is `goal_shape_arg`: `query` is a forbidden term below, so the spec's original `goal_query` would
- * have forced a second entry in [APPROVED_SENSITIVE_COLUMNS]. The spec was amended to match on
- * 2026-08-21, so this block adds **no** new entry — the S2-1 exemption stays the only one in the
- * database, and it stays owner-granted.
+ * is `goal_shape_arg`: `query` is a forbidden term below, so a column named `goal_query` would
+ * have needed a second entry in [APPROVED_SENSITIVE_COLUMNS]. The agent tables therefore need **no** entry —
+ * the S2-1 exemption is the only one in the database, and it is owner-granted.
+ *
+ * [LEARNED_PLANS] (schema v5), unlike the agent tables, is **kept at
+ * rest** — it is the learned-plan cache, local-only, user-visible and deletable (spec §8, `DOC-AML-5`). It holds
+ * no package, but it **does hold command text**: `form` is the command's folded words with each value the user
+ * said replaced by `…`, so a form with no slot is the whole folded command, and `template_json` keeps the
+ * model's own constants — a search query among them. Unlike `agent_session.goal_text`, those rows stay after
+ * the session ends (until forgotten or evicted, cap 200). Its columns collide with no forbidden term — `form`
+ * passes the column-name scan — so this block adds **no** entry to [APPROVED_SENSITIVE_COLUMNS]; the honesty
+ * is here, beside the `resolution_preferences.query` precedent, not in the scan.
+ *
+ * [CHAT] and [CHAT_TURN] (schema v6) **are the text of conversations**: every question the user asked the assistant and every
+ * reply, whole, kept until the user deletes the chat (owner, 2026-12-27, ADR). No name here says «conversation» or «message»,
+ * so the scan passes them — the scan does not know what they hold; this line does. One chat's turns go to the AI provider
+ * when that chat is continued, and never another's.
+ *
+ * [CHAT_FACT] and [CHAT_SETUP] (schema v7) are about the user too: the facts the assistant has saved from their chats, and their
+ * instructions for every chat, kept until the user deletes them. The instructions go to the AI provider with **every** question
+ * asked in a chat, and so do the facts while `memory_on`.
  */
 internal object RoomColumnNames {
 
@@ -60,7 +75,7 @@ internal object RoomColumnNames {
 
     /**
      * [com.sidr.launcher.data.repository.db.entity.ResolutionPreferenceEntity] — table:
-     * resolution_preferences (Stage-2 S2-1 Task 7/9).
+     * resolution_preferences.
      *
      * `query` here is normalized slot text extracted from a command (e.g. `"telegram"`), never
      * the raw user command string; see [APPROVED_SENSITIVE_COLUMNS] for the scoped guard
@@ -78,7 +93,7 @@ internal object RoomColumnNames {
         "learned_in_fingerprint",
     )
 
-    /** [com.sidr.launcher.data.repository.db.entity.AliasEntity] — table: aliases (Stage-2 S2-2). */
+    /** [com.sidr.launcher.data.repository.db.entity.AliasEntity] — table: aliases. */
     val ALIASES: Set<String> = setOf(
         "phrase",
         "target_type",
@@ -88,10 +103,10 @@ internal object RoomColumnNames {
 
     /**
      * [com.sidr.launcher.data.repository.db.entity.AgentSessionEntity] — table: agent_session
-     * (agentic track A0 Task 10).
+     * (agentic track A0).
      *
      * `goal_shape_arg` holds the single argument of `goal_shape` — for `AppNotInstalled`, the app name
-     * the command named; for `Free` (A1' Task 9), the raw command text itself, so this column and
+     * the command named; for `Free`, the raw command text itself, so this column and
      * `goal_text` hold the same string on a free-text session. Named that way so no scoped exemption is
      * needed; do not rename it to anything containing a forbidden term. Both columns hold raw command
      * text and both are deleted with the session on any terminal state — the duplication widens no
@@ -132,8 +147,32 @@ internal object RoomColumnNames {
         "at",
     )
 
+    /**
+     * [com.sidr.launcher.data.repository.db.entity.LearnedPlanEntity] — table: learned_plans (schema v5). The form is `form`, never a `query`: the name keeps the scan's full denylist on this table.
+     */
+    val LEARNED_PLANS: Set<String> = setOf(
+        "form",
+        "template_json",
+        "streak",
+        "confirmations",
+        "confirmed_at",
+    )
+
+    /** [com.sidr.launcher.data.repository.db.entity.ChatEntity] — table: chat (schema v6); `title` begins the first question. */
+    val CHAT: Set<String> = setOf("id", "title", "updated_at")
+
+    /** [com.sidr.launcher.data.repository.db.entity.ChatTurnEntity] — table: chat_turn (schema v6); `text` is the turn, whole. */
+    val CHAT_TURN: Set<String> = setOf("id", "chat_id", "role", "text", "state")
+
+    /** [com.sidr.launcher.data.repository.db.entity.ChatFactEntity] — table: chat_fact (schema v7); `text` is the fact, whole. */
+    val CHAT_FACT: Set<String> = setOf("id", "text")
+
+    /** [com.sidr.launcher.data.repository.db.entity.ChatSetupEntity] — table: chat_setup (schema v7), one row. */
+    val CHAT_SETUP: Set<String> = setOf("id", "memory_on", "instructions")
+
     val ALL: Set<String> = APP_USAGE + SUGGESTION_RANKING + INTENT_MATCH + RESOLUTION_PREFERENCES +
-        ALIASES + AGENT_SESSION + AGENT_PLAN_STEP + AGENT_TRACE_EVENT
+        ALIASES + AGENT_SESSION + AGENT_PLAN_STEP + AGENT_TRACE_EVENT + LEARNED_PLANS + CHAT + CHAT_TURN +
+        CHAT_FACT + CHAT_SETUP
 
     /**
      * Every `@Entity(tableName = ...)` in [SidrDatabase]. Kept in sync by hand with the entity
@@ -145,13 +184,18 @@ internal object RoomColumnNames {
         "intent_match",           // IntentMatchEntity
         "resolution_preferences", // ResolutionPreferenceEntity
         "aliases",                // AliasEntity
-        "agent_session",          // AgentSessionEntity      (A0 Task 10)
-        "agent_plan_step",        // AgentPlanStepEntity     (A0 Task 10)
-        "agent_trace_event",      // AgentTraceEventEntity   (A0 Task 10)
+        "agent_session",          // AgentSessionEntity
+        "agent_plan_step",        // AgentPlanStepEntity
+        "agent_trace_event",      // AgentTraceEventEntity
+        "learned_plans",          // LearnedPlanEntity
+        "chat",                   // ChatEntity
+        "chat_turn",              // ChatTurnEntity
+        "chat_fact",              // ChatFactEntity
+        "chat_setup",             // ChatSetupEntity
     )
 
     /**
-     * Table -> its column set, for the guard's table-aware scan (Task 9). Lets the guard resolve
+     * Table -> its column set, for the guard's table-aware scan. Lets the guard resolve
      * each column's fully-qualified `table.column` name so [APPROVED_SENSITIVE_COLUMNS] can be
      * scoped to a specific table's column rather than a bare column-name allow-list (which would
      * silently exempt e.g. a hypothetical `other_table.query` too).
@@ -165,6 +209,11 @@ internal object RoomColumnNames {
         "agent_session" to AGENT_SESSION,
         "agent_plan_step" to AGENT_PLAN_STEP,
         "agent_trace_event" to AGENT_TRACE_EVENT,
+        "learned_plans" to LEARNED_PLANS,
+        "chat" to CHAT,
+        "chat_turn" to CHAT_TURN,
+        "chat_fact" to CHAT_FACT,
+        "chat_setup" to CHAT_SETUP,
     )
 
     /**
@@ -174,7 +223,7 @@ internal object RoomColumnNames {
      * (e.g. `other_table.query`) is still flagged.
      *
      * `resolution_preferences.query`: stores **normalized slot metadata only** (not the raw user
-     * command), is local-only, user-visible & deletable via the Task-8 store, and is never sent
+     * command), is local-only, user-visible & deletable via the store, and is never sent
      * to cloud AI/LLM (S2-1 spec §7). The column name is kept as-is (matches the domain model);
      * the guard is narrowed instead of relaxed globally.
      */

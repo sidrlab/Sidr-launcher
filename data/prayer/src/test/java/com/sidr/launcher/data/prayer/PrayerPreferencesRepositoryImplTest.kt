@@ -29,7 +29,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 
 /**
- * DS-6B Task 6 — [PrayerPreferencesRepositoryImpl] round-trip + I1 regression tests. Pure JVM (no
+ * DS-6B [PrayerPreferencesRepositoryImpl] round-trip + schedule-invalidation regression tests. Pure JVM (no
  * Robolectric), same temp-file DataStore pattern as `:data:repository`'s
  * `UserPreferencesRepositoryImplTest`.
  */
@@ -147,7 +147,7 @@ class PrayerPreferencesRepositoryImplTest {
         scope.cancel()
     }
 
-    // ── I1 regression: saveSetup atomically invalidates any previously cached schedule ─────────
+    // ── Regression: saveSetup atomically invalidates any previously cached schedule ─────────
 
     @Test
     fun `I1 - saveSetup with a same-label but different-coordinates location clears the schedule cache`() =

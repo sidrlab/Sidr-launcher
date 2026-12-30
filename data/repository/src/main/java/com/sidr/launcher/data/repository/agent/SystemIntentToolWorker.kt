@@ -5,6 +5,7 @@ import com.sidr.launcher.domain.intent.CommandFailure
 import com.sidr.launcher.domain.intent.CommandMessage
 import com.sidr.launcher.domain.intent.CommandOutcome
 import com.sidr.launcher.domain.intent.ExecuteActionUseCase
+import com.sidr.launcher.domain.sort.UrlSort
 import com.sidr.launcher.domain.tool.ObservedFact
 import com.sidr.launcher.domain.tool.ResolvedInvocation
 import com.sidr.launcher.domain.tool.ToolId
@@ -15,9 +16,9 @@ import com.sidr.launcher.domain.tool.ToolWorker
 import javax.inject.Inject
 
 /**
- * The `SYSTEM_INTENT` tier of the agent's world: the **unchanged**
+ * The `IN_APP` tier of the agent's world: the **unchanged**
  * `ExecuteActionUseCase -> IntentActionResolver -> ActionExecutor` chain, wearing the [ToolWorker]
- * contract — A1' federation's registered worker for this source, reachable only from
+ * contract — the federation's registered worker for this source, reachable only from
  * `ToolFederation`'s dispatcher, not a boundary of its own. No new executor surface is introduced,
  * which is why the launcher's existing behaviour is unaffected by construction rather than by testing.
  *
@@ -25,7 +26,7 @@ import javax.inject.Inject
  * pipeline "no such app" is a terminal message; to the agent it is an observation, and the whole
  * two-step plan hangs off that reinterpretation.
  *
- * [invoke] takes a [ResolvedInvocation] (F6, Task 5b): its arguments are already concrete values, so
+ * [invoke] takes a [ResolvedInvocation] (F6): its arguments are already concrete values, so
  * this adapter never resolves an [com.sidr.launcher.domain.tool.ArgSource] itself.
  */
 class SystemIntentToolWorker @Inject constructor(
@@ -33,38 +34,46 @@ class SystemIntentToolWorker @Inject constructor(
 ) : ToolWorker {
 
     override suspend fun invoke(invocation: ResolvedInvocation): ToolResult {
-        // The query is normalised once and the same value feeds both the action and the output, so
-        // `resolved_query` is the string the launch actually resolved against rather than a second,
-        // independently derived reading of the same argument. That is the invariant a later step binds
-        // to; two reads could disagree, one cannot.
-        val query = invocation.args["query"]?.trim().orEmpty()
-        if (query.isEmpty()) return ToolResult.Failed(CommandFailure.Generic)
-
-        val action = actionFor(invocation.id, query) ?: return ToolResult.Failed(CommandFailure.Generic)
-        return map(executeAction.execute(action), outputFor(invocation.id, query))
-    }
-
-    private fun actionFor(id: ToolId, query: String): LauncherAction? = when (id) {
-        ToolIds.LAUNCH_APP -> LauncherAction.LaunchApp(query)
-        ToolIds.PLAY_STORE_SEARCH -> LauncherAction.PlayStoreSearch(query)
-        // An unregistered tool never reaches the action path. Tested with a query in hand, so the
-        // blank-query guard above cannot answer for this branch.
-        else -> null
+        val action = actionFor(invocation) ?: return ToolResult.Failed(CommandFailure.Generic)
+        return map(executeAction.execute(action), outputFor(invocation.id, action))
     }
 
     /**
-     * `launch_app` reports `resolved_query` on every result it can carry an output on (`Effected`,
-     * `Observed`) — outputs are a property of the tool, not of the branch it took, so this is not gated
-     * on which [CommandOutcome] came back. `play_store_search` declares no output
-     * ([SystemIntentToolSource]) and stays the default empty [ToolOutput].
+     * Each tool reads its OWN argument (`query`, or `url` for `open_url`), trimmed once; a blank or
+     * missing one fails closed before the action path. An unregistered tool never reaches it either.
      *
-     * The key is [SystemIntentToolSource.RESOLVED_QUERY], the same constant the descriptor is built
-     * from: declaration and emission cannot drift on the spelling, and `SystemIntentToolContractTest`
-     * checks they do not drift on the set either.
+     * `open_url` reads its address through [UrlSort.normalized] (B-5): any address that is
+     * not `http://` or `https://` fails closed, as does one with whitespace
+     * inside it, and an upper-case scheme reaches the action path lower-cased — Android's filter
+     * matching is case-sensitive, so `HTTPS://…` would open nothing. The address is the MODEL's, and
+     * the action path ends in `ACTION_VIEW`, which opens whatever app claims the scheme —
+     * `quillpay://…` is a payment or a deep link, not a page. FastPath's `UrlDetector` guards only the
+     * typed path and never sees this one, so the tool path holds the rule here, in the execution layer
+     * below the consent card.
      */
-    private fun outputFor(id: ToolId, query: String): ToolOutput =
-        if (id == ToolIds.LAUNCH_APP) {
-            ToolOutput(mapOf(SystemIntentToolSource.RESOLVED_QUERY to query))
+    private fun actionFor(invocation: ResolvedInvocation): LauncherAction? {
+        fun arg(name: String): String? = invocation.args[name]?.trim()?.takeIf { it.isNotEmpty() }
+        return when (invocation.id) {
+            ToolIds.LAUNCH_APP -> arg("query")?.let {
+                LauncherAction.LaunchApp(it, packageName = arg(SystemIntentToolSource.PIN_ARG))
+            }
+            ToolIds.PLAY_STORE_SEARCH -> arg("query")?.let { LauncherAction.PlayStoreSearch(it) }
+            InAppToolIds.WEB_SEARCH -> arg("query")?.let { LauncherAction.WebSearch(it) }
+            InAppToolIds.OPEN_URL -> arg("url")?.let(UrlSort::normalized)?.let { LauncherAction.OpenUrl(it) }
+            // An unregistered tool never reaches the action path. Tested with a query in hand, so the
+            // blank-argument guard above cannot answer for this branch.
+            else -> null
+        }
+    }
+
+    /**
+     * `launch_app` reports `resolved_query` on every result it can carry an output on — the query the
+     * action was BUILT from, so the output and the launch can never disagree (one read, not two). The
+     * other three declare no output ([SystemIntentToolSource]) and stay the default empty [ToolOutput].
+     */
+    private fun outputFor(id: ToolId, action: LauncherAction): ToolOutput =
+        if (id == ToolIds.LAUNCH_APP && action is LauncherAction.LaunchApp) {
+            ToolOutput(mapOf(SystemIntentToolSource.RESOLVED_QUERY to action.query))
         } else {
             ToolOutput()
         }

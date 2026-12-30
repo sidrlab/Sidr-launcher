@@ -19,7 +19,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
- * Single source of truth for the permission-education screen (Block G).
+ * Single source of truth for the permission-education screen.
  *
  * Holds no Android types: it reads permission state through the [PermissionChecker] domain port
  * and persists the "dismissed" flag through [PermissionPrefsRepository]. The system permission
@@ -29,8 +29,7 @@ import javax.inject.Inject
  *
  * The educated feature is routed in via the [Routes.PermissionEducation.ARG_FEATURE] nav arg
  * ([SavedStateHandle]); it defaults to [PermissionFeature.WALLPAPER] when the arg is absent or
- * unparseable (Block T — replacing the former Phase-4 hardcode now that [PermissionFeature.VOICE_INPUT]
- * also has a live request flow).
+ * unparseable.
  */
 @HiltViewModel
 class PermissionEducationViewModel @Inject constructor(
@@ -70,7 +69,7 @@ class PermissionEducationViewModel @Inject constructor(
     /**
      * Re-check the live permission status (called on `ON_RESUME` by the screen, e.g. after returning
      * from the system Settings screen). Block-H debt **discharged** here for the dangerous
-     * `RECORD_AUDIO` case (Block T).
+     * `RECORD_AUDIO` case.
      *
      * This is **not** a blunt "upgrade-only" rule (which would wrongly hide a real revocation). The
      * branches are disjoint by the value of `current`:
@@ -142,7 +141,7 @@ class PermissionEducationViewModel @Inject constructor(
 data class PermissionEducationUiState(
     val feature: PermissionFeature,
     val status: PermissionStatus,
-    // I18N-1 Task 6: the resolved-per-feature consent-copy resource id (see rationaleFor in
+    // The resolved-per-feature consent-copy resource id (see rationaleFor in
     // PermissionRationale.kt). Title/CTA are resolved separately, from ordinary string resources,
     // directly in PermissionEducationScreen - only this sentence is Class-B locked.
     @StringRes val rationaleRes: Int,

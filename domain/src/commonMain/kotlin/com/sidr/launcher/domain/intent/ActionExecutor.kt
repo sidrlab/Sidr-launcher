@@ -19,7 +19,7 @@ interface ActionExecutor {
  *
  * Deliberately does NOT model needs-confirmation / no-match: those are routing outcomes owned
  * by [CommandOutcome], decided before execution. Keeping them out avoids two overlapping
- * result types (domain invariant from Block D).
+ * result types (a domain invariant).
  */
 sealed interface ActionExecutionResult {
 

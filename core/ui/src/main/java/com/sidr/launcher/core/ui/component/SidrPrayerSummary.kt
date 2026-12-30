@@ -27,7 +27,7 @@ import com.sidr.launcher.core.ui.theme.Spacing
 import java.util.Locale
 
 /**
- * One prayer time slot for [SidrPrayerSummary] (DS-6B Task 7, spec §8). Pure presentation shape — no
+ * One prayer time slot for [SidrPrayerSummary] (DS-6B, spec §8). Pure presentation shape — no
  * calculation, no location, no domain/data types. [isNext] marks the upcoming prayer.
  */
 data class SidrPrayerTimeUi(
@@ -89,7 +89,7 @@ internal fun SidrPrayerSummaryStatus.statusToken(): SidrStatus = when (this) {
 
 /**
  * Calm, trustworthy states ([VerifiedCurrent], [CachedFresh], [ManualLocation], [Updating]) hide their
- * status chip on the Home strip (owner request: times only). Degraded states keep a visible warning so
+ * status chip on the Home strip (times only). Degraded states keep a visible warning so
  * possibly-wrong, stale, or timezone-conflicting times are never presented as trustworthy (spec §2 —
  * "stale cached data must be labelled stale"; "failure must be visible").
  */
@@ -120,7 +120,7 @@ internal fun requirePrayerSummaryInvariant(prayers: List<SidrPrayerTimeUi>, prov
 }
 
 /**
- * Home prayer strip + status rendering (DS-6B Task 7, spec §8). Presentation-only: no calculation, no
+ * Home prayer strip + status rendering (DS-6B, spec §8). Presentation-only: no calculation, no
  * location resolution — [prayers]/[status]/[provenance]/[locationLabel] are supplied by the caller.
  *
  * - A quiet mono row of five `NAME HH:MM` cells; the [SidrPrayerTimeUi.isNext] cell is inverted
@@ -173,7 +173,7 @@ fun SidrPrayerSummary(
         modifier = strip,
         verticalArrangement = Arrangement.spacedBy(Spacing.sm),
     ) {
-        // Calm/verified states show times only (owner request); a degraded state still shows its warning
+        // Calm/verified states show times only; a degraded state still shows its warning
         // label so stale/wrong times are never presented as trustworthy (spec §2). Empty schedules keep
         // the label because it is the only content they have.
         if (prayers.isEmpty() || !status.isCalm()) {
@@ -197,7 +197,7 @@ fun SidrPrayerSummary(
             }
         }
 
-        // Provenance is intentionally NOT drawn on the strip (owner request: times only). It is still
+        // Provenance is intentionally NOT drawn on the strip (times only). It is still
         // supplied by the caller (the invariant above holds), announced via the strip's contentDescription
         // for TalkBack, and shown in full on the prayer detail screen.
     }
@@ -205,7 +205,7 @@ fun SidrPrayerSummary(
 
 @Composable
 private fun PrayerCell(prayer: SidrPrayerTimeUi, colors: SidrColors, modifier: Modifier = Modifier) {
-    // Times only on the strip (owner request). The prayer name is dropped from the visible text but kept
+    // Times only on the strip. The prayer name is dropped from the visible text but kept
     // in each cell's contentDescription so TalkBack still announces which prayer each time belongs to.
     // DISPLAY (spoken): the prayer name is caller-supplied human copy, so it folds under the user's
     // locale like every other displayed string.

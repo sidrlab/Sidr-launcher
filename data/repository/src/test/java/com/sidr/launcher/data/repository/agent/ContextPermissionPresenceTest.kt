@@ -10,8 +10,8 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 /**
- * [ContextPermissionPresence] is the **only production truth in the whole permission gate**, and until
- * this file it had no test at all (fix round 1, finding I3). Every other test in this family injects a
+ * [ContextPermissionPresence] is the **only production truth in the whole permission gate**, and this file is
+ * its only test. Every other test in this family injects a
  * fake presence, and both `:app` guards grant everything by construction — deliberately, so they stay
  * strict — so nothing anywhere exercised the one method that actually asks Android.
  *
@@ -22,10 +22,10 @@ import org.robolectric.annotation.Config
  * So the test that matters is the pair below: the same permission string read on a granted build and
  * on a denied one, asserting the two answers differ in the right direction.
  *
- * That is the shape measurement row 33 used on the device — `checkSelfPermission` answered
+ * That is the shape the device measurement used — `checkSelfPermission` answered
  * `GRANTED(0)` on the declaring build and `DENIED(-1)` without it, discriminating the two builds
  * exactly. Robolectric's shadow is the same discrimination without a phone; it is not a substitute for
- * row 33, which is what established that the platform behaves this way at all.
+ * that measurement, which is what established that the platform behaves this way at all.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(manifest = Config.NONE)
@@ -54,7 +54,7 @@ class ContextPermissionPresenceTest {
     }
 
     private companion object {
-        /** The real string `set_timer` is gated on, not a synthetic one — the row 27 permission. */
+        /** The real string `set_timer` is gated on, not a synthetic one — the real permission. */
         const val SET_ALARM = "com.android.alarm.permission.SET_ALARM"
     }
 }

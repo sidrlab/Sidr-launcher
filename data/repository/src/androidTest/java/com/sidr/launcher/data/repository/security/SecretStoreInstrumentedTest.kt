@@ -30,7 +30,7 @@ import java.io.File
  *
  *   ./gradlew :data:repository:connectedDebugAndroidTest
  *
- * (Requires a connected device/emulator — like the Phase-4 MigrationTest, not in the JVM CI pipeline.)
+ * (Requires a connected device/emulator — like MigrationTest, not in the JVM CI pipeline.)
  *
  * Each [DataStore] is bound to its own scope so cancelling it releases the single-instance file lock,
  * letting a fresh store open on the same file to simulate a process restart.

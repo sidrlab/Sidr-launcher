@@ -20,12 +20,17 @@ class ResolutionPrivacyScopeGuardTest {
 
     @Test
     fun `learned resolutions keep outbound allow-list byte-for-byte unchanged`() {
+        // A4′ phase 3a replaced the router's schema category with AUTHORED_TOOL_SCHEMA (ADR 1 of the
+        // phase); the assistant's own CHAT_TURNS came with task 11.
         assertEquals(
             setOf(
                 AllowedContext.USER_COMMAND,
                 AllowedContext.STATIC_SYSTEM_PROMPT,
                 AllowedContext.GENERATION_LIMITS,
-                AllowedContext.ACTION_CATALOG_SCHEMA,
+                AllowedContext.AUTHORED_TOOL_SCHEMA,
+                AllowedContext.CHAT_TURNS,
+                AllowedContext.USER_FACTS,
+                AllowedContext.USER_INSTRUCTIONS,
             ),
             OutboundContextPolicy.ALLOWED,
         )
@@ -40,8 +45,9 @@ class ResolutionPrivacyScopeGuardTest {
             "GenerativeAiEngine",
             "GenerateReplyUseCase",
             "PromptContextBuilder",
-            "CommandPlanner",
-            "CatalogSchemaRenderer",
+            "ModelPlanner",
+            "BridgeRendering",
+            "BridgeTransport",
             "com.sidr.launcher.domain.ai",
         )
 

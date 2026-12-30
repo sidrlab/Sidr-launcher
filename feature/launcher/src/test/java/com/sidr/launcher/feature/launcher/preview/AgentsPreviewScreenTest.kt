@@ -11,7 +11,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * Vision MVP Task 9: AgentsPreviewScreen is a non-functional design preview of a single sample
+ * AgentsPreviewScreen is a non-functional design preview of a single sample
  * agent card. This test only checks the two load-bearing markers that keep the preview honest:
  * the PREVIEW banner heading, and the sample agent's title text.
  */

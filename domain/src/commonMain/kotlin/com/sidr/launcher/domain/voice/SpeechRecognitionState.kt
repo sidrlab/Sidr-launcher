@@ -1,7 +1,7 @@
 package com.sidr.launcher.domain.voice
 
 /**
- * One event in a [SpeechInputSource.listen] stream (Phase 7, Block S).
+ * One event in a [SpeechInputSource.listen] stream.
  *
  * Ordering for a successful run: [Ready] → [Partial]* → [Final] → [Ended]. The stream may instead
  * terminate with [Error]. [Ended] and [Error] are the two **terminal** events — after either, the flow

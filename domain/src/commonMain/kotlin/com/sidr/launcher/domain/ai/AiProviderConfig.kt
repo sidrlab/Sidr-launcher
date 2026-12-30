@@ -9,8 +9,8 @@ import kotlinx.coroutines.flow.Flow
  * (e.g. ".../v1") for a compatible HTTP API; it is validated/normalized in the adapter, not in the
  * domain. [modelId] is the user-set free-text model string — the domain never interprets it.
  *
- * Single active config for Phase 5 (multi-config is a later concern). The DataStore impl of
- * [AiProviderConfigRepository] lands in Block K, alongside the cloud adapter that consumes it.
+ * One active config (multi-config is not modelled). The DataStore impl of
+ * [AiProviderConfigRepository] sits beside the cloud adapter that consumes it.
  */
 data class AiProviderConfig(
     val providerId: AiProviderId,

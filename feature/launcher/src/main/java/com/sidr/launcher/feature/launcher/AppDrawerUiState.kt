@@ -3,7 +3,7 @@ package com.sidr.launcher.feature.launcher
 import com.sidr.launcher.domain.model.InstalledApp
 
 /**
- * State for the App Drawer surface (Block X3): every installed app, grouped alphabetically into
+ * State for the App Drawer surface: every installed app, grouped alphabetically into
  * lettered [sections] for section headers + fast orientation. Ordering here is purely alphabetical —
  * the usage-aware ordering lives on the home Favorites row, not in the drawer.
  */
@@ -24,7 +24,7 @@ data class DrawerSection(
 private const val NON_ALPHA_SECTION = "#"
 
 /**
- * Pure live filter (Block X4): keep the [apps] whose [InstalledApp.label] contains [query]
+ * Pure live filter: keep the [apps] whose [InstalledApp.label] contains [query]
  * case-insensitively. A blank / whitespace-only [query] means "no filter" → the full list is
  * returned unchanged. Substring (not prefix) matching, so "tele" still finds "Telegram" and a
  * mid-word fragment matches too.

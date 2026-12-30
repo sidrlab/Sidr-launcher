@@ -17,6 +17,7 @@
     <string name="ui_assistant_send_ready">Отправить сообщение</string>
     <string name="ui_assistant_send_empty">Отправить сообщение, недоступно, пока вы не введёте сообщение</string>
     <string name="ui_assistant_send_busy">Отправить сообщение, недоступно, пока ассистент отвечает</string>
+    <string name="ui_assistant_stop">Остановить ответ</string>
 
     <!-- Safety surfaces -->
     <string name="ui_error_label_what">ЧТО</string>
