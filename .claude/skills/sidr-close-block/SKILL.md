@@ -11,15 +11,16 @@ takes the short path; a block or a phase — the nine steps.
 
 ## A slice
 
-1. **Gate.** The one boundary run, after the owner's acceptance (skill `sidr-gate`, «Which run is owed»). Check:
+1. **Acceptance.** The owner's words as said, the build's sha, and each item of the slice's brief beside the phone's own
+   record of it (`tools/device/pull-agent-db.sh`). An item that should have left a record and did not is asked about now.
+   Check: every item has a record, or is named as resting on the owner's word.
+2. **Gate.** The one boundary run, after the owner's acceptance (skill `sidr-gate`, «Which run is owed»). Check:
    `GATE GREEN` at or above the floor on the accepted code, the floor raised if tests were added.
-2. **Acceptance.** The owner's words as said, the build's sha, and the phone's own records of the trial where the
-   feature leaves any (`tools/device/pull-agent-db.sh`). Check: a claim with no record behind it is named as one.
 3. **Record.** The slice's section of its design (what was found, what stays open); the slice's line on
    `ai-context/current-status.md`; the «где мы» lines in `CLAUDE.md`; an open remainder → `ai-context/known-debt.md`. An
    ADR (steps 5–6 below) only for a decision that binds later work. Check: no line still calls the slice «next».
-4. **Handoff.** `§HANDOFF` names the next action and the 5–10 files the next slice starts from. Check: one screen, every
-   path exists.
+4. **Handoff.** `§HANDOFF` holds the next action, the 5–10 files the next slice starts from, the open questions and the
+   phone's setup; what is accepted and at which gate stays on the status page. Check: one screen, every path exists.
 5. **Commit and push** — step 9 below, after a scoped `:app` run on the final text of the documents.
 
 ## A block or a phase

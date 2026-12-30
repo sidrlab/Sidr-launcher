@@ -14,6 +14,8 @@ its summary — read the actual code and run the actual checks.
 Review order:
 1. **Spec fidelity:** does the diff do what the task text says — all of it, and nothing beyond it?
    Flag scope creep and silent omissions equally.
+   Hold it to CLAUDE.md § «Writing code» too: a changed line the task does not explain, or code a simpler
+   form would replace, is a finding.
 2. **Repo hard rules:** domain purity, interfaces-in-domain/impls-in-data, no feature→feature edges,
    `OperationResult` discipline, parity suites untouched, privacy allow-list not widened, new
    preference keys inventoried in ALL_KEY_NAMES.

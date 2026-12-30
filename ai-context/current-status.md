@@ -42,7 +42,8 @@
 - **Open owner questions:** the tail's thirteen, in one list — the closing ADR; the older ones (N3, `secure_delete`, R14-38,
   E6-R2/R3, the candidate blocks) — `§HANDOFF`, «Открыто у владельца».
 - **Process:** since 2026-12-28 (owner) the slice is the unit of work — one review, the phone, then one boundary gate:
-  `CLAUDE.md` § «The slice»; chat slice 3 was its first run: one boundary gate to the end, against four in slice 2. The context cleanup is closed (ADR «2026-12-24 — Чистка контекста и процесса: закрыта решением владельца без граничного гейта»): `CLAUDE.md` ≤ 16 000 bytes, this page, known debt in its
+  `CLAUDE.md` § «The slice»; chat slice 3 was its first run: one boundary gate to the end, against four in slice 2. Since 2026-12-30 (owner):
+  a brief agreed before the code, acceptance checked item by item against it, records written once at the close. The context cleanup is closed (ADR «2026-12-24 — Чистка контекста и процесса: закрыта решением владельца без граничного гейта»): `CLAUDE.md` ≤ 16 000 bytes, this page, known debt in its
   own file, three change classes, four project skills.
 - **Beside the track:** `origin/SidrOS` — architecture research, documents only (`docs/research`), no approved architecture;
   whether the A2/A3 spec waits for it is an open owner question (same ADR).
