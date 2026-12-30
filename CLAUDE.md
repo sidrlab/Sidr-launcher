@@ -8,8 +8,8 @@ Architecture (MVVM, Hilt, Coroutines/Flow). Direction: AI launcher (done) → a 
 (`:consumer:jvm`) → an agentic OS: consented automation and one AI shell.
 
 > **Где мы, простыми словами:** чат с ассистентом работает. Срезы 1–4 приняты на телефоне: чат, оформление и голос,
-> «Свои инструкции» и память между чатами, которая наполняется сама, шифрование до анклава Tinfoil. Дальше — проект
-> контекста агента (A2/A3): что агент знает о вас и телефоне; потом картинки и поиск в чате.
+> «Свои инструкции» и память между чатами, которая наполняется сама, шифрование до анклава Tinfoil. Дальше —
+> контекст агента (A2/A3), спека принята; первый срез — прочитать сообщение и ответить голосом. Потом картинки и поиск в чате.
 
 Answer the owner's «где мы» with these lines; keep them true at every slice close. The owner reads Russian: behaviour lists,
 questions and reports are in Russian.
