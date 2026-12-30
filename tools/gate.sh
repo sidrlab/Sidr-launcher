@@ -28,9 +28,8 @@ esac
 LAST_GREEN=build/gate-last-green
 
 # What the changes since that commit need: the scoped command, then whether the full gate is owed. Only `:app` depends on
-# a feature or data module, so a scoped run sees every break there; what other modules compile against (domain, core), the
-# build, the libraries and this script are seen only by the full gate. A change in any module takes
-# `:domain:jvmTest` too: its privacy guards read the sources of all of them.
+# a feature or data module, so there a scoped run sees every break that a test can show. `:domain:jvmTest` goes with any
+# code: its privacy guards read the sources of every module. A path this list does not know is «owed».
 owed() {
   local base changed f m t shared=() modules=() tasks=()
   base="$(cat "$LAST_GREEN" 2>/dev/null || true)"
@@ -39,13 +38,20 @@ owed() {
     echo "FULL GATE OWED :: no green full gate is recorded in $LAST_GREEN on this machine"
     return 0
   }
+  if [ -z "$changed" ]; then
+    echo "FULL GATE NOT OWED :: nothing changed since the last green one, ${base:0:8}"
+    return 0
+  fi
   while IFS= read -r f; do
     case "$f" in
-      domain/*|app/*) modules+=(domain) ;;
-      core/*/*|data/*/*|feature/*/*|consumer/*/*) m="${f#*/}"; modules+=(domain "${f%%/*}/${m%%/*}") ;;
+      *.gradle.kts|tools/gate.sh|app/lint-baseline.xml) shared+=("$f") ;;
+      docs/*|ai-context/*|.claude/*|tools/*|*.md) continue ;;
+      app/*|data/*|feature/*|consumer/*) ;;
+      *) shared+=("$f") ;;
     esac
+    modules+=(domain)
     case "$f" in
-      domain/*|core/*|gradle/*|gradlew|gradlew.bat|gradle.properties|*.gradle.kts|tools/gate.sh) shared+=("$f") ;;
+      core/*/*|data/*/*|feature/*/*|consumer/*/*) m="${f#*/}"; modules+=("${f%%/*}/${m%%/*}") ;;
     esac
   done <<< "$changed"
   if [ "${#modules[@]}" -gt 0 ]; then
@@ -59,11 +65,11 @@ owed() {
     done < <(printf '%s\n' "${modules[@]}" | sort -u)
   fi
   echo "== changed since the last green full gate, ${base:0:8} =="
-  echo "SCOPED OWED :: tools/gate.sh --scoped ${tasks[*]:+${tasks[*]} }:app:testDebugUnitTest"
+  echo "SCOPED RUN :: tools/gate.sh --scoped ${tasks[*]:+${tasks[*]} }:app:testDebugUnitTest"
   if [ "${#shared[@]}" -gt 0 ]; then
     echo "FULL GATE OWED :: shared code or the build changed (${#shared[@]} files, first ${shared[0]}) — once, after the owner's acceptance"
   else
-    echo "FULL GATE NOT OWED :: no shared code and no build file changed — the scoped run is enough until the merge into master"
+    echo "FULL GATE NOT OWED :: no shared code and no build file changed — the scoped run is enough until the merge into master, where Android Lint runs too"
   fi
 }
 if [ "$MODE" = owed ]; then
@@ -246,16 +252,16 @@ fi
 # The daemon and the build cache are on, and together they can hand a test task its old green XML instead of running it.
 # So the full gate reruns every task, and a scoped run turns the cache and the remembered file state off, keeping only
 # the up-to-date checks of compilation. `--continue`: a red run names every red module, not the first one.
-# Taken before the build: whatever is edited while it runs then shows up as a change since this commit.
-TESTED=""
-[ -n "$(git status --porcelain 2>&1)" ] || TESTED="$(git rev-parse HEAD)"
-
 GRADLE_ARGS=("-Porg.gradle.java.installations.paths=$JDK17" --console=plain --continue)
 if [ "$MODE" = full ]; then
   GRADLE_ARGS+=(--rerun-tasks)
 else
   GRADLE_ARGS+=(--no-build-cache --no-watch-fs)
 fi
+
+# Taken before the build: whatever is edited while it runs then shows up as a change since this commit.
+TESTED=""
+[ -n "$(git status --porcelain 2>&1)" ] || TESTED="$(git rev-parse HEAD)"
 
 LOG="$(mktemp -t sidr-gate-XXXXXX.log)"
 echo "== log: $LOG =="

@@ -8,7 +8,8 @@
 # tools/gate.sh itself carries no test-only hook: it runs `./gradlew` from the directory it lives in, and in the
 # sandbox that is the fake.
 #
-# A scenario line is `task <:module:task> <executed|failed|up-to-date|absent> [tests] [failures]` or `exit <code>`.
+# A scenario line is `task <:module:task> <executed|failed|up-to-date|absent> [tests] [failures]`, `sh <command>` for what
+# happens in the tree while Gradle runs, or `exit <code>`.
 # An executed/failed task writes <module>/build/test-results/<task>/TEST-Fake.xml with that many testcases.
 #
 # The green cases matter as much as the red ones: a gate that says RED to everything also passes every red case.
@@ -63,6 +64,7 @@ while read -r kind a b c d; do
         absent) ;;
       esac
       ;;
+    sh) eval "$a $b $c $d" ;;
     exit) code="$a" ;;
   esac
 done < "$FAKE_SCENARIO"
@@ -85,7 +87,8 @@ run_gate() {
   printf '%s\n' "$scen" > "$SB/scenario"
   [ "$base" = NONE ] || printf '%s' "$base" > "$SB/tools/gate-baseline.tsv"
   if [ -n "${EDIT:-}" ]; then
-    mkdir -p "$SB/domain" "$SB/feature/x/src/test" "$SB/feature/bare" "$SB/build"
+    mkdir -p "$SB/domain" "$SB/feature/x/src/test" "$SB/feature/bare" "$SB/build" "$SB/data/y/src/test" \
+      "$SB/consumer/jvm" "$SB/core/ui/src/test" "$SB/gradle"
     printf 'build/\nargv\n' > "$SB/.gitignore"
     touch "$SB/domain/A.kt" "$SB/feature/x/X.kt" "$SB/feature/bare/B.kt"
     git -C "$SB" init -q
@@ -186,6 +189,7 @@ task :b:testDebugUnitTest executed 2
 exit 0" "$BASE5"
 want_argv "--continue"
 want_argv "--rerun-tasks"
+for t in :domain:jvmTest testDebugUnitTest assembleDebug :consumer:jvm:test :app:lintDebug; do want_argv "$t"; done
 end
 
 begin "e: full gate green at the floor -> GATE GREEN, per-module deltas, build/gate-last-full.tsv written"
@@ -247,6 +251,42 @@ exit 1" "$BASE5"
 want_rc 1
 want "GATE RED"
 want_not "GATE GREEN"
+end
+
+begin "g4: full gate, every test green but Gradle red (lint, a compile error) -> GATE RED"
+run_gate "task :a:testDebugUnitTest executed 3
+task :b:testDebugUnitTest executed 2
+exit 1" "$BASE5"
+want_rc 1
+want "GATE RED (gradle=1 counts=0)"
+want_not "GATE GREEN"
+end
+
+begin "g5: scoped, every test green but Gradle red -> SCOPED RED"
+run_gate "task :a:testDebugUnitTest executed 3
+exit 1" NONE --scoped :a:testDebugUnitTest
+want_rc 1
+want "SCOPED RED"
+want_not "SCOPED GREEN"
+end
+
+STALE='for m in a c; do mkdir -p $m/build/test-results/old; echo "<testsuite tests=\"7\" failures=\"1\"><testcase name=\"old\"><failure/></testcase></testsuite>" > $m/build/test-results/old/TEST-Old.xml; done'
+
+begin "g6: full gate, red XML left by an earlier run -> deleted, not counted"
+EDIT="$STALE" run_gate "task :a:testDebugUnitTest executed 3
+task :b:testDebugUnitTest executed 2
+exit 0" "$BASE5"
+want "GATE GREEN"
+want "DELTA :: TOTAL now=5"
+want_not "FAILED ::"
+end
+
+begin "g7: scoped, red XML left in the named module and in another -> neither is counted"
+EDIT="$STALE" run_gate "task :a:testDebugUnitTest executed 3
+exit 0" NONE --scoped :a:testDebugUnitTest
+want "SCOPED GREEN"
+want_not "FAILED ::"
+want_not "NO RESULTS"
 end
 
 begin "h: full gate with no baseline file -> FATAL, exit 2, Gradle never started"
@@ -312,6 +352,36 @@ want "FATAL: --scoped takes only fully-qualified :module:task"
 want_no_gradle
 end
 
+begin "h6: the baseline file vanishes while Gradle runs -> no verdict, exit 2"
+run_gate "task :a:testDebugUnitTest executed 3
+sh rm tools/gate-baseline.tsv
+exit 0" "$BASE5"
+want_rc 2
+want "FATAL: no readable floor"
+want_not "GATE GREEN"
+end
+
+begin "i4: --scoped without a task -> FATAL, exit 2"
+run_gate "exit 0" "$BASE5" --scoped
+want_rc 2
+want "FATAL: --scoped needs at least one"
+want_no_gradle
+end
+
+begin "i5: scoped with a module that does not exist -> FATAL, exit 2"
+run_gate "exit 0" "$BASE5" --scoped :nowhere:testDebugUnitTest
+want_rc 2
+want "FATAL: no module directory 'nowhere'"
+want_no_gradle
+end
+
+begin "i6: no JDK 17 -> FATAL, exit 2"
+EDIT="rmdir jdk" run_gate "exit 0" "$BASE5"
+want_rc 2
+want "FATAL: JDK 17 not found"
+want_no_gradle
+end
+
 begin "i3: scoped needs no baseline file (it prints no baseline comparison)"
 run_gate "task :a:testDebugUnitTest executed 1
 exit 0" NONE --scoped :a:testDebugUnitTest
@@ -325,7 +395,7 @@ RECORD='git rev-parse HEAD > build/gate-last-green'
 begin "j: owed, a feature module changed -> its scoped run with :domain and :app, no full gate"
 EDIT="$RECORD; echo x > feature/x/X.kt" run_gate "exit 0" NONE --owed
 want_rc 0
-want "SCOPED OWED :: tools/gate.sh --scoped :domain:jvmTest :feature:x:testDebugUnitTest :app:testDebugUnitTest"
+want "SCOPED RUN :: tools/gate.sh --scoped :domain:jvmTest :feature:x:testDebugUnitTest :app:testDebugUnitTest"
 want "FULL GATE NOT OWED"
 want_no_gradle
 end
@@ -350,13 +420,13 @@ end
 
 begin "j5: owed, only a document changed -> scoped :app alone"
 EDIT="$RECORD; echo x > README.md" run_gate "exit 0" NONE --owed
-want "SCOPED OWED :: tools/gate.sh --scoped :app:testDebugUnitTest"
+want "SCOPED RUN :: tools/gate.sh --scoped :app:testDebugUnitTest"
 want "FULL GATE NOT OWED"
 end
 
 begin "j6: owed, a module without tests is not named, its change still takes :domain and :app"
 EDIT="$RECORD; echo x > feature/bare/B.kt" run_gate "exit 0" NONE --owed
-want "SCOPED OWED :: tools/gate.sh --scoped :domain:jvmTest :app:testDebugUnitTest"
+want "SCOPED RUN :: tools/gate.sh --scoped :domain:jvmTest :app:testDebugUnitTest"
 end
 
 begin "j7: owed, nothing recorded -> the full gate"
@@ -369,6 +439,35 @@ begin "j8: owed, the recorded commit is unknown here -> the full gate"
 EDIT="echo 0123456789012345678901234567890123456789 > build/gate-last-green" run_gate "exit 0" NONE --owed
 want "FULL GATE OWED"
 want_not "NOT OWED"
+end
+
+begin "j9: owed, any path of shared code, the build, the gate or an unknown one -> the full gate"
+for f in core/ui/X.kt gradle/libs.versions.toml gradle.properties gradlew tools/gate.sh app/lint-baseline.xml \
+  newmodule/X.kt domain/Цель.kt feature/Цель.kt; do
+  EDIT="$RECORD; mkdir -p newmodule; echo '# x' >> $f" run_gate "exit 0" NONE --owed
+  want "FULL GATE OWED :: shared code or the build changed (1 files"
+  want_not "NOT OWED"
+done
+end
+
+begin "j10: owed, data and consumer modules are named with their own tasks"
+EDIT="$RECORD; echo x > data/y/Y.kt; echo x > consumer/jvm/J.kt" run_gate "exit 0" NONE --owed
+want "SCOPED RUN :: tools/gate.sh --scoped :consumer:jvm:test :data:y:testDebugUnitTest :domain:jvmTest :app:testDebugUnitTest"
+want "FULL GATE NOT OWED"
+end
+
+begin "j11: owed, only :app changed -> :domain goes with it"
+EDIT="$RECORD; echo x > app/A.kt" run_gate "exit 0" NONE --owed
+want "SCOPED RUN :: tools/gate.sh --scoped :domain:jvmTest :app:testDebugUnitTest"
+want "FULL GATE NOT OWED"
+end
+
+begin "j12: owed, nothing changed or only the floor was raised -> no full gate"
+EDIT="$RECORD" run_gate "exit 0" NONE --owed
+want "FULL GATE NOT OWED :: nothing changed"
+want_not "SCOPED RUN"
+EDIT="$RECORD; echo x > tools/gate-baseline.tsv" run_gate "exit 0" NONE --owed
+want "FULL GATE NOT OWED"
 end
 
 GREEN5="task :a:testDebugUnitTest executed 3
@@ -386,6 +485,13 @@ EDIT="echo x > domain/A.kt" run_gate "$GREEN5" "$BASE5"
 want "GATE GREEN"
 want "NOT RECORDED"
 [ ! -e "$SB/build/gate-last-green" ] || problems+=$'\n'"         recorded a commit that was not what ran"
+end
+
+begin "k5: a commit made while the gate runs is not recorded as tested"
+EDIT=":" run_gate "sh echo x > domain/A.kt; git -c user.name=t -c user.email=t@t commit -qam later
+$GREEN5" "$BASE5"
+want "GATE GREEN"
+want_file "$SB/build/gate-last-green" "$BASE"
 end
 
 begin "k3: a red full gate leaves the previous record alone"

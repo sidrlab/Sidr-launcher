@@ -100,7 +100,7 @@ android {
     packaging { jniLibs { useLegacyPackaging = true } }
 
     // `:app:lintDebug` is part of the full gate: one report over all Android modules, where a new error is red. Errors
-    // older than the check sit in the baseline. The disabled checks only say that a newer version is out.
+    // older than the check sit in the baseline. Disabled: news of newer versions, and ChromeOS, which is not a target.
     lint {
         checkDependencies = true
         ignoreTestSources = true
