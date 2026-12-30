@@ -84,6 +84,7 @@ tasks.withType<Test>().configureEach {
     inputs.files(
         fileTree(rootProject.projectDir) {
             include("**/src/main/**/*.kt")
+            include("app/src/main/AndroidManifest.xml")
             exclude("**/build/**")
         },
     )

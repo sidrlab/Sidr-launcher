@@ -72,7 +72,7 @@ fun PrayerSettingsScreen(
         onUseDeviceLocation = {
             val granted = ContextCompat.checkSelfPermission(
                 context,
-                Manifest.permission.ACCESS_FINE_LOCATION,
+                Manifest.permission.ACCESS_COARSE_LOCATION,
             ) == PackageManager.PERMISSION_GRANTED
             if (granted) viewModel.useDeviceLocation() else viewModel.openPermissionEducation()
         },

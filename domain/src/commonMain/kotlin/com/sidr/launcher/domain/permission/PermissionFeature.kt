@@ -8,7 +8,7 @@ package com.sidr.launcher.domain.permission
  * [PRAYER_LOCATION].
  *
  * **[PRAYER_LOCATION] is deliberately a SEPARATE feature from [LOCATION_SUGGESTIONS]**, even though
- * both back `ACCESS_FINE_LOCATION`. [LOCATION_SUGGESTIONS]' rationale copy is suggestion-specific ("suggesting a maps
+ * both back `ACCESS_COARSE_LOCATION`. [LOCATION_SUGGESTIONS]' rationale copy is suggestion-specific ("suggesting a maps
  * app when you're out and about") and would be factually MISLEADING if reused for a prayer-location
  * request (the location is used to compute prayer times, never to suggest a maps app). Honest,
  * feature-specific copy beats a reused-but-misleading generic "LOCATION" feature; the underlying

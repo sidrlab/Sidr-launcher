@@ -73,8 +73,8 @@ class LocationSuggestionProvider @Inject constructor(
 
     private companion object {
         const val MAPS_APP_PACKAGE = "com.google.android.apps.maps"
-        // FUSED_PROVIDER (API 31+) deliberately omitted — minSdk is 28; GPS/NETWORK/PASSIVE already
-        // cover every device this app runs on.
+        // FUSED_PROVIDER (API 31+) deliberately omitted — minSdk is 28. With the approximate permission
+        // Android 9–11 answers for NETWORK only and refuses the other two, which reads as «no fix».
         val CANDIDATE_PROVIDERS = listOf(
             LocationManager.GPS_PROVIDER,
             LocationManager.NETWORK_PROVIDER,

@@ -42,7 +42,7 @@ class AndroidPermissionChecker(
         PermissionFeature.WALLPAPER -> Manifest.permission.SET_WALLPAPER
         PermissionFeature.VOICE_INPUT -> Manifest.permission.RECORD_AUDIO
         PermissionFeature.CALENDAR_SUGGESTIONS -> Manifest.permission.READ_CALENDAR
-        PermissionFeature.LOCATION_SUGGESTIONS -> Manifest.permission.ACCESS_FINE_LOCATION
-        PermissionFeature.PRAYER_LOCATION -> Manifest.permission.ACCESS_FINE_LOCATION
+        PermissionFeature.LOCATION_SUGGESTIONS -> Manifest.permission.ACCESS_COARSE_LOCATION
+        PermissionFeature.PRAYER_LOCATION -> Manifest.permission.ACCESS_COARSE_LOCATION
     }
 }

@@ -12,7 +12,7 @@
          through the education flow when the calendar/location suggestion feature is triggered, never
          at startup; denial disables only that provider (core launcher + other providers unaffected). -->
     <uses-permission android:name="android.permission.READ_CALENDAR" />
-    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- A1' Tier-0 tool `set_timer`. `AlarmClock.ACTION_SET_TIMER` is refused by ActivityTaskManager
          without this ("Permission Denial: … requires com.android.alarm.permission.SET_ALARM", owner

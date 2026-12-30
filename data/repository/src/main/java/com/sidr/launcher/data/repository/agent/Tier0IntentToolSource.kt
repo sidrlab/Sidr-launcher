@@ -365,7 +365,7 @@ class Tier0IntentToolSource @Inject constructor(
         // preference. The requirement is unmeasured. The measurements remove the *grant* from the
         // explanations — `ACCESS_FINE_LOCATION: granted=false` at the very moment the screen opened —
         // confirmed from inside the process and re-run on a fresh build.
-        // What remains unexcluded is this app's *declaration* of `ACCESS_FINE_LOCATION`, present for
+        // What remains unexcluded is this app's *declaration* of a location permission, present for
         // the prayer feature. A row NAMING that permission would be worse than an unproven
         // `emptyList()`: `available()` below filters on `presence::isGranted`, and that permission
         // measured `PERMISSION_DENIED (raw=-1)` in-process, so the source would withhold this

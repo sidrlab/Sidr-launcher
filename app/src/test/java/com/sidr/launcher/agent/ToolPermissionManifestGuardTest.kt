@@ -136,7 +136,7 @@ class ToolPermissionManifestGuardTest {
         // **`Settings.ACTION_LOCATION_SOURCE_SETTINGS`'s `emptyList()` is the weakest claim in this
         // map, and the weakness is this map's own stated one** (finding P2). Rows 30 and 33 exclude
         // the *grant* — the screen opened with `ACCESS_FINE_LOCATION` denied, measured in-process —
-        // but not this app's *declaration* of it, which the prayer feature carries. This map answers
+        // but not this app's *declaration* of a location permission, which the prayer feature carries. This map answers
         // "is the permission a row claims declared", never "will the act succeed", so an `emptyList()`
         // that is wrong is exactly as green here as one that is right. Named limit, open question,
         // numbered on the acceptance checklist — see the descriptor in `Tier0IntentToolSource`.
