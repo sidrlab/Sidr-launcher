@@ -9,17 +9,17 @@
 
 ## Now
 
-- **Active:** the new development process (ADR [2026-12-30](../docs/adr/2026-12-30-development-process.md)) — documents moved and cut,
-  `CLAUDE.md`, the skills and the gate hint still to do ([handoff](handoff.md)); then the merge of `task-11-chat` into `master`.
-- **Task 11, the assistant chat** (branch `task-11-chat`): slices 1–4 `DEVICE-ACCEPTED`; slices 5–6 (pictures and files, web search)
+- **Active:** nothing is being built. The new development process (ADR [2026-12-30](../docs/adr/2026-12-30-development-process.md)) is in
+  force, and the chat's branch is merged into `master`, the one main branch.
+- **Task 11, the assistant chat:** slices 1–4 `DEVICE-ACCEPTED`; slices 5–6 (pictures and files, web search)
   come after A2/A3 (owner, 2026-12-30).
 - **The A4′ acceptance tail is `CLOSED`** 2026-12-28 (ADR «2026-12-28 — Хвост приёмки A4′: закрыт, команды повторной приёмки прогнаны владельцем по записям телефона»): thirteen tasks, the fix round, three fixes. The
   owner's «всё ок» of 2026-12-27 had left no typed command on the phone, so six commands were run again on build `af73625`
   and confirmed; what still rests on that one phrase is named in the ADR.
-- **Gate:** `GATE GREEN` **2195 / 0 / 0**, 2026-12-30 (`17eb6c29`) — `:domain` 714 · `:data:repository` 536
-  · `:feature:launcher` 338 · `:core:ui` 131 · `:app` 104 · `:consumer:jvm` 102 · `:feature:assistant` 72 · `:data:ai-cloud` 66
-  · `:feature:settings` 48 · other four 84. Floor (`tools/gate-baseline.tsv`) 2195. Roborazzi last green 2026-12-28,
-  `:app:assembleRelease` 2026-12-30 (`2f8c9a58`).
+- **Gate:** `GATE GREEN` **2193 / 0 / 0**, 2026-12-30 (`5b45266b`) — `:domain` 714 · `:data:repository` 536
+  · `:feature:launcher` 338 · `:core:ui` 131 · `:app` 102 · `:consumer:jvm` 102 · `:feature:assistant` 72 · `:data:ai-cloud` 66
+  · `:feature:settings` 48 · other four 84; the floor (`tools/gate-baseline.tsv`) is the same. Since 2026-12-30 Android Lint
+  (`:app:lintDebug`) is a part of it. Roborazzi last green 2026-12-28, `:app:assembleRelease` 2026-12-30 (`08314090`).
 - **Three fixes 2026-12-27**, `DEVICE-ACCEPTED` the same day (the failed app-list read itself is held by tests only): in local-only mode the
   Assistant chat sends nothing and offers only the way to Settings; an app list that cannot be read no longer erases aliases and learned choices;
   an opened address keeps the case of its path. What the same check found and left open — the last item of
@@ -27,7 +27,7 @@
 - **Task 12, first slice** `DEVICE-ACCEPTED` 2026-12-27 on build `d24817f` :
   the model's question stays on Home and the answer is appended to the command. Its question is not sent back, so «да»
   means little; leaving Home drops the question. The phone holds no typed command from that acceptance either.
-- **Task 11, slice 1 — the assistant chat** (branch `task-11-chat`, ADR «2026-12-27 — Чат с памятью и постквантовый канал: реплики разговора хранятся и уходят провайдеру»):
+- **Task 11, slice 1 — the assistant chat** (ADR «2026-12-27 — Чат с памятью и постквантовый канал: реплики разговора хранятся и уходят провайдеру»):
   chats kept in Room (schema 6), earlier turns of the same chat go to the provider, post-quantum TLS or no connection. `DEVICE-ACCEPTED`
   2026-12-27 on build `768fb74` (the owner's answer: «всё ок»); the three `ru`/`tr` lines signed the same day.
 - **Task 11, slice 2** `DEVICE-ACCEPTED` 2026-12-27 on build `af73625`: Markdown replies, editing a sent question, search and naming of chats, voice into the
@@ -40,10 +40,9 @@
 - **Task 11, slice 4** `DEVICE-ACCEPTED` 2026-12-30 on build `17eb6c2` (ADR «2026-12-30 — Анклав напрямую: Tinfoil только с проверкой и без отката; память чата пишет и веру»):
   a request to Tinfoil leaves only for an enclave the phone has verified, for chat, memory and commands alike. The trial's finding: the memory
   now also writes faith, health and views the user states about themselves. An enclave's refusal was not met on the phone (tests hold it).
-- **Next:** the A2/A3 spec — the agent's context and memory, a full assistant, a dialogue on clarify ([roadmap](../docs/roadmap.md), theme 2).
+- **Next:** the A2/A3 spec — the agent's context and memory, a full assistant, a dialogue on clarify ([roadmap](../docs/roadmap.md), its first theme).
 - **Open owner questions:** the tail's thirteen, in one list — the closing ADR; the older ones (N3, `secure_delete`, R14-38,
   E6-R2/R3) — [handoff.md](handoff.md), «Спросить владельца».
-- **Process:** the slice is the unit of work (owner, 2026-12-28); the whole order was settled 2026-12-30 — the ADR above.
 - **Beside the track:** `origin/SidrOS` — architecture research, documents only (`docs/research`), no approved architecture;
   whether the A2/A3 spec waits for it is an open owner question ([handoff.md](handoff.md)).
 
