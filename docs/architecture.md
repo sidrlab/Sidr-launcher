@@ -354,7 +354,7 @@ Optional permissions:
 - `SET_WALLPAPER`: launcher wallpaper features.
 - `RECORD_AUDIO`: voice input.
 - `READ_CALENDAR`: contextual suggestions.
-- `ACCESS_FINE_LOCATION`: contextual suggestions.
+- `ACCESS_COARSE_LOCATION`: contextual suggestions.
 - `BIND_ACCESSIBILITY_SERVICE`: advanced automation.
 - `RECEIVE_BOOT_COMPLETED`: suggestion warmup.
 
@@ -373,7 +373,7 @@ rationale with **no** system dialog; the dialog is launched only on a feature tr
 don't ask again" flag is **per-feature** via `PermissionPrefsRepository` over DataStore (key
 `perm_dismissed_<feature>`) — not a single global flag, so a denial disables exactly one feature.
 Phase 4 wired the live `SET_WALLPAPER` trigger; Phase 7 then activated the dangerous-permission request
-flows for `RECORD_AUDIO`, `READ_CALENDAR`, and `ACCESS_FINE_LOCATION` through the same education surface.
+flows for `RECORD_AUDIO`, `READ_CALENDAR`, and `ACCESS_COARSE_LOCATION` through the same education surface.
 `RECEIVE_BOOT_COMPLETED` is a normal best-effort warmup permission (no dialog). `BIND_ACCESSIBILITY_SERVICE`
 is **neither requested nor educated** (deferred to Phase 8). Note: `PERMANENTLY_DENIED` is derivable only
 from the request callback (`shouldShowRequestPermissionRationale`), not from `checkSelfPermission`; the

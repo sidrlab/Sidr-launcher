@@ -278,6 +278,30 @@ class PrayerLocationPrivacyGuardTest {
         )
     }
 
+    /**
+     * Coordinates are rounded to a kilometre, so the precise permission would ask for more than is used. The code and the
+     * manifest must also name the same permission: a request for an undeclared one is denied without a dialog.
+     */
+    @Test
+    fun `guard 4d - only the approximate location permission is declared and requested`() {
+        val root = repoRoot()
+        val manifest = File(root, "app/src/main/AndroidManifest.xml").readText()
+        val requestedIn = { permission: String ->
+            allSrcMainKotlinFiles(root)
+                .filter { "Manifest.permission.$permission" in it.readText() }
+                .map { it.name }
+                .toSet()
+        }
+
+        assertTrue("android.permission.ACCESS_COARSE_LOCATION" in manifest)
+        assertFalse("android.permission.ACCESS_FINE_LOCATION" in manifest)
+        assertEquals(emptySet<String>(), requestedIn("ACCESS_FINE_LOCATION"))
+        assertEquals(
+            setOf("AndroidPermissionChecker.kt", "PermissionEducationScreen.kt", "PrayerSettingsScreen.kt"),
+            requestedIn("ACCESS_COARSE_LOCATION"),
+        )
+    }
+
     // ---- Guard 5: no prayer -> outbound/generative edge --------------------------------------
 
     @Test

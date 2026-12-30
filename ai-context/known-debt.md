@@ -134,7 +134,5 @@
   no overall deadline and no size limit (the verifier's README asks for 30 s and 32 MiB); **(2)** a server error on it reads as «the enclave could not
   be verified»; **(3)** a refusal by the enclave check was never seen on the phone; **(4)** `useLegacyPackaging` keeps the APK small and should go
   back before a store bundle.
-- **Android Lint (in the full gate since 2026-12-30; older findings in `app/lint-baseline.xml`, 25):** **(1)** the app declares and requests
-  `ACCESS_FINE_LOCATION` without `ACCESS_COARSE_LOCATION` (prayer location, location suggestions): on some Android 12 builds the system
-  ignores such a request, and nobody is offered «approximate»; both uses need only a coarse fix; **(2)** four texts are cased or formatted by
+- **Android Lint (in the full gate since 2026-12-30; older findings in `app/lint-baseline.xml`, 24):** four texts are cased or formatted by
   `Locale.getDefault()` in composition and do not follow a language change without a restart of the activity (`NonObservableLocale`).

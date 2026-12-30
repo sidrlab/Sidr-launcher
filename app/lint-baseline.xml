@@ -13,17 +13,6 @@
     </issue>
 
     <issue
-        id="CoarseFineLocation"
-        message="If you need access to FINE location, you must request both `ACCESS_FINE_LOCATION` and `ACCESS_COARSE_LOCATION`"
-        errorLine1="    &lt;uses-permission android:name=&quot;android.permission.ACCESS_FINE_LOCATION&quot; />"
-        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/AndroidManifest.xml"
-            line="15"
-            column="5"/>
-    </issue>
-
-    <issue
         id="NonObservableLocale"
         message="Reading locale in a non-observable way in a composable function"
         errorLine1="                    text = category.uppercase(Locale.getDefault()),"

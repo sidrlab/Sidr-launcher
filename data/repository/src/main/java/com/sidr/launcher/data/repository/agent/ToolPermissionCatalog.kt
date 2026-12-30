@@ -113,7 +113,7 @@ class ToolPermissionCatalog @Inject constructor() {
             // `Settings.ACTION_LOCATION_SOURCE_SETTINGS` opened the screen with
             // `ACCESS_FINE_LOCATION: granted=false` — measured both from outside and from
             // inside the process (`PERMISSION_DENIED (raw=-1)`). So the *grant* is excluded; what is
-            // NOT excluded is this app's *declaration* of that permission, which the prayer feature
+            // NOT excluded is this app's *declaration* of a location permission, which the prayer feature
             // already carries. `emptyList()` here therefore means **"no permission we must add"**, and
             // the necessity question is **OPEN** — a named limit, not a closed question.
             // Naming the permission instead would be
