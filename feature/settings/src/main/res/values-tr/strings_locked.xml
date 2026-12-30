@@ -3,7 +3,7 @@
   I18N-1 Task 8 fix round: locked vocabulary (spec §7.2) - Class B, same set as values/strings_locked.xml.
   See that file for the full rationale per key group. NOT translatable="false" - these ARE translated and
   ship in this folder like any other string; they are locked only so a change lands in owner review
-  (docs/superpowers/specs/2026-08-11-i18n-1-owner-review.md, Section 4) before it ships.
+  (docs-archive-2026-12-30:docs/superpowers/specs/2026-08-11-i18n-1-owner-review.md, Section 4) before it ships.
 
   The Turkish values below were agent-drafted and were owner-reviewed on 2026-08-19 (see the
   OWNER-REVIEWED block below). Moved verbatim (byte-for-byte, not
@@ -14,7 +14,7 @@
   owner judged settings_local_only_description in its batch-1 text on the phone and marked it accepted (checklist
   2026-11-28-a4-tail-acceptance.md, part E); this token was typed by the agent on that instruction.
   Superseded signature, kept for provenance: 2026-11-21 sha256:b3bdfacebde439da - the owner has read and approved this file's
-  Russian/Turkish text against docs/superpowers/specs/2026-08-11-i18n-1-owner-review.md (Class B,
+  Russian/Turkish text against docs-archive-2026-12-30:docs/superpowers/specs/2026-08-11-i18n-1-owner-review.md (Class B,
   spec §7.2). Provenance, recorded deliberately: the review was performed by the owner; this token
   was typed by the agent on the owner's explicit instruction. The gate cannot tell the two apart,
   so the file says which it was.

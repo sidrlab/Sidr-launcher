@@ -3,7 +3,7 @@
   I18N-1 Task 8 fix round: locked vocabulary (spec §7.2) - Class B: consent/safety copy and
   destructive-gate consequence sentences, NOT translatable="false". These ARE translated (values-ru /
   values-tr carry the same keys) like any other string; they live here only so that a change lands in
-  owner review before it ships (docs/superpowers/specs/2026-08-11-i18n-1-owner-review.md, Section 4). Do
+  owner review before it ships (docs-archive-2026-12-30:docs/superpowers/specs/2026-08-11-i18n-1-owner-review.md, Section 4). Do
   not add translatable="false" to any key in this file - that would make it Class A and break the
   barrier (LocaleCompletenessGuardTest rejects a translatable="false" key that appears in a translated
   folder).

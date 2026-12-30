@@ -389,7 +389,7 @@ class HandleUserCommandUseCaseTest {
      * — the user named a variant that is not installed ("открой youtube music", "google maps" on a
      * phone that labels Maps «Карты») — so `NoAppFound` is still claimed and step (2) of
      * `RouteCommandUseCase` still offers the store. A prefix rule would withdraw this; it is
-     * deferred until offline understanding exists (Master Plan row `B16`). Re-adding it must delete
+     * deferred until offline understanding exists (idea N in `docs/improvements-ru.md`). Re-adding it must delete
      * this test on purpose.
      */
     @Test fun `a launch naming an installed brand's variant that is not installed is still claimed`() = runTest(testDispatcher) {

@@ -8,11 +8,9 @@
 > out **Stage 2 (AI Framework)**, A4–A5 bridge into **Stage 3 (Agentic OS)**, A6 is Stage 3 proper.
 >
 > Visual identity for these surfaces is governed separately by
-> [docs/superpowers/specs/2026-07-10-visual-identity-soft-grey-design.md](superpowers/specs/2026-07-10-visual-identity-soft-grey-design.md).
+> [governing/2026-07-10-visual-identity-soft-grey-design.md](governing/2026-07-10-visual-identity-soft-grey-design.md).
 >
-> **Amended 2026-08-19 by the four strategic ADRs of Этап 1 of**
-> [docs/superpowers/plans/2026-08-18-agentic-track-restart.md](superpowers/plans/2026-08-18-agentic-track-restart.md)
-> — the layers A1–A6 stand; four things around them changed:
+> **Amended 2026-08-19 by the four strategic ADRs (1/4 … 4/4)** — the layers A1–A6 stand; four things around them changed:
 > 1. **Deterministic-first is redefined** (ADR 1/4) — §2.2 and §4.2 below are rewritten in place.
 > 2. **Tools come from the OS as well as from us** (ADR 2/4) — `AppFunctions` and `MCP` are first-class
 >    tool sources, so A1 becomes **A1′, a federation of adapters over one vocabulary** (Этап 5 rewrites
@@ -239,10 +237,7 @@ If the runtime first learns to call 20 tools and consent is added afterwards, th
 forget it; if consent lives inside `ToolExecutor` from day one, tool #21 gets it for free. Same logic by
 which this project's privacy guard-tests were written before there was anything to leak.
 
-Current state (2026-11-21): A0…A1″ and A4′ closed; next — the A4′ acceptance tail (twelve owner rulings) and A2/A3.
-*(2026-11-20: A4′ phases 0–4 `CODE-GREEN`, block acceptance next.)*
-*(2026-08-19: Stage 1 closed; the design track closed (DS-1…DS-11 + I18N-1/2); the four strategic ADRs of
-Этап 1 accepted → Этап 0 and Этап 2 next, then the A0 spike.)*
+Current state and order: [roadmap.md](roadmap.md).
 
 ## 6. Non-goals / explicitly out of scope
 

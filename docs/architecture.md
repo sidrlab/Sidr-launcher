@@ -5,10 +5,9 @@
 Sidr Launcher is an AI-first Android launcher for Android 9+ (API 28+) that lets users start actions through text, voice, and contextual suggestions.
 
 > **Design & agentic direction (pointers, not duplicated here).** Visual identity = "soft classic grey"
-> ([spec](superpowers/specs/2026-07-10-visual-identity-soft-grey-design.md)); target IA = **4 surfaces**
+> ([spec](governing/2026-07-10-visual-identity-soft-grey-design.md)); target IA = **4 surfaces**
 > (Home · App Drawer · Assistant · Settings). Six-layer agentic target A1–A6 in
-> [agentic-os-architecture.md](agentic-os-architecture.md). Imported design source docs + reconciliation:
-> [design/](design/) + ADR "2026-07-11 — DS-0" in [../ai-context/decisions.md](../ai-context/decisions.md).
+> [agentic-os-architecture.md](agentic-os-architecture.md).
 
 ## Principles
 
@@ -217,9 +216,7 @@ Deep link support must cover:
 >
 > A **0-step plan is a spoken reply** (rendered by the Assistant screen); an N-step plan is a task
 > (rendered by Tasks/Agents) — one `AgentSession` contract underneath, two surfaces above (ADR 4/4).
-> A FastPath miss is **not** an "Unknown command". The sections below describe what is **built today**;
-> they are superseded progressively by Этапы 0/4/6 of
-> [the agentic restart plan](superpowers/plans/2026-08-18-agentic-track-restart.md).
+> A FastPath miss is **not** an "Unknown command". The sections below describe what is **built today**.
 
 **As built today (2026-11-20):** one command route, `RouteCommandUseCase` (`domain/ai/router`), plus the
 Assistant screen's generative pipeline (below), which is a different port and shares no code with it.

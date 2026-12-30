@@ -57,7 +57,7 @@ From `settings.gradle.kts`:
 |---|---|
 | `:app` | Composition root, Hilt graph, the single `NavHost`, guard tests |
 | `:domain` | Pure Kotlin Multiplatform (`android` + `jvm`): models, ports, use cases, the agent engine, the bridge, the learned-plan cache |
-| `:data:repository` | Repositories, FastPath, tool sources and workers, Room (schema 5) and DataStore |
+| `:data:repository` | Repositories, FastPath, tool sources and workers, Room (schema 7) and DataStore |
 | `:data:ai-cloud` | Ktor client: assistant streaming (SSE) and the bridge's transport |
 | `:data:prayer` | Offline prayer-time calculation (`adhan2`), bundled city index |
 | `:core:common` · `:core:ui` · `:core:android` · `:core:testing` | State/navigation contracts · design system · Android helpers · shared fakes |
@@ -88,6 +88,6 @@ hides the exit code.
 
 - Current state and rules: [CLAUDE.md](CLAUDE.md) and [ai-context/current-status.md](ai-context/current-status.md);
   open debt: [ai-context/known-debt.md](ai-context/known-debt.md).
-- Active plan: [docs/superpowers/plans/2026-08-18-agentic-track-restart.md](docs/superpowers/plans/2026-08-18-agentic-track-restart.md);
-  governing documents: [docs/governing/](docs/governing/).
-- All history, one ADR per closed block: [ai-context/decisions.md](ai-context/decisions.md).
+- What comes next: [docs/roadmap.md](docs/roadmap.md); governing documents: [docs/governing/](docs/governing/).
+- Decisions in force: [ai-context/decisions-orientation.md](ai-context/decisions-orientation.md); new ones in [docs/adr/](docs/adr/), the
+  frozen log up to 2026-12-30 in [ai-context/decisions.md](ai-context/decisions.md).

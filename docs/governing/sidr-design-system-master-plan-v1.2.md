@@ -7,12 +7,12 @@
 **Область:** SIDR Launcher → SIDR AI Framework → SIDR Agentic OS
 **Текущая точка (2026-08-19):** DS-0…DS-11 + I18N-1 закрыты; дизайн-трек **между блоками** —
 следующий DS-блок не назначен. Активен агентный трек:
-[`sidr-agentic-master-plan-v1.0.md`](sidr-agentic-master-plan-v1.0.md). Точные статусы каждого блока
+[`roadmap.md`](../roadmap.md). Точные статусы каждого блока
 (`CODE-GREEN` / `DEVICE-ACCEPTED` / `CLOSED`, словарь Этапа 0.5) — в `CLAUDE.md` и
 `ai-context/current-status.md`, а не здесь.
 **Путь файла:** `docs/governing/sidr-design-system-master-plan-v1.2.md` — живой управляющий документ.
-Переехал сюда 2026-08-19 (Этап 3) из `docs/design/`, объявленной ADR DS-0 архивом входных
-материалов; см. [`README.md`](README.md).
+Входные материалы дизайн-трека — `docs-archive-2026-12-30:docs/design/`; палитра и облик —
+[`2026-07-10-visual-identity-soft-grey-design.md`](2026-07-10-visual-identity-soft-grey-design.md).
 **Доктрина:** проверяемая часть — §5/§5.1/§5.2 и §20.1 — извлечена в
 [`sidr-doctrine-matrix-v1.0.md`](sidr-doctrine-matrix-v1.0.md). Здесь остались принципы прозой (§4).
 
@@ -141,7 +141,7 @@ Automation
 ```
 
 Дизайн-трек находится между блоками по решению владельца: активен агентный трек
-([`sidr-agentic-master-plan-v1.0.md`](sidr-agentic-master-plan-v1.0.md)). Новый DS-блок заводится по
+([`roadmap.md`](../roadmap.md)). Новый DS-блок заводится по
 потребности — §12 (conditional future blocks) и §10 остаются в силе: **feature surface не может
 заранее изображать несуществующий engine**, поэтому агентные поверхности разблокирует A4′/A5, а не
 этот документ.
@@ -2021,9 +2021,8 @@ Exit:
 обычным циклом (audit → design spec → implementation plan → … → ADR). Форма цикла в §0 и §22
 остаётся действующей.
 
-**Активная работа проекта — агентный трек.** Его следующее действие определяет
-[`sidr-agentic-master-plan-v1.0.md`](sidr-agentic-master-plan-v1.0.md) §8: Этап 4.0 (инверсия флага
-понимания), затем спека A0.
+**Активная работа проекта — агентный трек.** Его следующее действие —
+[`handoff.md`](../../ai-context/handoff.md).
 
 Если DS-блок всё же заводится, он обязан:
 

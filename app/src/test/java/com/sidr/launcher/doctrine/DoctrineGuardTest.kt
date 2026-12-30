@@ -70,7 +70,7 @@ import java.io.File
  *    both go red. That is evidence and it is recorded as such; it is **not** the prover round, which
  *    plants mutations the author did not think of and is the only thing this repository counts as
  *    "mutation-proved". It is still outstanding — item 7(a) of
- *    `docs/superpowers/plans/2026-09-12-a1-second-tool-mass-and-selection.md`.
+ *    `docs-archive-2026-12-30:docs/superpowers/plans/2026-09-12-a1-second-tool-mass-and-selection.md`.
  *
  * It deliberately builds the **production** federation rather than a fixture: a guard that checks a
  * fixture checks the fixture. Two of the eight go further and call the real composition root itself —
@@ -464,7 +464,7 @@ class DoctrineGuardTest {
      *    is a real risk against today's small, single-purpose file, but both are named rather than
      *    implied absent.
      *  - **For the dynamic-label branch specifically, that blindness is measured, not hypothetical**
-     *    (`docs/superpowers/plans/2026-09-12-a1-mutation-round-adapter-3.md`, finding F1, mutation M13):
+     *    (`docs-archive-2026-12-30:docs/superpowers/plans/2026-09-12-a1-mutation-round-adapter-3.md`, finding F1, mutation M13):
      *    making `AgentSessionPresentation`'s `PlanStep.line` ignore `dynamicLabels` entirely — so every
      *    shortcut step renders the generic line, exactly the defect this bullet exists to catch — left
      *    `:app` green at 59/0. The `launcher_agent_step_shortcut` resource id is still present in the
@@ -931,7 +931,7 @@ class DoctrineGuardTest {
          * known at 2026-09-19 is **fourteen**. The only reliable enumeration is running the full gate
          * — a list you did not know to update turns red there, not in a document you could have read
          * first. Real closure is spec §8.2 of
-         * `docs/superpowers/specs/2026-09-12-a1-second-tool-mass-and-selection-design.md` — the
+         * `docs-archive-2026-12-30:docs/superpowers/specs/2026-09-12-a1-second-tool-mass-and-selection-design.md` — the
          * registry-keyed guard applied to workers the same way `ToolRegistryPermissionGuardTest`
          * already applies it to permissions — explicitly not this block's (A1″ phase 3b) work.
          */

@@ -24,7 +24,7 @@ a prover that also repairs what it finds ships an unreviewed change, because nob
     invocation with `trap … EXIT`, so the trap still fires if the call dies mid-way.
 
 Each rule was paid for by a real failure in this repo. The incidents are in `§HANDOFF` of
-`docs/superpowers/plans/2026-08-18-agentic-track-restart.md` — read them there if you want the why;
+`docs-archive-2026-12-30:docs/superpowers/plans/2026-08-18-agentic-track-restart.md` — read them there if you want the why;
 this file carries only the how.
 
 ## Method

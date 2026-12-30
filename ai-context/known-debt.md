@@ -1,20 +1,19 @@
 # Known debt — Sidr Launcher
 
-> What is **not** `CLOSED`, one line per debt: what · status · address · full text. Moved out of `CLAUDE.md` verbatim
-> on 2026-11-29 (context cleanup; the text as it stood is at `a6f74be5:CLAUDE.md`). Item numbers are kept exactly as
-> ADRs and KDoc cite them. **Open this file** before claiming a debt closed, before planning a block (its residuals
-> are here), and at every block close (add the block's residuals; mark what it closed — strike nothing silently).
+> What is **not** `CLOSED`, one line per debt: what · status · address · full text. Item numbers are kept exactly as
+> ADRs and KDoc cite them. **Open this file** before claiming a debt closed, before writing a spec (its residuals
+> are here), and at every slice close (add the slice's residuals; mark what it closed — strike nothing silently).
 > `CLOSED` is never a zero-debt claim (DS-6B precedent). «The archive» / «`§HANDOFF` archive» below is
-> `docs-archive-2026-12:docs/superpowers/plans/2026-08-18-agentic-track-restart-handoff-archive.md` (`git show`).
+> `docs-archive-2026-12:docs/superpowers/plans/2026-08-18-agentic-track-restart-handoff-archive.md` (`git show`). «ADR «…»» with a date before
+> 2026-12-30 is a heading of the frozen log `decisions.md`; «Master Plan» and «track plan» are at `docs-archive-2026-12-30`.
 
 - **A0 (ADR «Этап 4 (A0)»; `DEVICE-ACCEPTED` 2026-08-22):** **(1)** §12.8 unreachable by any user path
   — fixed by A4′ phase 2 (F2-3.1) for a plan that has only looked, seen 2026-11-21 (A4′ §A8, not-installed branch); an acted
   **model** plan comes back as its remainder card since 3b Task 11 (Android; the JVM restore still continues
   on pre-pause observations — B-10 parity gap), an acted **deterministic** plan continues from the cursor
   (B-10, named); **(2)** the plan list is not
-  drawn in `AwaitingConsent`; **(3)** §12 item 8 needed agent intervention. **Fix round 2026-08-23** is
-  `CODE-GREEN` only: §12.5 and §12.8 need re-running —
-  [checklist](../docs/superpowers/plans/2026-08-23-a0-device-recheck.md).
+  drawn in `AwaitingConsent`; **(3)** §12 item 8 needed agent intervention. The re-check of the 2026-08-23 fix round
+  was dropped by the owner 2026-12-30.
 - **A0.5 (ADR «Этап 4.5 (A0.5)»):** **(1)** four vocabulary findings → A1′ (`ObservedFact` §6.3 — owner
   decision, see `CLAUDE.md` § «Do not»; `CommandFailure`; `StepRationale`; `ArgType`); **(2)** `DURABLE_EFFECT` inert —
   closed by A4′ phase 2; **(3)** JVM sandbox limits (symlink name leak, TOCTOU, `rename_file`); **(4)**
@@ -22,7 +21,7 @@
   **(5)** the two consumers disagree what `pausedForRestore()` records → A4′.
 - **A1′ (ADR «Этап 5 (A1′)» § «Приёмка на устройстве»):** read agent tables **only with
   `tools/device/pull-agent-db.sh`** (a bare read misses the WAL and lies both ways;
-  `DeviceDatabaseReadGuardTest` scans `docs/superpowers/plans`). Residuals: **(1)** `DOC-ADL-1` closure
+  `DeviceDatabaseReadGuardTest` scans `docs/agents` and `docs/specs`). Residuals: **(1)** `DOC-ADL-1` closure
   rests on the single call site, not `ConsentPolicyTest`; **(2)** `core/testing/src/main/java` scanned by
   neither call-site guard (owner-level); **(3)** step 2b fails open to the model on any non-`Success` from
   the store — a disk error decides the send (→ A4′; its third fail-silent instance,
@@ -90,8 +89,7 @@
   **(2)** the same for the first slice of task 12 (its acceptance precedes the day's first recorded command); **(3)** FastPath-hit
   latency (Ф8) still unmeasured; **(4)** a form learned from «открой …» before the tail does not replay offline (step 2
   answers before 2c); **(5)** `ToolPermissionManifestGuardTest` never caught a forgotten permission — a candidate for deletion, the
-  owner decides; **(6)** `decisions-orientation.md` is within 100 bytes of its 24 000 ceiling: the next ADR line needs older
-  lines compressed, or the owner raises the ceiling.
+  owner decides; **(6)** closed 2026-12-30 — `decisions-orientation.md` keeps only what is in force, ceiling 12 000 bytes.
 - **Context cleanup (ADR «2026-12-24 — Чистка контекста и процесса: закрыта решением владельца без граничного гейта»):** **(1)** closed — boundary gates are green since 2026-12-27; **(2)** ~447 re-commented Kotlin files were reviewed without the code
   beside them — a few false comments are likely; **(3)** `tools/comment-only-diff.sh` misses a `$$"…"` nested in a `${…}`
   template (none in the repo); **(4)** history labels in test names and string literals; **(5)** the KDoc of
@@ -102,14 +100,19 @@
   variant; `GoalShape` stays at one value (A4′ declined `B1`'s licence, spec §10.2). **Guards D1–D11** (`§HANDOFF`
   archive): owner-level D1, D3/D8 (declare `domain/src` in the same commit as a new production source set);
   cheap D2, D4, D6, D7, D9, D10; D11 closed by phase 2.
-- **`CODE-GREEN`, not `DEVICE-ACCEPTED`:** DS-5's checklist never run (since 2026-07-13); I18N-1 verified
-  only by agent-driven `adb`/`uiautomator`; DS-6B's MWL times cross-implementation-verified only.
+- **`CODE-GREEN`, not `DEVICE-ACCEPTED`:** I18N-1 verified only by agent-driven `adb`/`uiautomator`; DS-6B's MWL times
+  cross-implementation-verified only. DS-5's checklist was dropped by the owner 2026-12-30.
 - **Performance:** cold start 766 ms (`< 400 ms` aspirational); heap 55 MB PSS (2026-08-19);
   `baselineprofile/` has no startup/memory metric. **Release gate:** `checkOwnerReviewedLocaleStrings`
   checks a content signature (`OWNER-REVIEWED <date> sha256:<16 hex>`). **Turkish morphology:** closed at
   confirmation level by 3b (B-2: `telegramı aç` is offered «did you mean», learned at streak ≥ 3 for a launch,
   never bound alone; no language tables). **Untested:**
   Android 9/11/14, LOW_END hardware, STT `Ready`/`Partial` (OQ#4), boot warmup after a physical reboot.
+- **«Back» after a tool lands in the other app's stack, not in Sidr** (was `B17` of the Master Plan; owner 2026-09-20: write down, do not
+  build). Tools start from the application context, where `FLAG_ACTIVITY_NEW_TASK` is mandatory. Three seams: `ContextIntentLauncher` (the
+  authored tools), `AndroidActionExecutor` (also a tap in the app drawer — `CLEAR_TASK` there would reset other apps), `ShortcutToolWorker`
+  (the publisher's intent, no flag possible). Nothing measured; the nearest measurement speaks against `CLEAR_TASK`. Before any design:
+  measure on the phone where focus lands after «back» for each flag set. Shape worth designing — a launch policy declared on the tool's descriptor.
 - **Not owned by any block:** `RoomColumnNames` is hand-written and its guard scans **it**, not the
   entities or the exported schema (a forgotten column passes; matters since `goal_text` is raw command
   text; agrees with `schemas/…/5.json` today).

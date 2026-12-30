@@ -5,60 +5,29 @@ import org.junit.Test
 import java.io.File
 
 /**
- * A1′ device-acceptance defect, 2026-09-10. Holds the one property that makes a device-acceptance
- * checklist *evidence* rather than decoration: **a command the owner copy-pastes to read the agent
- * tables must read the database, not a stale image of it.**
+ * A command in our documents that reads the phone's database must read the database, not a stale image of it.
+ * Room writes to a WAL, so the main file alone is the state as of the last checkpoint. On 2026-09-10 such a read
+ * failed a working product; the same read can call a table empty while the user's raw command is on disk.
  *
- * **The incident this exists because of.** The A1′ checklist prescribed
- * `adb exec-out run-as com.sidr.launcher cat databases/sidr_history.db > /tmp/sidr.db`, then queried
- * the copy with the SDK's `sqlite3`. Room opens `sidr_history.db` in WAL mode (measured on the
- * SM-A325F: `PRAGMA journal_mode` → `wal`), so a committed write is durable in
- * `sidr_history.db-wal` and reaches the main file only at a **checkpoint**. Copying the main file
- * alone therefore yields the database *as of the last checkpoint* — which during the 2026-09-10 owner
- * run was three hours and four state transitions stale. It cost that run its Part B: a session the
- * engine had correctly deleted was read back as still present, and an `AwaitingConsent` session that
- * had been persisted in full was read back as `Running` with one trace event. Both "defects" were the
- * read.
- *
- * **Why a guard and not a note.** The truncated read fails in *both* directions. It reported a row
- * that was gone (false RED, what happened); it can equally report "all three `agent_*` tables are
- * empty" while a row holding `agent_session.goal_text` — the user's raw command — is on disk. That
- * second direction is a **false GREEN on a privacy guarantee**, and it is the direction nobody
- * notices. This repo has twice recorded a silently-lying command in prose — piping `gradlew` through
- * `tail` (2026-07-13) and the build-level `--rerun` flag — and the second one still produced a false
- * green *after* being written down. Prose did not hold. This does.
- *
- * **What it checks, at the granularity of the mistake.** The unit an owner copies is a fenced block,
- * so the rule is per block, not per file: a fenced block that reads `databases/sidr_history.db` must
- * also pull `databases/sidr_history.db-wal`. A block may instead invoke [PULL_SCRIPT], which does the
- * whole pull correctly in one command.
- *
- * **Named limitations**, in the style of the `:app` call-site guards:
- *  - it scans [PLANS_DIR] only, because that is where device-acceptance checklists live and both
- *    offenders were there. A checklist written under `docs/governing/` or `ai-context/` is invisible
- *    to it. Widening the scan means widening this test's `inputs.dir` declaration in
- *    `app/build.gradle.kts` **in the same commit** — the same obligation the two call-site guards
- *    carry, for the same reason.
- *  - it reads text, so it holds what a checklist *prescribes*, never what an owner actually typed.
- *  - `-shm` is deliberately not required: SQLite rebuilds the wal-index from the `-wal` when it is
- *    missing or stale, so the `.db` + `.db-wal` pair is sufficient (verified 2026-09-10 by reading a
- *    pulled pair both with and without the `-shm`).
+ * The unit is a fenced block, the thing a person copies. The scanned directories are declared as inputs in
+ * `app/build.gradle.kts`: widen both together.
  */
 class DeviceDatabaseReadGuardTest {
 
     private val repoRoot = File("..")
-    private val plansDir = File(repoRoot, PLANS_DIR)
+    private val docDirs = DOC_DIRS.map { File(repoRoot, it) }
 
     private data class Block(val file: String, val startLine: Int, val text: String)
 
-    /** Every fenced code block in every checklist, with the file and line that opens it. */
+    /** Every fenced code block of those documents, with the file and line that opens it. */
     private val blocks: List<Block> by lazy {
         assertTrue(
-            "Device-acceptance checklists not found at $PLANS_DIR. If they moved, this guard and its " +
-                "`inputs.dir` declaration in app/build.gradle.kts move with them.",
-            plansDir.isDirectory,
+            "$DOC_DIRS not found. If they moved, this guard and its `inputs.dir` declarations in " +
+                "app/build.gradle.kts move with them.",
+            docDirs.all { it.isDirectory },
         )
-        plansDir.walkTopDown()
+        docDirs.asSequence()
+            .flatMap { it.walkTopDown() }
             .filter { it.isFile && it.extension == "md" }
             .flatMap { file -> fencedBlocks(file.name, file.readLines()) }
             .toList()
@@ -105,20 +74,13 @@ class DeviceDatabaseReadGuardTest {
         )
     }
 
-    /**
-     * `walkTopDown()` over a directory that no longer holds what the guard is about asserts nothing at
-     * all — the vacuous-guard class Этап 2 found in three privacy guards. So the corpus is asserted to
-     * still contain the thing being guarded.
-     */
+    /** Scanning documents that no longer read the database would assert nothing. */
     @Test
-    fun `the scan is not vacuous - checklists exist and at least one reads the agent database`() {
-        assertTrue("No fenced blocks scanned under $PLANS_DIR.", blocks.isNotEmpty())
+    fun `the scan is not vacuous - at least one block reads the agent database`() {
         assertTrue(
-            "No checklist block under $PLANS_DIR reads $DB_PATH any more. Either the database was " +
-                "renamed (update DB_PATH/WAL_PATH here) or device acceptance no longer reads the " +
-                "agent tables — in which case this guard is guarding nothing and should be deleted, " +
-                "not left green.",
-            blocks.any { DB_PATH in it.text },
+            "No fenced block under $DOC_DIRS reads the agent database, by $PULL_SCRIPT or by $DB_PATH. Either it " +
+                "was renamed (update the constants here) or this guard guards nothing and should be deleted.",
+            blocks.any { DB_PATH in it.text || PULL_SCRIPT in it.text },
         )
     }
 
@@ -146,7 +108,7 @@ class DeviceDatabaseReadGuardTest {
     }
 
     private companion object {
-        const val PLANS_DIR = "docs/superpowers/plans"
+        val DOC_DIRS = listOf("docs/agents", "docs/specs")
         const val DB_PATH = "databases/sidr_history.db"
         const val WAL_PATH = "databases/sidr_history.db-wal"
         const val PULL_SCRIPT = "tools/device/pull-agent-db.sh"

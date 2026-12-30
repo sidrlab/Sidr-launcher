@@ -100,7 +100,7 @@ class ToolRegistryPermissionGuardTest {
      *
      * The list is empty because shortcut host access **is not governed by a manifest permission at
      * all**: it is the `android.app.role.HOME` runtime role, held by exactly one package at a time and
-     * assigned by the user. `docs/superpowers/plans/2026-09-12-a1-device-measurements.md` §2 is the
+     * assigned by the user. `docs-archive-2026-12-30:docs/superpowers/plans/2026-09-12-a1-device-measurements.md` §2 is the
      * evidence — no permission grant moved the answer (rows 3 and 4 could not even give the role from
      * the shell), the role flip moved it completely (rows 1 → 6), and row 10 shows `startShortcut`
      * needing nothing `getShortcuts` did not. This is the project's first tool source whose

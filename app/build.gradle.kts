@@ -182,7 +182,7 @@ baselineProfile {
 // I18N-1 barrier 2 / release gate (spec §7.2, §10.4). Every `strings_locked.xml` shipped in a
 // `values-<locale>` folder holds copy that needed owner sign-off before it was extracted (religious
 // terminology, cloud disclosures, destructive-gate consequences...) - but every ru/tr translation in
-// this block is an unreviewed agent draft (see docs/superpowers/specs/2026-08-11-i18n-1-owner-review.md).
+// this block is an unreviewed agent draft (see docs-archive-2026-12-30:docs/superpowers/specs/2026-08-11-i18n-1-owner-review.md).
 // This task fails a release build until each such file's header comment carries the token
 // OWNER-REVIEWED, added by hand once the owner has actually read and approved that file's text.
 //
@@ -330,7 +330,7 @@ val checkOwnerReviewedLocaleStrings by tasks.registering {
                     "The digest covers exactly that file's Class B keys, so editing any signed " +
                     "sentence invalidates the signature and brings this gate back. Clearing this gate " +
                     "IS the act of signing off - see " +
-                    "docs/superpowers/specs/2026-08-11-i18n-1-owner-review.md.",
+                    "docs-archive-2026-12-30:docs/superpowers/specs/2026-08-11-i18n-1-owner-review.md.",
             )
         }
     }
@@ -361,23 +361,20 @@ tasks.withType<Test>().configureEach {
         .withPropertyName("claudeMd")
         .withPathSensitivity(PathSensitivity.RELATIVE)
 
-    // Context hygiene, 2026-11-21. `DecisionsOrientationGuardTest` reads the orientation file's size and
-    // checks that every `## ` heading of the ADR journal stands in it - both files are inputs, by the
-    // same trap as above: an edit to either must re-run the test, not be served FROM-CACHE.
+    // `DecisionsOrientationGuardTest` holds the decision map against the ADR files - the same trap.
     inputs.file(rootProject.file("ai-context/decisions-orientation.md"))
         .withPropertyName("decisionsOrientation")
         .withPathSensitivity(PathSensitivity.RELATIVE)
-    inputs.file(rootProject.file("ai-context/decisions.md"))
-        .withPropertyName("decisionsJournal")
+    inputs.dir(rootProject.file("docs/adr"))
+        .withPropertyName("decisionRecords")
         .withPathSensitivity(PathSensitivity.RELATIVE)
 
-    // A1' device-acceptance defect, 2026-09-10. `DeviceDatabaseReadGuardTest` scans the fenced code
-    // blocks of every checklist under `docs/superpowers/plans` - same silent-skip trap as the matrix
-    // above, and the same fix. The scan and this declaration are the SAME directory on purpose; a
-    // checklist added outside it is a declared blind spot of the guard (named in its KDoc), not an
-    // undeclared input. Widening one means widening the other in the same commit.
-    inputs.dir(rootProject.file("docs/superpowers/plans"))
-        .withPropertyName("deviceAcceptanceChecklists")
+    // `DeviceDatabaseReadGuardTest` scans the fenced code blocks of exactly these two directories.
+    inputs.dir(rootProject.file("docs/agents"))
+        .withPropertyName("agentPages")
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.dir(rootProject.file("docs/specs"))
+        .withPropertyName("specs")
         .withPathSensitivity(PathSensitivity.RELATIVE)
 
     // Этап 4 / A0 Task 13. `ToolExecutorCallSiteGuardTest` and `AgentVocabularyGuardTest` scan .kt

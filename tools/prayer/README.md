@@ -1,6 +1,6 @@
 # tools/prayer — DS-6B Task 5 offline city index pipeline
 
-> **NOT app code.** Lives outside the Gradle source sets (mirrors `tools/nlu/`'s precedent).
+> **NOT app code.** Lives outside the Gradle source sets.
 > Produces the bundled asset `data/prayer/src/main/assets/prayer/cities.gz`, consumed offline (zero
 > network, zero permissions) by `:data:prayer`'s `BundledCityIndex` — the primary manual
 > prayer-location path.

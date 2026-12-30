@@ -203,7 +203,7 @@ internal fun toolLabelFor(id: ToolId): Int = when (id.value) {
  *
  * The two strings themselves are **not** copy: they were authored by another app, and the measured
  * device shows them already localized and mixed (`ru` and `tr` labels side by side in one list —
- * `docs/superpowers/plans/2026-09-12-a1-device-measurements.md`, row 11). They do not pass through
+ * `docs-archive-2026-12-30:docs/superpowers/plans/2026-09-12-a1-device-measurements.md`, row 11). They do not pass through
  * `sidrString` and they are not ours to translate.
  */
 data class DynamicToolLabel(val qualifier: String, val name: String)

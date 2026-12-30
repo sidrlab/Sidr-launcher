@@ -78,7 +78,7 @@ class ToolFederation(private val adapters: List<ToolAdapter>) {
      * on the SM-A325F, `LauncherApps` alone offers **205 shortcuts from 65 packages** before the
      * `in_app` and `system_intent` adapters are counted, and that figure moves with what the user has
      * installed. This path is measured against that number rather than assumed — see
-     * `docs/superpowers/plans/2026-09-12-a1-device-measurements.md`, which is the only admissible
+     * `docs-archive-2026-12-30:docs/superpowers/plans/2026-09-12-a1-device-measurements.md`, which is the only admissible
      * source for it.
      */
     private fun snapshot(): Snapshot {

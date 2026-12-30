@@ -43,7 +43,7 @@ import java.io.File
  * set. A violation planted in `domain/src/main/java` or `domain/src/androidMain/kotlin` would be
  * *scanned* but might not *re-trigger* the task, so `:app:testDebugUnitTest` could serve a stale green
  * — the same staleness trap the declaration was added to close. Widening it is an owner-level call on
- * the Gradle inputs block, parked in `§HANDOFF`; whoever takes it adds `domain/src` as the input.
+ * the Gradle inputs block, parked in `ai-context/known-debt.md` (D3/D8); whoever takes it adds `domain/src` as the input.
  */
 class AgentVocabularyGuardTest {
 

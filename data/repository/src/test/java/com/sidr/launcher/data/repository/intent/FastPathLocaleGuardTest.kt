@@ -5,7 +5,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Agentic restart plan (`docs/superpowers/plans/2026-08-18-agentic-track-restart.md`), Этап 0.2.
+ * Agentic restart plan (`docs-archive-2026-12-30:docs/superpowers/plans/2026-08-18-agentic-track-restart.md`), Этап 0.2.
  *
  * FastPath is a latency optimization over the deterministic layer, not a filter on understanding
  * (CLAUDE.md Hard rules) — a locale silently missing a verb form here means a router-off/offline

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   I18N-1 Task 10 locked vocabulary (spec §7) - see
-  docs/superpowers/specs/2026-08-11-i18n-1-owner-review.md, Section 5, for the owner-review table.
+  docs-archive-2026-12-30:docs/superpowers/specs/2026-08-11-i18n-1-owner-review.md, Section 5, for the owner-review table.
   This file holds TWO classes:
 
   Class A - locked, NEVER translated: carries translatable="false". Must not appear in values-ru or

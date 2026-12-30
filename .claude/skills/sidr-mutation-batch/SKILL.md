@@ -15,6 +15,9 @@ invocation per plant, `trap … EXIT` revert, assert the plant landed, read the 
    kill, the predicted `FAILED ::` set (test names), the module. Done when every row has a predicted set. A plant
    through a port is checked against the implementation's conditional write first: a plant the implementation silently
    ignores proves nothing.
+   - A test of an **absence** (nothing sent, nothing written, refused) goes red against the positive path written *without*
+     the refusal, never against a stub: a stub returns nothing anyway. One that cannot go red so is named in the report.
+   - A change that joins layers carries one test **across the seam**: four layers green in isolation once shipped a dead feature.
 3. **Route:** a table with plants and predictions → `mutation-prover`; a plant to design, a cross-module or
    message-proved red set, a privacy / egress / consent guard, or a NOT PROVED to diagnose → `mutation-prover-deep`.
    Short given plants the controller may run itself in the foreground — `SIGKILL` from a session restart does not run

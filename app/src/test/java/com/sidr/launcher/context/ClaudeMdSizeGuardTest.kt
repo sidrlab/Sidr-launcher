@@ -16,7 +16,7 @@ import java.io.File
  * This guard is the mechanism: the build goes red when the file grows past the ceiling.
  *
  * **What a red guard means.** Not «raise the ceiling» — «move text». Status and a pointer stay in
- * `CLAUDE.md`; the narrative goes to the block's ADR or to `§HANDOFF`. Raising the constant is a
+ * `CLAUDE.md`; the narrative goes to an ADR or to `ai-context/handoff.md`. Raising the constant is a
  * change to a governing rule and needs an owner decision, said in the commit.
  *
  * **Why bytes, not lines or tokens.** Bytes are what the file costs on disk and what `wc -c` reports in
@@ -50,7 +50,7 @@ class ClaudeMdSizeGuardTest {
         assertTrue(
             "CLAUDE.md is $bytes bytes, over the ceiling of $CEILING_BYTES. Do not raise the ceiling: " +
                 "move narrative out of the file — a line of status and a pointer stay, the full text goes " +
-                "to the block's ADR in ai-context/decisions.md, ai-context/known-debt.md, docs/architecture.md " +
+                "to an ADR in docs/adr/, ai-context/known-debt.md, docs/agents/, docs/architecture.md " +
                 "or a .claude/skills/ skill " +
                 "(precedents: Этап 0.4, 2026-08-19; context hygiene, 2026-11-11).",
             bytes <= CEILING_BYTES,

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """DS-6B Task 5 — builds the offline bundled city index asset.
 
-NOT app code. Lives outside the Gradle source sets (mirrors tools/nlu/'s precedent). Downloads the
+NOT app code. Lives outside the Gradle source sets. Downloads the
 GeoNames `cities15000` dump (cities with population > 15000 or capitals), filters by population,
 and writes a gzipped, pipe-separated asset consumed by `:data:prayer`'s
 `BundledCityIndex` (`data/prayer/src/main/java/com/sidr/launcher/data/prayer/BundledCityIndex.kt`).
@@ -25,8 +25,7 @@ Usage:
     python3 tools/prayer/build_city_index.py
 
 Requires network access (downloads ~3.3 MB from download.geonames.org) and only the Python
-standard library (urllib/zipfile/csv/gzip) — no pip install needed, mirroring tools/nlu/'s
-"stdlib only" scripts.
+standard library (urllib/zipfile/csv/gzip) — no pip install needed.
 """
 
 from __future__ import annotations

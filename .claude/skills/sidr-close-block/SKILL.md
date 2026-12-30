@@ -6,6 +6,9 @@ disable-model-invocation: true
 
 # Closing a slice or a block
 
+> **Being replaced** by `sidr-close-slice` (`docs/adr/2026-12-30-development-process.md`). Until then: `§HANDOFF` is
+> `ai-context/handoff.md`; an ADR is a file in `docs/adr/` by `docs/agents/adr.md`, the log is frozen; «A block or a phase» no longer applies.
+
 Run by the owner as `/sidr-close-block`; any agent closing one may read this file. Each step ends on its check. A slice
 takes the short path; a block or a phase — the nine steps.
 

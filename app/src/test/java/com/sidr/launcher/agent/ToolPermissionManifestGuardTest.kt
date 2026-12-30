@@ -78,9 +78,7 @@ import java.io.File
  *     2026-09-05 defect was an instance of.
  *
  * Closing either means keying the scan on what the registry advertises rather than on worker files —
- * a different guard, not a wider regex. Recorded, not built: `CLAUDE.md`'s Known debt and the track
- * plan's `§HANDOFF` (its "before you write adapter #3" section) both point here rather than restating
- * this.
+ * a different guard, not a wider regex. Recorded, not built: `ai-context/known-debt.md`.
  */
 class ToolPermissionManifestGuardTest {
 

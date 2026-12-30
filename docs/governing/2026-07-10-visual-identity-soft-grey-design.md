@@ -141,7 +141,7 @@ Reached from Home's "All apps". A **utility** surface (no command routing — do
 - **"Other"** (uncategorized) group is last and shown **only when non-empty** — nothing is lost, nothing
   clutters when everything is placed.
 - **Categorization is an AI capability, not a static Play class** — see the architecture doc
-  ([agentic-os-architecture.md](../../agentic-os-architecture.md) §A-drawer): rule-first `ApplicationInfo.category`
+  ([agentic-os-architecture.md](../agentic-os-architecture.md) §A-drawer): rule-first `ApplicationInfo.category`
   → on-device AI classifier (richer thematic groups, may propose **new** categories) → user-editable/creatable
   categories stored in User Memory (A3). The drawer is **presentation-only**: it renders whatever the
   categorization layer produces and holds no grouping logic.

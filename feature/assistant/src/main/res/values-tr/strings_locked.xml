@@ -3,7 +3,7 @@
   I18N-1 Task 10 locked vocabulary (spec §7.2) - Class B only, same set as the Class B half of
   values/strings_locked.xml. See that file for the per-key rationale. NOT translatable="false" - these
   ARE translated and ship in this folder like any other string; they are locked only so a change lands
-  in owner review (docs/superpowers/specs/2026-08-11-i18n-1-owner-review.md, Section 5) before it ships.
+  in owner review (docs-archive-2026-12-30:docs/superpowers/specs/2026-08-11-i18n-1-owner-review.md, Section 5) before it ships.
 
   The Class A keys (unknown-host sentinel, provenance tokens, field placeholders) are deliberately
   absent from this folder - LocaleCompletenessGuardTest fails the build if they appear here.
@@ -13,7 +13,7 @@
 -->
 <!--
   OWNER-REVIEWED 2026-12-27 sha256:e7360e2e51e631b3 - the owner has read and approved this file's Russian/Turkish text
-  against docs/superpowers/specs/2026-08-11-i18n-1-owner-review.md (Class B, spec §7.2).
+  against docs-archive-2026-12-30:docs/superpowers/specs/2026-08-11-i18n-1-owner-review.md (Class B, spec §7.2).
   Provenance, recorded deliberately: the review was performed by the owner; this token was typed
   by the agent on the owner's explicit instruction in the 2026-12-27 session (three keys left, their text unchanged). The gate cannot tell
   the two apart, so the file says which it was.

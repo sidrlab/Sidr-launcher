@@ -18,13 +18,13 @@ Vision: **Stage 1 — AI Launcher** (closed) → **portable agent core**, two co
 
 Answer the owner's «где мы» with these lines; keep them true at every slice close.
 
-- **Next action:** `§HANDOFF`, the live end of the
-  [track plan](docs/superpowers/plans/2026-08-18-agentic-track-restart.md); the slices — the
-  [chat design](docs/superpowers/specs/2026-12-27-chat-design.md). Branch `task-11-chat`.
+- **Next action:** `§HANDOFF` = [ai-context/handoff.md](ai-context/handoff.md); the order of themes —
+  [docs/roadmap.md](docs/roadmap.md). Branch `task-11-chat`. **The process is being rewritten**: where this file and
+  [ADR 2026-12-30](docs/adr/2026-12-30-development-process.md) disagree, the ADR wins.
 - **Every stage and gate number:** [ai-context/current-status.md](ai-context/current-status.md). **Open debt:**
   [ai-context/known-debt.md](ai-context/known-debt.md) — open it before planning a block, before calling a debt closed,
   at every block close.
-- **In force beside the plan:** whatever can run on the device runs there, the cloud is an accelerator. The Master Plan governs how blocks run; the doctrine matrix holds 31 `DOC-*`
+- **In force:** whatever can run on the device runs there, the cloud is an accelerator. The doctrine matrix holds 31 `DOC-*`
   rules — cite a rule by ID, never paraphrase.
 - **Tool count is reported split, always:** 22 authored tools, 19 offered to the model (`launcher_memory`'s three are not).
 
@@ -171,17 +171,17 @@ branch is fetched and merged.
 
 ## Source of truth
 
-The status page, the open debt and the track plan are linked in «Current goal».
+The status page, the open debt and the handoff are linked in «Current goal».
 
 | What | Where |
 |---|---|
 | Architecture, module layout, contract → owner module, shipped surface in detail | [docs/architecture.md](docs/architecture.md) |
-| ADR log — an archive by address (appended, never cut) | [ai-context/decisions.md](ai-context/decisions.md) |
-| What is in force; every ADR heading verbatim — **read whole** before an architectural decision, a spec or a block close; for a slice, search it by topic | [ai-context/decisions-orientation.md](ai-context/decisions-orientation.md) |
+| What is in force, one line per decision — **read whole** before an architectural decision or a spec; for a slice, search it by topic | [ai-context/decisions-orientation.md](ai-context/decisions-orientation.md) |
+| A new ADR — one file, when it is mandatory · the frozen log up to 2026-12-30 (never appended, never cut) | [docs/agents/adr.md](docs/agents/adr.md), [docs/adr/](docs/adr/) · [ai-context/decisions.md](ai-context/decisions.md) |
+| How to write a theme's spec · the phone: installing, its database, acceptance | [docs/agents/spec.md](docs/agents/spec.md) · [docs/agents/phone.md](docs/agents/phone.md) |
 | Doctrine — `DOC-*` rules, the test per rule | [docs/governing/sidr-doctrine-matrix-v1.0.md](docs/governing/sidr-doctrine-matrix-v1.0.md) |
-| Master Plan — blocks A0…A6, DoD, change-control | [docs/governing/sidr-agentic-master-plan-v1.0.md](docs/governing/sidr-agentic-master-plan-v1.0.md) |
-| Agentic target architecture A1–A6 · roadmap | [docs/agentic-os-architecture.md](docs/agentic-os-architecture.md) · [docs/roadmap.md](docs/roadmap.md) |
+| Agentic target architecture A1–A6 · roadmap · ideas not chosen yet | [docs/agentic-os-architecture.md](docs/agentic-os-architecture.md) · [docs/roadmap.md](docs/roadmap.md) · [docs/improvements-ru.md](docs/improvements-ru.md) |
 | Design system rulebook | [docs/governing/sidr-design-system-master-plan-v1.2.md](docs/governing/sidr-design-system-master-plan-v1.2.md) |
 | Ontology v0.1 — **a draft for discussion, not a decision** | [docs/governing/sidr-ontology-v0.1.md](docs/governing/sidr-ontology-v0.1.md) |
-| Live specs and task plans | `docs/superpowers/specs/` · `docs/superpowers/plans/` |
-| Closed plans and specs, the `§HANDOFF` archive, the old status page — deleted 2026-12-24; open one only when an address leads there | `git show docs-archive-2026-12:<path>` (list: `git ls-tree -r --name-only docs-archive-2026-12 docs/superpowers ai-context/archive`) |
+| Specs of open themes | `docs/specs/` |
+| Removed documents (Master Plan, track plan, closed plans and specs) — open one only when an address leads there | `git show docs-archive-2026-12-30:<path>`, older — `docs-archive-2026-12:<path>` |
