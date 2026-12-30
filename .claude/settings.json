@@ -57,5 +57,10 @@
         ]
       }
     ]
+  },
+  "enabledPlugins": {
+    "superpowers@claude-plugins-official": false,
+    "andrej-karpathy-skills@karpathy-skills": false,
+    "code-review@claude-plugins-official": false
   }
 }

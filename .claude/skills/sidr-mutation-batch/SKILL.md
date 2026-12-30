@@ -1,34 +1,47 @@
 ---
 name: sidr-mutation-batch
-description: Mutation batch procedure for this repo — proving that guard tests hold their property by planting faults (a plant table, one module per run, revert, final clean run). Use when a plan task or review asks for mutations, a guard is new, or a class-В change needs its plants run.
+description: Mutation batch for this repo — proving that tests hold a property by planting faults and watching them go red. Use for a class-В change before its review is closed, and for a new guard.
 ---
 
 # Mutation batch
 
-A green run of a new guard proves nothing; a planted fault that turns it red does. Per-mutation method (one shell
-invocation per plant, `trap … EXIT` revert, assert the plant landed, read the failure message) is in
-`.claude/agents/mutation-prover.md` — the `mutation-prover` agent carries it. This file is the batch around it.
+A green run of a new test proves nothing; a planted fault that turns it red does. One batch per class-В slice, usually up to five plants:
+one per refusal path that only one test holds. The deep reviewer names the plants it doubts.
 
-1. **Commit the legitimate change first.** `git checkout -- <file>` restores the whole file, the change included.
-   Done when `git status --porcelain` shows no edit in any file a plant will touch.
-2. **Write the plant table before running anything:** one row per plant — file, the exact edit, the guard it must
-   kill, the predicted `FAILED ::` set (test names), the module. Done when every row has a predicted set. A plant
-   through a port is checked against the implementation's conditional write first: a plant the implementation silently
-   ignores proves nothing.
-   - A test of an **absence** (nothing sent, nothing written, refused) goes red against the positive path written *without*
-     the refusal, never against a stub: a stub returns nothing anyway. One that cannot go red so is named in the report.
-   - A change that joins layers carries one test **across the seam**: four layers green in isolation once shipped a dead feature.
-3. **Route:** a table with plants and predictions → `mutation-prover`; a plant to design, a cross-module or
-   message-proved red set, a privacy / egress / consent guard, or a NOT PROVED to diagnose → `mutation-prover-deep`.
-   Short given plants the controller may run itself in the foreground — `SIGKILL` from a session restart does not run
-   `trap`, so after any restart look at the tree first.
-4. **One module per run:** `tools/gate.sh --scoped :module:testTask` for each module of the red set (skill `sidr-gate`).
-   Done when each row has its observed `FAILED ::` set and exit code beside the predicted one.
-5. **Revert and verify after every plant:** `git status --porcelain` and `git diff --stat`, real output. Done when the
-   tree matches step 1's commit and the legitimate edits are still there.
-6. **Judge each row:** observed = predicted → proved; a green plant → a finding about the guard, never a retry until
-   red; a compile error → the plant proved nothing, redesign it so the scan fails.
-7. **Finish with a clean run** from a cleared tree — the last action of any mutation-proving task. Inside a slice:
-   `tools/gate.sh --scoped` of every mutated module and `:app`, done at `SCOPED GREEN`; the slice's own boundary gate
-   comes after the phone. Closing a block: `gradlew --stop`, then the boundary run, done at `GATE GREEN` at the floor.
-   The table (plant · predicted · observed · verdict) goes into the block's ADR, or the slice's section of its design.
+1. **Commit the change first.** Restoring a file restores all of it, so nothing uncommitted may live in a file a plant touches. Done when
+   `git status --porcelain` is empty.
+2. **Write the table before running anything:** plant (file and exact edit) · property · the test that must go red · module. Done when
+   every row names its test.
+   - A test of an **absence** (nothing sent, nothing written, refused) is proved against the working positive path with the refusal
+     removed; a stub returns nothing anyway.
+   - A change that joins layers has one test across the seam: four layers green in isolation once shipped a dead feature.
+   - A plant behind a conditional write is checked first: one that the implementation silently ignores proves nothing.
+3. **Run each plant in one shell call,** so that the revert fires even if the call dies:
+
+   ```bash
+   F=path/to/File.kt; LOG=$(mktemp)
+   trap 'git checkout -- "$F"' EXIT
+   python3 -I - "$F" <<'PY'
+   import sys
+   p = sys.argv[1]; s = open(p, encoding="utf-8").read()
+   old, new = "if (refused) return", "if (false) return"
+   assert s.count(old) == 1, s.count(old)
+   open(p, "w", encoding="utf-8").write(s.replace(old, new))
+   PY
+   [ $? -eq 0 ] || exit 1
+   tools/gate.sh --scoped :module:testDebugUnitTest > "$LOG" 2>&1; echo "exit=$?"
+   grep -E 'FAILED ::|SCOPED|^e: ' "$LOG"
+   ```
+
+   The assertion is the proof that the plant landed: one that did not looks exactly like one that no test caught. A session restart kills
+   the call without the trap, so after a restart look at the tree first.
+4. **Judge the row** by the failure message, not the colour. Red on the named test — proved. Green — a finding about the test: fix the
+   test, never the plant's verdict. A compile error — nothing proved: design another plant. The test itself is never edited to make a plant
+   red. «I could not build this plant» is an honest row.
+5. **After every plant** `git status --porcelain` is empty again.
+6. **Finish** with a scoped run of every mutated module and `:app` from the clean tree: XML of a planted run reads like a real red one.
+   Done at `SCOPED GREEN`. The table with its observed column goes into the slice's section of the spec.
+
+**A declared Gradle input** (`inputs.dir` for a test that reads files) is proved by a pair with the same plant in place: declaration
+removed → the task comes back `UP-TO-DATE` or `FROM-CACHE`, a stale green; declaration restored → red. First check that no wider
+`fileTree` in the build file already covers the path; then the first half cannot happen, and that is the finding.
