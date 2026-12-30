@@ -19,8 +19,7 @@
 
 ## За владельцем на GitHub
 
-Основная ветка уже `master`. Удалить старые: `launcher--7`, `launcher-4`, `launcher-5`, `launcher-6`, `ail-1`, две
-`add-claude-github-actions-*`, `feature/launcher-3`, `task-11-chat`. `SidrOS` остаётся.
+Удалить две последние слитые или ненужные ветки: `add-claude-github-actions-1789244688246`, `fix-coarse-location`. `SidrOS` остаётся.
 
 ## Спросить владельца
 
