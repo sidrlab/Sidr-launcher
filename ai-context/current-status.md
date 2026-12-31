@@ -43,7 +43,8 @@
 - **Approximate location only** `DEVICE-ACCEPTED` 2026-12-30 on build `c945732`: the app no longer declares or requests the precise one.
   The phone's records show a read by the new build and the new dialog; choosing a city after a refusal rests on the owner's «все ок». Not tried
   on Android 9–12, where the change matters most.
-- **Next:** A2/A3, slice 1 — messages without the model. The [spec](../docs/specs/2026-12-31-agent-context-memory-design.md) was accepted by the owner 2026-12-31; no code yet.
+- **Next:** A2/A3 — Sidr enters WhatsApp and Plus itself. The [spec](../docs/specs/2026-12-31-agent-context-memory-design.md), rewritten after a trial on
+  the phone, was accepted by the owner 2026-12-31. Two trials come first (pressing «send», a local model); no code in the repository yet.
 - **Open owner questions:** the tail's thirteen, in one list — the closing ADR; the older ones (N3, `secure_delete`, R14-38,
   E6-R2/R3) — [handoff.md](handoff.md), «Спросить владельца».
 - **Beside the track:** `origin/SidrOS` — architecture research, documents only (`docs/research`), no approved architecture;
