@@ -97,7 +97,11 @@ android {
     }
 
     // Compressed in the APK, unpacked at install: the enclave verifier alone is 20 MB per architecture, 8 compressed.
-    packaging { jniLibs { useLegacyPackaging = true } }
+    packaging {
+        jniLibs { useLegacyPackaging = true }
+        // One and the same file in the three jars of Bouncy Castle.
+        resources { pickFirsts += "META-INF/LICENSE.md" }
+    }
 
     // `:app:lintDebug` is part of the full gate: one report over all Android modules, where a new error is red. Errors
     // older than the check sit in the baseline. Disabled: news of newer versions, and ChromeOS, which is not a target.

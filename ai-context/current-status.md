@@ -45,8 +45,8 @@
   on Android 9–12, where the change matters most.
 - **Next:** A2/A3 — Sidr enters WhatsApp and Plus itself. The [spec](../docs/specs/2026-12-31-agent-context-memory-design.md), rewritten after a trial on
   the phone, was accepted by the owner 2026-12-31. Both trials before the code are done (2027-01-01): «send» works in both apps, a local model runs
-  on the phone. Slice 1a (the hidden screen and its rights) is begun: the `HiddenScreen` port and `:data:hidden-screen` with its tests; nothing of it
-  is wired into the app or has run on the phone — [handoff.md](handoff.md).
+  on the phone. Slice 1a (the hidden screen and its rights) is written and wired into the app; the agent has driven it on the phone over the
+  cable, the review and the owner's acceptance are ahead — [handoff.md](handoff.md).
 - **Open owner questions:** the tail's thirteen, in one list — the closing ADR; the older ones (N3, `secure_delete`, R14-38,
   E6-R2/R3) — [handoff.md](handoff.md), «Спросить владельца».
 - **Beside the track:** `origin/SidrOS` — architecture research, documents only (`docs/research`), no approved architecture;

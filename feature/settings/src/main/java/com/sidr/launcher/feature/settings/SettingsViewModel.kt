@@ -278,6 +278,10 @@ class SettingsViewModel @Inject constructor(
         _navigationEvents.trySend(NavigationEvent.NavigateTo(Routes.ChatMemory.ROUTE))
     }
 
+    fun openHiddenScreen() {
+        _navigationEvents.trySend(NavigationEvent.NavigateTo(Routes.HiddenScreen.ROUTE))
+    }
+
     /** */
     fun openPrayerSettings() {
         _navigationEvents.trySend(NavigationEvent.NavigateTo(Routes.PrayerSettings.ROUTE))

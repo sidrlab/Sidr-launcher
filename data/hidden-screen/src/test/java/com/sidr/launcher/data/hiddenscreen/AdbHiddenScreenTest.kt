@@ -208,6 +208,15 @@ class AdbHiddenScreenTest {
         assertTrue("the phone's term for keys needs the permission, so it goes back first", door.termGivenBack)
     }
 
+    @Test fun `a revocation is not stopped halfway`() = runTest {
+        enabled()
+        val screen = screen()
+        screen.revoke(); screen.stop(); runCurrent(); screen.stop()
+        advanceUntilIdle(); runCurrent()
+        assertEquals(HiddenScreenOutcome.REVOKED, screen.state.value.outcome)
+        assertFalse(door.key || door.permission)
+    }
+
     @Test fun `without a helper and Wi-Fi the key goes and the permission that stays is named`() = runTest {
         restarted(); door.wifi = false
         val screen = screen()

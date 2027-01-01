@@ -86,6 +86,7 @@ fun SettingsScreen(
         onLocalOnlyModeChanged = viewModel::setLocalOnlyMode,
         onAssistantProvider = viewModel::openAssistantProvider,
         onChatMemory = viewModel::openChatMemory,
+        onHiddenScreen = viewModel::openHiddenScreen,
         onLearnedChoices = viewModel::openLearnedChoices,
         onLearnedCommands = viewModel::openLearnedCommands,
         onAliases = viewModel::openAliases,
@@ -117,6 +118,7 @@ private fun SettingsContent(
     onLocalOnlyModeChanged: (Boolean) -> Unit,
     onAssistantProvider: () -> Unit,
     onChatMemory: () -> Unit,
+    onHiddenScreen: () -> Unit,
     onLearnedChoices: () -> Unit,
     onLearnedCommands: () -> Unit,
     onAliases: () -> Unit,
@@ -260,6 +262,7 @@ private fun SettingsContent(
             SidrSectionHeader(text = sidrString(R.string.settings_section_assistant))
             SidrNavigationRow(title = sidrString(R.string.settings_ai_provider_title), onClick = onAssistantProvider)
             SidrNavigationRow(title = sidrString(R.string.settings_chat_memory_title), onClick = onChatMemory)
+            SidrNavigationRow(title = sidrString(R.string.settings_hidden_screen_title), onClick = onHiddenScreen)
             // The local-only opt-OUT.
             // Off by default: a command FastPath can't handle is routed to the provider configured
             // above (a reading that owes a pick or sends the model's text out waits on the card; any other starts

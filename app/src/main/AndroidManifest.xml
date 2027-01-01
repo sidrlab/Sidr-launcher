@@ -39,6 +39,14 @@
       Held by ToolPermissionManifestGuardTest and ToolRegistryPermissionGuardTest.
     -->
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+    <!-- The hidden screen (docs/adr/2027-01-01-hidden-screen.md). The system never grants the first one by itself: the
+         helper takes it with the rights the person gives, and it goes back when they are revoked. -->
+    <uses-permission
+        android:name="android.permission.WRITE_SECURE_SETTINGS"
+        tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
 
     <queries>
         <intent>
@@ -97,6 +105,17 @@
                 android:value="androidx.startup"
                 tools:node="remove" />
         </provider>
+
+        <!-- Where the hidden screen's helper, a process of the `adb` shell, comes to meet Sidr. -->
+        <provider
+            android:name=".data.hiddenscreen.HelperLinkProvider"
+            android:authorities="${applicationId}.hiddenscreen"
+            android:exported="true"
+            android:permission="android.permission.DUMP" />
+        <service
+            android:name=".feature.settings.HiddenScreenService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse" />
 
         <activity
             android:name=".LauncherActivity"

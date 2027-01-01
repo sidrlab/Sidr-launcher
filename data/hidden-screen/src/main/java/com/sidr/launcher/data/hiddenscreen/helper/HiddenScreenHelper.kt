@@ -96,9 +96,12 @@ internal class ShellContext(system: Context) : ContextWrapper(system) {
 private class SidrProcess(private val shell: ShellContext, private val sidr: String) {
     private val manager: Any = Class.forName("android.app.ActivityManager").getDeclaredMethod("getService").invoke(null)!!
 
+    /** Kept only to stay alive: the notice of Sidr's death is lost with it at the first garbage collection. */
+    private var token: IBinder? = null
+
     /** Hands [door] over to a running Sidr. `false`: it does not run, or went away meanwhile. */
     fun meet(door: IBinder, whenGone: () -> Unit): Boolean = try {
-        val token = if (running()) handOver(door) else null
+        token = if (running()) handOver(door) else null
         token?.linkToDeath({ whenGone() }, 0)
         token != null
     } catch (_: InvocationTargetException) {

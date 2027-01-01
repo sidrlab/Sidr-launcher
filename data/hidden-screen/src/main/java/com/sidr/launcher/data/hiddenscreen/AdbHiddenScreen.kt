@@ -70,7 +70,8 @@ internal class AdbHiddenScreen(
     }
 
     override fun stop() {
-        synchronized(this) { job }?.cancel()
+        // Half of a revocation would leave rights behind.
+        if (current.value.activity != Revoking) synchronized(this) { job }?.cancel()
     }
 
     override suspend fun restore(): Boolean {

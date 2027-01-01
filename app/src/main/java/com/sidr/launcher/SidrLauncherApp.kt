@@ -5,6 +5,9 @@ import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import com.sidr.launcher.core.common.di.ApplicationScope
 import com.sidr.launcher.data.repository.agent.shortcut.ShortcutRefreshTrigger
+import com.sidr.launcher.domain.hiddenscreen.HiddenScreen
+import com.sidr.launcher.feature.settings.HiddenScreenService
+import com.sidr.launcher.work.HiddenScreenRightsWorker
 import com.sidr.launcher.work.SuggestionsWorkScheduler
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
@@ -55,6 +58,9 @@ class SidrLauncherApp : Application(), Configuration.Provider {
     @Inject
     lateinit var shortcutRefreshTrigger: ShortcutRefreshTrigger
 
+    @Inject
+    lateinit var hiddenScreen: HiddenScreen
+
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder()
             .setWorkerFactory(workerFactory)
@@ -64,5 +70,7 @@ class SidrLauncherApp : Application(), Configuration.Provider {
         super.onCreate()
         applicationScope.launch { suggestionsWorkScheduler.ensureScheduled() }
         shortcutRefreshTrigger.start(applicationScope)
+        applicationScope.launch { HiddenScreenService.follow(this@SidrLauncherApp, hiddenScreen) }
+        applicationScope.launch { HiddenScreenRightsWorker.enqueueIfAway(this@SidrLauncherApp, hiddenScreen) }
     }
 }

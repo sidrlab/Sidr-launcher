@@ -72,6 +72,11 @@ sealed class Routes {
         const val ROUTE = "chat_memory"
     }
 
+    /** The screen Sidr works on unseen, and the rights for it. Reached from Settings. */
+    object HiddenScreen : Routes() {
+        const val ROUTE = "hidden_screen"
+    }
+
     object LearnedChoices : Routes() {
         const val ROUTE = "learned_choices"
     }

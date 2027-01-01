@@ -47,4 +47,11 @@
     <string name="settings_aliases_empty_message">No aliases yet\nAliases appear after you add them here.\nStored only on this device.</string>
     <string name="settings_learned_choices_empty_message">No learned choices yet\nPreferences appear only after confirmed choices.\nStored only on this device.</string>
     <string name="settings_forget_learned_choice_consequence">"\"%1$s\" will no longer prefer %2$s.\nThe next ambiguous request will ask you to choose again."</string>
+
+    <string name="settings_hidden_screen_about">Sidr opens an app on a screen you do not see and works there while you do your own things. The app comes to your screen only when you tap “Show”.</string>
+    <string name="settings_hidden_screen_can">What Sidr will be able to do: open an app on the hidden screen, move it to your screen and close it. For now it is only the phone’s settings, as a check.</string>
+    <string name="settings_hidden_screen_cannot">What it will not be able to do: run any other command on the phone. Sidr does not see your screen and does not read chats yet.</string>
+    <string name="settings_hidden_screen_permission">You give the rights once, with a code of 6 digits. With them Sidr gets the permission to change the phone’s system settings and uses it for two things: it turns on wireless debugging for a few seconds to bring the rights back after a restart, and it lifts the term of debugging keys. “Revoke” takes everything back at once.</string>
+    <string name="settings_hidden_screen_keys">While the hidden screen is on, the phone does not forget debugging keys: neither Sidr’s nor those of your computers. Usually it forgets them after 7 days. After “Revoke” the former term comes back.</string>
+    <string name="settings_hidden_screen_revoked_except_permission">The helper and the key are gone, but the permission to change the phone’s system settings has stayed. To take it back too, turn the hidden screen on and revoke it while on Wi-Fi.</string>
 </resources>

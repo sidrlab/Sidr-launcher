@@ -40,4 +40,11 @@
     <string name="settings_aliases_empty_message">Henüz takma ad yok\nTakma adlar burada eklendikten sonra görünür.\nYalnızca bu cihazda saklanır.</string>
     <string name="settings_learned_choices_empty_message">Henüz öğrenilmiş seçim yok\nTercihler yalnızca onaylanan seçimlerden sonra görünür.\nYalnızca bu cihazda saklanır.</string>
     <string name="settings_forget_learned_choice_consequence">"\"%1$s\" artık %2$s uygulamasını tercih etmeyecek.\nBir sonraki belirsiz istek tekrar seçim yapmanızı isteyecek."</string>
+
+    <string name="settings_hidden_screen_about">Sidr bir uygulamayı sizin görmediğiniz bir ekranda açar ve siz kendi işinizdeyken orada çalışır. Uygulama ancak siz “Göster”e dokununca ekranınıza gelir.</string>
+    <string name="settings_hidden_screen_can">Sidr neler yapabilecek: bir uygulamayı görünmeyen ekranda açmak, sizin ekranınıza taşımak ve kapatmak. Şimdilik bu yalnızca telefon ayarları, deneme için.</string>
+    <string name="settings_hidden_screen_cannot">Neler yapamayacak: telefonda başka komut çalıştırmak. Sidr sizin ekranınızı görmez, sohbetleri de henüz okumaz.</string>
+    <string name="settings_hidden_screen_permission">İzinleri bir kez, 6 rakamlı kodla verirsiniz. Böylece Sidr telefonun sistem ayarlarını değiştirme iznini alır ve bunu iki şey için kullanır: yeniden başlatmadan sonra izinleri geri getirmek için kablosuz hata ayıklamayı birkaç saniyeliğine açar ve hata ayıklama anahtarlarının süresini kaldırır. “Geri al” hepsini birden kaldırır.</string>
+    <string name="settings_hidden_screen_keys">Görünmeyen ekran açıkken telefon hata ayıklama anahtarlarını unutmaz: ne Sidr’inkini ne de bilgisayarlarınızınkini. Normalde 7 gün sonra unutur. “Geri al”dan sonra eski süre geri gelir.</string>
+    <string name="settings_hidden_screen_revoked_except_permission">Yardımcı ve anahtar artık yok, ama telefonun sistem ayarlarını değiştirme izni kaldı. Onu da geri almak için görünmeyen ekranı açın ve Wi-Fi varken geri alın.</string>
 </resources>

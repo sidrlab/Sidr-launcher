@@ -48,6 +48,7 @@ import com.sidr.launcher.feature.prayer.PrayerSettingsScreen
 import com.sidr.launcher.feature.prayer.PrayerSettingsViewModel
 import com.sidr.launcher.feature.settings.AliasesScreen
 import com.sidr.launcher.feature.settings.ChatMemoryScreen
+import com.sidr.launcher.feature.settings.HiddenScreenSettings
 import com.sidr.launcher.feature.settings.LearnedChoicesScreen
 import com.sidr.launcher.feature.settings.SettingsScreen
 import com.sidr.launcher.feature.settings.SettingsViewModel
@@ -349,6 +350,10 @@ fun AppNavHost(
 
         composable(Routes.ChatMemory.ROUTE) {
             ChatMemoryScreen(onBack = { handleNavigationEvent(navController, NavigationEvent.NavigateBack) })
+        }
+
+        composable(Routes.HiddenScreen.ROUTE) {
+            HiddenScreenSettings(onBack = { handleNavigationEvent(navController, NavigationEvent.NavigateBack) })
         }
 
         composable(Routes.LearnedChoices.ROUTE) {

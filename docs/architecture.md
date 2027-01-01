@@ -608,6 +608,8 @@ absent).
 | Offline prayer calculation (`AdhanPrayerCalculator`), city index, schedule cache DTOs | `data/prayer` |
 | `HiddenScreen` port, its state and outcomes | `domain` |
 | `AdbHiddenScreen` (the order of steps and every refusal), `PhoneDoor` (Kadb, settings, discovery), `HelperLinkProvider`; the helper process: `HiddenScreenHelper`, `HelperGate`, `ShellScreen` | `data/hidden-screen` |
+| `HiddenScreenSettings` (rights given, tried, taken back), `HiddenScreenService` + `hiddenScreenNotice` (the work in sight, the code, «Show», «Stop») | `feature/settings` |
+| `HiddenScreenRightsWorker` (the rights back after a restart) and the start of both in `SidrLauncherApp` | `app` |
 | `AndroidPermissionChecker`, `AndroidDeviceProfiler` + `DeviceProfileClassifier`, `AndroidSpeechInputSource`, `PackageManager` access | `core/android` |
 | `UiState`, dispatchers, logging contracts; `Routes`, `NavigationEvent` | `core/common` *(→ `core/navigation` on trigger)* |
 | Design system, theme, primitives/controls, `sidrString`/`SidrStringOverlay`, Roborazzi goldens | `core/ui` |

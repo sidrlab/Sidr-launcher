@@ -372,6 +372,15 @@ class SettingsViewModelTest {
     }
 
     @Test
+    fun `the hidden screen row opens its screen`() = runTest(testDispatcher) {
+        val vm = buildViewModel()
+
+        vm.openHiddenScreen()
+
+        assertEquals(NavigationEvent.NavigateTo(Routes.HiddenScreen.ROUTE), vm.navigationEvents.first())
+    }
+
+    @Test
     fun `aliases entry emits navigation to aliases route`() = runTest(testDispatcher) {
         val vm = buildViewModel()
 

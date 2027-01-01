@@ -153,9 +153,12 @@ internal class PhoneDoor(private val context: Context, private val secrets: Secu
         private val KEY = SecretKey("adb_private_key")
         private const val HELPER_NAME = "sidr_hidden"
 
-        /** One helper at a time; `setsid` lets it outlive the connection that started it. */
+        /**
+         * One helper at a time: an old one left alive would keep its rights after they are revoked. `pkill` does not see it,
+         * its name is only in the command line. `setsid` lets it outlive the connection that started it.
+         */
         fun helperCommand(sidr: String, apk: String): String =
-            "pkill -x $HELPER_NAME; CLASSPATH='$apk' setsid nohup app_process /system/bin --nice-name=$HELPER_NAME " +
+            "kill \$(pidof $HELPER_NAME) 2> /dev/null; CLASSPATH='$apk' setsid nohup app_process /system/bin --nice-name=$HELPER_NAME " +
                 "${HiddenScreenHelper::class.java.name} $sidr '$apk' > /dev/null 2>&1 &"
     }
 }
