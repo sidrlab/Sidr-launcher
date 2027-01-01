@@ -136,6 +136,7 @@ dependencies {
     implementation(project(":data:ai-cloud"))
     implementation(project(":data:repository"))
     implementation(project(":data:prayer"))
+    implementation(project(":data:hidden-screen"))
     implementation(project(":feature:launcher"))
     implementation(project(":feature:assistant"))
     implementation(project(":feature:suggestions"))

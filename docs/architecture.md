@@ -122,6 +122,7 @@ data/repository/              Launcher repositories (InstalledApps, preferences,
 data/ai-cloud/                Ktor cloud AI client, streaming adapter, the bridge's transport
                               (OpenAiCompatibleBridgeTransport)
 data/prayer/                  Offline prayer-time calculation (adhan2), bundled city index, schedule cache
+data/hidden-screen/           The hidden screen: pairing with the phone's own `adb` (Kadb), the helper process with its rights
 feature/launcher/             Home screen, app grid, command input, interpretation / agent session cards,
                               learned-commands screen
 feature/assistant/            Text/voice AI command UI and SpeechInputSource abstraction
@@ -605,6 +606,8 @@ absent).
 | Suggestion providers + `SuggestionEngineImpl`; `SecureSecretStore` impl + `KeystoreSecretCipher` | `data/repository` |
 | Cloud AI client (Ktor SSE engine, `OpenAiCompatibleBridgeTransport`) | `data/ai-cloud` |
 | Offline prayer calculation (`AdhanPrayerCalculator`), city index, schedule cache DTOs | `data/prayer` |
+| `HiddenScreen` port, its state and outcomes | `domain` |
+| `AdbHiddenScreen` (the order of steps and every refusal), `PhoneDoor` (Kadb, settings, discovery), `HelperLinkProvider`; the helper process: `HiddenScreenHelper`, `HelperGate`, `ShellScreen` | `data/hidden-screen` |
 | `AndroidPermissionChecker`, `AndroidDeviceProfiler` + `DeviceProfileClassifier`, `AndroidSpeechInputSource`, `PackageManager` access | `core/android` |
 | `UiState`, dispatchers, logging contracts; `Routes`, `NavigationEvent` | `core/common` *(→ `core/navigation` on trigger)* |
 | Design system, theme, primitives/controls, `sidrString`/`SidrStringOverlay`, Roborazzi goldens | `core/ui` |

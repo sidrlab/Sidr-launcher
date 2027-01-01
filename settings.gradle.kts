@@ -22,6 +22,11 @@ dependencyResolutionManagement {
             }
             filter { includeModule("sh.tinfoil", "TinfoilGo") }
         }
+        // One dependency of Kadb (the phone's own `adb`) is published only on JitPack; pinned in the same file.
+        exclusiveContent {
+            forRepository { maven("https://jitpack.io") }
+            filter { includeModule("com.github.Flyfish233", "spake2-java") }
+        }
     }
 }
 
@@ -35,6 +40,7 @@ include(":domain")
 include(":data:ai-cloud")
 include(":data:repository")
 include(":data:prayer")
+include(":data:hidden-screen")
 include(":core:testing")
 include(":feature:launcher")
 include(":feature:assistant")

@@ -9,7 +9,7 @@
 
 ## Now
 
-- **Active:** nothing is being built. The new development process (ADR [2026-12-30](../docs/adr/2026-12-30-development-process.md)) is in
+- **Active:** slice 1a of A2/A3, see «Next». The new development process (ADR [2026-12-30](../docs/adr/2026-12-30-development-process.md)) is in
   force, and the chat's branch is merged into `master`, the one main branch.
 - **Task 11, the assistant chat:** slices 1–4 `DEVICE-ACCEPTED`; slices 5–6 (pictures and files, web search)
   come after A2/A3 (owner, 2026-12-30).
@@ -45,7 +45,8 @@
   on Android 9–12, where the change matters most.
 - **Next:** A2/A3 — Sidr enters WhatsApp and Plus itself. The [spec](../docs/specs/2026-12-31-agent-context-memory-design.md), rewritten after a trial on
   the phone, was accepted by the owner 2026-12-31. Both trials before the code are done (2027-01-01): «send» works in both apps, a local model runs
-  on the phone. Slice 1 is next; no code in the repository yet.
+  on the phone. Slice 1a (the hidden screen and its rights) is begun: the `HiddenScreen` port and `:data:hidden-screen` with its tests; nothing of it
+  is wired into the app or has run on the phone — [handoff.md](handoff.md).
 - **Open owner questions:** the tail's thirteen, in one list — the closing ADR; the older ones (N3, `secure_delete`, R14-38,
   E6-R2/R3) — [handoff.md](handoff.md), «Спросить владельца».
 - **Beside the track:** `origin/SidrOS` — architecture research, documents only (`docs/research`), no approved architecture;
