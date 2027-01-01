@@ -37,6 +37,7 @@ dependencies {
     // this module, and its files are pinned in gradle/verification-metadata.xml.
     implementation(libs.kadb)
 
+    testImplementation(project(":core:testing"))
     testImplementation(libs.junit4)
     testImplementation(libs.coroutines.test)
     testImplementation(libs.robolectric)

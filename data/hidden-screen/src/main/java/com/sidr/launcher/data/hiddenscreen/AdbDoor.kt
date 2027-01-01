@@ -12,6 +12,8 @@ internal interface AdbDoor {
     fun onWifi(): Boolean
 
     suspend fun hasKey(): Boolean
+
+    /** Also gives the phone its own term for keys back ([KeyTerm]), which needs the permission: before it is revoked. */
     suspend fun forgetKey()
 
     /** The port behind the window with the code; `null` when nobody opened it in time. */
@@ -21,7 +23,7 @@ internal interface AdbDoor {
     /** The port that accepts the key; `null` when the phone did not announce it in time. */
     suspend fun entryPort(): Int?
 
-    /** Takes the permission to switch debugging and starts the helper, in place of an old one. */
+    /** Takes the permission to switch debugging, lifts the term of the key and starts the helper, in place of an old one. */
     suspend fun startHelper(port: Int): Entry
 
     enum class Entry { STARTED, KEY_REFUSED, FAILED }

@@ -59,7 +59,8 @@ class AdbHiddenScreenTest {
         }
         override fun onWifi() = wifi
         override suspend fun hasKey() = key
-        override suspend fun forgetKey() { key = false }
+        var termGivenBack = false
+        override suspend fun forgetKey() { key = false; termGivenBack = permission }
         override suspend fun pairingPort() = windowPort
         override suspend fun pair(port: Int, code: String) = (code == goodCode).also { key = it }
         override suspend fun entryPort(): Int? = if (!debuggingOn) null else if (ports.isEmpty()) 2 else ports.removeFirst()
@@ -204,6 +205,7 @@ class AdbHiddenScreenTest {
         assertEquals(HiddenScreenOutcome.REVOKED, screen.state.value.outcome)
         assertEquals(HiddenScreenRights.OFF, screen.state.value.rights)
         assertFalse(door.debuggingOn || door.key || door.permission)
+        assertTrue("the phone's term for keys needs the permission, so it goes back first", door.termGivenBack)
     }
 
     @Test fun `without a helper and Wi-Fi the key goes and the permission that stays is named`() = runTest {

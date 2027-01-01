@@ -35,6 +35,8 @@ internal class PhoneDoor(private val context: Context, private val secrets: Secu
     /** Lazy: Kadb and Bouncy Castle are not loaded for a launcher that never uses them. */
     private val keys: KadbCert by lazy { KadbCert.also { it.configure(SecretKeyStore(secrets)) } }
 
+    private val term = KeyTerm(context.contentResolver, secrets)
+
     override val supported: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
 
     override val debuggingOn: Boolean get() = Settings.Global.getInt(context.contentResolver, WIRELESS_DEBUGGING, 0) == 1
@@ -53,6 +55,7 @@ internal class PhoneDoor(private val context: Context, private val secrets: Secu
     override suspend fun hasKey(): Boolean = (secrets.get(KEY) as? OperationResult.Success)?.value != null
 
     override suspend fun forgetKey() {
+        if (maySwitch()) term.giveBack()
         withContext(Dispatchers.IO) { runCatching { keys.clear() } }
     }
 
@@ -80,6 +83,7 @@ internal class PhoneDoor(private val context: Context, private val secrets: Secu
             keys.ensureReady()
             Kadb.create(LOCALHOST, port, CONNECT_MS, ANSWER_MS).use { adb ->
                 adb.shell("pm grant ${context.packageName} ${Manifest.permission.WRITE_SECURE_SETTINGS}")
+                if (maySwitch()) term.lift()
                 adb.shell(helperCommand(context.packageName, context.applicationInfo.sourceDir))
             }
             AdbDoor.Entry.STARTED
