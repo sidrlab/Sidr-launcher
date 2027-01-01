@@ -103,7 +103,7 @@
     <string name="settings_hidden_screen_title">Görünmeyen ekran</string>
     <string name="settings_hidden_screen_unsupported">Android 12 veya daha yenisi gerekir.</string>
     <string name="settings_hidden_screen_off">Kapalı.</string>
-    <string name="settings_hidden_screen_away">Açık, ama izinler şu anda yok: yeniden başlatmadan sonra böyle olur. Wi-Fi olunca Sidr onları kendisi geri getirmeyi dener. Olmazsa “Dene”ye dokunun.</string>
+    <string name="settings_hidden_screen_away">Açık, ama izinler şu anda yok: yeniden başlatmadan sonra böyle olur. Wi-Fi olunca Sidr onları kendisi geri getirmeyi dener. Olmazsa “Dene”ye dokunun. Telefon ağı sorunca “Bu ağda her zaman izin ver”i işaretleyin.</string>
     <string name="settings_hidden_screen_on">Açık.</string>
     <string name="settings_hidden_screen_enable">Aç</string>
     <string name="settings_hidden_screen_check">Dene</string>
@@ -114,7 +114,7 @@
     <string name="settings_hidden_screen_enter_code">Kodu gir</string>
     <string name="settings_hidden_screen_code_hint">6 rakam</string>
     <string name="settings_hidden_screen_notifications_off">Kod Sidr bildirimine girilir, çalışma da oradan durdurulur. Sidr bildirimlerine izin verin ve yeniden deneyin.</string>
-    <string name="settings_hidden_screen_steps">1. “Geliştirici seçenekleri”nde “USB hata ayıklama” kapalıysa açın. Kablo gerekmez.\n2. Aynı yerde “Kablosuz hata ayıklama”yı açın ve ağınız için izin verin.\n3. Onu açıp kodla eşlemeyi seçin.\n4. 6 rakamı Sidr bildirimine girin. Kod penceresini kapatmayın.</string>
+    <string name="settings_hidden_screen_steps">1. “Geliştirici seçenekleri”nde “USB hata ayıklama” kapalıysa açın. Kablo gerekmez.\n2. Aynı yerde “Kablosuz hata ayıklama”yı açın ve telefon ağı sorunca “Bu ağda her zaman izin ver”i işaretleyin: yoksa yeniden başlatmadan sonra izinler kendiliğinden geri gelmez.\n3. Onu açıp kodla eşlemeyi seçin.\n4. 6 rakamı Sidr bildirimine girin. Kod penceresini kapatmayın.</string>
     <string name="settings_hidden_screen_steps_hint">“Geliştirici seçenekleri” yok mu? Telefon ayarlarında “Yapım numarası”nı bulup yedi kez dokunun.</string>
     <string name="settings_hidden_screen_waiting_window">Kod penceresi bekleniyor.</string>
     <string name="settings_hidden_screen_waiting_code">Kod penceresindeki 6 rakamı girin.</string>
@@ -128,7 +128,7 @@
     <string name="settings_hidden_screen_no_code">Kod gelmedi. “Aç”a dokunup yeniden deneyin.</string>
     <string name="settings_hidden_screen_code_refused">Kod uymadı. Penceredeki 6 rakamı bir daha girin.</string>
     <string name="settings_hidden_screen_no_wifi">Wi-Fi yok. Bağlanıp yeniden deneyin.</string>
-    <string name="settings_hidden_screen_network_not_allowed">Telefon bu Wi-Fi ağında hata ayıklamaya izin vermedi. Yeniden deneyin ve sorduğunda kabul edin.</string>
+    <string name="settings_hidden_screen_network_not_allowed">Telefon bu Wi-Fi ağında hata ayıklamaya izin vermedi. Yeniden deneyin; sorduğunda “Bu ağda her zaman izin ver”i işaretleyip kabul edin.</string>
     <string name="settings_hidden_screen_key_forgotten">Telefon Sidr anahtarını artık kabul etmiyor. Görünmeyen ekranı yeniden açın.</string>
     <string name="settings_hidden_screen_not_connected">Bağlanılamadı. Yeniden deneyin.</string>
     <string name="settings_hidden_screen_usb_off">“USB hata ayıklama” kapalı. O olmadan telefon Sidr yardımcısını durdurur. Açıp yeniden deneyin.</string>

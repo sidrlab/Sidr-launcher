@@ -114,7 +114,7 @@
     <string name="settings_hidden_screen_title">Hidden screen</string>
     <string name="settings_hidden_screen_unsupported">It needs Android 12 or newer.</string>
     <string name="settings_hidden_screen_off">It is off.</string>
-    <string name="settings_hidden_screen_away">It is on, but the rights are not here now: this happens after a restart. When there is Wi-Fi, Sidr will try to bring them back by itself. If it did not work, tap “Check”.</string>
+    <string name="settings_hidden_screen_away">It is on, but the rights are not here now: this happens after a restart. When there is Wi-Fi, Sidr will try to bring them back by itself. If it did not work, tap “Check”. The phone will ask about the network: tick “Always allow on this network”.</string>
     <string name="settings_hidden_screen_on">It is on.</string>
     <string name="settings_hidden_screen_enable">Turn on</string>
     <string name="settings_hidden_screen_check">Check</string>
@@ -125,7 +125,7 @@
     <string name="settings_hidden_screen_enter_code">Enter the code</string>
     <string name="settings_hidden_screen_code_hint">6 digits</string>
     <string name="settings_hidden_screen_notifications_off">The code is entered in Sidr’s notification, and the work is stopped from it. Allow Sidr notifications and try again.</string>
-    <string name="settings_hidden_screen_steps">1. In “Developer options” turn on “USB debugging”, if it is off. No cable is needed.\n2. There, turn on “Wireless debugging” and allow it for your network.\n3. Open it and choose pairing with a code.\n4. Enter the 6 digits in Sidr’s notification. Do not close the window with the code.</string>
+    <string name="settings_hidden_screen_steps">1. In “Developer options” turn on “USB debugging”, if it is off. No cable is needed.\n2. There, turn on “Wireless debugging” and, when the phone asks about the network, tick “Always allow on this network”: otherwise the rights will not come back by themselves after a restart.\n3. Open it and choose pairing with a code.\n4. Enter the 6 digits in Sidr’s notification. Do not close the window with the code.</string>
     <string name="settings_hidden_screen_steps_hint">No “Developer options”? In the phone’s settings find “Build number” and tap it seven times.</string>
     <string name="settings_hidden_screen_waiting_window">Waiting for the window with the code.</string>
     <string name="settings_hidden_screen_waiting_code">Enter the 6 digits from the window with the code.</string>
@@ -139,7 +139,7 @@
     <string name="settings_hidden_screen_no_code">The code did not come. Tap “Turn on” and try again.</string>
     <string name="settings_hidden_screen_code_refused">The code did not fit. Enter the 6 digits from the window once more.</string>
     <string name="settings_hidden_screen_no_wifi">There is no Wi-Fi. Connect to it and try again.</string>
-    <string name="settings_hidden_screen_network_not_allowed">The phone did not allow debugging in this Wi-Fi network. Try again and agree when it asks.</string>
+    <string name="settings_hidden_screen_network_not_allowed">The phone did not allow debugging in this Wi-Fi network. Try again, and when it asks, tick “Always allow on this network” and agree.</string>
     <string name="settings_hidden_screen_key_forgotten">The phone no longer accepts Sidr’s key. Turn the hidden screen on again.</string>
     <string name="settings_hidden_screen_not_connected">It did not connect. Try again.</string>
     <string name="settings_hidden_screen_usb_off">“USB debugging” is off. Without it the phone stops Sidr’s helper. Turn it on and try again.</string>
