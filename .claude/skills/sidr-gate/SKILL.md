@@ -12,6 +12,7 @@ green full gate and prints the scoped command to run and whether the full gate i
 
 | Moment | Run |
 |---|---|
+| Only the wording of `strings*.xml` changed (owner, 2027-01-01) | none: the slice's full gate covers it |
 | Code written, a review wave fixed, a phone finding fixed; documents changed | the scoped command `--owed` prints |
 | The owner has accepted the slice, and `--owed` says `FULL GATE OWED` | the full gate, once |
 | A theme's branch is about to be merged into `master` | the full gate, whatever `--owed` says, and `:app:assembleRelease` |

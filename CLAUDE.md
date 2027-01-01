@@ -36,7 +36,7 @@ big for a session is split.
 
 | Class | What | Tests | Review |
 |---|---|---|---|
-| **А — small** | comments, documents, imports, renames | none new; comments only → `tools/comment-only-diff.sh <base>` | none |
+| **А — small** | comments, documents, imports, renames, wording on the screen | none new; comments only → `tools/comment-only-diff.sh <base>`; wording only → no run at all | none |
 | **Б — behaviour** | UI, logic outside class В | two or three scenarios per item of the list; a new or rebuilt screen — one test that it renders with realistic data | `reviewer` |
 | **В — dangerous** | card, consent, egress, doctrine, migrations, deleting guarded code, lifecycle / coroutines, a closed sum with exhaustive `when`s in several modules, the gate itself | every refusal path, and one batch of mutations (skill `sidr-mutation-batch`) | `reviewer-deep` |
 
