@@ -3,24 +3,30 @@
 > Следующий шаг, с чего его начать, открытые вопросы. Переписывает закрывающая сессия; не длиннее экрана. Что принято и каким
 > гейтом — [`current-status.md`](current-status.md). Прежние передачи — история git этого файла и `docs-archive-2026-12-30`.
 
-## Дальше (на 2026-12-31): две пробы, потом срез 1 темы A2 / A3 — прочитать в чате
+## Дальше (на 2027-01-01): код среза 1 темы A2 / A3 — прочитать в чате
 
-Ветка `a2-a3-context`, класс В. [Спека](../docs/specs/2026-12-31-agent-context-memory-design.md) переписана после пробы и принята; слова —
-[`GLOSSARY.md`](../GLOSSARY.md). Кода Sidr нет.
+Ветка `a2-a3-context`, класс В. Обе пробы сделаны, ADR до кода написан. Кода Sidr нет.
 
-1. **Проба отправки:** нажать «Отправить» в «Избранном» Плюса и в чате с собой в WhatsApp, больше нигде. Сейчас проба отправить не может
-   (`ProbeScreen.tap`): шаг добавить отдельно, со сверкой заголовка чата и текста в поле.
-2. **Проба локальной модели** (LiteRT-LM) на выдуманных сообщениях: «о чём пишет», «есть ли срочное», «придумай ответ»; скорость, память, русский.
-3. **ADR до кода:** решения 12, 13, 15 спеки и показ новых инструментов модели (`BridgeFilter.ANDROID_OFFERED_LEVELS`).
-4. **Список поведения** среза 1 владельцу, потом код. Схема базы станет 8: до установки — копия базы.
+1. **Список поведения принят 2027-01-01** — [спека](../docs/specs/2026-12-31-agent-context-memory-design.md), §6, срез 1. Переспрашивать не нужно. Отправка по просьбе —
+   срез 2, сразу следом.
+2. **Начать с кода.** Решения — [ADR](../docs/adr/2027-01-01-app-screen-by-written-path.md), слова — [`GLOSSARY.md`](../GLOSSARY.md). Схема базы станет 8: до установки — копия базы.
+   Не влезает в сессию — делить: сначала заход и карточка, потом люди и настройки.
 
-**Приложение-проба** — `~/.cache/sidr-notif-probe`, на телефоне `com.sidr.notifprobe` («Sidr: проба»); сборка — `./gradlew -p` с JDK 17, журнал без имён и
-текстов — `adb shell run-as com.sidr.notifprobe cat files/probe.log`. Удаляет его владелец. Что она узнала для кода:
+**С чего начать читать:** `ToolLevel.kt`, `ToolDescriptor.kt`, `AgentSession.kt` (`RuntimeBudget`), `BridgeOffering.kt` в `:domain`; `Tier0IntentToolSource.kt` и
+`Tier0IntentToolWorker.kt` как образец источника, `AuthoredToolDescriptions.kt`, `CatalogArgumentSorts.kt`, `AppSortResolver.kt`, `SidrDatabase.kt` в `:data:repository`;
+`BridgeProvidesModule.kt` в `:app`.
 
-- WhatsApp: `entry`, `send`, `message_text`; `status` есть только у своих сообщений; подсказка пустого поля приходит как текст, без `isShowingHintText`.
-- Плюс: id нет; строка чата не `isClickable`, нужен `dispatchGesture`; сразу после открытия список сообщений бывает пуст — ждать.
+**Приложение-проба экрана** — `~/.cache/sidr-notif-probe`, на телефоне `com.sidr.notifprobe` («Sidr: проба»); код пути — `ProbeScreen.kt`. Сборка — `./gradlew -p` с JDK 17,
+журнал без имён и текстов — `adb shell run-as com.sidr.notifprobe cat files/probe.log`. Что она узнала для кода:
+
+- WhatsApp: `entry`, `send`, `message_text`, `fab` (новый чат), `conversation_contact_name`, `conversation_contact_status`; `status` есть только у своих сообщений;
+  подсказка пустого поля приходит как текст, без `isShowingHintText`. Строка списка бывает номером, а заголовок именем; «(Вы)» — в строке под заголовком.
+- Плюс: id нет; строка чата не `isClickable`, нужен `dispatchGesture`, а «Отправить» отвечает на `ACTION_CLICK`; сразу после открытия список сообщений
+  бывает пуст — ждать.
 - Шаг движка живёт 10 с, вся проба шла до 26 — путь делится на шаги.
-- Поле ответа в уведомлении проба запишет сама, когда придёт обычное сообщение.
+
+**К срезу 5:** проба модели — `~/.cache/sidr-lm-probe` (`com.sidr.lmprobe`), файлы моделей и проверка русского `quality.py` — `~/.cache/sidr-local-model`. Итог — спека, §3 и §5.
+Gemma 4 E2B владелец оставил на телефоне: `/data/local/tmp/llm`, не удалять. Приложения-пробы с телефона удаляет он.
 
 ## За владельцем на GitHub
 
