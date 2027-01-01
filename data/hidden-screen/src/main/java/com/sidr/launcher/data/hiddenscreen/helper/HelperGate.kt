@@ -43,6 +43,10 @@ internal class HelperGate(private val sidrUid: Int, private val screen: Screen) 
         }
     }
 
+    /** Waits for a command in progress: a screen that is just being made would otherwise outlive the one who asked for it. */
+    @Synchronized
+    fun sidrGone() = screen.close()
+
     private fun open(app: String?): HelperAnswer = when {
         app == null || app !in APPS -> HelperAnswer.REFUSED
         screen.keyboardOpen() -> HelperAnswer.KEYBOARD_OPEN

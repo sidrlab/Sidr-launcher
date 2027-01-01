@@ -70,11 +70,40 @@ class HiddenScreenSettingsTest {
         said(R.string.settings_hidden_screen_notifications_off)
     }
 
+    @Test fun `without notifications there is nowhere to type the code, and the rights are not asked for`() {
+        shadowOf(context.getSystemService(NotificationManager::class.java)).setNotificationsEnabled(false)
+        show(HiddenScreenState(HiddenScreenRights.OFF))
+        tap(R.string.settings_hidden_screen_enable)
+        assertEquals(emptyList<String>(), done)
+    }
+
     @Test fun `while the code is awaited, the steps are here`() {
-        show(HiddenScreenState(HiddenScreenRights.OFF, HiddenScreenActivity.WaitingForCodeWindow, HiddenScreenOutcome.CODE_REFUSED))
+        show(HiddenScreenState(HiddenScreenRights.OFF, HiddenScreenActivity.WaitingForCode, HiddenScreenOutcome.CODE_REFUSED))
         said(R.string.settings_hidden_screen_code_refused)
         said(R.string.settings_hidden_screen_steps)
         buttonsAre(R.string.settings_hidden_screen_open_settings, R.string.settings_hidden_screen_stop)
+    }
+
+    @Test fun `a permission that stayed is named, and turning on is the way to take it back`() {
+        show(HiddenScreenState(HiddenScreenRights.PERMISSION_LEFT))
+        said(R.string.settings_hidden_screen_permission_left)
+        buttonsAre(R.string.settings_hidden_screen_enable)
+    }
+
+    @Test fun `debugging over USB that is off is said together with the way to it`() {
+        show(HiddenScreenState(HiddenScreenRights.OFF, outcome = HiddenScreenOutcome.USB_DEBUGGING_OFF))
+        said(R.string.settings_hidden_screen_usb_off)
+        buttonsAre(R.string.settings_hidden_screen_open_settings, R.string.settings_hidden_screen_enable)
+    }
+
+    @Test fun `a phone that cannot do it is offered nothing`() {
+        show(HiddenScreenState(HiddenScreenRights.UNSUPPORTED))
+        buttonsAre()
+    }
+
+    @Test fun `a revocation has nothing to press`() {
+        show(HiddenScreenState(HiddenScreenRights.ON, HiddenScreenActivity.Revoking))
+        buttonsAre()
     }
 
     @Test fun `after a restart the missing rights are named, and can be called or taken back`() {

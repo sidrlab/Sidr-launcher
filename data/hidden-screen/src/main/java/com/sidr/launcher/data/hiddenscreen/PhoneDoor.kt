@@ -28,6 +28,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.net.NetworkInterface
+import javax.net.ssl.SSLProtocolException
 
 /** [AdbDoor] over Android's settings, its service discovery and Kadb. Neither the code nor the key is ever logged. */
 internal class PhoneDoor(private val context: Context, private val secrets: SecureSecretStore) : AdbDoor {
@@ -37,9 +38,11 @@ internal class PhoneDoor(private val context: Context, private val secrets: Secu
 
     private val term = KeyTerm(context.contentResolver, secrets)
 
-    override val supported: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+    override val supported: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
     override val debuggingOn: Boolean get() = Settings.Global.getInt(context.contentResolver, WIRELESS_DEBUGGING, 0) == 1
+
+    override val usbDebuggingOn: Boolean get() = Settings.Global.getInt(context.contentResolver, Settings.Global.ADB_ENABLED, 0) == 1
 
     override fun turnDebugging(on: Boolean): Boolean =
         maySwitch() && Settings.Global.putInt(context.contentResolver, WIRELESS_DEBUGGING, if (on) 1 else 0)
@@ -48,8 +51,10 @@ internal class PhoneDoor(private val context: Context, private val secrets: Secu
         context.checkSelfPermission(Manifest.permission.WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED
 
     override fun onWifi(): Boolean {
-        val network = context.getSystemService(ConnectivityManager::class.java)
-        return network.getNetworkCapabilities(network.activeNetwork)?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true
+        val networks = context.getSystemService(ConnectivityManager::class.java)
+        // All of them: a Wi-Fi without internet is not the active one, and the phone's own `adb` needs no internet.
+        @Suppress("DEPRECATION")
+        return networks.allNetworks.any { networks.getNetworkCapabilities(it)?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true }
     }
 
     override suspend fun hasKey(): Boolean = (secrets.get(KEY) as? OperationResult.Success)?.value != null
@@ -72,8 +77,6 @@ internal class PhoneDoor(private val context: Context, private val secrets: Secu
             throw e
         } catch (e: Exception) {
             Log.w(TAG, "pairing failed: ${e.javaClass.simpleName}")
-            // A key the phone never accepted must not look like rights that were given.
-            runCatching { keys.clear() }
             false
         }
     }
@@ -83,17 +86,17 @@ internal class PhoneDoor(private val context: Context, private val secrets: Secu
             keys.ensureReady()
             Kadb.create(LOCALHOST, port, CONNECT_MS, ANSWER_MS).use { adb ->
                 adb.shell("pm grant ${context.packageName} ${Manifest.permission.WRITE_SECURE_SETTINGS}")
-                if (maySwitch()) term.lift()
+                // Some phones keep this permission from `adb` as well; without it debugging could never be turned off again.
+                if (!maySwitch()) return@withContext AdbDoor.Entry.NO_PERMISSION
+                term.lift()
                 adb.shell(helperCommand(context.packageName, context.applicationInfo.sourceDir))
             }
             AdbDoor.Entry.STARTED
         } catch (e: CancellationException) {
             throw e
-        } catch (_: AdbPairAuthException) {
-            AdbDoor.Entry.KEY_REFUSED
         } catch (e: Exception) {
             Log.w(TAG, "the entry failed: ${e.javaClass.simpleName}")
-            AdbDoor.Entry.FAILED
+            if (keyRefused(e)) AdbDoor.Entry.KEY_REFUSED else AdbDoor.Entry.FAILED
         }
     }
 
@@ -162,3 +165,10 @@ internal class PhoneDoor(private val context: Context, private val secrets: Secu
                 "${HiddenScreenHelper::class.java.name} $sidr '$apk' > /dev/null 2>&1 &"
     }
 }
+
+/**
+ * The phone refuses an unknown key only after the handshake. There Kadb 2.2.0 passes on what Conscrypt throws;
+ * its own exception covers the handshake alone.
+ */
+internal fun keyRefused(e: Throwable): Boolean =
+    generateSequence(e) { it.cause }.any { it is AdbPairAuthException || it is SSLProtocolException }

@@ -101,9 +101,9 @@
     <string name="settings_chat_memory_failed">Bu cihazdaki bellek okunamadı veya kaydedilemedi.</string>
 
     <string name="settings_hidden_screen_title">Görünmeyen ekran</string>
-    <string name="settings_hidden_screen_unsupported">Android 11 veya daha yenisi gerekir.</string>
+    <string name="settings_hidden_screen_unsupported">Android 12 veya daha yenisi gerekir.</string>
     <string name="settings_hidden_screen_off">Kapalı.</string>
-    <string name="settings_hidden_screen_away">Açık, ama izinler şu anda yok: yeniden başlatmadan sonra böyle olur. Wi-Fi olunca kendiliğinden geri gelirler. Beklememek için “Dene”ye dokunun.</string>
+    <string name="settings_hidden_screen_away">Açık, ama izinler şu anda yok: yeniden başlatmadan sonra böyle olur. Wi-Fi olunca Sidr onları kendisi geri getirmeyi dener. Olmazsa “Dene”ye dokunun.</string>
     <string name="settings_hidden_screen_on">Açık.</string>
     <string name="settings_hidden_screen_enable">Aç</string>
     <string name="settings_hidden_screen_check">Dene</string>
@@ -114,7 +114,7 @@
     <string name="settings_hidden_screen_enter_code">Kodu gir</string>
     <string name="settings_hidden_screen_code_hint">6 rakam</string>
     <string name="settings_hidden_screen_notifications_off">Kod Sidr bildirimine girilir, çalışma da oradan durdurulur. Sidr bildirimlerine izin verin ve yeniden deneyin.</string>
-    <string name="settings_hidden_screen_steps">1. “Geliştirici seçenekleri”nde “Kablosuz hata ayıklama”yı açın ve ağınız için izin verin.\n2. Onu açıp kodla eşlemeyi seçin.\n3. 6 rakamı Sidr bildirimine girin. Kod penceresini kapatmayın.</string>
+    <string name="settings_hidden_screen_steps">1. “Geliştirici seçenekleri”nde “USB hata ayıklama” kapalıysa açın. Kablo gerekmez.\n2. Aynı yerde “Kablosuz hata ayıklama”yı açın ve ağınız için izin verin.\n3. Onu açıp kodla eşlemeyi seçin.\n4. 6 rakamı Sidr bildirimine girin. Kod penceresini kapatmayın.</string>
     <string name="settings_hidden_screen_steps_hint">“Geliştirici seçenekleri” yok mu? Telefon ayarlarında “Yapım numarası”nı bulup yedi kez dokunun.</string>
     <string name="settings_hidden_screen_waiting_window">Kod penceresi bekleniyor.</string>
     <string name="settings_hidden_screen_waiting_code">Kod penceresindeki 6 rakamı girin.</string>
@@ -126,15 +126,18 @@
     <string name="settings_hidden_screen_stage_open">Görünmeyen ekranda açık. Sizin ekranınızda bir şey değişmiyor.</string>
     <string name="settings_hidden_screen_enabled">Tamam: görünmeyen ekran açık.</string>
     <string name="settings_hidden_screen_no_code">Kod gelmedi. “Aç”a dokunup yeniden deneyin.</string>
-    <string name="settings_hidden_screen_code_refused">Kod uymadı. Yeni kod penceresini açın.</string>
+    <string name="settings_hidden_screen_code_refused">Kod uymadı. Penceredeki 6 rakamı bir daha girin.</string>
     <string name="settings_hidden_screen_no_wifi">Wi-Fi yok. Bağlanıp yeniden deneyin.</string>
     <string name="settings_hidden_screen_network_not_allowed">Telefon bu Wi-Fi ağında hata ayıklamaya izin vermedi. Yeniden deneyin ve sorduğunda kabul edin.</string>
     <string name="settings_hidden_screen_key_forgotten">Telefon Sidr anahtarını artık kabul etmiyor. Görünmeyen ekranı yeniden açın.</string>
     <string name="settings_hidden_screen_not_connected">Bağlanılamadı. Yeniden deneyin.</string>
+    <string name="settings_hidden_screen_usb_off">“USB hata ayıklama” kapalı. O olmadan telefon Sidr yardımcısını durdurur. Açıp yeniden deneyin.</string>
+    <string name="settings_hidden_screen_permission_refused">Telefon Sidr’e gereken izni vermedi. Kablosuz hata ayıklama açık kaldı: telefon ayarlarından kapatın.</string>
     <string name="settings_hidden_screen_shown">Uygulama artık sizin ekranınızda.</string>
+    <string name="settings_hidden_screen_not_shown">Uygulama sizin ekranınıza taşınamadı.</string>
     <string name="settings_hidden_screen_stopped">Durduruldu.</string>
     <string name="settings_hidden_screen_time_is_up">Çalışıyor: uygulama bir dakika görünmeyen ekranda kaldı ve kapatıldı.</string>
     <string name="settings_hidden_screen_did_not_open">Olmadı: uygulama görünmeyen ekranda açılmadı.</string>
     <string name="settings_hidden_screen_helper_gone">Olmadı: Sidr yardımcısı durdu. Yeniden deneyin.</string>
-    <string name="settings_hidden_screen_revoked">Geri alındı: yardımcı, anahtar ve izin artık yok.</string>
+    <string name="settings_hidden_screen_revoked">Geri alındı: yardımcı, anahtar ve izin artık yok. “Sidr” satırı telefonun kablosuz hata ayıklama listesinde kalabilir: anahtar olmadan hiçbir işe yaramaz.</string>
 </resources>

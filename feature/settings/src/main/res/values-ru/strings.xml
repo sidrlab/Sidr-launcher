@@ -101,9 +101,9 @@
     <string name="settings_chat_memory_failed">Не удалось прочитать или сохранить память на этом устройстве.</string>
 
     <string name="settings_hidden_screen_title">Невидимый экран</string>
-    <string name="settings_hidden_screen_unsupported">Нужен Android 11 или новее.</string>
+    <string name="settings_hidden_screen_unsupported">Нужен Android 12 или новее.</string>
     <string name="settings_hidden_screen_off">Выключен.</string>
-    <string name="settings_hidden_screen_away">Включён, но прав сейчас нет: так бывает после перезагрузки. Они вернутся сами, когда будет Wi-Fi. Чтобы не ждать, нажмите «Проверить».</string>
+    <string name="settings_hidden_screen_away">Включён, но прав сейчас нет: так бывает после перезагрузки. Когда будет Wi-Fi, Sidr попробует вернуть их сам. Если не вышло, нажмите «Проверить».</string>
     <string name="settings_hidden_screen_on">Включён.</string>
     <string name="settings_hidden_screen_enable">Включить</string>
     <string name="settings_hidden_screen_check">Проверить</string>
@@ -114,7 +114,7 @@
     <string name="settings_hidden_screen_enter_code">Ввести код</string>
     <string name="settings_hidden_screen_code_hint">6 цифр</string>
     <string name="settings_hidden_screen_notifications_off">Код вводится в уведомлении Sidr, из него же останавливается работа. Разрешите Sidr уведомления и попробуйте ещё раз.</string>
-    <string name="settings_hidden_screen_steps">1. В «Параметрах разработчика» включите «Отладку по Wi-Fi» и разрешите её для своей сети.\n2. Откройте её и выберите подключение с помощью кода.\n3. Введите 6 цифр в уведомление Sidr. Окно с кодом не закрывайте.</string>
+    <string name="settings_hidden_screen_steps">1. В «Параметрах разработчика» включите «Отладку по USB», если она выключена. Кабель не нужен.\n2. Там же включите «Отладку по Wi-Fi» и разрешите её для своей сети.\n3. Откройте её и выберите подключение с помощью кода.\n4. Введите 6 цифр в уведомление Sidr. Окно с кодом не закрывайте.</string>
     <string name="settings_hidden_screen_steps_hint">Нет «Параметров разработчика»? Найдите в настройках телефона «Номер сборки» и нажмите на него семь раз.</string>
     <string name="settings_hidden_screen_waiting_window">Жду окно с кодом.</string>
     <string name="settings_hidden_screen_waiting_code">Введите 6 цифр из окна с кодом.</string>
@@ -126,15 +126,18 @@
     <string name="settings_hidden_screen_stage_open">Открыто на невидимом экране. На вашем ничего не меняется.</string>
     <string name="settings_hidden_screen_enabled">Готово: невидимый экран включён.</string>
     <string name="settings_hidden_screen_no_code">Не дождался кода. Нажмите «Включить» и попробуйте ещё раз.</string>
-    <string name="settings_hidden_screen_code_refused">Код не подошёл. Откройте окно с новым кодом.</string>
+    <string name="settings_hidden_screen_code_refused">Код не подошёл. Введите 6 цифр из окна ещё раз.</string>
     <string name="settings_hidden_screen_no_wifi">Нет Wi-Fi. Подключитесь к нему и попробуйте ещё раз.</string>
     <string name="settings_hidden_screen_network_not_allowed">Телефон не разрешил отладку в этой сети Wi-Fi. Попробуйте ещё раз и согласитесь, когда он спросит.</string>
     <string name="settings_hidden_screen_key_forgotten">Телефон больше не принимает ключ Sidr. Включите невидимый экран заново.</string>
     <string name="settings_hidden_screen_not_connected">Не получилось подключиться. Попробуйте ещё раз.</string>
+    <string name="settings_hidden_screen_usb_off">«Отладка по USB» выключена. Без неё телефон останавливает помощника Sidr. Включите её и попробуйте ещё раз.</string>
+    <string name="settings_hidden_screen_permission_refused">Телефон не дал Sidr нужное разрешение. Отладка по Wi-Fi осталась включённой: выключите её в настройках телефона.</string>
     <string name="settings_hidden_screen_shown">Приложение теперь на вашем экране.</string>
+    <string name="settings_hidden_screen_not_shown">Не получилось перенести приложение на ваш экран.</string>
     <string name="settings_hidden_screen_stopped">Остановлено.</string>
     <string name="settings_hidden_screen_time_is_up">Получилось: приложение минуту было на невидимом экране и закрыто.</string>
     <string name="settings_hidden_screen_did_not_open">Не получилось: приложение не открылось на невидимом экране.</string>
     <string name="settings_hidden_screen_helper_gone">Не получилось: помощник Sidr остановился. Попробуйте ещё раз.</string>
-    <string name="settings_hidden_screen_revoked">Отозвано: помощника, ключа и разрешения больше нет.</string>
+    <string name="settings_hidden_screen_revoked">Отозвано: помощника, ключа и разрешения больше нет. Строка «Sidr» может остаться в списке отладки по Wi-Fi: без ключа она ничего не даёт.</string>
 </resources>

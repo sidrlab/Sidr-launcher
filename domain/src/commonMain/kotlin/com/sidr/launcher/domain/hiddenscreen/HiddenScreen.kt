@@ -41,9 +41,12 @@ data class HiddenScreenState(
 )
 
 enum class HiddenScreenRights {
-    /** The phone is older than Android 11. */
+    /** The phone is older than Android 12. */
     UNSUPPORTED,
     OFF,
+
+    /** Off, but the permission to change the phone's settings has stayed: only the helper can take it back. */
+    PERMISSION_LEFT,
 
     /** Given, but the helper is not running: the phone restarted and has not been on Wi-Fi since. */
     AWAY,
@@ -72,19 +75,23 @@ enum class HiddenScreenOutcome {
     CODE_REFUSED,
     NO_WIFI,
 
+    /** Without it the phone ends the helper as soon as wireless debugging is off. */
+    USB_DEBUGGING_OFF,
+
     /** The phone did not let debugging on in this Wi-Fi network. */
     NETWORK_NOT_ALLOWED,
 
     /** The phone no longer accepts Sidr's key: the rights have to be given again. */
     KEY_FORGOTTEN,
     NOT_CONNECTED,
+
+    /** The phone did not give the permission to change its settings, so wireless debugging has stayed on. */
+    PERMISSION_REFUSED,
     SHOWN,
+    NOT_SHOWN,
     STOPPED,
     TIME_IS_UP,
     DID_NOT_OPEN,
     HELPER_GONE,
     REVOKED,
-
-    /** The key and the helper are gone, the permission to change the phone's settings is not. */
-    REVOKED_EXCEPT_PERMISSION,
 }

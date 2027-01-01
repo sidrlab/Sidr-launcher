@@ -40,6 +40,7 @@ import com.sidr.launcher.core.ui.primitive.SidrTextRole
 import com.sidr.launcher.core.ui.theme.SidrTheme
 import com.sidr.launcher.core.ui.theme.Spacing
 import com.sidr.launcher.domain.hiddenscreen.HiddenScreenActivity
+import com.sidr.launcher.domain.hiddenscreen.HiddenScreenOutcome
 import com.sidr.launcher.domain.hiddenscreen.HiddenScreenRights
 import com.sidr.launcher.domain.hiddenscreen.HiddenScreenState
 import com.sidr.launcher.domain.hiddenscreen.WorkStage
@@ -130,7 +131,8 @@ internal fun HiddenScreenContent(
                 SidrText(sidrString(R.string.settings_hidden_screen_notifications_off), SidrTextRole.PROVENANCE, color = SidrTheme.colors.danger)
             }
 
-            if (now == HiddenScreenActivity.WaitingForCodeWindow || now == HiddenScreenActivity.WaitingForCode) {
+            val waiting = now == HiddenScreenActivity.WaitingForCodeWindow || now == HiddenScreenActivity.WaitingForCode
+            if (waiting || state.outcome == HiddenScreenOutcome.USB_DEBUGGING_OFF) {
                 SidrText(sidrString(R.string.settings_hidden_screen_steps), SidrTextRole.HUMAN_BODY)
                 SidrText(sidrString(R.string.settings_hidden_screen_steps_hint), SidrTextRole.PROVENANCE)
                 SidrPrimaryButton(sidrString(R.string.settings_hidden_screen_open_settings), { context.openDebugging() }, wide)
@@ -141,7 +143,8 @@ internal fun HiddenScreenContent(
             when {
                 now == HiddenScreenActivity.Revoking || rights == HiddenScreenRights.UNSUPPORTED -> Unit
                 now != null -> SidrSecondaryButton(sidrString(R.string.settings_hidden_screen_stop), onStop, wide)
-                rights == HiddenScreenRights.OFF -> SidrPrimaryButton(sidrString(R.string.settings_hidden_screen_enable), enable, wide)
+                rights == HiddenScreenRights.OFF || rights == HiddenScreenRights.PERMISSION_LEFT ->
+                    SidrPrimaryButton(sidrString(R.string.settings_hidden_screen_enable), enable, wide)
                 else -> {
                     SidrPrimaryButton(sidrString(R.string.settings_hidden_screen_check), check, wide)
                     SidrDestructiveButton(sidrString(R.string.settings_hidden_screen_revoke), onRevoke, wide)

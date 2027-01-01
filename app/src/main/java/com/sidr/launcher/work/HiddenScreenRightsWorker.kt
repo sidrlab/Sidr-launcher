@@ -3,6 +3,7 @@ package com.sidr.launcher.work
 import android.content.Context
 import android.net.NetworkCapabilities
 import android.net.NetworkRequest
+import android.provider.Settings
 import androidx.hilt.work.HiltWorker
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
@@ -29,24 +30,27 @@ class HiddenScreenRightsWorker @AssistedInject constructor(
     override suspend fun doWork(): Result = afterAttempt(hidden.restore(), runAttemptCount)
 
     companion object {
-        private const val UNIQUE_NAME = "sidr_hidden_screen_rights"
+        private const val UNIQUE_NAME = "sidr_hidden_screen_rights_"
 
         /** A helper that outlived Sidr's process comes by itself within a second or two. */
         private const val MEET_MS = 3_000L
-        private const val ATTEMPTS = 3
+        private const val ATTEMPTS = 6
 
         /**
-         * Once for a process, not at every loss of the rights: a phone that keeps refusing would have its debugging
-         * switched on and off for ever.
+         * Once for a restart of the phone, or once a day, as long as WorkManager remembers finished work. Sidr's process starts
+         * many times a day, and in a network the person has not allowed every try makes the phone ask them.
          */
         suspend fun enqueueIfAway(context: Context, hidden: HiddenScreen) {
             delay(MEET_MS)
             if (hidden.state.first { it.rights != null }.rights != HiddenScreenRights.AWAY) return
+            val works = WorkManager.getInstance(context)
+            val name = UNIQUE_NAME + Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, 0)
+            if (works.getWorkInfosForUniqueWorkFlow(name).first().isNotEmpty()) return
             val wifi = NetworkRequest.Builder().addTransportType(NetworkCapabilities.TRANSPORT_WIFI).build()
             val request = OneTimeWorkRequestBuilder<HiddenScreenRightsWorker>()
                 .setConstraints(Constraints.Builder().setRequiredNetworkRequest(wifi, NetworkType.CONNECTED).build())
                 .build()
-            WorkManager.getInstance(context).enqueueUniqueWork(UNIQUE_NAME, ExistingWorkPolicy.KEEP, request)
+            works.enqueueUniqueWork(name, ExistingWorkPolicy.KEEP, request)
         }
 
         /** [attempt] is counted from zero. */

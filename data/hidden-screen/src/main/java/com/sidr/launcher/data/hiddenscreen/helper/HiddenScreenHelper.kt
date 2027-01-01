@@ -32,8 +32,8 @@ internal object HiddenScreenHelper {
         val (sidr, apk) = args
         Looper.prepareMainLooper()
         val shell = ShellContext(systemContext())
-        val screen = ShellScreen(shell, sidr)
-        val door = HelperDoor(HelperGate(shell.packageManager.getPackageUid(sidr, 0), screen))
+        val gate = HelperGate(shell.packageManager.getPackageUid(sidr, 0), ShellScreen(shell, sidr))
+        val door = HelperDoor(gate)
         val main = Handler(Looper.getMainLooper())
         val sidrProcess = SidrProcess(shell, sidr)
         var met = false
@@ -44,7 +44,7 @@ internal object HiddenScreenHelper {
                 if (!met) {
                     met = sidrProcess.meet(door) {
                         main.post {
-                            screen.close()
+                            gate.sidrGone()
                             met = false
                         }
                     }

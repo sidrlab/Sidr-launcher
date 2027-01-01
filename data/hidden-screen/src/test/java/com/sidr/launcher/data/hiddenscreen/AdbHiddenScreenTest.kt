@@ -13,7 +13,9 @@ import com.sidr.launcher.domain.hiddenscreen.HiddenScreenRights
 import com.sidr.launcher.domain.hiddenscreen.WorkStage
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -30,6 +32,7 @@ class AdbHiddenScreenTest {
     private val helper = MutableStateFlow<Helper?>(null)
     private val asked = mutableListOf<HelperCommand>()
     private var opening = { HelperAnswer.DONE }
+    private var showing = HelperAnswer.DONE
 
     private val living = Helper { command, _ ->
         asked += command
@@ -37,7 +40,11 @@ class AdbHiddenScreenTest {
             door.permission = false
             helper.value = null
         }
-        if (command == HelperCommand.OPEN) opening() else HelperAnswer.DONE
+        when (command) {
+            HelperCommand.OPEN -> opening()
+            HelperCommand.SHOW -> showing
+            else -> HelperAnswer.DONE
+        }
     }
 
     private inner class FakeDoor : AdbDoor {
@@ -50,6 +57,7 @@ class AdbHiddenScreenTest {
         var goodCode = "123456"
         var ports = ArrayDeque<Int?>()
         var entry = Entry.STARTED
+        var refusals = 0
         var networkAllowed = true
         var switches = mutableListOf<Boolean>()
 
@@ -59,14 +67,17 @@ class AdbHiddenScreenTest {
             return permission
         }
         override fun onWifi() = wifi
+        override var usbDebuggingOn = true
         override suspend fun hasKey() = key
         var termGivenBack = false
-        override suspend fun forgetKey() { key = false; termGivenBack = permission }
+        var whileForgetting: suspend () -> Unit = {}
+        override suspend fun forgetKey() { whileForgetting(); key = false; termGivenBack = permission }
         override suspend fun pairingPort() = windowPort
         var afterPairing: suspend () -> Unit = {}
         override suspend fun pair(port: Int, code: String) = (code == goodCode).also { key = it; afterPairing() }
         override suspend fun entryPort(): Int? = if (!debuggingOn) null else if (ports.isEmpty()) 2 else ports.removeFirst()
         override suspend fun startHelper(port: Int): Entry {
+            if (refusals-- > 0) return Entry.KEY_REFUSED
             if (entry == Entry.STARTED) { permission = true; helper.value = living }
             return entry
         }
@@ -97,14 +108,25 @@ class AdbHiddenScreenTest {
         assertFalse(door.debuggingOn)
     }
 
-    @Test fun `stopped just after the phone took the key, the rights are there to be taken back`() = runTest {
+    @Test fun `stopped just after the phone took the key, nothing is left behind`() = runTest {
         door.afterPairing = { awaitCancellation() }
         val screen = screen()
         screen.enable(); runCurrent()
         screen.submitCode("123456"); runCurrent()
         screen.stop(); runCurrent()
         assertEquals(HiddenScreenOutcome.STOPPED, screen.state.value.outcome)
-        assertEquals(HiddenScreenRights.AWAY, screen.state.value.rights)
+        assertEquals(HiddenScreenRights.OFF, screen.state.value.rights)
+        assertFalse(door.key)
+    }
+
+    @Test fun `a code that was accepted without an entry after it gives nothing`() = runTest {
+        door.debuggingOn = true; door.entry = Entry.FAILED
+        val screen = screen()
+        screen.enable(); runCurrent()
+        screen.submitCode("123456"); advanceTimeBy(5_000)
+        assertEquals(HiddenScreenOutcome.NOT_CONNECTED, screen.state.value.outcome)
+        assertEquals(HiddenScreenRights.OFF, screen.state.value.rights)
+        assertFalse(door.key)
     }
 
     @Test fun `without Wi-Fi or without the window with the code nothing is given`() = runTest {
@@ -116,6 +138,53 @@ class AdbHiddenScreenTest {
         screen.enable(); runCurrent()
         assertEquals(HiddenScreenOutcome.CODE_WINDOW_NOT_SEEN, screen.state.value.outcome)
         assertEquals(HiddenScreenRights.OFF, screen.state.value.rights)
+    }
+
+    /** Turning wireless debugging off would end the helper together with the phone's `adb`. */
+    @Test fun `without debugging over USB nothing begins`() = runTest {
+        door.usbDebuggingOn = false
+        val screen = screen()
+        screen.enable(); runCurrent()
+        assertEquals(HiddenScreenOutcome.USB_DEBUGGING_OFF, screen.state.value.outcome)
+        restarted()
+        screen.restore()
+        assertEquals(HiddenScreenOutcome.USB_DEBUGGING_OFF, screen.state.value.outcome)
+        assertEquals(emptyList<Boolean>(), door.switches)
+    }
+
+    @Test fun `a phone that keeps the permission back gives no rights`() = runTest {
+        door.debuggingOn = true; door.entry = Entry.NO_PERMISSION
+        val screen = screen()
+        screen.enable(); runCurrent()
+        screen.submitCode("123456"); runCurrent()
+        assertEquals(HiddenScreenOutcome.PERMISSION_REFUSED, screen.state.value.outcome)
+        assertEquals(HiddenScreenRights.OFF, screen.state.value.rights)
+    }
+
+    @Test fun `rights that were never given are not called back`() = runTest {
+        door.permission = true
+        assertTrue(screen().restore())
+        assertEquals(emptyList<Boolean>(), door.switches)
+    }
+
+    @Test fun `a second request is not heard while the first goes on`() = runTest {
+        enabled()
+        val screen = screen()
+        screen.check(); advanceTimeBy(LEAVE_MS + 1)
+        screen.check(); screen.enable(); runCurrent()
+        assertEquals(Working(SETTINGS, WorkStage.OPEN), screen.state.value.activity)
+        assertEquals(listOf(HelperCommand.OPEN), asked)
+    }
+
+    @Test fun `a code and a «show» that came too early are not used later`() = runTest {
+        val screen = screen()
+        screen.submitCode("123456")
+        screen.enable(); runCurrent()
+        assertEquals(HiddenScreenActivity.WaitingForCode, screen.state.value.activity)
+        screen.stop(); runCurrent()
+        enabled(); runCurrent()
+        screen.check(); runCurrent(); screen.show(); advanceTimeBy(LEAVE_MS + 1)
+        assertEquals(Working(SETTINGS, WorkStage.OPEN), screen.state.value.activity)
     }
 
     @Test fun `after a restart the helper comes back over Wi-Fi, by itself`() = runTest {
@@ -144,21 +213,39 @@ class AdbHiddenScreenTest {
         assertTrue("another try would ask the person again", screen.restore())
         assertEquals(HiddenScreenOutcome.NETWORK_NOT_ALLOWED, screen.state.value.outcome)
         assertEquals(1, door.switches.count { it })
+        // «Allow», tapped after Sidr has gone: the phone itself turns debugging on.
+        door.networkAllowed = true; door.debuggingOn = true
+        screen.check(); advanceTimeBy(5_000)
+        assertEquals(HiddenScreenRights.ON, screen.state.value.rights)
+        assertFalse(door.debuggingOn)
     }
 
-    @Test fun `a key the phone has forgotten is dropped, and the rights are off`() = runTest {
+    @Test fun `the phone's question about the network is waited for`() = runTest {
+        restarted(); door.networkAllowed = false
+        val screen = screen()
+        backgroundScope.launch { delay(10_000); door.networkAllowed = true; door.debuggingOn = true }
+        assertTrue(screen.restore())
+        assertEquals(HiddenScreenRights.ON, screen.state.value.rights)
+        assertFalse(door.debuggingOn)
+    }
+
+    @Test fun `a key the phone has forgotten is dropped, and the permission that stays is named`() = runTest {
         restarted(); door.entry = Entry.KEY_REFUSED
         val screen = screen()
         screen.restore()
         assertEquals(HiddenScreenOutcome.KEY_FORGOTTEN, screen.state.value.outcome)
-        assertEquals(HiddenScreenRights.OFF, screen.state.value.rights)
+        assertEquals(HiddenScreenRights.PERMISSION_LEFT, screen.state.value.rights)
         assertFalse(door.debuggingOn)
     }
 
-    @Test fun `debugging the person keeps on for themselves stays on`() = runTest {
-        restarted(); door.debuggingOn = true
-        screen().restore()
-        assertTrue(door.debuggingOn)
+    /** The phone answers «paired» before it has written the key down. */
+    @Test fun `one refusal just after the code does not cost the key`() = runTest {
+        door.debuggingOn = true; door.refusals = 1
+        val screen = screen()
+        screen.enable(); runCurrent()
+        screen.submitCode("123456"); advanceTimeBy(5_000)
+        assertEquals(HiddenScreenOutcome.ENABLED, screen.state.value.outcome)
+        assertTrue(door.key)
     }
 
     @Test fun `the check waits while the person is typing, then opens, and is moved to them`() = runTest {
@@ -208,6 +295,14 @@ class AdbHiddenScreenTest {
         assertEquals(HiddenScreenOutcome.HELPER_GONE, screen.state.value.outcome)
     }
 
+    @Test fun `an app that could not be moved to the person is not called unopened`() = runTest {
+        enabled(); showing = HelperAnswer.NOT_OPENED
+        val screen = screen()
+        screen.check(); advanceTimeBy(LEAVE_MS + 1)
+        screen.show(); runCurrent()
+        assertEquals(HiddenScreenOutcome.NOT_SHOWN, screen.state.value.outcome)
+    }
+
     @Test fun `revoking in the middle of the work takes back everything`() = runTest {
         enabled(); door.debuggingOn = true
         val screen = screen()
@@ -220,11 +315,20 @@ class AdbHiddenScreenTest {
         assertTrue("the phone's term for keys needs the permission, so it goes back first", door.termGivenBack)
     }
 
-    @Test fun `a revocation is not stopped halfway`() = runTest {
-        enabled()
+    @Test fun `after a restart the helper is called back to give up the permission too`() = runTest {
+        restarted()
         val screen = screen()
-        screen.revoke(); screen.stop(); runCurrent(); screen.stop()
-        advanceUntilIdle(); runCurrent()
+        screen.revoke(); advanceTimeBy(10_000)
+        assertEquals(HiddenScreenOutcome.REVOKED, screen.state.value.outcome)
+        assertFalse(door.debuggingOn || door.key || door.permission)
+    }
+
+    @Test fun `a revocation is not stopped halfway`() = runTest {
+        enabled(); door.whileForgetting = { delay(1_000) }
+        val screen = screen()
+        screen.revoke(); runCurrent()
+        assertEquals(HiddenScreenActivity.Revoking, screen.state.value.activity)
+        screen.stop(); advanceTimeBy(2_000)
         assertEquals(HiddenScreenOutcome.REVOKED, screen.state.value.outcome)
         assertFalse(door.key || door.permission)
     }
@@ -233,8 +337,8 @@ class AdbHiddenScreenTest {
         restarted(); door.wifi = false
         val screen = screen()
         screen.revoke(); runCurrent(); advanceTimeBy(10_000)
-        assertEquals(HiddenScreenOutcome.REVOKED_EXCEPT_PERMISSION, screen.state.value.outcome)
-        assertEquals(HiddenScreenRights.OFF, screen.state.value.rights)
+        assertNull(screen.state.value.outcome)
+        assertEquals(HiddenScreenRights.PERMISSION_LEFT, screen.state.value.rights)
         assertFalse(door.key)
     }
 

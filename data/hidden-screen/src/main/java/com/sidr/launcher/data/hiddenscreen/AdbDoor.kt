@@ -2,7 +2,7 @@ package com.sidr.launcher.data.hiddenscreen
 
 /** The phone's own wireless debugging, step by step. The order of the steps and every refusal belong to [AdbHiddenScreen]. */
 internal interface AdbDoor {
-    /** Android 11 and newer: pairing by a code does not exist before it. */
+    /** Android 12 and newer: before it the hidden screen cannot be kept from taking the person's keyboard. */
     val supported: Boolean
 
     /** Wireless debugging. Changing it needs the permission that [startHelper] takes. */
@@ -10,6 +10,9 @@ internal interface AdbDoor {
     fun turnDebugging(on: Boolean): Boolean
     fun maySwitch(): Boolean
     fun onWifi(): Boolean
+
+    /** While it is on, the phone's `adb` lives on after wireless debugging, and with it the helper: they are one process group. */
+    val usbDebuggingOn: Boolean
 
     suspend fun hasKey(): Boolean
 
@@ -26,5 +29,5 @@ internal interface AdbDoor {
     /** Takes the permission to switch debugging, lifts the term of the key and starts the helper, in place of an old one. */
     suspend fun startHelper(port: Int): Entry
 
-    enum class Entry { STARTED, KEY_REFUSED, FAILED }
+    enum class Entry { STARTED, KEY_REFUSED, NO_PERMISSION, FAILED }
 }
