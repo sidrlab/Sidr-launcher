@@ -66,7 +66,7 @@ class HelperGateTest {
     @Test fun `the first answer is a refusal`() = assertEquals(0, HelperAnswer.REFUSED.ordinal)
 
     /** The helper has the rights of `adb`: what it runs is this list, each by name, and no shell reads any of it. */
-    @Test fun `the helper runs four tools and no command line`() {
+    @Test fun `the helper runs only these tools and no command line`() {
         val code = File("src/main/java/com/sidr/launcher/data/hiddenscreen/helper").listFiles()!!.joinToString("\n") { it.readText() }
         // The constant words of every call; what is put in between is a number, Sidr's package or a component the system named.
         val tools = Regex("""(?<!fun )\brun\(([^)]*)\)""").findAll(code).map { call ->
@@ -76,6 +76,7 @@ class HelperGateTest {
             listOf(
                 "cmd activity display move-stack",
                 "cmd activity start-activity --display -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n",
+                "cmd statusbar collapse",
                 "dumpsys input_method",
                 "pm revoke android.permission.WRITE_SECURE_SETTINGS",
             ),

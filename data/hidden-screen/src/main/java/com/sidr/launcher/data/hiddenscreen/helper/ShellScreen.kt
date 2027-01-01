@@ -48,6 +48,8 @@ internal class ShellScreen(private val shell: Context, private val sidr: String)
         val task = taskOf(app, open.display.display.displayId) ?: return false
         run("cmd", "activity", "display", "move-stack", "$task", "${Display.DEFAULT_DISPLAY}")
         val moved = within(SHOW_MS) { taskOf(app, Display.DEFAULT_DISPLAY) == task }
+        // «Show» is tapped in the shade, which would stay open over the app.
+        if (moved) run("cmd", "statusbar", "collapse")
         close()
         return moved
     }
