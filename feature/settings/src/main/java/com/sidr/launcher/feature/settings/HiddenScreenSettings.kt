@@ -120,6 +120,7 @@ internal fun HiddenScreenContent(
         ) {
             val rights = state.rights ?: return@Column
             val now = state.activity
+            val wide = Modifier.fillMaxWidth()
             if (now == null) SidrText(sidrString(rights.line()), SidrTextRole.HUMAN_BODY)
             if (now is HiddenScreenActivity.Working) {
                 SidrText(sidrString(R.string.settings_hidden_screen_working, context.appName(now.packageName)), SidrTextRole.HUMAN_BODY)
@@ -132,19 +133,18 @@ internal fun HiddenScreenContent(
             if (now == HiddenScreenActivity.WaitingForCodeWindow || now == HiddenScreenActivity.WaitingForCode) {
                 SidrText(sidrString(R.string.settings_hidden_screen_steps), SidrTextRole.HUMAN_BODY)
                 SidrText(sidrString(R.string.settings_hidden_screen_steps_hint), SidrTextRole.PROVENANCE)
-                WideButton { SidrPrimaryButton(sidrString(R.string.settings_hidden_screen_open_settings), { context.openDebugging() }, it) }
+                SidrPrimaryButton(sidrString(R.string.settings_hidden_screen_open_settings), { context.openDebugging() }, wide)
             }
             if (now is HiddenScreenActivity.Working && now.stage == WorkStage.OPEN) {
-                WideButton { SidrPrimaryButton(sidrString(R.string.settings_hidden_screen_show), onShow, it) }
+                SidrPrimaryButton(sidrString(R.string.settings_hidden_screen_show), onShow, wide)
             }
             when {
                 now == HiddenScreenActivity.Revoking || rights == HiddenScreenRights.UNSUPPORTED -> Unit
-                now != null -> WideButton { SidrSecondaryButton(sidrString(R.string.settings_hidden_screen_stop), onStop, it) }
-                rights == HiddenScreenRights.OFF ->
-                    WideButton { SidrPrimaryButton(sidrString(R.string.settings_hidden_screen_enable), enable, it) }
+                now != null -> SidrSecondaryButton(sidrString(R.string.settings_hidden_screen_stop), onStop, wide)
+                rights == HiddenScreenRights.OFF -> SidrPrimaryButton(sidrString(R.string.settings_hidden_screen_enable), enable, wide)
                 else -> {
-                    WideButton { SidrPrimaryButton(sidrString(R.string.settings_hidden_screen_check), check, it) }
-                    WideButton { SidrDestructiveButton(sidrString(R.string.settings_hidden_screen_revoke), onRevoke, it) }
+                    SidrPrimaryButton(sidrString(R.string.settings_hidden_screen_check), check, wide)
+                    SidrDestructiveButton(sidrString(R.string.settings_hidden_screen_revoke), onRevoke, wide)
                 }
             }
 
@@ -158,9 +158,6 @@ internal fun HiddenScreenContent(
         }
     }
 }
-
-@Composable
-private fun WideButton(button: @Composable (Modifier) -> Unit) = button(Modifier.fillMaxWidth())
 
 private fun Context.canNotify(): Boolean = NotificationManagerCompat.from(this).areNotificationsEnabled()
 

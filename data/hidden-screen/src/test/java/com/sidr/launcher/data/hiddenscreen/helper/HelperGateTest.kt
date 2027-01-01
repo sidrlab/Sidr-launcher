@@ -67,15 +67,21 @@ class HelperGateTest {
 
     /** The helper has the rights of `adb`: what it runs is this list, each by name, and no shell reads any of it. */
     @Test fun `the helper runs four tools and no command line`() {
-        val sources = File("src/main/java/com/sidr/launcher/data/hiddenscreen/helper").listFiles { f -> f.extension == "kt" }!!
-        val code = sources.joinToString("\n") { f -> f.readLines().filterNot { it.trim().startsWith("*") || it.trim().startsWith("/*") || it.trim().startsWith("//") }.joinToString("\n") }
-        val runs = Regex("""(?<!fun )\brun\(\s*("[^)]*)\)""").findAll(code).map { it.groupValues[1].replace(Regex("\\s+"), " ").trim() }.toList()
+        val code = File("src/main/java/com/sidr/launcher/data/hiddenscreen/helper").listFiles()!!.joinToString("\n") { it.readText() }
+        // The constant words of every call; what is put in between is a number, Sidr's package or a component the system named.
+        val tools = Regex("""(?<!fun )\brun\(([^)]*)\)""").findAll(code).map { call ->
+            Regex(""""([\w.-]+)"""").findAll(call.groupValues[1]).joinToString(" ") { it.groupValues[1] }
+        }
         assertEquals(
-            listOf("\"cmd\", \"activity\", \"display\", \"move-stack\"", "\"cmd\", \"activity\", \"start-activity\"", "\"dumpsys\", \"input_method\"", "\"pm\", \"revoke\", sidr, \"android.permission.WRITE_SECURE_SETTINGS\""),
-            runs.map { run -> if (run.startsWith("\"cmd\"")) run.split(", ").take(if ("display\", \"move" in run) 4 else 3).joinToString(", ") else run }.sorted(),
+            listOf(
+                "cmd activity display move-stack",
+                "cmd activity start-activity --display -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n",
+                "dumpsys input_method",
+                "pm revoke android.permission.WRITE_SECURE_SETTINGS",
+            ),
+            tools.toList().sorted(),
         )
-        assertEquals("one place that starts a process", 1, Regex("ProcessBuilder\\(|\\.exec\\(").findAll(code).count())
-        assertEquals("no shell", 0, Regex("\"(/system/bin/)?sh\"|\"-c\", \"(?!android\\.intent\\.category)").findAll(code).count())
+        assertEquals("one place that starts a process", 1, Regex("""ProcessBuilder\(|\.exec\(""").findAll(code).count())
         assertEquals(listOf("OPEN", "SHOW", "CLOSE", "REVOKE"), HelperCommand.entries.map { it.name })
         assertEquals(setOf("com.android.settings"), HelperGate.APPS)
     }

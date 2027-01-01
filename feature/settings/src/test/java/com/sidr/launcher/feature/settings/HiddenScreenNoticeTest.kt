@@ -3,6 +3,7 @@ package com.sidr.launcher.feature.settings
 import android.app.Notification
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import com.sidr.launcher.domain.hiddenscreen.HiddenScreenActivity
 import com.sidr.launcher.domain.hiddenscreen.HiddenScreenActivity.Connecting
 import com.sidr.launcher.domain.hiddenscreen.HiddenScreenActivity.Revoking
 import com.sidr.launcher.domain.hiddenscreen.HiddenScreenActivity.WaitingForCode
@@ -53,7 +54,7 @@ class HiddenScreenNoticeTest {
     }
 
     private suspend fun beginnings(vararg steps: HiddenScreenState) = steps.toList().asFlow().beginnings().toList().size
-    private fun on(activity: com.sidr.launcher.domain.hiddenscreen.HiddenScreenActivity?) = HiddenScreenState(HiddenScreenRights.OFF, activity)
+    private fun on(activity: HiddenScreenActivity?) = HiddenScreenState(HiddenScreenRights.OFF, activity)
 
     @Test fun `the service is started once for the whole pairing, a refused code included`() = runTest {
         val refusedOnce = arrayOf(

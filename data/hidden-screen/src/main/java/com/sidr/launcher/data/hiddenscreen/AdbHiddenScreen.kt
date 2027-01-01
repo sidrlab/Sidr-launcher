@@ -90,7 +90,6 @@ internal class AdbHiddenScreen(
                 door.forgetKey()
                 helper.value?.ask(HelperCommand.REVOKE, null)
                 withTimeoutOrNull(HELPER_MS) { helper.first { it == null } }
-                readRights()
                 if (door.maySwitch()) HiddenScreenOutcome.REVOKED_EXCEPT_PERMISSION else HiddenScreenOutcome.REVOKED
             }
         }
@@ -101,7 +100,14 @@ internal class AdbHiddenScreen(
         if (current.value.activity != null) return null
         current.update { it.copy(activity = first, outcome = null) }
         var outcome = HiddenScreenOutcome.STOPPED
-        scope.launch { outcome = work() }.also { started ->
+        scope.launch {
+            try {
+                outcome = work()
+            } finally {
+                // However it ended: a stop may come after the phone has already taken the key.
+                withContext(NonCancellable) { readRights() }
+            }
+        }.also { started ->
             job = started
             // Not in the coroutine: one cancelled before its first line would leave the activity standing for ever.
             started.invokeOnCompletion { current.update { it.copy(activity = null, outcome = outcome) } }
@@ -153,7 +159,6 @@ internal class AdbHiddenScreen(
                     AdbDoor.Entry.STARTED -> if (helperWithin(HELPER_MS)) return null
                     AdbDoor.Entry.KEY_REFUSED -> {
                         door.forgetKey()
-                        readRights()
                         return HiddenScreenOutcome.KEY_FORGOTTEN
                     }
                     AdbDoor.Entry.FAILED, null -> Unit
@@ -162,7 +167,6 @@ internal class AdbHiddenScreen(
             return HiddenScreenOutcome.NOT_CONNECTED
         } finally {
             if (!keepDebugging) door.turnDebugging(false)
-            withContext(NonCancellable) { readRights() }
         }
     }
 

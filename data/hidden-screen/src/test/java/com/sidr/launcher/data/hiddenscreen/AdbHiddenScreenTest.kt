@@ -12,6 +12,7 @@ import com.sidr.launcher.domain.hiddenscreen.HiddenScreenOutcome
 import com.sidr.launcher.domain.hiddenscreen.HiddenScreenRights
 import com.sidr.launcher.domain.hiddenscreen.WorkStage
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
@@ -62,7 +63,8 @@ class AdbHiddenScreenTest {
         var termGivenBack = false
         override suspend fun forgetKey() { key = false; termGivenBack = permission }
         override suspend fun pairingPort() = windowPort
-        override suspend fun pair(port: Int, code: String) = (code == goodCode).also { key = it }
+        var afterPairing: suspend () -> Unit = {}
+        override suspend fun pair(port: Int, code: String) = (code == goodCode).also { key = it; afterPairing() }
         override suspend fun entryPort(): Int? = if (!debuggingOn) null else if (ports.isEmpty()) 2 else ports.removeFirst()
         override suspend fun startHelper(port: Int): Entry {
             if (entry == Entry.STARTED) { permission = true; helper.value = living }
@@ -93,6 +95,16 @@ class AdbHiddenScreenTest {
         assertEquals(HiddenScreenRights.ON, screen.state.value.rights)
         assertNull(screen.state.value.activity)
         assertFalse(door.debuggingOn)
+    }
+
+    @Test fun `stopped just after the phone took the key, the rights are there to be taken back`() = runTest {
+        door.afterPairing = { awaitCancellation() }
+        val screen = screen()
+        screen.enable(); runCurrent()
+        screen.submitCode("123456"); runCurrent()
+        screen.stop(); runCurrent()
+        assertEquals(HiddenScreenOutcome.STOPPED, screen.state.value.outcome)
+        assertEquals(HiddenScreenRights.AWAY, screen.state.value.rights)
     }
 
     @Test fun `without Wi-Fi or without the window with the code nothing is given`() = runTest {
