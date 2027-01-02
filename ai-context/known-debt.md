@@ -136,3 +136,9 @@
   back before a store bundle.
 - **Android Lint (in the full gate since 2026-12-30; older findings in `app/lint-baseline.xml`, 24):** four texts are cased or formatted by
   `Locale.getDefault()` in composition and do not follow a language change without a restart of the activity (`NonObservableLocale`).
+- **A2/A3 slice 1a, the hidden screen (ADR [2027-01-01](../docs/adr/2027-01-01-hidden-screen.md), `DEVICE-ACCEPTED` 2027-01-01):** **(1)** a key deleted in the phone's
+  settings was never met on the phone, tests hold it; **(2)** a network the phone asks about and is answered later than 30 s leaves wireless debugging on until
+  Sidr's next action; **(3)** on Android 14+ the notification of the work can be swiped away; **(4)** another phone with debugging on in the same Wi-Fi can hide
+  ours; **(5)** the «done» notification outlives a revocation; **(6)** the key stays in the process's memory after a revocation until the process ends; **(7)** no
+  tests: `HiddenScreenService.onStartCommand` and `tell`, the enqueueing of `HiddenScreenRightsWorker`, `PhoneDoor.ownServices`; **(8)** `spake2-java` is GPL-3.0:
+  before Sidr is given to anyone, a compatible licence or a replacement.

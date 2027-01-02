@@ -9,17 +9,17 @@
 
 ## Now
 
-- **Active:** slice 1a of A2/A3, see «Next». The new development process (ADR [2026-12-30](../docs/adr/2026-12-30-development-process.md)) is in
+- **Active:** A2/A3, slice 1b is next. The new development process (ADR [2026-12-30](../docs/adr/2026-12-30-development-process.md)) is in
   force, and the chat's branch is merged into `master`, the one main branch.
 - **Task 11, the assistant chat:** slices 1–4 `DEVICE-ACCEPTED`; slices 5–6 (pictures and files, web search)
   come after A2/A3 (owner, 2026-12-30).
 - **The A4′ acceptance tail is `CLOSED`** 2026-12-28 (ADR «2026-12-28 — Хвост приёмки A4′: закрыт, команды повторной приёмки прогнаны владельцем по записям телефона»): thirteen tasks, the fix round, three fixes. The
   owner's «всё ок» of 2026-12-27 had left no typed command on the phone, so six commands were run again on build `af73625`
   and confirmed; what still rests on that one phrase is named in the ADR.
-- **Gate:** `GATE GREEN` **2194 / 0 / 0**, 2026-12-30 (`f4198645`) — `:domain` 715 · `:data:repository` 536
-  · `:feature:launcher` 338 · `:core:ui` 131 · `:app` 102 · `:consumer:jvm` 102 · `:feature:assistant` 72 · `:data:ai-cloud` 66
-  · `:feature:settings` 48 · other four 84; the floor (`tools/gate-baseline.tsv`) is the same. Since 2026-12-30 Android Lint
-  (`:app:lintDebug`) is a part of it. Roborazzi last green 2026-12-28, `:app:assembleRelease` 2026-12-30 (`f4198645`).
+- **Gate:** `GATE GREEN` **2252 / 0 / 0**, 2027-01-02 (`51a53af`) — `:domain` 715 · `:data:repository` 536 · `:feature:launcher` 338 · `:core:ui` 131
+  · `:app` 103 · `:consumer:jvm` 102 · `:feature:assistant` 72 · `:data:ai-cloud` 66 · `:feature:settings` 65 · `:data:hidden-screen` 40 · other four 84;
+  the floor (`tools/gate-baseline.tsv`) is the same, up from 2194. Android Lint (`:app:lintDebug`) is a part of it. Roborazzi last green
+  2026-12-28, `:app:assembleRelease` 2027-01-02 (`51a53af`).
 - **Three fixes 2026-12-27**, `DEVICE-ACCEPTED` the same day (the failed app-list read itself is held by tests only): in local-only mode the
   Assistant chat sends nothing and offers only the way to Settings; an app list that cannot be read no longer erases aliases and learned choices;
   an opened address keeps the case of its path. What the same check found and left open — the last item of
@@ -43,10 +43,13 @@
 - **Approximate location only** `DEVICE-ACCEPTED` 2026-12-30 on build `c945732`: the app no longer declares or requests the precise one.
   The phone's records show a read by the new build and the new dialog; choosing a city after a refusal rests on the owner's «все ок». Not tried
   on Android 9–12, where the change matters most.
-- **Next:** A2/A3 — Sidr enters WhatsApp and Plus itself. The [spec](../docs/specs/2026-12-31-agent-context-memory-design.md), rewritten after a trial on
-  the phone, was accepted by the owner 2026-12-31. Both trials before the code are done (2027-01-01): «send» works in both apps, a local model runs
-  on the phone. Slice 1a (the hidden screen and its rights) is written, reviewed and on the owner's phone; the
-  acceptance is ahead — [handoff.md](handoff.md).
+- **A2/A3, slice 1a — the hidden screen and its rights** `DEVICE-ACCEPTED` 2027-01-01 on build `9ddbea7` (ADR
+  [2027-01-01](../docs/adr/2027-01-01-hidden-screen.md)): rights given by a 6-digit code, tried, stopped, shown, taken back, and back by themselves after a
+  restart. The phone's records stand behind every item tried, a locked phone without a cable among them. The trial's finding: without «always
+  allow» for the network the rights do not come back, and the screen now says so. A key deleted in the phone's settings was **not** tried there
+  (the owner accepted without it; tests hold it).
+- **Next:** slice 1b — check and read a chat in WhatsApp and Plus, by the [spec](../docs/specs/2026-12-31-agent-context-memory-design.md), §6, its
+  behaviour list accepted — [handoff.md](handoff.md).
 - **Open owner questions:** the tail's thirteen, in one list — the closing ADR; the older ones (N3, `secure_delete`, R14-38,
   E6-R2/R3) — [handoff.md](handoff.md), «Спросить владельца».
 - **Beside the track:** `origin/SidrOS` — architecture research, documents only (`docs/research`), no approved architecture;

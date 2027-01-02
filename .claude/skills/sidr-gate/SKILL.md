@@ -37,9 +37,12 @@ and `--owed` keeps asking for it.
 5. **Android Lint** is a part of the full gate (`:app:lintDebug`, one report over all Android modules): a new error is `GATE RED` with every
    test green, and the log names it. Fix it; a false positive gets `@SuppressLint` with its reason. `app/lint-baseline.xml` holds only what
    is older than the check: it shrinks when a slice touches such a file, and is never regenerated to turn a red gate green.
+   A slice with new Android code runs `:app:lintDebug` alone first: 4 minutes against a red full gate of 20.
 
 ## Known traps
 
+- Other programs hold the memory (`free -m` under 6 GB available): `GRADLE_OPTS="-Dorg.gradle.workers.max=3" tools/gate.sh`. With four workers the
+  system ran out of memory on 2027-01-01, and two untouched tests timed out before that.
 - `--rerun` is not `--rerun-tasks`: Gradle returns everything `UP-TO-DATE` and still prints `BUILD SUCCESSFUL`.
 - `gradle/gradle-daemon-jvm.properties` appearing in the tree is Android Studio's, with the wrong toolchain: delete it before a build.
 - `:domain:jvmTest` and `:app:testDebugUnitTest` read the sources of other modules, so a change in a feature can redden either.
