@@ -17,8 +17,9 @@ import java.lang.reflect.Method
 /**
  * A display that is drawn nowhere, made with the rights of `adb`. The platform has no public way to open another app on
  * one, hence the reflection: measured on Android 13 (SM-A325F), and a phone where a call is missing answers «not opened».
+ * `NewApi`: the helper is never started below Android 12. `WrongConstant`: [FLAGS] are hidden ones.
  */
-@SuppressLint("PrivateApi", "DiscouragedPrivateApi", "BlockedPrivateApi")
+@SuppressLint("PrivateApi", "DiscouragedPrivateApi", "BlockedPrivateApi", "NewApi", "WrongConstant")
 internal class ShellScreen(private val shell: Context, private val sidr: String) : Screen {
 
     private class Open(val display: VirtualDisplay, val frames: ImageReader, var app: String? = null) {
